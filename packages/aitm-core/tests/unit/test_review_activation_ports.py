@@ -8,13 +8,21 @@ from unittest.mock import Mock
 import pytest
 
 from aitm_core.events import StoryState
+from aitm_core.machine.guards import GuardDecision
 from aitm_core.models.attempts import BindingPurpose, ExecutionCandidate, SourceSnapshot
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
-from aitm_core.models.evidence import ReviewActivated, ReviewRecorded
+from aitm_core.models.config import DeliveryTarget
+from aitm_core.models.evidence import (
+    ComposedSourceReceipt,
+    ReviewActivated,
+    ReviewRecorded,
+)
 from aitm_core.models.lifecycle import LifecycleState
+from aitm_core.models.operations import ReadExpectation
 from aitm_core.models.source_review import CodeReviewSource
 from aitm_core.models.verification import CaptureManifest
 from aitm_core.reviews import activation as review
+from aitm_core.reviews.topology import IdentityBinding, IdentityMapping, Participant
 from aitm_core.services import ServicePorts
 from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.verification.guards import VerificationBasis
@@ -563,3 +571,119 @@ def test_reconciliation_bounds_conflict_retries_and_reloads_exact_view(
     monkeypatch.setattr(review, "_reconcile", apply)
     assert review.reconcile_review(view.authority) is conflict
     assert load.call_count == apply.call_count == 3
+
+
+@pytest.mark.parametrize(
+    ("mode", "reason"),
+    [
+        ("ordinary-substitution", "cannot use an ordinary source proof"),
+        ("missing-entry", "required from Review entry"),
+        ("missing-reader", "composed-source-provider-unavailable"),
+        ("missing-observation", "composed-source-provider-unavailable"),
+        ("refused-by-reader", "upstream ownership changed"),
+        ("changed-receipt", "changed since Review entry"),
+        ("exact", None),
+    ],
+)
+def test_composed_activation_requires_current_review_entry_source(
+    view, monkeypatch, mode, reason
+):
+    basis = VerificationBasis(
+        story=STORY,
+        attempt="a1",
+        generation=1,
+        candidate=ExecutionCandidate(source=SOURCE, capture_manifest=MANIFEST),
+        policy=POLICY,
+        source_proof="story-tagged" if mode == "ordinary-substitution" else "composed",
+        expansion_resolved=True,
+    )
+    target = SourceSnapshot(commit=BASE, tree="2" * 40)
+    receipt = ComposedSourceReceipt(
+        story=STORY,
+        attempt=basis.attempt,
+        generation=basis.generation,
+        binding=view.binding.identity,
+        attempt_source=target,
+        branch=BRANCH,
+        incarnation="current-incarnation",
+        upstream=DeliveryTarget(repository=CODE.repository, ref=TARGET),
+        upstream_incarnation=None,
+        provisioned_base=BASE,
+        upstream_source=target,
+        candidate=SOURCE,
+        deliveries=("3" * 64,),
+        bootstrap=None,
+        refresh=None,
+    )
+    call = object()
+    observed = object()
+    pin = ReadExpectation(path=".aitm/fixture/current.json", digest=POLICY)
+    reader = Mock(return_value=None if mode == "missing-observation" else observed)
+    decorated = replace(
+        view.authority.ports,
+        composed_source_observation=None if mode == "missing-reader" else reader,
+    )
+    view = replace(view, authority=replace(view.authority, ports=decorated))
+    monkeypatch.setattr(review, "_review_guard_call", Mock(return_value=call))
+    fresh = (
+        receipt.model_copy(update={"incarnation": "other-incarnation"})
+        if mode == "changed-receipt"
+        else receipt
+    )
+    decision = (
+        GuardDecision("blocked", "composed-source-stale", "upstream ownership changed")
+        if mode == "refused-by-reader"
+        else GuardDecision(
+            "pass", "composed-source", reads=(pin,), composed_source=fresh
+        )
+    )
+    evaluate = Mock(return_value=decision)
+    monkeypatch.setattr(review, "evaluate_source_exit", evaluate)
+    retained = None if mode == "missing-entry" else receipt
+
+    if reason is None:
+        assert review._current_composed_source(view, basis, retained) == (
+            receipt,
+            (pin,),
+        )
+    else:
+        with pytest.raises(review.ReviewUnavailable, match=reason):
+            review._current_composed_source(view, basis, retained)
+    if mode in {"exact", "refused-by-reader", "changed-receipt"}:
+        reader.assert_called_once_with(call)
+        evaluate.assert_called_once_with(
+            call,
+            view.repo,
+            view.binding,
+            SOURCE,
+            composed=observed,
+            store=review.backend.return_value,
+        )
+    else:
+        evaluate.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("policy", "reviewer_session", "reviewer_family", "accepted"),
+    [
+        ("distinct-session", "impl", "same", False),
+        ("distinct-session", "peer", "same", True),
+        ("distinct-provider", "peer", "same", False),
+        ("distinct-provider", "peer", "different", True),
+    ],
+)
+def test_replacement_holder_review_obeys_documented_independence(
+    view, policy, reviewer_session, reviewer_family, accepted
+):
+    view.policy.config.review.source.independence = policy
+    implementer = Participant("fixture", "holder", "implementation-model")
+    peer = Participant("fixture", "reviewer", "review-model")
+    identities = IdentityMapping(
+        "fixture identity evidence",
+        (
+            IdentityBinding(implementer, "impl", "same"),
+            IdentityBinding(peer, reviewer_session, reviewer_family),
+        ),
+    )
+    record = SimpleNamespace(reviewer=SimpleNamespace(participant=peer))
+    assert review._independent(view, record, implementer, identities) is accepted
