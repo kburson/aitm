@@ -21,3 +21,5 @@ files: {"events": "events.jsonl", "plan": ["plan/2026-12-10-spike.md"]}
 Research child of [#1141](https://github.com/kburson/aitm/issues/1141). [Experiment and exit evidence](plan/2026-12-10-spike.md).
 
 [Controlled pilot pickup](plan/2026-12-10-pilot-pickup.md).
+
+[Prospective capture pilot readiness · Hold](plan/2026-12-10-pilot-readiness.md).

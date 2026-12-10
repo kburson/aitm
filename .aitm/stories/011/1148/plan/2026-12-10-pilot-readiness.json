@@ -1,0 +1,112 @@
+{
+  "verdict": "Hold",
+  "recorded_at": "2026-12-10T14:09:08Z",
+  "planning_pickup": "d1d407d7a451bab0bd07b57311f7de90978c3ecc",
+  "grok_findings_acceptance": "https://github.com/kburson/aitm/blob/0b65deea73c7c674360867e2cfd2f0c590fa1da8/.aitm/stories/011/1141/plan/reviews/2026-12-10-grok-4.7-findings-acceptance.md",
+  "trunk": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+  "prototype": "afe8814501269dde991a65eee8fc32cbcaf6ebaf",
+  "native_fixture": {
+    "codex": "0.174.0-alpha.17",
+    "turns": 16,
+    "requests": [
+      {
+        "id": 0,
+        "method": "item/commandExecution/requestApproval",
+        "active_flag": "waitingOnApproval",
+        "thread": "thread-1",
+        "turn": "turn-4",
+        "item_id": "call-fixture-5",
+        "question_ids": [],
+        "matching_resolved": true,
+        "turn_status": "completed"
+      },
+      {
+        "id": 1,
+        "method": "item/commandExecution/requestApproval",
+        "active_flag": "waitingOnApproval",
+        "thread": "thread-1",
+        "turn": "turn-6",
+        "item_id": "call-fixture-8",
+        "question_ids": [],
+        "matching_resolved": true,
+        "turn_status": "interrupted"
+      },
+      {
+        "id": 2,
+        "method": "item/tool/requestUserInput",
+        "active_flag": "waitingOnUserInput",
+        "thread": "thread-1",
+        "turn": "turn-7",
+        "item_id": "call-fixture-9",
+        "question_ids": [
+          "approval1144"
+        ],
+        "matching_resolved": true,
+        "turn_status": "completed"
+      },
+      {
+        "id": 3,
+        "method": "item/tool/requestUserInput",
+        "active_flag": "waitingOnUserInput",
+        "thread": "thread-1",
+        "turn": "turn-9",
+        "item_id": "call-fixture-13",
+        "question_ids": [
+          "approval1144"
+        ],
+        "matching_resolved": true,
+        "turn_status": "interrupted"
+      }
+    ],
+    "continuing_work_order": [
+      "structured request open",
+      "CI run pending",
+      "separate native command completed",
+      "CI success",
+      "native resolution"
+    ],
+    "ci_is_simulated": true
+  },
+  "durability_fixture": {
+    "observations": 26,
+    "matches_accepted_output": true,
+    "sha256": "b61dad723731b114d72fba10f7b6fcb5375f8d4d64b4f5190fc280f14775d7da"
+  },
+  "installed_core_readback": {
+    "fixture": true,
+    "records_ref": "7336c181d6262e18e3a84ac0d10c758cfe0edfb9",
+    "journal_sha256": "78c0cd5f7967a801785ad0f9127aef0556398ec54478f7af0964dcb781ab9486",
+    "event_counts": {
+      "core.attempt.clock.changed": 1,
+      "core.attempt.started": 1,
+      "core.doc.accepted": 1,
+      "core.execution.recorded": 10,
+      "core.guard.evaluated": 6,
+      "core.review.recorded": 1,
+      "core.session.started": 1,
+      "core.state.changed": 3,
+      "core.story.graduated": 1
+    },
+    "state_transitions": [
+      "dev",
+      "review",
+      "dev"
+    ]
+  },
+  "adapter_inventory": {
+    "trunk_search": "requestUserInput|serverRequest/resolved|waitingOnUserInput|user\\.blocked|user\\.unblocked",
+    "source_scope": [
+      "packages/aitm-core/src",
+      "packages/aitm-usage/src",
+      "tools/story_dashboard"
+    ],
+    "trunk_matches": [],
+    "draft_matches": [
+      "tools/story_dashboard/capture.md",
+      "tools/story_dashboard/capture_audit.py",
+      "tools/story_dashboard/tests/test_delivery.py"
+    ],
+    "live_enrolled_producer_available_in_pilot_environment": false
+  },
+  "production_actual_qualified": false
+}
