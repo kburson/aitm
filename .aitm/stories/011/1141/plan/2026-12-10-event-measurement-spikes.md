@@ -6,6 +6,12 @@ Establish an authoritative, durable record of agent activity for new work. Use t
 
 The approved delivery definition stays in [the original design](../design/actual-delivery-time-design.md). The production calculation and board cutover depend on the qualified event design. [Draft PR #1142](https://github.com/kburson/aitm/pull/1142) is research input. Its dry run found 478 matched completed items without qualified new delivery timing, including 393 with existing numeric Actuals.
 
+## Lead hypothesis
+
+The owner suspects that manual capture is the main source of missed measurements. While developing Core, teams have often driven delivery from chat and project directives rather than invoking the installed Core workflow. A handoff, context expansion, or compaction can remove or weaken those instructions before the agent writes the next timing event. Treat this as the leading theory to test. An incomplete history alone cannot establish which cause applied.
+
+Compare otherwise equivalent manual and installed-Core deliveries under fresh and deliberately replaced context. Give both arms the same starting story, workflow script, required event inventory, and tool availability. Use disposable fixtures and independent boundary notes. Preserve evidence of whether Core was invoked. A manual-only omission after context loss supports the theory. A missing Core-sourced event with a healthy producer, or a complete manual run under the tested conditions, narrows or challenges it. Separate lifecycle events that Core can own from user dependencies and review events that still require an explicit producer.
+
 ## Spikes
 
 | Spike | Evidence to produce | Research budget |
