@@ -44,4 +44,4 @@ Parent: #489. Core coordination: #2. State: Ready for Planning.
 
 ## Verified delivery
 
-[Linked PR #1129](https://github.com/kburson/aitm/pull/1129) landed the independently accepted C99 tree on the EP20 integration branch. [Implementer sign-off and Agent Cost](retro/2026-12-10-511-implementer-retrospective.md) · [Verified landing](retro/pr-1129-verified-landing.json) · [GitHub closure and Project Done readback](retro/2026-12-10-511-closeout-readback.json).
+[Linked PR #1129](https://github.com/kburson/aitm/pull/1129) landed the independently accepted C99 tree on the EP20 integration branch. [Implementer sign-off](retro/2026-12-10-511-implementer-retrospective.md) · [Agent Cost](retro/2026-12-10-511-agent-cost.md) · [Verified landing](retro/pr-1129-verified-landing.json) · [GitHub closure and Project Done readback](retro/2026-12-10-511-closeout-readback.json).
