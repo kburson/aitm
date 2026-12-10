@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1121
 title: "[Core] Preserve required review findings across evidence recovery"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/1121"
 parent: 487
 children: []
 blocking: []
 blocked-by: [1100]
 created: "2026-12-09T23:42:57Z"
-updated: "2026-12-10T00:22:58Z"
+updated: "2026-12-10T00:23:31Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-aggregate-review-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-required-findings.md", "plan/2026-12-08-recovery-required-findings-jit.json", "plan/reviews/2026-12-08-recovery-required-findings-jit.md", "plan/reviews/2026-12-09-pr-1122-local-verification.md", "plan/reviews/2026-12-09-pr-1122-native-proof-index.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-required-findings.md", "plan/2026-12-08-recovery-required-findings-jit.json", "plan/reviews/2026-12-08-recovery-required-findings-jit.md", "plan/reviews/2026-12-09-pr-1122-local-verification.md", "plan/reviews/2026-12-09-pr-1122-native-proof-index.json", "plan/2026-12-08-pr-1122-hosted.json", "plan/2026-12-08-pr-1122-verifier-review.json"], "attachments": []}
 expansions: []
 trips: []
 ---
