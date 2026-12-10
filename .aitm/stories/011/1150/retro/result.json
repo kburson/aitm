@@ -1,0 +1,7 @@
+{
+  "stale_lease_rejected": true,
+  "competing_change_preserved": true,
+  "lost_ack_verified_by_fetch": true,
+  "one_remote_artifact_commit": true,
+  "removed_terminal_detected_by_independent_checkpoint": true
+}

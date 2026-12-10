@@ -6,7 +6,7 @@ kind: "epic"
 state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1141"
 parent: 1
-children: [1143, 1144, 1145, 1147, 1148]
+children: [1143, 1144, 1145, 1147, 1148, 1149, 1150, 1151]
 created: "2026-12-10T13:13:43Z"
 updated: "2026-12-10T13:51:37Z"
 files: {"events":"events.jsonl","design":["design/actual-delivery-time-design.md"],"plan":["plan/actual-delivery-time.md","plan/2026-12-10-event-measurement-spikes.md","plan/2026-12-10-research-pickup.md"]}
@@ -29,3 +29,5 @@ The read-only board dry run found 478 matched completed rows without qualified d
 The owner converted this story to an epic and accepts incomplete historical records. The [research plan](plan/2026-12-10-event-measurement-spikes.md) tests event observability, recording durability, and ownership before production capture or calculation work. Five native child spikes cover the experiments. The prior candidate and measurements are retained as evidence.
 
 [Accepted research pickup](plan/2026-12-10-research-pickup.md).
+
+[Managed capture implementation plan](../1151/plan/2026-12-10-1151-managed-delivery-capture.md).

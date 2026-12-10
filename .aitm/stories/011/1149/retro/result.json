@@ -1,0 +1,8 @@
+{
+  "native": "real isolated Codex app-server, scripted localhost provider",
+  "faulted_notification": "suppressed",
+  "faulted_resume": "suppressed",
+  "foreign_assignment": "refused",
+  "durable_rows_after_replay": 2,
+  "native_completion_after_exact_reply": true
+}

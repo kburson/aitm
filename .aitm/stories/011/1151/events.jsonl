@@ -1,0 +1,2 @@
+{"v":0,"ts":"2026-12-10T14:19:49Z","story":1151,"type":"core.link.parent-set","actor":{"kind":"agent","harness":"codex","role":"delivery-coordinator"},"provenance":{"route":"manual-bootstrap","runtime_transition":false},"data":{"parent":1141}}
+{"v":0,"ts":"2026-12-10T14:19:49Z","story":1151,"type":"core.state.entered","actor":{"kind":"agent","harness":"codex","role":"delivery-coordinator"},"provenance":{"route":"manual-bootstrap","runtime_transition":false},"data":{"state":"plan","evidence":["plan/2026-12-10-1151-managed-delivery-capture.md"]}}
