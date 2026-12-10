@@ -1,0 +1,185 @@
+{
+  "pr": 1133,
+  "run": "https://github.com/kburson/aitm/actions/runs/48546974753",
+  "attempt": 1,
+  "job": "https://github.com/kburson/aitm/actions/runs/48546974753/job/149154967756",
+  "conclusion": "success",
+  "base": "c150d8fec1fb40462ec78d5decb7485e1597e87f",
+  "head": "33e707870d3f416d3346166ea70860704cafaca6",
+  "tested": "1a3aaec14002bd84a450810d992932dd3179eb68",
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "integration": {
+    "count": 548,
+    "total": 9419,
+    "percentage": 5.82
+  },
+  "core_files": {
+    "cli/lifecycle.py": {
+      "lines": [
+        291,
+        304
+      ],
+      "branches": [
+        112,
+        118
+      ]
+    },
+    "delivery/intent.py": {
+      "lines": [
+        99,
+        99
+      ],
+      "branches": [
+        24,
+        24
+      ]
+    },
+    "delivery/proofs.py": {
+      "lines": [
+        72,
+        72
+      ],
+      "branches": [
+        14,
+        14
+      ]
+    },
+    "evidence.py": {
+      "lines": [
+        301,
+        316
+      ],
+      "branches": [
+        120,
+        132
+      ]
+    },
+    "models/evidence.py": {
+      "lines": [
+        475,
+        475
+      ],
+      "branches": [
+        46,
+        46
+      ]
+    },
+    "reviews/activation.py": {
+      "lines": [
+        426,
+        440
+      ],
+      "branches": [
+        147,
+        158
+      ]
+    },
+    "verification/guards.py": {
+      "lines": [
+        133,
+        133
+      ],
+      "branches": [
+        58,
+        58
+      ]
+    },
+    "cli/app.py": {
+      "lines": [
+        106,
+        107
+      ],
+      "branches": [
+        34,
+        34
+      ]
+    },
+    "cli/evidence.py": {
+      "lines": [
+        83,
+        84
+      ],
+      "branches": [
+        22,
+        22
+      ]
+    },
+    "cli/review_source.py": {
+      "lines": [
+        53,
+        53
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "cli/deliver.py": {
+      "lines": [
+        65,
+        66
+      ],
+      "branches": [
+        20,
+        20
+      ]
+    },
+    "services.py": {
+      "lines": [
+        443,
+        459
+      ],
+      "branches": [
+        138,
+        152
+      ]
+    },
+    "ext/api.py": {
+      "lines": [
+        95,
+        95
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "ext/discovery.py": {
+      "lines": [
+        80,
+        80
+      ],
+      "branches": [
+        24,
+        24
+      ]
+    }
+  },
+  "artifacts": {
+    "measured-core": {
+      "id": 16405294905,
+      "name": "measured-core-1a3aaec14002bd84a450810d992932dd3179eb68-pr",
+      "digest": "sha256:5ed796fdf9c26fcf47528af2aeb6fa369c5163b20e60d632998e18ea8258a798"
+    },
+    "measured-usage": {
+      "id": 16406150847,
+      "name": "measured-usage-1a3aaec14002bd84a450810d992932dd3179eb68-pr",
+      "digest": "sha256:c55600a3806c3d6bfd8d6fdcbd5444eb46217fcd64b1fd782e3cad3bf0947f34"
+    },
+    "measured-tooling": {
+      "id": 16404999588,
+      "name": "measured-tooling-1a3aaec14002bd84a450810d992932dd3179eb68-pr",
+      "digest": "sha256:d10d78e3663141e6bf0ef274a85a93f23cd97c34174cf960e9312a23af8d55d9"
+    },
+    "suite-inventory-linux": {
+      "id": 16404524729,
+      "name": "suite-inventory-linux-1a3aaec14002bd84a450810d992932dd3179eb68-pr",
+      "digest": "sha256:0dd77616ffeb13b24b574a6ea4f787d8c79bae68376b1fe3d9fea315ecc8ae3d"
+    },
+    "suite-inventory-darwin": {
+      "id": 16405619641,
+      "name": "suite-inventory-darwin-1a3aaec14002bd84a450810d992932dd3179eb68-pr",
+      "digest": "sha256:f32a35ba2c7fa58912d996c1f1e46517102c9ae6a519d9e35650bd4d8ca30a5d"
+    }
+  }
+}
