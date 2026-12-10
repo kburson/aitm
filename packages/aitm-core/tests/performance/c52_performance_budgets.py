@@ -194,6 +194,8 @@ def test_local_transition_budget(
     version = subprocess.check_output(("git", "--version"), env=env, text=True).strip()
     if reference_laptop:
         assert version == "git version 2.54.0 (Apple Git-157)"
+    load = getattr(os, "getloadavg", lambda: None)
+    initial_load = load()
     trials = []
     for _ in range(SAMPLES if reference_laptop else 1):
         wall, result = _cli(
@@ -217,7 +219,16 @@ def test_local_transition_budget(
             {"wall_ms": wall, "evaluation_ms": evaluation, "commit_ms": commit}
         )
         git(walk.root, "update-ref", PLANNING, original, committed)
-    print(dumps({"git": version, "local_transition": trials}))
+    print(
+        dumps(
+            {
+                "git": version,
+                "local_transition": trials,
+                "load_before": initial_load,
+                "load_after": load(),
+            }
+        )
+    )
     if reference_laptop:
         assert all(
             trial["evaluation_ms"] + trial["commit_ms"] < 1000 for trial in trials
@@ -327,9 +338,39 @@ def test_workers_preserve_unit_guards():
         assert not (root / "unexpected").exists()
 
 
-def test_xdist_is_a_test_only_dependency():
+def test_installed_distribution_and_test_only_xdist(tmp_path):
     installed = distribution("aitm-core")
     assert xdist.__version__ == "3.8.0"
     assert all(
         not item.lower().startswith("pytest-xdist") for item in installed.requires
     )
+    probe = """
+from hashlib import sha256
+from importlib.metadata import distribution
+from json import dumps, loads
+from pathlib import Path
+import sys
+import aitm_core
+
+data = distribution("aitm-core")
+module = Path(aitm_core.__file__).resolve()
+prefix = Path(sys.prefix).resolve()
+launcher = Path(sys.argv[1]).resolve()
+assert module.is_relative_to(prefix) and launcher.is_relative_to(prefix)
+assert module == data.locate_file("aitm_core/__init__.py").resolve()
+assert {module, launcher} <= {data.locate_file(path).resolve() for path in data.files}
+assert not loads(data.read_text("direct_url.json") or "{}").get("dir_info", {}).get("editable")
+record = data.read_text("RECORD")
+assert record
+print(dumps({"version": data.version, "record_sha256": sha256(record.encode()).hexdigest(),
+             "launcher_sha256": sha256(launcher.read_bytes()).hexdigest()}))
+"""
+    process = subprocess.run(
+        (sys.executable, "-I", "-c", probe, str(EXECUTABLE)),
+        cwd=tmp_path,
+        env=_unit_env(),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    print(process.stdout.strip())
