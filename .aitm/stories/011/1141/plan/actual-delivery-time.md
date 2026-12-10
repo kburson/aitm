@@ -10,17 +10,22 @@
 
 ## 1. Project delivery time
 
-- [ ] Test the 240-minute example and overlapping parking and user exclusions. Assert that CI, local tool and reviewer work are included once, that open work has no final Actual, and that an incomplete historical wait record cannot produce a complete value.
-- [ ] Add `project_delivery(tree, facts, timing)` in `tools/story_dashboard/delivery.py`. Expose Actual, gross elapsed, parking, user pause, and role-scoped review evidence. Evaluate closed delivery periods, excluding time between close and reopen. Use bounded delivery windows as positive coverage and keep model-only histories out of fallback Actuals.
-- [ ] Test and project inclusive epic delivery by unique child/direct contributions, with a close cutoff, ancestry coverage, and a separate calendar measure. Verify nested and parallel cases.
+- [x] Test the 240-minute example and overlapping parking and user exclusions. Assert that CI, local tool and reviewer work are included once, that open work has no final Actual, and that an incomplete historical wait record cannot produce a complete value.
+- [x] Add `project_delivery(tree, facts)` in `tools/story_dashboard/delivery.py`. Expose Actual, gross elapsed, parking, user pause, and role-scoped review evidence. Evaluate closed delivery periods, excluding time between close and reopen. Use bounded delivery windows as positive coverage and keep model-only histories out of fallback Actuals.
+- [x] Test and project inclusive epic delivery by unique child/direct contributions, with a close cutoff, ancestry coverage, and a separate calendar measure. Verify nested and parallel cases.
 
 ## 2. Expose and validate the measure
 
-- [ ] Test and project a versioned Actual in the snapshot and dashboard. Keep legacy effort separately available, render parking and calendar breakdowns, and validate both new and historical snapshots.
-- [ ] Add the delivery estimate basis to Core CLI and planning parsing while preserving persisted clock and effort estimates. Verify scope and coverage before calculating variance.
+- [x] Test and project a versioned Actual in the snapshot and dashboard. Keep legacy effort separately available, render parking and calendar breakdowns, and validate both new and historical snapshots.
+- [x] Add the delivery estimate basis to Core CLI and planning parsing while preserving persisted clock and effort estimates. Verify scope and coverage before calculating variance.
 - [ ] Integrate the evidence contract with completion and the epic reporting path. Preserve immutable close records and independent review and cost attribution.
 
-## 3. Qualify upgrade and board projection
+## 3. Verify event capture
 
-- [ ] Document the timing receipt, authority and history rules. Provide a dry-run board projection that derives hours and coverage from the versioned snapshot, preserves legacy effort, and identifies rows requiring review or safe clearing.
+- [x] Validate the native journal's exact sequence and prefix bytes. Prove that an identical replay is idempotent and that a dropped or changed event invalidates the dependent timing projection.
+- [ ] Connect durable harness checkpoints to the authoritative producer cursor and open-request inventory. Capture pickup, block, unblock, handoff and completion through the real enrolled harness. Simulate a dropped final notification and restart to prove missing tail detection and replay. Receipt formatting alone cannot qualify a producer.
+
+## 4. Qualify upgrade and board projection
+
+- [x] Document the timing receipt, authority and history rules. Provide a dry-run board projection that derives hours and coverage from the versioned snapshot, preserves legacy effort, and identifies rows requiring review or safe clearing.
 - [ ] Run the isolated dashboard and Core tests and rebuild a pinned planning snapshot. Verify representative deliveries and evidence gaps. Obtain independent review of the proposed source before rollout.

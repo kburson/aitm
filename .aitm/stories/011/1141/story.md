@@ -17,3 +17,9 @@ files: {"events":"events.jsonl","design":["design/actual-delivery-time-design.md
 The owner approved the revised delivery design, including the Backlog and Ready for Planning exclusions. [Approved design](design/actual-delivery-time-design.md) · [Implementation plan](plan/actual-delivery-time.md).
 
 The enhancement builds on #181 and #866. The M6 Viewer remains tracked under #247.
+
+## Candidate and capture integrity
+
+[Draft PR #1142](https://github.com/kburson/aitm/pull/1142) contains the delivery-time projection and capture validation. Native Core sequences and prefix digests detect damaged journal entries. Independent capture checkpoints detect incomplete producer evidence, including a missing terminal event. The production harness connection for pickup, user blockers and completion still needs qualification.
+
+The read-only board dry run found 478 matched completed rows without qualified delivery timing. 393 of those rows have an existing numeric Actual. The cutover remains pending qualified capture and evidence recovery.
