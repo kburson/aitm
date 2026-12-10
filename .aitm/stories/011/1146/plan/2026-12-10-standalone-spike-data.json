@@ -1,0 +1,1368 @@
+{
+  "story": 1146,
+  "baseline": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "fixture": "C49 local-only one-story installed, pinned warm index. Each measured sample is a fresh CLI process with native Git. Complete JSON equality checked apart from invocation UUID. OS macOS 26.6.2, Apple M1 Max arm64, CPython 3.13.9.",
+  "data": {
+    "narrow": [
+      {
+        "route": "show",
+        "mode": "control",
+        "milliseconds": [
+          631.1,
+          523.1,
+          480.0,
+          501.2,
+          549.0
+        ],
+        "median_ms": 523.1,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 22.1
+          },
+          {
+            "python_hook": 19.3
+          },
+          {
+            "python_hook": 17.6
+          },
+          {
+            "python_hook": 18.0
+          },
+          {
+            "python_hook": 16.7
+          }
+        ]
+      },
+      {
+        "route": "show",
+        "mode": "combined",
+        "milliseconds": [
+          278.9,
+          322.4,
+          291.2,
+          329.4,
+          287.2,
+          284.3,
+          265.8,
+          294.6
+        ],
+        "median_ms": 289.2,
+        "native_git_starts": 6,
+        "stages_ms": [
+          {
+            "python_hook": 19.5,
+            "fence": 221.5
+          },
+          {
+            "python_hook": 19.9,
+            "fence": 268.7
+          },
+          {
+            "python_hook": 17.5,
+            "fence": 248.9
+          },
+          {
+            "python_hook": 16.5,
+            "fence": 280.4
+          },
+          {
+            "python_hook": 16.7,
+            "fence": 245.8
+          },
+          {
+            "python_hook": 17.9,
+            "fence": 225.2
+          },
+          {
+            "python_hook": 18.8,
+            "fence": 217.0
+          },
+          {
+            "python_hook": 18.3,
+            "fence": 246.5
+          }
+        ]
+      },
+      {
+        "route": "show",
+        "mode": "narrow",
+        "milliseconds": [
+          226.4,
+          197.3,
+          214.3,
+          211.5,
+          206.2,
+          184.2,
+          192.3,
+          171.6
+        ],
+        "median_ms": 201.8,
+        "native_git_starts": 6,
+        "stages_ms": [
+          {
+            "python_hook": 17.4,
+            "dispatch": 50.2,
+            "imports": 49.0,
+            "refs": 63.7,
+            "policy": 16.1,
+            "index": 3.0,
+            "fence": 10.8
+          },
+          {
+            "python_hook": 16.1,
+            "dispatch": 34.2,
+            "imports": 42.5,
+            "refs": 55.6,
+            "policy": 16.8,
+            "index": 4.0,
+            "fence": 11.9
+          },
+          {
+            "python_hook": 16.6,
+            "dispatch": 36.4,
+            "imports": 38.6,
+            "refs": 46.1,
+            "policy": 43.0,
+            "index": 6.0,
+            "fence": 10.4
+          },
+          {
+            "python_hook": 16.3,
+            "dispatch": 41.9,
+            "imports": 46.6,
+            "refs": 52.8,
+            "policy": 15.7,
+            "index": 4.2,
+            "fence": 13.7
+          },
+          {
+            "python_hook": 17.7,
+            "dispatch": 35.5,
+            "imports": 43.0,
+            "refs": 53.5,
+            "policy": 19.0,
+            "index": 3.2,
+            "fence": 17.9
+          },
+          {
+            "python_hook": 17.6,
+            "dispatch": 33.2,
+            "imports": 39.2,
+            "refs": 48.9,
+            "policy": 13.7,
+            "index": 2.8,
+            "fence": 12.2
+          },
+          {
+            "python_hook": 24.0,
+            "dispatch": 34.0,
+            "imports": 41.5,
+            "refs": 49.0,
+            "policy": 13.6,
+            "index": 2.8,
+            "fence": 9.9
+          },
+          {
+            "python_hook": 16.1,
+            "dispatch": 32.9,
+            "imports": 37.2,
+            "refs": 45.0,
+            "policy": 13.4,
+            "index": 3.3,
+            "fence": 10.3
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 34.9,
+          "fence": 11.4,
+          "imports": 42.0,
+          "index": 3.2,
+          "policy": 15.9,
+          "python_hook": 17.0,
+          "refs": 50.9
+        }
+      },
+      {
+        "route": "list",
+        "mode": "control",
+        "milliseconds": [
+          476.2,
+          487.1,
+          483.8,
+          505.6,
+          572.6
+        ],
+        "median_ms": 487.1,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 15.3
+          },
+          {
+            "python_hook": 16.3
+          },
+          {
+            "python_hook": 21.1
+          },
+          {
+            "python_hook": 16.8
+          },
+          {
+            "python_hook": 17.6
+          }
+        ]
+      },
+      {
+        "route": "list",
+        "mode": "combined",
+        "milliseconds": [
+          270.0,
+          283.4,
+          258.2,
+          277.7,
+          268.3,
+          273.5,
+          272.9,
+          267.9
+        ],
+        "median_ms": 271.4,
+        "native_git_starts": 6,
+        "stages_ms": [
+          {
+            "python_hook": 17.3,
+            "fence": 223.9
+          },
+          {
+            "python_hook": 15.5,
+            "fence": 231.7
+          },
+          {
+            "python_hook": 17.8,
+            "fence": 210.9
+          },
+          {
+            "python_hook": 15.0,
+            "fence": 223.2
+          },
+          {
+            "python_hook": 17.1,
+            "fence": 222.9
+          },
+          {
+            "python_hook": 15.8,
+            "fence": 231.9
+          },
+          {
+            "python_hook": 21.3,
+            "fence": 223.7
+          },
+          {
+            "python_hook": 15.8,
+            "fence": 224.5
+          }
+        ]
+      },
+      {
+        "route": "list",
+        "mode": "narrow",
+        "milliseconds": [
+          188.9,
+          181.5,
+          175.7,
+          186.5,
+          175.6,
+          197.5,
+          180.4,
+          172.2
+        ],
+        "median_ms": 180.9,
+        "native_git_starts": 6,
+        "stages_ms": [
+          {
+            "python_hook": 18.5,
+            "dispatch": 34.9,
+            "imports": 41.0,
+            "refs": 50.5,
+            "policy": 13.9,
+            "index": 2.7,
+            "fence": 10.5
+          },
+          {
+            "python_hook": 16.2,
+            "dispatch": 35.1,
+            "imports": 41.0,
+            "refs": 44.9,
+            "policy": 15.6,
+            "index": 3.2,
+            "fence": 10.9
+          },
+          {
+            "python_hook": 16.9,
+            "dispatch": 35.3,
+            "imports": 38.0,
+            "refs": 42.9,
+            "policy": 14.2,
+            "index": 2.7,
+            "fence": 9.9
+          },
+          {
+            "python_hook": 16.2,
+            "dispatch": 32.6,
+            "imports": 40.2,
+            "refs": 48.4,
+            "policy": 15.8,
+            "index": 3.1,
+            "fence": 12.1
+          },
+          {
+            "python_hook": 16.1,
+            "dispatch": 33.6,
+            "imports": 37.6,
+            "refs": 44.1,
+            "policy": 14.7,
+            "index": 2.8,
+            "fence": 10.5
+          },
+          {
+            "python_hook": 22.1,
+            "dispatch": 33.4,
+            "imports": 39.6,
+            "refs": 51.6,
+            "policy": 14.7,
+            "index": 3.0,
+            "fence": 16.0
+          },
+          {
+            "python_hook": 15.3,
+            "dispatch": 35.9,
+            "imports": 39.8,
+            "refs": 43.5,
+            "policy": 15.2,
+            "index": 3.2,
+            "fence": 11.3
+          },
+          {
+            "python_hook": 16.0,
+            "dispatch": 32.2,
+            "imports": 37.8,
+            "refs": 44.0,
+            "policy": 13.7,
+            "index": 2.6,
+            "fence": 9.9
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 34.2,
+          "fence": 10.7,
+          "imports": 39.7,
+          "index": 2.9,
+          "policy": 14.7,
+          "python_hook": 16.2,
+          "refs": 44.5
+        }
+      },
+      {
+        "route": "explain",
+        "mode": "control",
+        "milliseconds": [
+          836.8,
+          824.3,
+          902.9,
+          835.2,
+          853.5
+        ],
+        "median_ms": 836.8,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 16.9
+          },
+          {
+            "python_hook": 17.9
+          },
+          {
+            "python_hook": 17.8
+          },
+          {
+            "python_hook": 16.9
+          },
+          {
+            "python_hook": 18.3
+          }
+        ]
+      },
+      {
+        "route": "explain",
+        "mode": "combined",
+        "milliseconds": [
+          444.5,
+          444.1,
+          418.0,
+          422.7,
+          427.3,
+          435.0,
+          420.3,
+          428.0
+        ],
+        "median_ms": 427.6,
+        "native_git_starts": 6,
+        "stages_ms": [
+          {
+            "python_hook": 16.3,
+            "fence": 352.0
+          },
+          {
+            "python_hook": 16.6,
+            "fence": 373.9
+          },
+          {
+            "python_hook": 16.2,
+            "fence": 348.5
+          },
+          {
+            "python_hook": 16.5,
+            "fence": 353.5
+          },
+          {
+            "python_hook": 22.6,
+            "fence": 349.7
+          },
+          {
+            "python_hook": 15.6,
+            "fence": 356.9
+          },
+          {
+            "python_hook": 16.6,
+            "fence": 343.5
+          },
+          {
+            "python_hook": 17.1,
+            "fence": 352.5
+          }
+        ]
+      },
+      {
+        "route": "explain",
+        "mode": "narrow",
+        "milliseconds": [
+          469.1,
+          420.7,
+          424.7,
+          412.0,
+          451.0,
+          441.2,
+          429.3,
+          423.9
+        ],
+        "median_ms": 427.0,
+        "native_git_starts": 6,
+        "stages_ms": [
+          {
+            "python_hook": 17.0,
+            "dispatch": 32.6,
+            "imports": 40.5,
+            "refs": 71.9,
+            "policy": 32.2,
+            "index": 2.8,
+            "explain_imports": 80.5,
+            "explain_eval": 124.1,
+            "fence": 12.1
+          },
+          {
+            "python_hook": 16.4,
+            "dispatch": 33.3,
+            "imports": 38.6,
+            "refs": 46.3,
+            "policy": 14.2,
+            "index": 2.9,
+            "explain_imports": 77.4,
+            "explain_eval": 127.8,
+            "fence": 11.7
+          },
+          {
+            "python_hook": 16.1,
+            "dispatch": 33.9,
+            "imports": 41.8,
+            "refs": 49.7,
+            "policy": 13.1,
+            "index": 3.1,
+            "explain_imports": 70.7,
+            "explain_eval": 124.0,
+            "fence": 11.7
+          },
+          {
+            "python_hook": 16.3,
+            "dispatch": 35.8,
+            "imports": 40.2,
+            "refs": 43.5,
+            "policy": 12.8,
+            "index": 2.9,
+            "explain_imports": 76.8,
+            "explain_eval": 119.3,
+            "fence": 11.7
+          },
+          {
+            "python_hook": 42.5,
+            "dispatch": 34.8,
+            "imports": 40.7,
+            "refs": 49.0,
+            "policy": 12.5,
+            "index": 3.2,
+            "explain_imports": 75.9,
+            "explain_eval": 123.1,
+            "fence": 14.2
+          },
+          {
+            "python_hook": 17.4,
+            "dispatch": 33.5,
+            "imports": 40.5,
+            "refs": 57.4,
+            "policy": 16.3,
+            "index": 3.2,
+            "explain_imports": 72.3,
+            "explain_eval": 129.7,
+            "fence": 14.4
+          },
+          {
+            "python_hook": 17.2,
+            "dispatch": 34.9,
+            "imports": 39.0,
+            "refs": 47.3,
+            "policy": 18.7,
+            "index": 3.0,
+            "explain_imports": 70.5,
+            "explain_eval": 126.2,
+            "fence": 11.9
+          },
+          {
+            "python_hook": 17.9,
+            "dispatch": 35.3,
+            "imports": 40.1,
+            "refs": 44.7,
+            "policy": 14.3,
+            "index": 2.7,
+            "explain_imports": 71.6,
+            "explain_eval": 121.4,
+            "fence": 16.5
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 34.3,
+          "explain_eval": 124.0,
+          "explain_imports": 74.1,
+          "fence": 12.0,
+          "imports": 40.4,
+          "index": 3.0,
+          "policy": 14.2,
+          "python_hook": 17.1,
+          "refs": 48.1
+        }
+      }
+    ],
+    "four-start": [
+      {
+        "route": "show",
+        "mode": "control",
+        "milliseconds": [
+          527.0,
+          540.4,
+          510.3
+        ],
+        "median_ms": 527.0,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 22.1
+          },
+          {
+            "python_hook": 19.5
+          },
+          {
+            "python_hook": 17.8
+          }
+        ]
+      },
+      {
+        "route": "show",
+        "mode": "narrow",
+        "milliseconds": [
+          223.3,
+          166.3,
+          174.6,
+          193.0,
+          183.0,
+          185.1,
+          178.9,
+          178.1
+        ],
+        "median_ms": 181.0,
+        "native_git_starts": 4,
+        "stages_ms": [
+          {
+            "python_hook": 17.2,
+            "dispatch": 40.3,
+            "imports": 42.6,
+            "refs": 28.8,
+            "policy": 59.2,
+            "index": 2.7,
+            "fence": 11.9
+          },
+          {
+            "python_hook": 16.6,
+            "dispatch": 34.5,
+            "imports": 39.9,
+            "refs": 25.8,
+            "policy": 15.1,
+            "index": 3.4,
+            "fence": 11.6
+          },
+          {
+            "python_hook": 16.9,
+            "dispatch": 35.6,
+            "imports": 39.4,
+            "refs": 27.4,
+            "policy": 15.8,
+            "index": 3.2,
+            "fence": 13.6
+          },
+          {
+            "python_hook": 30.7,
+            "dispatch": 37.4,
+            "imports": 43.0,
+            "refs": 28.1,
+            "policy": 14.8,
+            "index": 2.7,
+            "fence": 15.9
+          },
+          {
+            "python_hook": 17.1,
+            "dispatch": 39.9,
+            "imports": 43.8,
+            "refs": 30.2,
+            "policy": 15.3,
+            "index": 3.8,
+            "fence": 12.5
+          },
+          {
+            "python_hook": 18.1,
+            "dispatch": 36.2,
+            "imports": 40.8,
+            "refs": 33.2,
+            "policy": 19.6,
+            "index": 5.5,
+            "fence": 13.0
+          },
+          {
+            "python_hook": 17.9,
+            "dispatch": 39.1,
+            "imports": 46.9,
+            "refs": 26.3,
+            "policy": 13.8,
+            "index": 3.0,
+            "fence": 11.0
+          },
+          {
+            "python_hook": 16.6,
+            "dispatch": 34.2,
+            "imports": 54.3,
+            "refs": 26.4,
+            "policy": 14.0,
+            "index": 2.7,
+            "fence": 10.1
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 36.8,
+          "fence": 12.2,
+          "imports": 42.8,
+          "index": 3.1,
+          "policy": 15.2,
+          "python_hook": 17.1,
+          "refs": 27.8
+        }
+      },
+      {
+        "route": "list",
+        "mode": "control",
+        "milliseconds": [
+          520.2,
+          551.4,
+          584.5
+        ],
+        "median_ms": 551.4,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 17.4
+          },
+          {
+            "python_hook": 24.3
+          },
+          {
+            "python_hook": 22.0
+          }
+        ]
+      },
+      {
+        "route": "list",
+        "mode": "narrow",
+        "milliseconds": [
+          174.4,
+          163.5,
+          162.4,
+          165.8,
+          170.9,
+          171.5,
+          166.9,
+          220.2
+        ],
+        "median_ms": 168.9,
+        "native_git_starts": 4,
+        "stages_ms": [
+          {
+            "python_hook": 16.3,
+            "dispatch": 37.9,
+            "imports": 41.0,
+            "refs": 31.0,
+            "policy": 13.3,
+            "index": 2.7,
+            "fence": 10.7
+          },
+          {
+            "python_hook": 17.2,
+            "dispatch": 35.9,
+            "imports": 40.5,
+            "refs": 27.6,
+            "policy": 12.6,
+            "index": 2.8,
+            "fence": 10.2
+          },
+          {
+            "python_hook": 16.1,
+            "dispatch": 33.9,
+            "imports": 41.3,
+            "refs": 27.2,
+            "policy": 14.2,
+            "index": 2.8,
+            "fence": 11.2
+          },
+          {
+            "python_hook": 17.3,
+            "dispatch": 35.7,
+            "imports": 39.7,
+            "refs": 24.2,
+            "policy": 12.5,
+            "index": 3.2,
+            "fence": 10.7
+          },
+          {
+            "python_hook": 17.0,
+            "dispatch": 33.8,
+            "imports": 39.7,
+            "refs": 36.6,
+            "policy": 14.7,
+            "index": 2.7,
+            "fence": 11.1
+          },
+          {
+            "python_hook": 15.6,
+            "dispatch": 39.1,
+            "imports": 40.7,
+            "refs": 26.9,
+            "policy": 13.7,
+            "index": 3.2,
+            "fence": 12.1
+          },
+          {
+            "python_hook": 19.1,
+            "dispatch": 34.8,
+            "imports": 40.8,
+            "refs": 25.8,
+            "policy": 14.6,
+            "index": 2.7,
+            "fence": 11.8
+          },
+          {
+            "python_hook": 17.0,
+            "dispatch": 39.9,
+            "imports": 48.8,
+            "refs": 55.8,
+            "policy": 20.4,
+            "index": 2.9,
+            "fence": 15.8
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 35.8,
+          "fence": 11.1,
+          "imports": 40.8,
+          "index": 2.8,
+          "policy": 13.9,
+          "python_hook": 17.0,
+          "refs": 27.4
+        }
+      },
+      {
+        "route": "explain",
+        "mode": "control",
+        "milliseconds": [
+          1006.2,
+          849.3,
+          847.7
+        ],
+        "median_ms": 849.3,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 16.3
+          },
+          {
+            "python_hook": 20.4
+          },
+          {
+            "python_hook": 16.0
+          }
+        ]
+      },
+      {
+        "route": "explain",
+        "mode": "narrow",
+        "milliseconds": [
+          436.3,
+          418.6,
+          431.0,
+          460.5,
+          477.3,
+          438.7,
+          448.4,
+          447.9
+        ],
+        "median_ms": 443.3,
+        "native_git_starts": 4,
+        "stages_ms": [
+          {
+            "python_hook": 16.0,
+            "dispatch": 34.3,
+            "imports": 38.7,
+            "refs": 30.3,
+            "policy": 16.1,
+            "index": 3.0,
+            "explain_imports": 77.2,
+            "explain_eval": 146.3,
+            "fence": 12.2
+          },
+          {
+            "python_hook": 16.5,
+            "dispatch": 35.2,
+            "imports": 40.5,
+            "refs": 30.4,
+            "policy": 16.0,
+            "index": 2.9,
+            "explain_imports": 75.2,
+            "explain_eval": 125.6,
+            "fence": 10.5
+          },
+          {
+            "python_hook": 17.9,
+            "dispatch": 37.4,
+            "imports": 42.0,
+            "refs": 26.6,
+            "policy": 17.2,
+            "index": 3.2,
+            "explain_imports": 77.4,
+            "explain_eval": 135.7,
+            "fence": 12.9
+          },
+          {
+            "python_hook": 17.2,
+            "dispatch": 35.4,
+            "imports": 42.0,
+            "refs": 44.0,
+            "policy": 13.4,
+            "index": 3.5,
+            "explain_imports": 82.2,
+            "explain_eval": 138.2,
+            "fence": 17.4
+          },
+          {
+            "python_hook": 16.7,
+            "dispatch": 42.4,
+            "imports": 51.7,
+            "refs": 33.8,
+            "policy": 17.5,
+            "index": 3.1,
+            "explain_imports": 82.7,
+            "explain_eval": 132.7,
+            "fence": 20.6
+          },
+          {
+            "python_hook": 16.9,
+            "dispatch": 33.0,
+            "imports": 43.1,
+            "refs": 30.2,
+            "policy": 14.2,
+            "index": 3.1,
+            "explain_imports": 77.8,
+            "explain_eval": 134.9,
+            "fence": 11.9
+          },
+          {
+            "python_hook": 20.2,
+            "dispatch": 39.1,
+            "imports": 45.1,
+            "refs": 35.5,
+            "policy": 18.2,
+            "index": 3.2,
+            "explain_imports": 77.9,
+            "explain_eval": 128.6,
+            "fence": 11.8
+          },
+          {
+            "python_hook": 15.0,
+            "dispatch": 34.2,
+            "imports": 38.6,
+            "refs": 25.0,
+            "policy": 13.5,
+            "index": 3.0,
+            "explain_imports": 70.8,
+            "explain_eval": 128.4,
+            "fence": 12.7
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 35.3,
+          "explain_eval": 133.8,
+          "explain_imports": 77.6,
+          "fence": 12.4,
+          "imports": 42.0,
+          "index": 3.1,
+          "policy": 16.1,
+          "python_hook": 16.8,
+          "refs": 30.4
+        }
+      }
+    ],
+    "split-catalog": [
+      {
+        "route": "show",
+        "mode": "control",
+        "milliseconds": [
+          497.6,
+          522.8,
+          512.8
+        ],
+        "median_ms": 512.8,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 20.7
+          },
+          {
+            "python_hook": 17.8
+          },
+          {
+            "python_hook": 16.4
+          }
+        ]
+      },
+      {
+        "route": "show",
+        "mode": "narrow",
+        "milliseconds": [
+          166.5,
+          171.0,
+          184.4,
+          184.8,
+          184.7,
+          178.1,
+          167.8,
+          168.3
+        ],
+        "median_ms": 174.5,
+        "native_git_starts": 4,
+        "stages_ms": [
+          {
+            "python_hook": 16.9,
+            "dispatch": 36.7,
+            "imports": 36.6,
+            "refs": 27.4,
+            "policy": 14.5,
+            "index": 2.8,
+            "fence": 10.7
+          },
+          {
+            "python_hook": 18.6,
+            "dispatch": 34.4,
+            "imports": 40.0,
+            "refs": 26.8,
+            "policy": 15.5,
+            "index": 3.0,
+            "fence": 13.0
+          },
+          {
+            "python_hook": 36.0,
+            "dispatch": 34.9,
+            "imports": 40.0,
+            "refs": 31.9,
+            "policy": 13.1,
+            "index": 3.3,
+            "fence": 10.9
+          },
+          {
+            "python_hook": 16.5,
+            "dispatch": 34.3,
+            "imports": 39.1,
+            "refs": 37.3,
+            "policy": 25.1,
+            "index": 3.9,
+            "fence": 11.6
+          },
+          {
+            "python_hook": 17.6,
+            "dispatch": 43.7,
+            "imports": 40.4,
+            "refs": 31.1,
+            "policy": 17.8,
+            "index": 2.4,
+            "fence": 10.4
+          },
+          {
+            "python_hook": 17.7,
+            "dispatch": 34.7,
+            "imports": 44.1,
+            "refs": 35.5,
+            "policy": 17.0,
+            "index": 3.0,
+            "fence": 10.0
+          },
+          {
+            "python_hook": 16.2,
+            "dispatch": 34.3,
+            "imports": 42.2,
+            "refs": 26.1,
+            "policy": 13.9,
+            "index": 2.9,
+            "fence": 13.1
+          },
+          {
+            "python_hook": 17.0,
+            "dispatch": 33.7,
+            "imports": 39.3,
+            "refs": 28.0,
+            "policy": 16.6,
+            "index": 3.2,
+            "fence": 13.2
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 34.5,
+          "fence": 11.2,
+          "imports": 40.0,
+          "index": 3.0,
+          "policy": 16.1,
+          "python_hook": 17.3,
+          "refs": 29.6
+        }
+      },
+      {
+        "route": "list",
+        "mode": "control",
+        "milliseconds": [
+          508.1,
+          532.0,
+          519.1
+        ],
+        "median_ms": 519.1,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 15.6
+          },
+          {
+            "python_hook": 18.0
+          },
+          {
+            "python_hook": 16.4
+          }
+        ]
+      },
+      {
+        "route": "list",
+        "mode": "narrow",
+        "milliseconds": [
+          175.1,
+          212.4,
+          163.4,
+          179.1,
+          170.7,
+          182.4,
+          176.1,
+          197.1
+        ],
+        "median_ms": 177.6,
+        "native_git_starts": 4,
+        "stages_ms": [
+          {
+            "python_hook": 15.9,
+            "dispatch": 35.9,
+            "imports": 40.8,
+            "refs": 27.6,
+            "policy": 17.5,
+            "index": 3.7,
+            "fence": 12.9
+          },
+          {
+            "python_hook": 16.8,
+            "dispatch": 34.2,
+            "imports": 37.9,
+            "refs": 76.1,
+            "policy": 18.0,
+            "index": 3.0,
+            "fence": 11.7
+          },
+          {
+            "python_hook": 16.1,
+            "dispatch": 36.1,
+            "imports": 41.8,
+            "refs": 27.6,
+            "policy": 13.4,
+            "index": 2.8,
+            "fence": 10.7
+          },
+          {
+            "python_hook": 22.2,
+            "dispatch": 36.0,
+            "imports": 41.1,
+            "refs": 30.9,
+            "policy": 18.1,
+            "index": 3.3,
+            "fence": 11.5
+          },
+          {
+            "python_hook": 15.6,
+            "dispatch": 36.0,
+            "imports": 41.4,
+            "refs": 29.3,
+            "policy": 16.2,
+            "index": 2.6,
+            "fence": 10.9
+          },
+          {
+            "python_hook": 18.6,
+            "dispatch": 36.0,
+            "imports": 39.8,
+            "refs": 30.0,
+            "policy": 15.6,
+            "index": 3.1,
+            "fence": 14.8
+          },
+          {
+            "python_hook": 16.8,
+            "dispatch": 33.8,
+            "imports": 43.3,
+            "refs": 32.2,
+            "policy": 13.8,
+            "index": 2.6,
+            "fence": 11.9
+          },
+          {
+            "python_hook": 18.4,
+            "dispatch": 33.2,
+            "imports": 44.5,
+            "refs": 41.6,
+            "policy": 24.0,
+            "index": 2.8,
+            "fence": 12.9
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 36.0,
+          "fence": 11.8,
+          "imports": 41.2,
+          "index": 2.9,
+          "policy": 16.9,
+          "python_hook": 16.8,
+          "refs": 30.4
+        }
+      },
+      {
+        "route": "explain",
+        "mode": "control",
+        "milliseconds": [
+          923.8,
+          850.8,
+          823.0
+        ],
+        "median_ms": 850.8,
+        "native_git_starts": null,
+        "stages_ms": [
+          {
+            "python_hook": 21.3
+          },
+          {
+            "python_hook": 19.3
+          },
+          {
+            "python_hook": 15.7
+          }
+        ]
+      },
+      {
+        "route": "explain",
+        "mode": "narrow",
+        "milliseconds": [
+          414.1,
+          428.7,
+          409.3,
+          395.5,
+          445.8,
+          415.5,
+          399.5,
+          412.5
+        ],
+        "median_ms": 413.3,
+        "native_git_starts": 4,
+        "stages_ms": [
+          {
+            "python_hook": 20.3,
+            "dispatch": 34.7,
+            "imports": 41.5,
+            "refs": 30.1,
+            "policy": 13.0,
+            "index": 2.7,
+            "explain_imports": 73.1,
+            "explain_eval": 118.0,
+            "fence": 12.2
+          },
+          {
+            "python_hook": 21.6,
+            "dispatch": 34.8,
+            "imports": 40.4,
+            "refs": 32.5,
+            "policy": 15.2,
+            "index": 2.8,
+            "explain_imports": 76.1,
+            "explain_eval": 122.6,
+            "fence": 11.8
+          },
+          {
+            "python_hook": 26.1,
+            "dispatch": 34.1,
+            "imports": 41.7,
+            "refs": 29.7,
+            "policy": 13.7,
+            "index": 2.6,
+            "explain_imports": 74.8,
+            "explain_eval": 111.6,
+            "fence": 11.9
+          },
+          {
+            "python_hook": 17.6,
+            "dispatch": 38.0,
+            "imports": 41.4,
+            "refs": 26.4,
+            "policy": 15.6,
+            "index": 3.8,
+            "explain_imports": 76.9,
+            "explain_eval": 111.0,
+            "fence": 12.5
+          },
+          {
+            "python_hook": 16.6,
+            "dispatch": 36.3,
+            "imports": 40.6,
+            "refs": 30.3,
+            "policy": 33.1,
+            "index": 21.6,
+            "explain_imports": 86.3,
+            "explain_eval": 114.5,
+            "fence": 12.9
+          },
+          {
+            "python_hook": 15.8,
+            "dispatch": 32.3,
+            "imports": 41.2,
+            "refs": 26.5,
+            "policy": 16.0,
+            "index": 2.5,
+            "explain_imports": 72.7,
+            "explain_eval": 126.9,
+            "fence": 21.0
+          },
+          {
+            "python_hook": 15.9,
+            "dispatch": 36.0,
+            "imports": 42.4,
+            "refs": 28.5,
+            "policy": 13.2,
+            "index": 2.8,
+            "explain_imports": 75.1,
+            "explain_eval": 113.0,
+            "fence": 12.6
+          },
+          {
+            "python_hook": 16.7,
+            "dispatch": 35.3,
+            "imports": 42.8,
+            "refs": 26.1,
+            "policy": 13.4,
+            "index": 2.6,
+            "explain_imports": 75.5,
+            "explain_eval": 126.2,
+            "fence": 21.6
+          }
+        ],
+        "stage_medians_ms": {
+          "dispatch": 35.0,
+          "explain_eval": 116.2,
+          "explain_imports": 75.3,
+          "fence": 12.6,
+          "imports": 41.5,
+          "index": 2.8,
+          "policy": 14.4,
+          "python_hook": 17.1,
+          "refs": 29.1
+        }
+      }
+    ],
+    "fault": [
+      {
+        "case": "bound story with unavailable configured directive",
+        "ordinary_equal": true,
+        "guard_explanation_retained": true
+      },
+      {
+        "case": "symbolic planning ref",
+        "ordinary_equal": true,
+        "fallback_used": true
+      },
+      {
+        "case": "missing index before each invocation",
+        "ordinary_equal": true,
+        "fallback_used": true
+      }
+    ]
+  },
+  "profile": {
+    "method": "cProfile on explain_installed for the four-start prototype before the catalogue split; inclusive times overlap and profiling adds overhead",
+    "explain_profile_seconds": 0.215,
+    "dynamic_import_cumulative_seconds": 0.181,
+    "model_schema_cumulative_seconds": 0.044,
+    "evaluate_cumulative_seconds": 0.033,
+    "load_extensions_cumulative_seconds": 0.022,
+    "make_operation_cumulative_seconds": 0.003
+  },
+  "focused_existing_regressions": {
+    "baseline_passed": 59,
+    "prototype_after_restoring_injection_seams_passed": 59,
+    "repaired_seams": [
+      "cli.read.Repository",
+      "cli.read.SQLITE_INDEX",
+      "cli.explanation.ServicePorts",
+      "cli.explanation.preflight_policy_observation"
+    ]
+  },
+  "disposition": "Timing FAIL. No product or regression-suite changes."
+}

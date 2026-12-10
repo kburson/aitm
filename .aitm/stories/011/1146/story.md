@@ -32,3 +32,5 @@ Reduce installed read latency while preserving the pinned tree, committed policy
 The [feasibility checkpoint failed](plan/2026-12-10-feasibility.md). The best installed samples were 369 ms for `show`, 366 ms for `list`, and 554 ms for `explain`. Carry the measured gap into the [EP22 replan](../../004/491/plan/2026-12-10-read-path-replan.md) before Develop.
 
 The [owner-approved broader feasibility run](plan/2026-12-10-broader-feasibility.md) cut native Git starts to six per read. All standalone fresh CLI candidates still exceeded 150 ms. An experimental warmed worker reduced median client wall time but introduced readiness, cold-start, and latency-tail questions. The story remains in Planning.
+
+The [standalone spike and delivery plan](plan/2026-12-10-standalone-delivery-plan.md) records the narrower warm-index path, remaining explanation startup work, and the exact checkpoint for resuming Develop. All disposable spike tests and prototypes were removed. Planning retains measurements and the implementation order.
