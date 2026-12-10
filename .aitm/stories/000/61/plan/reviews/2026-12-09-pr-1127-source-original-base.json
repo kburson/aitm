@@ -1,0 +1,18 @@
+{
+  "session": "01a25dca-5b0a-7750-b6e5-8e16444fe556",
+  "verdict": "PASS",
+  "head": "72865ad7926d762ca9e8247c1039bd70689bb007",
+  "base": "89efe7fc96065f4a0f1d4cff6a5add224da27490",
+  "tested": "c88c5dead9ee10808f629ff7c87f22803633d06c",
+  "tree": "4c7a55b45a90c76af88ec2406eb829a7b1ff4c1b",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 191153,
+      "outputTokens": 18704,
+      "cacheReadInputTokens": 1126272,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 27,
+      "costUSD": 0.35960644
+    }
+  }
+}
