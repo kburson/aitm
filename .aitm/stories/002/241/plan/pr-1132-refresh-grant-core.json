@@ -1,0 +1,87 @@
+{
+  "pr": 1132,
+  "base": "0973095989cfb101f95d02d3650e32c89e4ac1ea",
+  "head": "a607bb7be150e15c344e759694ff946ccdbf4dad",
+  "core_ci_run": "https://github.com/kburson/aitm/actions/runs/48495209022",
+  "attempt": 1,
+  "source": {
+    "commit": "1caaa662718a0ea3293fb5e2295100e82f4b7229",
+    "parents": [
+      "0973095989cfb101f95d02d3650e32c89e4ac1ea",
+      "a607bb7be150e15c344e759694ff946ccdbf4dad"
+    ],
+    "tree": "e908257d91b6a2524c3cfad904b9b9b1c993590e"
+  },
+  "successful_jobs": {
+    "Core test plan": 148975682014,
+    "Core Linux containment": 148975895604,
+    "Core tests (git-4)": 148975895668,
+    "Core tests (git-1)": 148975895729,
+    "Core tests (git-2)": 148975895730,
+    "Core tests (git-3)": 148975895790,
+    "Core tests (unit)": 148975895808,
+    "Core Python": 148981491620
+  },
+  "qualified_nodes": {
+    "git-1": [
+      "packages/aitm-core/tests/integration/test_c88.py::test_target_advance_requires_fresh_ci_and_new_exact_claim"
+    ],
+    "unit": [
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_application_binds_original_xpr_and_current_hosted_candidate",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_hosted_claim_cannot_use_xpr_superseded_by_new_changes",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_hosted_closeout_uses_exact_admitted_manifest",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_hosted_publication_replay_cannot_authorize_a_second_send",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_mixed_hosted_refresh_evidence_is_refused[activation]",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_mixed_hosted_refresh_evidence_is_refused[ci-base]",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_mixed_hosted_refresh_evidence_is_refused[diff]",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_mixed_hosted_refresh_evidence_is_refused[incarnation]",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_mixed_hosted_refresh_evidence_is_refused[story]",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_mixed_hosted_refresh_evidence_is_refused[test-tree]",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_ordinary_c41_intent_and_claim_keep_canonical_v1_bytes",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_unresolved_c103_claim_cannot_be_replaced_by_equivalent_advance",
+      "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py::test_verified_hosted_application_round_trips_and_preserves_closeout_origin",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_default_hold_and_repair_use_separate_readiness",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_retarget_rejects_foreign_scope_and_pins_its_granted_destination",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_source_refresh_never_bypasses_an_explicit_grant[owner-work-target]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_source_refresh_never_bypasses_an_explicit_grant[reviewed-target]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_source_refresh_never_bypasses_an_explicit_grant[unknown]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_source_refresh_never_bypasses_an_explicit_grant[working]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_writes_require_exact_authority_for_both_ref_roles[owner-work-target-push-False-False]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_writes_require_exact_authority_for_both_ref_roles[owner-work-target-push-True-True]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_writes_require_exact_authority_for_both_ref_roles[reviewed-target-push-True-False]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_writes_require_exact_authority_for_both_ref_roles[reviewed-target-refresh-source-False-False]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_writes_require_exact_authority_for_both_ref_roles[reviewed-target-refresh-source-True-True]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_writes_require_exact_authority_for_both_ref_roles[unknown-push-True-False]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_governed_writes_require_exact_authority_for_both_ref_roles[working-push-False-True]",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_nondefault_role_never_queries_the_protected_default_hold",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_pre_push_reuses_current_local_candidate_gate",
+      "packages/aitm-core/tests/unit/test_c88_policy.py::test_scope_is_checked_before_scoped_observation",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_default_hold_cannot_authorize_ordinary_ready_at_ordered_boundary",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_late_scope_change_refuses_after_publication_without_host_send",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_merge_hook_reads_the_current_sent_marker_before_host_mutation",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_ordered_effect_authority_is_available",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_ordered_effect_reconciles_lost_ack_and_retains_exact_send_marker",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_pending_c41_admission_resumes_the_same_marker_without_duplicate_send",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_rearm_under_positive_fenced_absence_reuses_same_claim",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_reconcile_uses_independent_read_authority_after_effect",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_retarget_projects_proven_target_and_preserves_original_provisioning",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_returned_coordinates_do_not_revive_an_old_authorization_epoch[push]",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_returned_coordinates_do_not_revive_an_old_authorization_epoch[retarget]",
+      "packages/aitm-core/tests/unit/test_governed_effects.py::test_wrong_or_unsupported_host_cannot_record_an_adopted_outcome"
+    ]
+  },
+  "plan_artifact": {
+    "id": 16376857126,
+    "digest": "sha256:991c7f1ceaf999a377839d36a1440f4f195aca53783b90cc117b5ab8896fddcb"
+  },
+  "proof_artifacts": {
+    "git-1": {
+      "id": 16375743616,
+      "digest": "sha256:075284fef0609197d72671c5a7be75be6e39201d9b03a3bc3f5dd5a646d20024"
+    },
+    "unit": {
+      "id": 16376941952,
+      "digest": "sha256:f5cc0a2fe11d5639660c625ec84666edb4e529741259b2d055cd711776814288"
+    }
+  }
+}
