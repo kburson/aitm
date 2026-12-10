@@ -275,6 +275,8 @@ def test_merge_hook_reads_the_current_sent_marker_before_host_mutation(ordered):
     hooks = []
 
     def publish(authorized, sent):
+        if marker:
+            return None
         hooks.append(authorized)
         assert [row.request.route for row in host.sends] == ["ready"]
         snapshot = authority.managed.repo.tip()
@@ -291,7 +293,7 @@ def test_merge_hook_reads_the_current_sent_marker_before_host_mutation(ordered):
             delivery_intent=merge.request.claim,
         )
         marker.append(sent)
-        return MergeDispatchAuthority(delivery_claim="9" * 64)
+        return MergeDispatchAuthority(delivery_claim="9" * 64, newly_published=True)
 
     host.lose_ack = True
     assert authority.execute(merge, before_send=publish).status == "pending"
@@ -326,3 +328,42 @@ def test_default_hold_cannot_authorize_ordinary_ready_at_ordered_boundary(ordere
     assert authority.execute(work).status == "held"
     assert authority.managed.read(KEY).governed is None
     assert not host.sends
+
+
+def test_pending_c41_admission_resumes_the_same_marker_without_duplicate_send(ordered):
+    authority, intent, host, cold = ordered
+    ready = intent(ChangeManagedReadiness(route="ready", scope=scope("ready")))
+    prior = authority.execute(ready)
+    merge = intent(
+        MergeManagedPullRequest(
+            scope=scope("merge", prior.receipt.coordinates),
+            claim="8" * 64,
+            method="merge",
+            result=LANDING,
+        )
+    )
+    first = authority.execute(merge, before_send=lambda *_: None)
+    assert first.status == "pending"
+    assert first.publication == authority.original_send(merge)
+    assert [send.request.route for send in host.sends] == ["ready"]
+
+    observed = []
+    fresh = cold()
+
+    def loser(_intent, marker):
+        assert marker == first.publication
+        return MergeDispatchAuthority(delivery_claim="9" * 64, newly_published=False)
+
+    def winner(_intent, marker):
+        assert marker == first.publication
+        observed.append(authority.execute(merge, before_send=loser))
+        assert [send.request.route for send in host.sends] == ["ready"]
+        return MergeDispatchAuthority(delivery_claim="9" * 64, newly_published=True)
+
+    finished = fresh.execute(merge, before_send=winner)
+    assert [outcome.status for outcome in observed] == ["pending"]
+    assert finished.status == "verified"
+    assert finished.publication == first.publication
+    assert finished.receipt.send.dispatch == first.publication.dispatch
+    assert [send.request.route for send in host.sends] == ["ready", "merge"]
+    assert cold().execute(merge, before_send=loser) == finished

@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from hashlib import sha256
+from pathlib import PurePosixPath
 from typing import Literal
 
 from aitm_core.managed.claims import EffectClaim, EffectProof, ManagedConflict
@@ -45,6 +46,7 @@ class PublishedEffect(OperationFact):
 class MergeDispatchAuthority(OperationFact):
     delivery_claim: DIGEST
     preconditions: tuple[ReadExpectation, ...] = ()
+    newly_published: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -386,6 +388,9 @@ class OrderedEffectAuthority:
         if outcome.status == "verified":
             return outcome
         if outcome.status == "pending":
+            if merge and before_send is not None and delivery_claim is None:
+                assert outcome.publication is not None
+                return self._continue_merge(intent, outcome.publication, before_send)
             return self._reconcile(intent, delivery_claim)
         if merge and before_send is None:
             raise ManagedConflict(
@@ -411,34 +416,78 @@ class OrderedEffectAuthority:
         if current != sent:
             raise ManagedConflict("The published ordered marker is no longer current.")
         publication = self._publication(live, sent, claim)
-        if not newly_published:
-            return self._reconcile(intent, delivery_claim)
-        self._check_pins(live, intent.preconditions)
-
         if merge:
             assert before_send is not None
-            granted = before_send(intent, publication)
-            if not isinstance(granted, MergeDispatchAuthority):
-                return GovernedEffectResult(
-                    "pending",
-                    "The exact C41 claim has not yet been confirmed.",
-                    publication=publication,
-                )
-            delivery_claim = granted.delivery_claim
-            live, current = self._current(intent, sending=True)
-            if current != sent:
-                raise ManagedConflict(
-                    "The resource changed while C41 authorized the send."
-                )
-            self._check_pins(live, self._merge_pins(intent, granted))
-        else:
-            delivery_claim = None
-
+            return self._continue_merge(intent, publication, before_send)
+        if not newly_published:
+            return self._reconcile(intent, None)
+        self._check_pins(live, intent.preconditions)
         send = OrderedManagedDispatch(
             request=intent.request,
             intent=intent.digest,
             claim=claim.identity,
             dispatch=dispatch,
+        )
+        provider.dispatch_ordered(send, proof)
+        return self._reconcile(intent, None)
+
+    def _continue_merge(
+        self,
+        intent: GovernedIntent,
+        publication: PublishedEffect,
+        before_send: BeforeMergeSend,
+    ) -> GovernedEffectResult:
+        request = intent.request
+        assert isinstance(request, MergeManagedPullRequest)
+        live, sent = self._current(intent, sending=True)
+        state = sent.governed
+        if (
+            state is None
+            or state.slot.intent != intent
+            or state.slot.claim.state != "sent"
+            or self._publication(live, sent, state.slot.claim) != publication
+        ):
+            raise ManagedConflict(
+                "The original C83 merge send marker is no longer current."
+            )
+
+        claim_path = str(
+            PurePosixPath(story_event_path(request.scope.story)).parent
+            / "evidence"
+            / "delivery-admission"
+            / f"{request.claim}.json"
+        )
+        if (
+            self.managed.repo.read_blobs(live.snapshot.tree, (claim_path,))[claim_path]
+            is not None
+        ):
+            return self._reconcile(intent, None)
+        self._check_pins(live, intent.preconditions)
+        provider = self._provider(intent, live)
+        proof = self._qualify(provider, intent)
+
+        # The C41 producer gives a dispatch permit only to the unique first
+        # publisher. Existing or ambiguously published claims allow readback.
+        granted = before_send(intent, publication)
+        if not isinstance(granted, MergeDispatchAuthority):
+            return GovernedEffectResult(
+                "pending",
+                "The exact C41 claim has not yet been confirmed.",
+                publication=publication,
+            )
+        delivery_claim = granted.delivery_claim
+        if not granted.newly_published:
+            return self._reconcile(intent, delivery_claim)
+
+        live, current = self._current(intent, sending=True)
+        if current != sent:
+            raise ManagedConflict("The resource changed while C41 authorized the send.")
+        self._check_pins(live, self._merge_pins(intent, granted))
+        send = OrderedManagedDispatch(
+            request=request,
+            intent=intent.digest,
+            claim=publication.claim,
+            dispatch=publication.dispatch,
             delivery_claim=delivery_claim,
         )
         provider.dispatch_ordered(send, proof)
