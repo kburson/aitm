@@ -1,0 +1,162 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 1121,
+  "batch": "native-model-recovery-20261209",
+  "recorded_at_utc": "2026-12-10T01:19:21.116Z",
+  "source": {
+    "ref": "codex-native-single-story-command-bounds",
+    "sha256": "cd1b02425a5431b90fc24bfd2d51270ef790a5e0b36e8454e720b07ae9dedf44"
+  },
+  "observations": [
+    {
+      "observation_id": "3f9ef5a45f6a95e871e017a06ed40a13390af6de1839162b009af32a63025ae0",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "3f9ef5a45f6a95e871e017a06ed40a13390af6de1839162b009af32a63025ae0",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-09T23:45:15.524Z",
+      "end_utc": "2026-12-09T23:45:16.953Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "13d9a54a23cea69cb7cbf386cb3369f57c36d1a0b146661c5cb4559ad0d10da3",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "13d9a54a23cea69cb7cbf386cb3369f57c36d1a0b146661c5cb4559ad0d10da3",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-09T23:45:21.499Z",
+      "end_utc": "2026-12-09T23:45:21.984Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "145871c729413e7f65b4ddd8c1ef5af4b9588c18cdc1b74ade2dad00135ae9ad",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "145871c729413e7f65b4ddd8c1ef5af4b9588c18cdc1b74ade2dad00135ae9ad",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-09T23:45:56.321Z",
+      "end_utc": "2026-12-09T23:45:59.762Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "2180c39dab5d131f92fd61a3a0302210d9dc6a2eff83ed20bb1f9c7b71d4c836",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "2180c39dab5d131f92fd61a3a0302210d9dc6a2eff83ed20bb1f9c7b71d4c836",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-09T23:46:53.806Z",
+      "end_utc": "2026-12-09T23:46:54.550Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "a7b4058ddf7f7b169ba81902cab8aca5df66d93a54d34099a74f9916109868a6",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "a7b4058ddf7f7b169ba81902cab8aca5df66d93a54d34099a74f9916109868a6",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-10T00:07:35.863Z",
+      "end_utc": "2026-12-10T00:07:36.230Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "87b86b396df134cca09cd2d8ad4259045fe38cb87f6df0a7b49e9ac6ae070b93",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "87b86b396df134cca09cd2d8ad4259045fe38cb87f6df0a7b49e9ac6ae070b93",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-10T00:07:54.239Z",
+      "end_utc": "2026-12-10T00:07:56.580Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "0176331d32e224e9bf84dc16062090a14cb8746079b3121968ca9e36b4f289de",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "0176331d32e224e9bf84dc16062090a14cb8746079b3121968ca9e36b4f289de",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-10T00:08:02.636Z",
+      "end_utc": "2026-12-10T00:08:04.066Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "9e9a5fbbbb6a97cc217ad53d3ce323a4064e15eafdcf93fd965bbac12ebe8e5f",
+      "actor": "codex-5f54e89d38f89b95",
+      "turn": "9e9a5fbbbb6a97cc217ad53d3ce323a4064e15eafdcf93fd965bbac12ebe8e5f",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-10T00:08:46.127Z",
+      "end_utc": "2026-12-10T00:08:47.029Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "42e48f4af9e623a6fe58c3ce452ddbe1a08bea76b59b74f66b3ebe080e13410c"
+      }
+    },
+    {
+      "observation_id": "native-model-recovery-20261209-1121-missing",
+      "actor": "archive-reconciliation",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "missing",
+      "coverage": "partial",
+      "basis": "native-session-measurement-gaps",
+      "start_utc": null,
+      "end_utc": null,
+      "missing_reason": "unmeasured-activity-and-workflow-coverage"
+    }
+  ]
+}

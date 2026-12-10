@@ -1,0 +1,77 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 1114,
+  "batch": "native-model-recovery-20261209",
+  "recorded_at_utc": "2026-12-10T01:19:21.116Z",
+  "source": {
+    "ref": "codex-native-single-story-command-bounds",
+    "sha256": "1e0c22c02685194e6e6328576c369a729900c332a9cc7dbcee3297dc9436541e"
+  },
+  "observations": [
+    {
+      "observation_id": "78f1c7a179994b7b1f1cbff1ae62007a3dcad58259792f11bfa865de2e1c48fc",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "78f1c7a179994b7b1f1cbff1ae62007a3dcad58259792f11bfa865de2e1c48fc",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-09T22:16:41.621Z",
+      "end_utc": "2026-12-09T22:16:45.657Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "9c82fdd85d2e8f5e8e9f52c67086f1b7a1eb29b6cc337fddfc1b86902ac37d5b",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "9c82fdd85d2e8f5e8e9f52c67086f1b7a1eb29b6cc337fddfc1b86902ac37d5b",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-09T22:17:05.704Z",
+      "end_utc": "2026-12-09T22:17:06.605Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "6717aa85fa69b21400c61509d65d0dabef88d32955956f76097dd8ad76e578d3",
+      "actor": "codex-75a73ca9a242a254",
+      "turn": "6717aa85fa69b21400c61509d65d0dabef88d32955956f76097dd8ad76e578d3",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "agent-turn",
+      "coverage": "complete",
+      "basis": "verified-native-model-items",
+      "start_utc": "2026-12-09T22:17:13.355Z",
+      "end_utc": "2026-12-09T22:17:14.141Z",
+      "source": {
+        "ref": "codex-native-single-story-command-bounds",
+        "sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22"
+      }
+    },
+    {
+      "observation_id": "native-model-recovery-20261209-1114-missing",
+      "actor": "archive-reconciliation",
+      "phase": null,
+      "role": null,
+      "attempt": "historical-delivery",
+      "kind": "missing",
+      "coverage": "partial",
+      "basis": "native-session-measurement-gaps",
+      "start_utc": null,
+      "end_utc": null,
+      "missing_reason": "unmeasured-activity-and-workflow-coverage"
+    }
+  ]
+}
