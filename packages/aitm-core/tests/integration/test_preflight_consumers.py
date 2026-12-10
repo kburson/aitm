@@ -3,16 +3,17 @@
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import chdir, contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import UTC, datetime
-from hashlib import sha256
-from json import dumps, loads
+from json import loads
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 from typer.testing import CliRunner
 
 from aitm_core.cli.app import build_cli
+from aitm_core.cli.expand import ExpandedCommand
 from aitm_core.graduation import (
     GraduationConflict,
     GraduationService,
@@ -34,7 +35,6 @@ from aitm_core.planning_evidence import PlanningContext, reconcile_attempt
 from aitm_core.providers.backlog import ActionKey, GraduationIntent, PublishedStory
 from aitm_core.providers.local import LocalBacklog, ProjectionRecord
 from aitm_core.relationships import read_graph
-from aitm_core.rules.expansion import expand
 from aitm_core.rules.trips import current_attempt, facts, preflight_attempt
 from aitm_core.services import (
     INSTALLED_ATTEMPT_PREFLIGHT,
@@ -52,9 +52,13 @@ from aitm_core.store.workspace import Workspace
 from tests.integration import test_provisional_implementation as adoption
 from tests.integration import test_provisional_plan as provisional
 from tests.integration.test_c08 import git
-from tests.integration.test_c22 import OWNER, PROFILE, create_draft, with_attempt
-from tests.integration.test_c61 import _added, _write
-from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, installation, settings_at
+from tests.integration.test_c08 import topology as git_topology
+from tests.integration.test_c09 import cloned
+from tests.integration.test_c22 import OWNER, create_draft, with_attempt
+from tests.integration.test_c32 import installed_attempt
+from tests.integration.test_c61 import _added, _coords, _write
+from tests.integration.test_core_walk import _isolated_git
+from tests.support.c07 import DEFAULT, PLANNING, settings_at
 from tests.support.c30 import prepare_expand_cli, seed
 from tests.support.shared_store import SharedStoreFixture
 from tests.unit.test_c15 import graduated
@@ -103,6 +107,7 @@ def test_expand_with_real_preflight(case, request, tmp_path, monkeypatch):
                     fixture, request.getfixturevalue("local_setup"), monkeypatch
                 )
             else:
+                _isolated_git(monkeypatch)
                 _shared_failure(fixture)
 
 
@@ -210,72 +215,60 @@ def _committed(rows, kind):
 
 
 def _shared(fixture):
-    left, _ = fixture.clones
-    root = left.parent(left.tip())
-    config = settings_at(root).replace(
-        'branch = "records"', 'branch = "records"\nremote = "origin"'
-    )
-    workflow = PROFILE.replace('"plan"', '"backlog"').encode()
-    anchors = []
-    for repo in fixture.clones:
-        code = repo.facts.seed(
-            None, {".aitm.toml": config.encode(), WORKFLOW: workflow}, "Policy"
-        )
-        repo.facts.refs[DEFAULT] = code.revision
-        repo.facts.checkouts[repo.root] = DEFAULT
-        repo.facts.head = DEFAULT
-        anchor = installation(repo, root)
-        anchors.append(
-            replace(
-                anchor,
-                store=anchor.store.model_copy(update={"planning_remote": "origin"}),
-            )
-        )
-    initial = loads(graduated())
-    initial["data"]["initial_state"] = {
-        "workflow_id": "delivery",
-        "revision": sha256(workflow).hexdigest(),
-        "state_id": "build",
-        "label": "Develop",
+    # Reuse C08's two bare Git endpoints and C32's installed implementation binding.
+    topology = git_topology.__wrapped__(fixture.clones[0].root)
+    anchor, holder = installed_attempt(topology)
+    other = cloned(topology, fixture.clones[1].root).policy.installation
+    bare = Path(git(topology.planning, "remote", "get-url", "origin"))
+    assert git(bare, "rev-parse", "--is-bare-repository") == "true"
+    common_dirs = {
+        Path(git(repo.root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+        for repo in (anchor.repository, other.repository)
     }
-    start = left.create_commit(
-        left.tip(),
-        {story_event_path(16): with_attempt(dumps(initial).encode() + b"\n", 16)},
-        "Origin",
+    assert len(common_dirs) == 2 and bare not in common_dirs
+    draft = create_draft(anchor, "Blocking child")
+    return anchor, other, holder, bare, draft
+
+
+def _expand_cli(anchor, holder, draft, kind, reason):
+    output, status = _cli(
+        anchor.repository.root,
+        "expand",
+        16,
+        "--kind",
+        kind,
+        "--draft",
+        draft.identity,
+        "--reason",
+        reason,
+        *_coords(holder),
     )
-    assert left.compare_and_swap(start.revision, left.tip().revision)
-    Publisher(anchors[0], ServicePorts())._push(start.revision, left.parent(start))
-    draft = create_draft(anchors[0], "Blocking child")
-    owner = OperationOwner(actor=OWNER.actor, binding="fixture-binding", generation=1)
-    service = expansion_graduation(anchors[0], owner)
-    assert service.ports.attempt_preflight is INSTALLED_ATTEMPT_PREFLIGHT
-    assert service.ports.attempt_installation is anchors[0]
-    return service, anchors[1], draft
+    command = ExpandedCommand.model_validate(output)
+    assert status == command.exit_code
+    return command
 
 
 def _shared_failure(fixture):
-    service, _, draft = _shared(fixture)
-    with (
-        _decisions() as rows,
-        fixture.faults.allocation(_blocked_build),
-        pytest.raises(GraduationConflict, match="C70 construction failure"),
-    ):
-        expand(service, 16, draft.identity, "defect", "Blocker")
+    anchor, _, holder, bare, draft = _shared(fixture)
+    with _decisions() as rows, fixture.faults.allocation(_blocked_build):
+        result = _expand_cli(anchor, holder, draft, "defect", "Blocker")
+    assert result.local == LocalOutcome.CONFLICT
+    assert result.evidence == ("C70 construction failure",) and result.issue is None
     _committed(rows, "expand")
-    repo = service.installation.repository
-    assert repo.tip().revision == fixture.git(fixture.remote, "rev-parse", PLANNING)
+    repo = anchor.repository
+    assert repo.tip().revision == git(bare, "rev-parse", PLANNING)
     _only_reservation(repo)
 
 
 def _race(fixture):
-    service, other, draft = _shared(fixture)
-    repo = service.installation.repository
+    anchor, other, holder, bare, draft = _shared(fixture)
+    repo = anchor.repository
     competitor = LocalBacklog(
         GraduationService(
             other, OWNER, ports=ServicePorts(activity_observations=lambda _: ())
         )
     )
-    ordinary = create_draft(service.installation, "Competing ordinary story")
+    ordinary = create_draft(anchor, "Competing ordinary story")
     competition = competitor.service.prepare_draft(
         ordinary.identity,
         "competing-graduation",
@@ -287,18 +280,15 @@ def _race(fixture):
     push = Publisher._push
 
     def compete():
-        barrier.wait_until_paused()
-        try:
-            return competitor.graduate(competition, ordinary_finalization())
-        finally:
-            barrier.release()
+        barrier.pause()
+        return competitor.graduate(competition, ordinary_finalization())
 
     def lose_ack():
-        acknowledged.append(fixture.git(fixture.remote, "rev-parse", PLANNING))
+        acknowledged.append(git(bare, "rev-parse", PLANNING))
         raise OSError("Lost ACK after shared acceptance")
 
     def send(publisher, tip, expected):
-        if publisher.repository is repo:
+        if publisher.repository.root == repo.root:
             graph = read_graph(repo, repo.read_tree(tip))
             records = facts(graph.states[16], "core.expansion.recorded")
             if records:
@@ -306,18 +296,25 @@ def _race(fixture):
                 candidates.append(child.child)
                 if len(candidates) == 1:
                     _only_reservation(repo)
-                    # C64's cat-file adapter looks up both ref and raw object IDs in refs.
-                    _, request = _reserved(repo, repo.tip())
-                    oid = repo.resolve_retained_ref(
-                        LocalBacklog(service)._intent_ref(request.operation_id)
+                    # The losing candidate already retained its request in the object database.
+                    _, held = _reserved(repo, repo.tip())
+                    ref = LocalBacklog(GraduationService(anchor, OWNER))._intent_ref(
+                        held.operation_id
                     )
-                    assert repo.facts.objects[oid] == request.model_dump_json().encode()
-                    repo.facts.refs[oid] = oid
-                    barrier.pause()
-                    assert rival.result().issue.number == 17
+                    oid = git(repo.root, "rev-parse", "--verify", ref)
                     assert (
-                        fixture.git(fixture.remote, "rev-parse", PLANNING) != expected
+                        GraduationIntent.model_validate_json(
+                            git(repo.root, "cat-file", "blob", oid)
+                        )
+                        == held
                     )
+                    rival = pool.submit(compete)
+                    barrier.wait_until_paused()
+                    barrier.release()
+                    landed = rival.result()
+                    assert landed.issue.number == 17
+                    assert landed.command.publication == PublicationOutcome.VERIFIED
+                    assert git(bare, "rev-parse", PLANNING) != expected
                 else:
                     with (
                         patch.object(publisher, "_push", push.__get__(publisher)),
@@ -326,17 +323,15 @@ def _race(fixture):
                         return publisher._push(tip, expected)
         return push(publisher, tip, expected)
 
-    args = (service, 16, draft.identity, "defect", "Blocker")
+    args = (anchor, holder, draft, "defect", "Blocker")
     with (
         ThreadPoolExecutor(max_workers=1) as pool,
         patch.object(Publisher, "_push", send),
         _decisions() as rows,
     ):
-        rival = pool.submit(compete)
-        result = expand(*args)
-        assert rival.result().command.publication == PublicationOutcome.VERIFIED
-    assert result.command.local == LocalOutcome.COMPLETED, result
-    assert result.command.publication == PublicationOutcome.VERIFIED
+        result = _expand_cli(*args)
+    assert result.local == LocalOutcome.COMPLETED, result
+    assert result.publication == PublicationOutcome.VERIFIED
     assert sum(
         op == "core.graduated"
         and route == "check"
@@ -345,10 +340,10 @@ def _race(fixture):
     ) == len(candidates)
     _committed(rows, "expand")
     _committed(rows, "core.graduated")
-    winner = result.issue.number
+    winner = result.issue
     tip = repo.tip()
     assert acknowledged == [tip.revision]
-    assert fixture.git(fixture.remote, "rev-parse", PLANNING) == tip.revision
+    assert git(bare, "rev-parse", PLANNING) == tip.revision
     graph, intent = _reserved(repo, tip)
     assert graph.stories[16].relationships.blocked_by == (winner,)
     assert graph.stories[winner].relationships.blocking == (16,)
@@ -358,7 +353,7 @@ def _race(fixture):
         (fact,) = facts(graph.states[16], name)
         assert fact.child == winner and fact.reservation == intent.operation_id
     receipt = completed_record(repo, tip, intent.source)
-    assert receipt.intent == intent and receipt.issue == result.issue
+    assert receipt.intent == intent and receipt.issue.number == winner
     competing_tip = repo.read_tree(repo.parent(tip))
     intermediate, held = _reserved(repo, competing_tip)
     assert held == intent and set(intermediate.stories) == {16, 17}
@@ -366,7 +361,7 @@ def _race(fixture):
     reserved, held = _reserved(repo, repo.read_tree(repo.parent(competing_tip)))
     assert held == intent and set(reserved.stories) == {16}
     with _decisions() as replay:
-        same = expand(*args)
+        same = _expand_cli(*args)
     assert (
         "expand",
         "bound_attempt_check",
@@ -374,10 +369,10 @@ def _race(fixture):
         "activity-unknown",
     ) in replay
     assert same.issue == result.issue and repo.tip() == tip
-    assert same.command.operation_id == result.command.operation_id
-    backlog = LocalBacklog(service)
+    assert same.operation_id == result.operation_id
+    backlog = LocalBacklog(GraduationService(anchor, OWNER))
     action = backlog.project_latest(
-        PublishedStory(issue=result.issue, planning_commit=tip.revision),
+        PublishedStory(issue=receipt.issue, planning_commit=tip.revision),
         ActionKey(operation_id=intent.operation_id, action_id="project-backlog"),
     )
     assert action.status == "completed", action
@@ -392,14 +387,14 @@ def _race(fixture):
     )
     _reserved(repo, projected)
     with _decisions() as denied:
-        second = expand(service, 16, ordinary.identity, "story", "Another blocker")
+        second = _expand_cli(anchor, holder, ordinary, "story", "Another blocker")
     assert (
         "expand",
         "bound_attempt_check",
         PreflightOutcome.BLOCKED,
         "second-expansion",
     ) in denied, denied
-    assert second.command.local == LocalOutcome.REFUSED and second.command.evidence == (
+    assert second.local == LocalOutcome.REFUSED and second.evidence == (
         "second-expansion",
     ), second
     assert second.issue is None
@@ -417,8 +412,8 @@ def _race(fixture):
         and attempt.closed
         and attempt.clock_mode == "terminal-closed"
     )
-    assert stopped.stories[16].workflow_state.state_id == "backlog"
-    assert repo.tip().revision == fixture.git(fixture.remote, "rev-parse", PLANNING)
+    assert stopped.stories[16].workflow_state.state_id == "plan"
+    assert repo.tip().revision == git(bare, "rev-parse", PLANNING)
     return tuple(candidates), winner, trip.cause
 
 
@@ -595,7 +590,8 @@ def _adopt(scratch, monkeypatch):
 
 
 def qualify_preflight_consumers(fixture: SharedStoreFixture) -> QualificationReport:
-    race = _race(fixture)
     with pytest.MonkeyPatch.context() as monkeypatch:
+        _isolated_git(monkeypatch)
+        race = _race(fixture)
         adoption_proof = _adopt(fixture.remote.parent, monkeypatch)
     return QualificationReport(*adoption_proof, *race)
