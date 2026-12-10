@@ -1,0 +1,505 @@
+{
+  "epic": 487,
+  "pr": 1080,
+  "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+  "head": "036ce1fa936743a1547eeaa44521f442b550ff96",
+  "tested": "7e1eb22a235fa5c90722262117a99ff7607bd3c6",
+  "tree": "0b112276285361c4574ea852ea481df8212bbc6d",
+  "ordered_parents": [
+    "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+    "036ce1fa936743a1547eeaa44521f442b550ff96"
+  ],
+  "upstream": {
+    "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+    "issues": {
+      "15": [
+        {
+          "number": 554,
+          "state": "MERGED",
+          "baseRefName": "codex/core-473-integration",
+          "mergeCommit": {
+            "oid": "e8259e9501387731f4f081ef345c06fdfb26e1c1"
+          },
+          "url": "https://github.com/kburson/aitm/pull/554"
+        }
+      ],
+      "23": [
+        {
+          "number": 559,
+          "state": "MERGED",
+          "baseRefName": "codex/core-474-integration",
+          "mergeCommit": {
+            "oid": "4b9d66a2f97f1350800847b8c35879949f61c064"
+          },
+          "url": "https://github.com/kburson/aitm/pull/559"
+        }
+      ],
+      "27": [
+        {
+          "number": 572,
+          "state": "MERGED",
+          "baseRefName": "codex/core-476-integration",
+          "mergeCommit": {
+            "oid": "e987753747fa05eb29884fb58d6180911c805dfc"
+          },
+          "url": "https://github.com/kburson/aitm/pull/572"
+        }
+      ],
+      "31": [
+        {
+          "number": 599,
+          "state": "MERGED",
+          "baseRefName": "codex/core-480-integration",
+          "mergeCommit": {
+            "oid": "ebc2a3b94c655d2f9c3a3e3cac14390ce7c809a4"
+          },
+          "url": "https://github.com/kburson/aitm/pull/599"
+        },
+        {
+          "number": 589,
+          "state": "MERGED",
+          "baseRefName": "trunk",
+          "mergeCommit": {
+            "oid": "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92"
+          },
+          "url": "https://github.com/kburson/aitm/pull/589"
+        }
+      ],
+      "35": [
+        {
+          "number": 578,
+          "state": "MERGED",
+          "baseRefName": "codex/core-477-integration",
+          "mergeCommit": {
+            "oid": "5151beaed72122410e4e794f8c09b358be56b161"
+          },
+          "url": "https://github.com/kburson/aitm/pull/578"
+        }
+      ],
+      "48": [
+        {
+          "number": 613,
+          "state": "MERGED",
+          "baseRefName": "codex/core-482-integration",
+          "mergeCommit": {
+            "oid": "be8557d1e104718688cdf014c676513a4594ef49"
+          },
+          "url": "https://github.com/kburson/aitm/pull/613"
+        },
+        {
+          "number": 605,
+          "state": "MERGED",
+          "baseRefName": "trunk",
+          "mergeCommit": {
+            "oid": "510d3e5655fd41c9247fb21a25de3da9bb78036a"
+          },
+          "url": "https://github.com/kburson/aitm/pull/605"
+        }
+      ],
+      "56": [
+        {
+          "number": 1079,
+          "state": "MERGED",
+          "baseRefName": "codex/core-486-integration",
+          "mergeCommit": {
+            "oid": "0364beee4cc1cc1bc8eeb6fd90ac7fb71e0fdb99"
+          },
+          "url": "https://github.com/kburson/aitm/pull/1079"
+        }
+      ],
+      "58": [
+        {
+          "number": 623,
+          "state": "MERGED",
+          "baseRefName": "codex/core-483-integration",
+          "mergeCommit": {
+            "oid": "1365e64a1553bd50934a22a7f135c0df4c74f5f8"
+          },
+          "url": "https://github.com/kburson/aitm/pull/623"
+        },
+        {
+          "number": 616,
+          "state": "MERGED",
+          "baseRefName": "trunk",
+          "mergeCommit": {
+            "oid": "a506d168498595d62bb7cc8ca36ad869e87065cd"
+          },
+          "url": "https://github.com/kburson/aitm/pull/616"
+        }
+      ],
+      "81": [
+        {
+          "number": 1062,
+          "state": "MERGED",
+          "baseRefName": "codex/core-484-integration",
+          "mergeCommit": {
+            "oid": "6f7abb3f2f48df46d99bee3b1dbc4ba835505cd8"
+          },
+          "url": "https://github.com/kburson/aitm/pull/1062"
+        }
+      ],
+      "500": [
+        {
+          "number": 565,
+          "state": "MERGED",
+          "baseRefName": "codex/core-475-integration",
+          "mergeCommit": {
+            "oid": "16560373b2b7056117627d2c23a0f6f5487cd472"
+          },
+          "url": "https://github.com/kburson/aitm/pull/565"
+        },
+        {
+          "number": 566,
+          "state": "MERGED",
+          "baseRefName": "codex/core-475-integration",
+          "mergeCommit": {
+            "oid": "a0cf28c88c4315b478343e4b557ee3b21e0771c4"
+          },
+          "url": "https://github.com/kburson/aitm/pull/566"
+        }
+      ],
+      "502": [
+        {
+          "number": 583,
+          "state": "MERGED",
+          "baseRefName": "codex/core-478-integration",
+          "mergeCommit": {
+            "oid": "f841e183aa92bd6613cbc90cfd9a7e137d5d6f1b"
+          },
+          "url": "https://github.com/kburson/aitm/pull/583"
+        }
+      ],
+      "504": [
+        {
+          "number": 584,
+          "state": "MERGED",
+          "baseRefName": "trunk",
+          "mergeCommit": {
+            "oid": "57beba9316a3ea18f505c87b9ad2b1800b9f4896"
+          },
+          "url": "https://github.com/kburson/aitm/pull/584"
+        }
+      ],
+      "505": [
+        {
+          "number": 604,
+          "state": "MERGED",
+          "baseRefName": "codex/core-481-integration",
+          "mergeCommit": {
+            "oid": "303727b4a87a32325d68784abf6fe916de6178ae"
+          },
+          "url": "https://github.com/kburson/aitm/pull/604"
+        },
+        {
+          "number": 600,
+          "state": "MERGED",
+          "baseRefName": "trunk",
+          "mergeCommit": {
+            "oid": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7"
+          },
+          "url": "https://github.com/kburson/aitm/pull/600"
+        }
+      ],
+      "28": [
+        {
+          "number": 550,
+          "state": "MERGED",
+          "baseRefName": "codex/core-473-integration",
+          "mergeCommit": {
+            "oid": "175eb0cc9154394d70239ab4e5757356bc196b96"
+          },
+          "url": "https://github.com/kburson/aitm/pull/550"
+        }
+      ],
+      "36": [
+        {
+          "number": 580,
+          "state": "MERGED",
+          "baseRefName": "codex/core-478-integration",
+          "mergeCommit": {
+            "oid": "765b99d23e4e407d98e83e76d5b6b325e9b9048a"
+          },
+          "url": "https://github.com/kburson/aitm/pull/580"
+        }
+      ],
+      "49": [
+        {
+          "number": 612,
+          "state": "MERGED",
+          "baseRefName": "codex/core-482-integration",
+          "mergeCommit": {
+            "oid": "abe6ad4700a1df139d14f1fef322bda8238f0591"
+          },
+          "url": "https://github.com/kburson/aitm/pull/612"
+        }
+      ]
+    }
+  },
+  "reservation": "d5ab6641516fefe9dbe87129893e315d3c7ccbdb",
+  "children": [
+    {
+      "issue": 51,
+      "pr": 1081,
+      "landing": "fe472216195827da01d37fb1d34e68fc2cba8edb",
+      "url": "https://github.com/kburson/aitm/pull/1081",
+      "status": "pass",
+      "base": "d5ab6641516fefe9dbe87129893e315d3c7ccbdb",
+      "head": "20fb0ac64fb6292751731d6bc50b43273d4ec810",
+      "tested": "3eb0b1bcbd5cc4ae1516a453cad310f89bbb248a",
+      "tree": "466ea6b2460539dcdab1f9dc2e45b4980215f21a"
+    },
+    {
+      "issue": 1082,
+      "pr": 1086,
+      "landing": "65d746796dd7dd2e7e9fecf4fb9f8ba8134f5227",
+      "url": "https://github.com/kburson/aitm/pull/1086",
+      "status": "pass",
+      "base": "fe472216195827da01d37fb1d34e68fc2cba8edb",
+      "head": "381fcd32fb7adb4fdf0127b0ce13a1d2ba3158f9",
+      "tested": "03544cefef4f059c2488bf2e9ac468428b1682fe",
+      "tree": "1e9fd8061bbe569eb1f8b84583b8842e4394dc8c"
+    },
+    {
+      "issue": 1083,
+      "pr": 1087,
+      "landing": "3ddaf4e5120bbf57c9322939dd578e822d89d6b5",
+      "url": "https://github.com/kburson/aitm/pull/1087",
+      "status": "pass",
+      "base": "65d746796dd7dd2e7e9fecf4fb9f8ba8134f5227",
+      "head": "9b8aa5383137c2d21144e1de0066f22ca9995922",
+      "tested": "1ec815cdcf208b584cf9a8dae80194d57b9f5df3",
+      "tree": "2489f95a03254da1b56f5aedf65187419dc9bbf7"
+    },
+    {
+      "issue": 1084,
+      "pr": 1088,
+      "landing": "3f85c0402dfee33277d213d161ee087b9db4c36d",
+      "url": "https://github.com/kburson/aitm/pull/1088",
+      "status": "pass",
+      "base": "3ddaf4e5120bbf57c9322939dd578e822d89d6b5",
+      "head": "528a8c6f75718804e09e198b1746af2461a4d5c7",
+      "tested": "17a94e6dfecb0471e4d0d0e3ab8587c8cce1c9a5",
+      "tree": "03d704341fa90de7a99b63a960423c076c01a35c"
+    },
+    {
+      "issue": 1085,
+      "pr": 1092,
+      "landing": "9dc1f92a58a6050135447a09a2a36de797bb621b",
+      "url": "https://github.com/kburson/aitm/pull/1092",
+      "status": "pass",
+      "base": "3f85c0402dfee33277d213d161ee087b9db4c36d",
+      "head": "b20e2a153b35148273767c949dd976500948a7b8",
+      "tested": "1e7ac68b2a57a451ce6f99b98a0ef8bf978ae13d",
+      "tree": "9b5bfced4942f7c6728f7ab278d2c14b45e57df9"
+    },
+    {
+      "issue": 52,
+      "pr": 1093,
+      "landing": "c587d83f9991e933cbf56cfad3f12ee058a92628",
+      "url": "https://github.com/kburson/aitm/pull/1093",
+      "status": "pass",
+      "base": "9dc1f92a58a6050135447a09a2a36de797bb621b",
+      "head": "665b341e051b95f8ca88b81b3685f8840b21f7eb",
+      "tested": "cb1017df2dc3eeed3b0a970ebb5e056f9d764d7d",
+      "tree": "56aefc490bd0d3b6a3441f36258a9efc653d4d6d"
+    },
+    {
+      "issue": 1089,
+      "pr": 1094,
+      "landing": "f218a671613147ab646bd187fb49713b3d7c9324",
+      "url": "https://github.com/kburson/aitm/pull/1094",
+      "status": "pass",
+      "base": "c587d83f9991e933cbf56cfad3f12ee058a92628",
+      "head": "49ea065501e7b87e06fb3fcf13c80b1703a7ef2e",
+      "tested": "fb82064ceb30c8c0ef145865ae0b7392e7f59973",
+      "tree": "e16dbaf9540522e1622af0cc5ad58eeaa39ffe8e"
+    },
+    {
+      "issue": 1090,
+      "pr": 1095,
+      "landing": "12607702258a38e8675b18c889c16fa4bfcf1802",
+      "url": "https://github.com/kburson/aitm/pull/1095",
+      "status": "pass",
+      "base": "f218a671613147ab646bd187fb49713b3d7c9324",
+      "head": "8502fb00c4af5f23207ec7f341d458917b8a139f",
+      "tested": "8e39d93f195e14d269fd565b142a7fd76243a253",
+      "tree": "5adc85cc68051677b53dcd6fbcc407c8ff3f3db0"
+    },
+    {
+      "issue": 1091,
+      "pr": 1096,
+      "landing": "97d86d0965cf32ed2071df96fa8b757e96267c38",
+      "url": "https://github.com/kburson/aitm/pull/1096",
+      "status": "pass",
+      "base": "12607702258a38e8675b18c889c16fa4bfcf1802",
+      "head": "5bce479968ec544e21318579658e2c859ef2ef5d",
+      "tested": "b48983c491cbd63e63dfa4a56b7efda67020e2b1",
+      "tree": "226b4fde6ca6ddf108ae30e435896d190c9e09c3"
+    },
+    {
+      "issue": 1097,
+      "pr": 1105,
+      "landing": "68c4bf504d988e16f6f99f3aa3cd5e15356ef9f8",
+      "url": "https://github.com/kburson/aitm/pull/1105",
+      "status": "pass",
+      "base": "97d86d0965cf32ed2071df96fa8b757e96267c38",
+      "head": "3c2be4a48265e45597eb0385fd4b259838457948",
+      "tested": "0a0298d691384dec3336a70c1b339a4c7103523e",
+      "tree": "4f2ffe3e785bacf7308143d0e1813a8f10d1a560"
+    },
+    {
+      "issue": 1098,
+      "pr": 1106,
+      "landing": "25613fc83dfa594bdedfc9ec0dc0644d4f796232",
+      "url": "https://github.com/kburson/aitm/pull/1106",
+      "status": "pass",
+      "base": "68c4bf504d988e16f6f99f3aa3cd5e15356ef9f8",
+      "head": "b0ce89cb2c396ec238b69cf5eab0965c9be91ad7",
+      "tested": "2580ea173793841f6dc0b00c639d69b829c6ead7",
+      "tree": "6d1e60e72a9cfa5549dff81a283041db0db32f5a"
+    },
+    {
+      "issue": 1099,
+      "pr": 1107,
+      "landing": "de57efdb73679fa3d12c4c3ce82051f01e5be7c2",
+      "url": "https://github.com/kburson/aitm/pull/1107",
+      "status": "pass",
+      "base": "25613fc83dfa594bdedfc9ec0dc0644d4f796232",
+      "head": "5c95660387fa009a747e86f3f843652431d40adc",
+      "tested": "5af1ab0edec4884520bce3884833fd8761dbf16f",
+      "tree": "b9b8ebbd9c35db9c9b4ae820c35487e10cadfe97"
+    },
+    {
+      "issue": 1100,
+      "pr": 1108,
+      "landing": "78a6eb76576361cf4c3fb1ad9ec1e0fd0964ce70",
+      "url": "https://github.com/kburson/aitm/pull/1108",
+      "status": "pass",
+      "base": "de57efdb73679fa3d12c4c3ce82051f01e5be7c2",
+      "head": "877e5f9e5638e8a91f5d96411e9c5f79335bb555",
+      "tested": "25ddfb517a1f7077c5053b97361645ce29e4cb90",
+      "tree": "aa1d2760ec98f28f31ea228162357cf24d7ba503"
+    },
+    {
+      "issue": 1101,
+      "pr": 1109,
+      "landing": "e5dd3e538ff41f09de18f68bd8c2f980b81674c8",
+      "url": "https://github.com/kburson/aitm/pull/1109",
+      "status": "pass",
+      "base": "78a6eb76576361cf4c3fb1ad9ec1e0fd0964ce70",
+      "head": "cb54cdadd7f7f2e94ccdfc4db5d0768d593845be",
+      "tested": "4aff94adbcd4372c63b1e4e1f6f564cbfd87a4a5",
+      "tree": "d02846f99814cfbb9002638410e872eb0a32a20f"
+    },
+    {
+      "issue": 57,
+      "pr": 1110,
+      "landing": "8b424a8c4bc38bcc4ec30795b1bece8491dde8b1",
+      "url": "https://github.com/kburson/aitm/pull/1110",
+      "status": "pass",
+      "base": "e5dd3e538ff41f09de18f68bd8c2f980b81674c8",
+      "head": "39ef98cc247e3f3378d70b79205018e69aba58c0",
+      "tested": "5f1826eaee9fbaeda0149209060a473160f6aafa",
+      "tree": "11e14fec453e49cc4d4fd6e449c29f3afc67f46f"
+    },
+    {
+      "issue": 65,
+      "pr": 1111,
+      "landing": "5d8ad39afb03f08be6641e855a938942954bbca8",
+      "url": "https://github.com/kburson/aitm/pull/1111",
+      "status": "pass",
+      "base": "8b424a8c4bc38bcc4ec30795b1bece8491dde8b1",
+      "head": "8e584b5aaad89f769b7866a52f229a4139109cfc",
+      "tested": "8f0c9a2826ff8402536fea354032357bdd71742b",
+      "tree": "24e551bb3cd714131f4dc62fe7f1a771f337b9ff"
+    },
+    {
+      "issue": 1102,
+      "pr": 1112,
+      "landing": "18a328608951b6bc624e48d1a242cbf4b8295964",
+      "url": "https://github.com/kburson/aitm/pull/1112",
+      "status": "pass",
+      "base": "5d8ad39afb03f08be6641e855a938942954bbca8",
+      "head": "53f53dab69e05f941e5ec38e7101992580cdde65",
+      "tested": "39eb358971ff8ca78818fb54e7d40f45ef333960",
+      "tree": "77b7fa41e4a67db27f0c1fa328e007991732ded5"
+    },
+    {
+      "issue": 1103,
+      "pr": 1115,
+      "landing": "118c611c70c10e4dd22516d75dabeb8ad53239d0",
+      "url": "https://github.com/kburson/aitm/pull/1115",
+      "status": "pass",
+      "base": "18a328608951b6bc624e48d1a242cbf4b8295964",
+      "head": "74a7d0b11662299844dce7d7c59ea6cefa0a1120",
+      "tested": "b2e21c32d6717b882d989923598006ae239224b5",
+      "tree": "97bfba4a9e022363a77a7ae78b1fde8c9b391f19"
+    },
+    {
+      "issue": 1104,
+      "pr": 1116,
+      "landing": "c836940c59729a8e43503e3c6831ddbdc2296fc0",
+      "url": "https://github.com/kburson/aitm/pull/1116",
+      "status": "pass",
+      "base": "118c611c70c10e4dd22516d75dabeb8ad53239d0",
+      "head": "c8fa66d8934b1e33607b24ccd4c98b7930113132",
+      "tested": "87b4cb5f6b87c74bdd1e745b9a325601882c5244",
+      "tree": "dde718fd743b8431ddb28d04f4f61661671ca51e"
+    },
+    {
+      "issue": 67,
+      "pr": 1117,
+      "landing": "03be64d80a258f396b798618508cdfb6da4d4902",
+      "url": "https://github.com/kburson/aitm/pull/1117",
+      "status": "pass",
+      "base": "c836940c59729a8e43503e3c6831ddbdc2296fc0",
+      "head": "7b2baf71af4953010f596150acaa34ad0592bd59",
+      "tested": "8374bf44b716bd4ba98a372d3fe00becc0e056aa",
+      "tree": "5e978dad53d9efc7d1cfb2c82dbf6678b973b025"
+    },
+    {
+      "issue": 1114,
+      "pr": 1118,
+      "landing": "3ccbb9e0c08c29bad403b6de0abc2379681c05b7",
+      "url": "https://github.com/kburson/aitm/pull/1118",
+      "status": "pass",
+      "base": "03be64d80a258f396b798618508cdfb6da4d4902",
+      "head": "82a53501f5274f115b353dad499924f0e5c96613",
+      "tested": "52495f7e279d541389b67a00a4a86a6ea2b99fd1",
+      "tree": "153c5ba13311268198d65f6faa3fc678b6e3e6eb"
+    },
+    {
+      "issue": 1113,
+      "pr": 1119,
+      "landing": "68b645221c82de56e8fb2aadafb7664b21cbf121",
+      "url": "https://github.com/kburson/aitm/pull/1119",
+      "status": "pass",
+      "base": "3ccbb9e0c08c29bad403b6de0abc2379681c05b7",
+      "head": "13461ea9b677911f4a90f0ce90b919b21287663e",
+      "tested": "c16df832bfb7679b4a39107745aee0556a0587d7",
+      "tree": "9b008a80fe06ca4ac35838c3da14d9990d954193"
+    },
+    {
+      "issue": 66,
+      "pr": 1120,
+      "landing": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+      "url": "https://github.com/kburson/aitm/pull/1120",
+      "status": "pass",
+      "base": "68b645221c82de56e8fb2aadafb7664b21cbf121",
+      "head": "f528fcd05ccaf018f35de2416d513d69dbd5ead0",
+      "tested": "3f90341da3e5458af12521aaf0ffdcf56f024333",
+      "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0"
+    },
+    {
+      "issue": 1121,
+      "pr": 1122,
+      "landing": "036ce1fa936743a1547eeaa44521f442b550ff96",
+      "url": "https://github.com/kburson/aitm/pull/1122",
+      "status": "pass",
+      "base": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+      "head": "964a2b484a9d707794600e5030f1b9f3bd5a4e92",
+      "tested": "e9d409ffc0d173007be1fc61d154e45e6ff50d75",
+      "tree": "0b112276285361c4574ea852ea481df8212bbc6d"
+    }
+  ]
+}

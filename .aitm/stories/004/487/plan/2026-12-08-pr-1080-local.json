@@ -1,0 +1,9 @@
+{
+  "tested": "7e1eb22a235fa5c90722262117a99ff7607bd3c6",
+  "tree": "0b112276285361c4574ea852ea481df8212bbc6d",
+  "local": "Verified complete installed Core shards and pinned C51 history at 7e1eb22a235fa5c90722262117a99ff7607bd3c6.",
+  "installed_bytes": {
+    "verified": 223,
+    "recovery_source_sha256": "b849003e7c1ba9ac9f4d4a7b3edc014329ae40839a16350bf2b1ae68b9308ab0"
+  }
+}
