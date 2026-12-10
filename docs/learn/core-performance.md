@@ -1,9 +1,9 @@
 # Core installed performance qualification
 
-Run the explicit C52 qualification from a locked non-editable Core installation. Run the reference transition in its own invocation before starting the remaining qualification fixtures. Record both results and all failed attempts. The same suite is suitable for a copied test harness against an installed wheel. Regular Core CI retains the direct guarded unit lane and its existing test classification.
+Start the explicit C52 qualification by reinstalling the current Core checkout with the lockfile and non-editable mode. Run the reference transition in its own invocation before starting the remaining qualification fixtures. Record both results and all failed attempts. The same suite is suitable for a copied test harness against an installed wheel. Regular Core CI retains the direct guarded unit lane and its existing test classification.
 
 ```sh
-uv run --locked --no-editable --package aitm-core pytest -q -s \
+uv run --locked --no-editable --reinstall-package aitm-core --package aitm-core pytest -q -s \
   packages/aitm-core/tests/performance/c52_performance_budgets.py::test_local_transition_budget
 uv run --locked --no-editable --package aitm-core pytest -q -s \
   packages/aitm-core/tests/performance/c52_performance_budgets.py \

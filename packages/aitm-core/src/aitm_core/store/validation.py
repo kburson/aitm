@@ -2,9 +2,11 @@
 
 import json
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
+from itertools import batched
 from pathlib import PurePosixPath
 from typing import Literal, Protocol
 
@@ -541,6 +543,21 @@ def _walk_legacy(
     )
 
 
+def _history_observations(
+    repository: Repository, history: list[list[str]]
+) -> Iterator[tuple[list[str], tuple[Snapshot, tuple[str, ...]] | None]]:
+    read_group = getattr(repository, "read_history_commits", None)
+    if read_group is None:
+        yield from ((row, None) for row in history)
+        return
+    for group in batched(history, 16):
+        observations = read_group(tuple(row[0] for row in group))
+        if observations is None:
+            yield from ((row, None) for row in group)
+        else:
+            yield from zip(group, observations, strict=True)
+
+
 def _walk_v1(
     anchor: StoreAnchor,
     revision: str,
@@ -554,8 +571,16 @@ def _walk_v1(
     last_tree = valid_tree = entries
     first_invalid = reason = None
     repair_refused = False
-    for commit, *parents in history:
-        if not _exact_parent(repository, commit, parents, previous.revision):
+    for (commit, *parents), observed in _history_observations(repository, history):
+        if parents == [previous.revision]:
+            raw_parents = (
+                observed[1]
+                if observed is not None
+                else repository.commit_header_parents(commit)
+            )
+        else:
+            raw_parents = ()
+        if raw_parents != (previous.revision,):
             return ValidationReport(
                 LocalOutcome.INTEGRITY_ERROR,
                 revision,
@@ -563,7 +588,9 @@ def _walk_v1(
                 valid.revision,
                 commit,
             )
-        candidate = repository.read_tree(commit)
+        candidate = (
+            observed[0] if observed is not None else repository.read_tree(commit)
+        )
         tree = _entries(repository, candidate)
         added_repair = any(
             path.startswith(".aitm/repairs/") and last_tree.get(path) != entry
