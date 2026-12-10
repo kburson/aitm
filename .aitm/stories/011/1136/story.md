@@ -16,7 +16,7 @@ last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/490/plan/2026-12-10-phase-prerequisite.md"
-files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/pr-1137-test-candidate.json","plan/2026-12-10-test-admission.md","plan/pr-1137-initial-verifier.json","plan/pr-1137-initial-core.json"],"attachments":[]}
+files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/pr-1137-test-candidate.json","plan/2026-12-10-test-admission.md","plan/pr-1137-initial-verifier.json","plan/pr-1137-initial-core.json","plan/reviews/pr-1137-initial-source-acceptance.md","plan/reviews/pr-1137-initial-source-acceptance.json"],"attachments":[]}
 expansions: []
 trips: []
 design-acceptance: {"mode": "owner-directed-manual-inheritance", "parent": 490, "design_sources": [2], "scope_entry": "qualified installed hosted phase ports", "evidence": ".aitm/stories/004/490/plan/2026-12-10-phase-prerequisite.md"}
