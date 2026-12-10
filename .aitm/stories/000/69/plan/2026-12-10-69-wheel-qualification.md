@@ -6,7 +6,7 @@
 
 **Spec** — [C59 accepted scope](../story.md#accepted-decomposition-excerpt), [C52 performance conditions](../../004/491/plan/2026-12-10-approved-measured-read-gate.md), [runner feasibility and witness mapping](2026-12-10-c59-qualification-prep.md).
 
-**Exact base** — `codex/491-integration` at `129e8c05a4d0e17ddd43b50e3658f85e8c141652`, tree `5d8eed837a98ddbc79b8f8d8d80d1fa858cb8dd4`. #68 is Done with [verified integration delivery](../../000/68/retro/verified-landing.json). All thirteen current native prerequisite issues are closed. #491 is Dev. Branch `codex/491-69` delivers to `codex/491-integration`.
+**Exact base** — `codex/491-integration` at `129e8c05a4d0e17ddd43b50e3658f85e8c141652`, tree `5d8eed837a98ddbc79b8f8d8d80d1fa858cb8dd4`. #68 is Done with [verified integration delivery](../../68/retro/verified-landing.json). All thirteen current native prerequisite issues are closed. #491 is Dev. Branch `codex/491-69` delivers to `codex/491-integration`.
 
 ## Files and responsibilities
 
