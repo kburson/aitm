@@ -202,7 +202,7 @@ class _State:
     children: list[dict] = field(default_factory=list)
     request: _Request | None = None
     requests_seen: set[str] = field(default_factory=set)
-    work: dict[str, tuple[str, str]] = field(default_factory=dict)
+    work: dict[str, tuple[str, str, bool]] = field(default_factory=dict)
     work_seen: set[str] = field(default_factory=set)
     assignees_seen: set[str] = field(default_factory=set)
     clock_fault: bool = False
@@ -238,11 +238,13 @@ class _State:
             raise CaptureFault("delivery is parked")
         match kind:
             case "work-start":
-                self.start_work(owner, facts)
+                self.start_work(owner, event, facts)
             case "work-end":
                 operation = facts["operation"]
                 if operation not in self.work or self.work[operation][0] != owner:
                     raise CaptureFault("outcome does not match pending work assignment")
+                if self.work[operation][2] != event.endswith(":end"):
+                    raise CaptureFault("outcome requires the owning work supervisor")
                 del self.work[operation]
             case "transfer":
                 successor = facts["successor"]
@@ -251,7 +253,7 @@ class _State:
                 if (
                     self.request
                     and (not self.request.visible or self.request.decision)
-                    or any(role == "agent" for _, role in self.work.values())
+                    or any(role == "agent" for _, role, _ in self.work.values())
                 ):
                     raise CaptureFault("transfer has a pending primary effect")
                 self.owner = successor
@@ -270,17 +272,17 @@ class _State:
             case _:
                 self.apply_gate(kind, event, facts)
 
-    def start_work(self, owner, facts):
+    def start_work(self, owner, event, facts):
         operation, role = facts["operation"], facts["role"]
         if operation in self.work_seen:
             raise CaptureFault("work operation identity is already used")
         if role == "agent":
             if self.request:
                 raise CaptureFault("primary assignment is user blocked")
-            if any(role == "agent" for _, role in self.work.values()):
+            if any(role == "agent" for _, role, _ in self.work.values()):
                 raise CaptureFault("primary agent work is already running")
         self.work_seen.add(operation)
-        self.work[operation] = owner, role
+        self.work[operation] = owner, role, event.endswith(":start")
 
     def apply_gate(self, kind, event, facts):
         request = facts["request"]
@@ -448,6 +450,15 @@ class DeliveryRecorder:
         /,
         **facts,
     ):
+        if (
+            isinstance(identity, str)
+            and kind in ("work-start", "work-end")
+            and identity.endswith((":start", ":end"))
+        ):
+            raise CaptureFault("work event identity is reserved for the supervisor")
+        return self._append(scope, identity, assignment, kind, facts)
+
+    def _append(self, scope, identity, assignment, kind, facts):
         request = {
             "scope": scope.wire(),
             "id": identity,
@@ -505,7 +516,12 @@ class DeliveryRecorder:
         state.apply(record)
         rows.append(record)
         payload = _canonical(record)
-        if sum(len(_canonical(row)) for row in rows) > MAX_BUNDLE - 1024:
+        checkpoint = (
+            _seal(scope, rows)
+            if record["kind"] == "done"
+            else {"scope": scope.wire(), "count": len(rows), "digest": "0" * 64}
+        )
+        if len(_encode_bundle(checkpoint, rows)) > MAX_BUNDLE:
             raise CaptureFault("producer log exceeds its evidence size limit")
         if record["kind"] == "enroll":
             result = db.execute(
@@ -522,7 +538,7 @@ class DeliveryRecorder:
             _check_children(record, scope, observed)
             db.execute(
                 "INSERT INTO delivery_checkpoints VALUES (?,?)",
-                (self._key(scope), _canonical(_seal(scope, rows))),
+                (self._key(scope), _canonical(checkpoint)),
             )
             released = db.execute(
                 "DELETE FROM delivery_open_cycles WHERE project=? AND story=? AND stream=?",
@@ -581,13 +597,11 @@ class DeliveryRecorder:
 
     def bundle(self, scope: DeliveryScope) -> bytes:
         with self._connect(write=False) as db:
-            return _canonical(
-                {
-                    "schema": SCHEMA,
-                    "checkpoint": self._checkpoint(db, scope),
-                    "events": self._records(db, scope),
-                }
-            )
+            return _encode_bundle(self._checkpoint(db, scope), self._records(db, scope))
+
+
+def _encode_bundle(checkpoint, rows):
+    return _canonical({"schema": SCHEMA, "checkpoint": checkpoint, "events": rows})
 
 
 def dispatch_gate(
@@ -651,14 +665,12 @@ async def run_work_async(
     if not command or not _token(operation + ":end"):
         raise CaptureFault("work requires a command and bounded operation identity")
     selected = HarnessCommand(tuple(command), Path.cwd())
-    if not recorder.append(
+    if not recorder._append(
         scope,
         operation + ":start",
         assignment,
         "work-start",
-        operation=operation,
-        role=role,
-        source=source,
+        {"operation": operation, "role": role, "source": source},
     ).created:
         end = recorder._event(scope, operation + ":end")
         if end is None:
@@ -674,13 +686,11 @@ async def run_work_async(
         code, outcome = status.returncode, "exited"
     else:
         return WorkResult("pending", None, False)
-    recorder.append(
+    recorder._append(
         scope,
         operation + ":end",
         assignment,
         "work-end",
-        operation=operation,
-        exit_code=code,
-        outcome=outcome,
+        {"operation": operation, "exit_code": code, "outcome": outcome},
     )
     return WorkResult(outcome, code, False)

@@ -508,3 +508,127 @@ def test_async_client_uses_awaitable_boundary_without_stranding_intent(tmp_path)
         assert (result.outcome, result.exit_code) == ("exited", 0)
 
     asyncio.run(drive())
+
+
+def test_done_refuses_bundle_that_exceeds_limit_after_array_overhead(
+    tmp_path, monkeypatch
+):
+    from aitm_usage.effort import delivery_capture as capture
+
+    recorder = DeliveryRecorder(tmp_path / "producer.sqlite", clock=lambda: 100)
+    stream = scope()
+    enroll(recorder, stream)
+    # Populate an already valid stream directly to avoid quadratic setup work
+    # through append. The public Done, status, checkpoint and verify paths are real.
+    with recorder._connect(write=True) as db:
+        rows = recorder._records(db, stream)
+        for index in range(520):
+            operation = f"tool-{index}"
+            for kind, facts in (
+                (
+                    "work-start",
+                    {"operation": operation, "role": "tool", "source": "tool:fixture"},
+                ),
+                (
+                    "work-end",
+                    {"operation": operation, "outcome": "exited", "exit_code": 0},
+                ),
+            ):
+                row = {
+                    "scope": stream.wire(),
+                    "id": f"{kind}-{index}",
+                    "assignment": "owner",
+                    "kind": kind,
+                    "facts": facts,
+                    "sequence": len(rows) + 1,
+                    "utc_ms": 100,
+                }
+                rows.append(row)
+                db.execute(
+                    "INSERT INTO delivery_events VALUES (?,?,?,?)",
+                    (
+                        recorder._key(stream),
+                        row["sequence"],
+                        row["id"],
+                        capture._canonical(row),
+                    ),
+                )
+    terminal = {
+        "scope": stream.wire(),
+        "id": "finish",
+        "assignment": "owner",
+        "kind": "done",
+        "facts": {"source": "core:done", "children": []},
+        "sequence": len(rows) + 1,
+        "utc_ms": 100,
+    }
+    former_limit = sum(len(capture._canonical(row)) for row in [*rows, terminal]) + 1024
+    with monkeypatch.context() as patch:
+        patch.setattr(capture, "MAX_BUNDLE", former_limit)
+        with pytest.raises(CaptureFault, match="size limit"):
+            recorder.append(
+                stream, "finish", "owner", "done", source="core:done", children=[]
+            )
+        with pytest.raises(CaptureFault, match="no terminal"):
+            recorder.checkpoint(stream)
+        assert recorder.status(stream)["phase"] == "active"
+    recorder.append(stream, "finish", "owner", "done", source="core:done", children=[])
+    assert (
+        len(verify_bundle(recorder.bundle(stream), recorder.checkpoint(stream)))
+        == len(rows) + 1
+    )
+
+
+def test_declared_outcome_cannot_complete_supervised_work(tmp_path):
+    import asyncio
+    import sys
+
+    from aitm_usage.effort.delivery_capture import run_work_async
+
+    database = tmp_path / "producer.sqlite"
+    recorder = DeliveryRecorder(database)
+    enroll(recorder)
+    release = tmp_path / "release"
+    command = [
+        sys.executable,
+        "-c",
+        "from pathlib import Path; import time, sys\n"
+        "while not Path(sys.argv[1]).is_file(): time.sleep(0.02)\n"
+        "raise SystemExit(7)",
+        str(release),
+    ]
+    args = (recorder, scope(), "owned", "owner", "tool", "supervisor:fixture", command)
+
+    async def drive():
+        task = asyncio.create_task(run_work_async(*args))
+        try:
+            async with asyncio.timeout(10):
+                while recorder.status(scope())["pending_work"] != ["owned"]:
+                    await asyncio.sleep(0.01)
+            separate = DeliveryRecorder(database)
+            for identity in ("owned:end", "invented-end"):
+                with pytest.raises(CaptureFault, match="supervis"):
+                    separate.append(
+                        scope(),
+                        identity,
+                        "owner",
+                        "work-end",
+                        operation="owned",
+                        outcome="exited",
+                        exit_code=0,
+                    )
+            with pytest.raises(CaptureFault, match="unfinished"):
+                separate.append(
+                    scope(), "finish", "owner", "done", source="core:done", children=[]
+                )
+        finally:
+            release.touch()
+            result = await task
+        assert result.exit_code == 7
+        assert (await run_work_async(*args)).exit_code == 7
+
+    asyncio.run(drive())
+    recorder.append(scope(), "finish", "owner", "done", source="core:done", children=[])
+    assert (
+        len(verify_bundle(recorder.bundle(scope()), recorder.checkpoint(scope()))) == 5
+    )
