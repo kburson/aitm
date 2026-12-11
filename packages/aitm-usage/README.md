@@ -437,12 +437,13 @@ an enrolled subprocess, and `status` to inspect pending effects. Pass an absolut
 executable path to `run`. Supervision uses the existing environment allowlist,
 discards command output, and retains a pending intent when its one-hour
 timeout leaves the work unverified. Async clients can await `run_work_async`.
-The
-`dispatch_gate` integration commits a user notification or decision before
+The `dispatch_gate` integration commits a user notification or decision before
 invoking its forwarding callback. Return true from the callback only after the
-destination confirms forwarding. Interrupted forwarding remains pending. Exact
-replays read the original outcome and cannot re-execute a subprocess or send
-another notification.
+destination confirms forwarding. Interrupted forwarding remains pending, and
+`record` cannot acknowledge an effect owned by `dispatch_gate`. Exact replays
+read the original outcome and cannot re-execute a subprocess or send another
+notification. Previously sealed pilot streams remain verifiable for transport.
+Their legacy gate identities do not attest dispatcher ownership.
 
 A sealed producer supplies `checkpoint` separately from `export`. Pass both
 to `verify` and supply the independently read child checkpoints for an epic.
