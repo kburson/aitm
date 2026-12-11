@@ -1,2 +1,3 @@
 {"type":"manual-planning","issue":1158,"from":"backlog","to":"planning","at":"2026-12-11T12:50:15Z","parent":491,"rank":15,"owner":"implementing Codex agent","evidence":"plan/2026-12-11-1158-laptop-timing.md"}
 {"type": "manual-planning", "issue": 1158, "from": "planning", "to": "dev", "at": "2026-12-11T12:57:02Z", "evidence": "plan/reviews/2026-12-11-exact-review.md"}
+{"type": "manual-checkpoint", "issue": 1158, "from": "dev", "to": "test", "at": "2026-12-11T13:04:52Z", "evidence": "plan/pr-1160-candidate.json"}

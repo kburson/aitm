@@ -1,0 +1,17 @@
+{
+  "pr": "https://github.com/kburson/aitm/pull/1160",
+  "recorded_at": "2026-12-11T13:04:52Z",
+  "base_ref": "codex/491-integration",
+  "base": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+  "head": "05f63ff9a2a79e27bf2d8f00f1933d744fc73427",
+  "tree": "4e54f4087dfb83ca5732d7ecf60ef2edeaed9e6a",
+  "hosted_merge_candidate": "f18d3a1317cbcfaf2d991b1f5b1a9787597aa1bb",
+  "runs": {
+    "CI": 48788396227,
+    "Core CI": 48788396314
+  },
+  "local_focused_tests": {
+    "passed": 80
+  },
+  "native_physical_ancestor_check": "Exact full-validation unavailable outcome when a stale commit graph referenced a deleted physical commit. Disposable repository removed."
+}
