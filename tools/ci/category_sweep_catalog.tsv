@@ -4183,6 +4183,7 @@ packages/aitm-usage/tests/test_effort_delivery_capture.py::test_installed_cli_re
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_missing_middle_and_terminal_fail_even_with_retained_prefix	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_process_failure_and_replay_do_not_launch_again	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_roles_preserve_auxiliary_work_and_block_only_primary	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_delivery_capture.py::test_legacy_gate_receipts_remain_verifiable_for_transport	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_single_open_cycle_per_project_story	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_unrelated_event_cannot_claim_managed_ack_identity	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude.py::test_claude_usage_scope_requires_caller_authority	fast-unit	yes	yes

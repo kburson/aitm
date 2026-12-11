@@ -442,7 +442,8 @@ invoking its forwarding callback. Return true from the callback only after the
 destination confirms forwarding. Interrupted forwarding remains pending, and
 `record` cannot acknowledge an effect owned by `dispatch_gate`. Exact replays
 read the original outcome and cannot re-execute a subprocess or send another
-notification.
+notification. Previously sealed pilot streams remain verifiable for transport.
+Their legacy gate identities do not attest dispatcher ownership.
 
 A sealed producer supplies `checkpoint` separately from `export`. Pass both
 to `verify` and supply the independently read child checkpoints for an epic.

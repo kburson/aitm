@@ -324,7 +324,10 @@ class _State:
 
     @staticmethod
     def require_gate_owner(event: str, intent: str) -> None:
-        if event.endswith(_GATE_OBSERVED) != intent.endswith(_GATE_INTENT):
+        # Retain transport verification for sealed pilot streams written before
+        # managed intents had a distinct identity. Public append cannot write
+        # their reserved acknowledgments, and new managed intents require one.
+        if intent.endswith(_GATE_INTENT) and not event.endswith(_GATE_OBSERVED):
             raise CaptureFault("observation requires the owning gate supervisor")
 
 

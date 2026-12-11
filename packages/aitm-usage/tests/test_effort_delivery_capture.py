@@ -693,3 +693,46 @@ def test_declared_observations_cannot_complete_managed_user_gates(tmp_path):
             alternate.append(
                 stream, "done", "owner", "done", source="core:close", children=[]
             )
+
+
+def test_legacy_gate_receipts_remain_verifiable_for_transport(tmp_path):
+    from aitm_usage.effort.delivery_capture import _encode_bundle, _seal
+
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    stream = scope()
+    enroll(recorder)
+    recorder.append(
+        stream, "open", "owner", "block", request="one", source="legacy:user"
+    )
+    notification = recorder.append(
+        stream,
+        "declared-notification",
+        "owner",
+        "block-observed",
+        request="one",
+        intent="open",
+    )
+    recorder.append(
+        stream,
+        "reply",
+        "owner",
+        "decision",
+        request="one",
+        source="legacy:user",
+        disposition="reply",
+    )
+    response = recorder.append(
+        stream,
+        "declared-response",
+        "owner",
+        "decision-observed",
+        request="one",
+        intent="reply",
+    )
+    recorder.append(stream, "done", "owner", "done", source="core:close", children=[])
+    events = list(verify_bundle(recorder.bundle(stream), recorder.checkpoint(stream)))
+    # The original pilot producer used this observation ID for an unmarked intent.
+    events[notification.record["sequence"] - 1]["id"] = "open:observed"
+    events[response.record["sequence"] - 1]["id"] = "reply:observed"
+    checkpoint = _seal(stream, events)
+    assert list(verify_bundle(_encode_bundle(checkpoint, events), checkpoint)) == events
