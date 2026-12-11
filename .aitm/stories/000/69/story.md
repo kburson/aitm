@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 69
 title: "[Core C59] Cross-platform wheel and CI qualification"
 kind: "story"
-state: dev
+state: test
 linked-pr: "https://github.com/kburson/aitm/pull/1155"
 issue: "https://github.com/kburson/aitm/issues/69"
 parent: 491
@@ -11,7 +11,7 @@ children: []
 blocking: [70]
 blocked-by: [43, 44, 56, 59, 60, 61, 62, 64, 65, 66, 67, 68, 82]
 created: "2026-11-09T08:04:23Z"
-updated: "2026-12-11T01:57:17Z"
+updated: "2026-12-11T01:58:05Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -125,3 +125,5 @@ Dev resumed after the hosted macOS wheel job timed out. The same revision passed
 Test resumed on the exact hosted macOS throughput repair. [Candidate and checks](plan/pr-1155-e62-candidate.json)
 
 Dev for the hosted macOS report finalization repair after all named groups logged successful completion. The reference-laptop hold remains open. [Current remediation](plan/2026-12-10-69-wheel-qualification.md#hosted-macos-throughput-repair)
+
+Test resumed on the exact hosted finalization repair. The reference hold awaits owner direction. [Current candidate](plan/pr-1155-d997-finalization-candidate.json) · [Independent reference review](plan/reviews/2026-12-10-69-reference-disposition.md)

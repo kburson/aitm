@@ -1,0 +1,15 @@
+{
+  "source": {
+    "commit": "35f4763d810dd7d23ba61288bec66ea64004c959",
+    "parents": [
+      "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "d9972c8c0ba3be5ae57ffaa96db071d078e7a9ef"
+    ],
+    "tree": "658eadb93880dfaccddeb5cca345ece0d085a032"
+  },
+  "previous_head": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+  "change": "The macOS wheel job timeout is 65 minutes so the completed suite can verify identity and upload its report.",
+  "previous_macos": "All five groups reported pass, overall job cancelled before report upload.",
+  "laptop_hold": "Unresolved; independent review requires owner disposition or a new qualified candidate.",
+  "pr": "https://github.com/kburson/aitm/pull/1155"
+}
