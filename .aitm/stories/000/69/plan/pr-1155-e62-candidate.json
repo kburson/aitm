@@ -1,0 +1,22 @@
+{
+  "source": {
+    "commit": "4b7e9d97275bb65b44b4a3b76cc5a339f90bac8a",
+    "parents": [
+      "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "e62d8e175571b91517d4c3f0c36d9d463f18ea74"
+    ],
+    "tree": "fe8f8a3ab4b294bb8b94189a4209a58b9be21839"
+  },
+  "core_ci": "https://github.com/kburson/aitm/actions/runs/48687298840",
+  "generic_ci": "https://github.com/kburson/aitm/actions/runs/48687298710",
+  "changes": [
+    "two file-scoped hosted macOS native workers with exact inventory proof",
+    "stream completed checks and allow macOS job headroom"
+  ],
+  "preliminary": {
+    "packaging_contract_tests": 7,
+    "expected_red": "worker argument missing",
+    "ruff": "pass",
+    "yaml": "pass"
+  }
+}
