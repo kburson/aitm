@@ -34,6 +34,9 @@ _FACTS = {
     "done": {"source", "children"},
 }
 _FIELDS = {"scope", "id", "assignment", "kind", "facts", "sequence", "utc_ms"}
+_GATE_INTENT = ":forward"
+_GATE_OBSERVED = ":observed"
+_RESERVED_EFFECT_SUFFIXES = (_GATE_INTENT, _GATE_OBSERVED, ":start", ":end")
 
 
 class CaptureFault(ValueError):
@@ -140,8 +143,10 @@ def _validate(row: dict):
     for key in facts.keys() & {"source", "successor", "request", "intent", "operation"}:
         if not _token(facts[key]):
             raise CaptureFault("invalid opaque source or operation identity")
+    if row["id"].endswith(_GATE_INTENT) and kind not in ("block", "decision"):
+        raise CaptureFault("event identity is reserved for a managed effect")
     for suffix, kinds, key in (
-        (":observed", ("block-observed", "decision-observed"), "intent"),
+        (_GATE_OBSERVED, ("block-observed", "decision-observed"), "intent"),
         (":start", ("work-start",), "operation"),
         (":end", ("work-end",), "operation"),
     ):
@@ -303,6 +308,7 @@ class _State:
                     raise CaptureFault(
                         "notification does not match its original intent"
                     )
+                self.require_gate_owner(event, pending.opening)
                 pending.visible = True
             case "decision":
                 if not pending.visible or pending.decision:
@@ -313,7 +319,13 @@ class _State:
             case "decision-observed":
                 if pending.decision != facts["intent"]:
                     raise CaptureFault("resume does not match its decision intent")
+                self.require_gate_owner(event, pending.decision)
                 self.request = None
+
+    @staticmethod
+    def require_gate_owner(event: str, intent: str) -> None:
+        if event.endswith(_GATE_OBSERVED) != intent.endswith(_GATE_INTENT):
+            raise CaptureFault("observation requires the owning gate supervisor")
 
 
 def _fold(rows: list[dict], scope: DeliveryScope) -> _State:
@@ -450,12 +462,8 @@ class DeliveryRecorder:
         /,
         **facts,
     ):
-        if (
-            isinstance(identity, str)
-            and kind in ("work-start", "work-end")
-            and identity.endswith((":start", ":end"))
-        ):
-            raise CaptureFault("work event identity is reserved for the supervisor")
+        if isinstance(identity, str) and identity.endswith(_RESERVED_EFFECT_SUFFIXES):
+            raise CaptureFault("event identity is reserved for the effect supervisor")
         return self._append(scope, identity, assignment, kind, facts)
 
     def _append(self, scope, identity, assignment, kind, facts):
@@ -608,18 +616,21 @@ def dispatch_gate(
     recorder, scope, identity, assignment, kind, forward, **facts
 ) -> bool:
     """Invoke notification/resume only for the first committed intent."""
-    if kind not in ("block", "decision") or not _token(identity + ":observed"):
+    if not isinstance(identity, str) or kind not in ("block", "decision"):
         raise CaptureFault("invalid forwarding intent")
-    if not recorder.append(scope, identity, assignment, kind, **facts).created:
+    intent = identity + _GATE_INTENT
+    observation = intent + _GATE_OBSERVED
+    if not _token(observation):
+        raise CaptureFault("invalid forwarding intent")
+    if not recorder._append(scope, intent, assignment, kind, facts).created:
         return False
     if forward() is True:
-        recorder.append(
+        recorder._append(
             scope,
-            identity + ":observed",
+            observation,
             assignment,
             kind + "-observed",
-            request=facts["request"],
-            intent=identity,
+            {"request": facts["request"], "intent": intent},
         )
     return True
 

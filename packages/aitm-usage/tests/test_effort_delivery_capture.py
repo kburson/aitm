@@ -632,3 +632,64 @@ def test_declared_outcome_cannot_complete_supervised_work(tmp_path):
     assert (
         len(verify_bundle(recorder.bundle(scope()), recorder.checkpoint(scope()))) == 5
     )
+
+
+def test_declared_observations_cannot_complete_managed_user_gates(tmp_path):
+    database = tmp_path / "delivery.sqlite"
+    recorder = DeliveryRecorder(database)
+    alternate = DeliveryRecorder(database)
+    enroll(recorder)
+    for kind, request, facts in (
+        ("block", "pending-notification", {}),
+        ("decision", "pending-resume", {"disposition": "reply"}),
+    ):
+        stream = scope() if kind == "block" else scope(9)
+        if kind == "decision":
+            enroll(recorder, stream)
+            assert dispatch_gate(
+                recorder,
+                stream,
+                "open",
+                "owner",
+                "block",
+                lambda: True,
+                request=request,
+                source="fixture:user",
+            )
+        assert dispatch_gate(
+            recorder,
+            stream,
+            "gate",
+            "owner",
+            kind,
+            lambda: False,
+            request=request,
+            source="fixture:user",
+            **facts,
+        )
+        intent = "gate:forward"
+        for candidate in ("gate", intent):
+            with pytest.raises(CaptureFault, match="reserved"):
+                alternate.append(
+                    stream,
+                    candidate + ":observed",
+                    "owner",
+                    kind + "-observed",
+                    request=request,
+                    intent=candidate,
+                )
+        for candidate in ("gate", intent):
+            with pytest.raises(CaptureFault, match="intent|supervisor"):
+                alternate.append(
+                    stream,
+                    "declared",
+                    "owner",
+                    kind + "-observed",
+                    request=request,
+                    intent=candidate,
+                )
+        assert alternate.status(stream)["pending_forward"]
+        with pytest.raises(CaptureFault, match="unfinished"):
+            alternate.append(
+                stream, "done", "owner", "done", source="core:close", children=[]
+            )

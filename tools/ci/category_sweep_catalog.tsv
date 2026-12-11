@@ -4173,6 +4173,7 @@ packages/aitm-usage/tests/test_effort_delivery_capture.py::test_backwards_done_p
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_cli_rejects_control_fields_in_facts	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_clock_regression_is_retained_and_seal_fails	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_cold_handoff_after_durable_notification_and_exact_reply	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_delivery_capture.py::test_declared_observations_cannot_complete_managed_user_gates	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_declared_outcome_cannot_complete_supervised_work	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_done_refuses_bundle_that_exceeds_limit_after_array_overhead	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_delivery_capture.py::test_duplicate_claim_has_one_owner_and_original_timestamp	fast-unit	yes	yes
