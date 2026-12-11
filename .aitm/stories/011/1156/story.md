@@ -26,3 +26,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 [Hosted source feasibility](plan/2026-12-10-hosted-source-feasibility.md).
 
 [Recorder prerequisite delivered](https://github.com/kburson/aitm/pull/1152). The installed Core reader is in hosted validation on [PR #1157](https://github.com/kburson/aitm/pull/1157).
+
+[Exact reader review and merge evidence](plan/2026-12-10-core-source-reader-delivery.md).

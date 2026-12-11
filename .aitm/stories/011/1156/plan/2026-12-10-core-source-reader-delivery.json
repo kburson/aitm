@@ -1,0 +1,62 @@
+{
+  "reviewer": "Codex independent subagent",
+  "verdict": "approved",
+  "base": "d9bc7c6432f6a2ae67dbaf58171a146617d7efe1",
+  "head": "035db6ab0b8c35b95037508b59db7b33bee534e9",
+  "reviewed_tree": "e2dcbb71d0a62a59e519bb1ae0c9d24a255c6031",
+  "tested": "51efa403f12d696b16ac72657ba454f830670e93",
+  "trusted_ci_receipt": {
+    "archive_digest": "sha256:55da79ec541dba823ff39629ac3932ae8595696454473748726e974d3e3d9c13",
+    "artifact_id": 16482287220,
+    "base": "d9bc7c6432f6a2ae67dbaf58171a146617d7efe1",
+    "controls": {
+      "gate": "b5146780f81fbbd7ba915e58a9e6f816673ef916",
+      "lock": "49097d5364f13bc3c72059125a76aa0709d49a0d",
+      "observer": "b382b1a8754f8105243f478065ffce2d2bac5cca",
+      "policy": "a7148ae1daf4649cb366454c580163c40d8fad22",
+      "verifier": "d9d3bbca96dcaabbfdf431833438184ee1d218cd",
+      "workflow": "ef1bde35bad37a16cbe1bda723460d599329edd0"
+    },
+    "coverage": {
+      "helpers": {
+        "covered_lines": 1287,
+        "num_statements": 1367
+      },
+      "product": {
+        "covered_lines": 22686,
+        "num_statements": 23766
+      }
+    },
+    "head": "035db6ab0b8c35b95037508b59db7b33bee534e9",
+    "jobs": {
+      "aitm-ci": 149708567111,
+      "collect-evidence": 149708397369,
+      "file-checks": 149706587583,
+      "python": 149706587665,
+      "python-base": 149706587555,
+      "quality": 149706587262
+    },
+    "pr": 1157,
+    "repository": "kburson/aitm",
+    "repository_id": 1450406435,
+    "reviewed_tree": "e2dcbb71d0a62a59e519bb1ae0c9d24a255c6031",
+    "run": "https://github.com/kburson/aitm/actions/runs/48702875535/attempts/1",
+    "run_attempt": 1,
+    "run_id": 48702875535,
+    "status": "pass",
+    "subject_digest": "02be458353ee8347c383e8229c5c07a92ccb789d1640c726da9caf6551d11cf5",
+    "target": "trunk",
+    "tested": "51efa403f12d696b16ac72657ba454f830670e93",
+    "tree": "e2dcbb71d0a62a59e519bb1ae0c9d24a255c6031",
+    "verified_at": "2026-12-11T03:09:21.049316+00:00",
+    "workflow_id": 412848571
+  },
+  "hosted_runs": [
+    48702875535,
+    48702875558,
+    48702875480
+  ],
+  "merged_commit": "569577ab8485da28608eb587ccdc686f07e8c244",
+  "qualified_scope": "read-only verification of installed Core lifecycle evidence",
+  "external_qualification": "unverified"
+}
