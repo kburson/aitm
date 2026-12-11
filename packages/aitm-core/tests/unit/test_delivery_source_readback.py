@@ -18,15 +18,17 @@ READY = {
 
 
 def transition(journal, target):
-    source = loads(journal.splitlines()[0])["data"]["initial_state"]
+    rows = journal.splitlines()
+    previous = loads(rows[-1])
+    source = previous["data"]["initial_state" if len(rows) == 1 else "to"]
     row = {
         "v": 1,
-        "id": "advance",
-        "operation_id": "advance-op",
+        "id": "advance" if len(rows) == 1 else "depart",
+        "operation_id": "advance-op" if len(rows) == 1 else "depart-op",
         "story": 16,
         "ts": STAMP,
         "type": "core.state.changed",
-        "sequence": 2,
+        "sequence": len(rows) + 1,
         "prior_log_digest": sha256(journal).hexdigest(),
         "actor": {"kind": "tool"},
         "policy_digest": POLICY,
@@ -65,6 +67,19 @@ def test_inventory_retains_exact_native_parking_and_operation_boundaries():
     assert set(result.missing) == {"pickup", "assignment", "done"}
     assert result.terminal is None
     assert result.external_qualification == "unverified"
+    assert [
+        (span.phase, span.entry.event, span.exit.event if span.exit else None)
+        for span in result.parking_intervals
+    ] == [("backlog", "created", "advance"), ("ready", "advance", None)]
+
+    journal = transition(graduated(), READY)
+    result = inventory(
+        transition(journal, {**READY, "state_id": "plan", "label": "Plan"})
+    )
+    assert [
+        (span.phase, span.entry.event, span.exit.event if span.exit else None)
+        for span in result.parking_intervals
+    ] == [("backlog", "created", "advance"), ("ready", "advance", "depart")]
 
 
 def test_inventory_does_not_infer_parking_from_plan():

@@ -2986,6 +2986,7 @@ tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests
 tools/ci/tests/test_verify_pr.py::test_cli_writes_dated_blocker_for_invalid_repo	local-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_dirty_trusted_checkout_is_refused	local-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_executing_bytes_are_compared_to_trusted_git_blob	local-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_hosted_timing_reads_both_endpoints_and_holds_on_disagreement	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[-path0-private-public]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path20-aitm-ci-unexpected-a1-artifact name]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path21-True-artifact custody]	fast-unit	yes	yes

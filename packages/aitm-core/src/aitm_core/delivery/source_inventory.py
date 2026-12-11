@@ -1,6 +1,7 @@
 """Read event identities from a pinned, typed Core journal for delivery capture."""
 
 from collections.abc import Callable
+from datetime import datetime
 from hashlib import sha256
 from pathlib import PurePosixPath
 from typing import Literal
@@ -57,6 +58,14 @@ class SourceBoundary(BaseModel):
     purpose: str | None
 
 
+class ParkingInterval(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    phase: Literal["backlog", "ready"]
+    entry: SourceBoundary
+    exit: SourceBoundary | None
+
+
 class TerminalConsistency(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -79,6 +88,7 @@ class SourceInventory(BaseModel):
     lifecycle_state: str
     cycle_first_sequence: int
     boundaries: tuple[SourceBoundary, ...]
+    parking_intervals: tuple[ParkingInterval, ...] = ()
     missing: tuple[str, ...]
     terminal: TerminalConsistency | None
     external_qualification: Literal["unverified"] = "unverified"
@@ -127,6 +137,32 @@ def _boundary(row: EventEnvelope, pickups: dict[str, EventEnvelope]) -> SourceBo
         prior_generation=data.get("prior_generation"),
         purpose=data.get("purpose"),
     )
+
+
+def _parking_intervals(
+    cycle: tuple[SourceBoundary, ...],
+) -> tuple[ParkingInterval, ...]:
+    intervals = []
+    entry = None
+    for boundary in cycle:
+        if boundary.state is None:
+            continue
+        if entry is not None:
+            if entry.phase == boundary.phase:
+                continue
+            if datetime.fromisoformat(boundary.timestamp) < datetime.fromisoformat(
+                entry.timestamp
+            ):
+                raise SourceReadbackRefused("Parking exit timestamp precedes entry.")
+            intervals.append(
+                ParkingInterval(phase=entry.phase, entry=entry, exit=boundary)
+            )
+            entry = None
+        if boundary.phase in ("backlog", "ready"):
+            entry = boundary
+    if entry is not None:
+        intervals.append(ParkingInterval(phase=entry.phase, entry=entry, exit=None))
+    return tuple(intervals)
 
 
 def _terminal(
@@ -282,6 +318,7 @@ def read_source_inventory(
         lifecycle_state=life.workflow_state.state_id,
         cycle_first_sequence=first,
         boundaries=boundaries,
+        parking_intervals=_parking_intervals(cycle),
         missing=tuple(missing),
         terminal=terminal,
     )
