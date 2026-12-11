@@ -5,3 +5,5 @@
 The targeted local run passed 117 tests across the recorder, capture and Git publication paths. The exact new test inventory contains all 14 nodes on Linux and Darwin. Local lint and the external-call policy passed. The broad local Usage run had 3,294 passes, one skip and two macOS native watcher failures. The watcher change-delivery failure also reproduced on the clean trunk baseline. Exact hosted results remain subject to the linked GitHub checks.
 
 [Managed recorder pilot evidence](../../1148/plan/2026-12-10-managed-capture-pilot.md). Hosted file-checks succeeded on the exact head. Trunk delivery remains open pending candidate qualification and applicable CI.
+
+[Hosted CI recovery and trusted verifier receipt](2026-12-10-hosted-ci-recovery.md).
