@@ -1,0 +1,19 @@
+# #1156 Installed source adapter implementation plan
+
+Goal · Bridge an opted-in managed delivery to independently verified Core and hosted evidence. Only a complete covered scope can qualify production Actual.
+
+## 1. Installed Core source readback
+
+Add a read-only evidence route on the existing installed Core command surface using its trusted store anchor and refreshed, verified shared planning view. Pin the selected commit and policy digest. Derive a machine-readable inventory of graduation, lifecycle state changes, implementation attempt start, session/lease bind or handoff, and terminal sign-off from the exact Core v1 journal after the existing fold validates its chain. Report the exact event and operation identities, sequence, timestamps, and recognized phase. Use an exact workflow-state ID for Backlog and Ready for Planning. Declare missing parking, Done, or assignment observations explicitly. Do not infer parking from a Plan snapshot, infer handoff from a new process, or grant external qualification from this readback. Verify a terminal operation against its durable CloseReceipt and existing verified delivery proof before representing it as qualified close evidence. Test malformed or swapped journal, another story, pending or stale shared view, exact historical checkpoints, absent parked stages and missing terminal receipt. Exercise the installed command with a disposable planning source. Preserve the existing Usage verify output and production Actual.
+
+## 2. Registration, provider and Core import
+
+Define prospective enrollment as a durable operation before capture under the installed deployment's configured authority. Keep separate identities for delivery attempt, custody and an already-running reviewer. Register the durable launch intent before dispatch and authenticate the response through the configured provider. Start with one supported hosted source using existing trusted review or CI authority. The elapsed interval must be explicitly observed and admission must match exact candidate head/tree and native invocation or run/attempt. Preserve source identity through handoff, reject mismatches and races before recording completion, and allow exact replay without repeating external work. Never use the preexisting fixture broker or optimistic callbacks as a live provider. Connect the result to Core's existing verified delivery proof path so review provenance survives sign-off.
+
+## 3. Qualification and production pilot
+
+After authoritative Core Done, attach an immutable qualification receipt through governed planning publication with expected-head fencing. Bind the raw sealed bundle digest, independently read checkpoint, exact provider results, lifecycle observations, final CloseReceipt and verified delivery. Reconcile a full mandatory source inventory, including terminal evidence, authoritatively parked stages, tool waits and user pause/handoff. Fail closed for missing sources, unauthorized adapters, rewritten event series, stale candidate, wrong story/attempt/cycle/assignment, unresolved effects and conflicts. Test exact replay and publication crash/readback. Run a real enrolled end-to-end disposable workflow with authoritative source reads. Retain Hold if the available installation cannot exercise a required authority. #1148 owns the production eligibility decision, and no historical Actual is estimated from missing evidence.
+
+## Delivery dependency and gates
+
+Use #1151 recorder ancestry and its exact-head reviewed merge. The first slice can be developed against the pinned recorder tree but no dependent delivery can merge before #1151 lands. Use existing Core read/fold/store and provider-qualification APIs. Tests and implementation must follow the repository's external-call policy and CI catalog. Report each independent source and its coverage, and preserve explicit uncertainty at each intermediate gate.
