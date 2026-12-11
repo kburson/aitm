@@ -664,6 +664,20 @@ class Repository:
         except (GitCommandError, OSError, ValueError):
             return None
 
+    def has_complete_history_objects(self, revision: str) -> bool:
+        """Prove object presence locally without commit-graph or promisor shortcuts."""
+        result = self._run(
+            "--no-lazy-fetch",
+            "-c",
+            "core.commitGraph=false",
+            "rev-list",
+            "--objects",
+            "--missing=error",
+            "--quiet",
+            self._oid(revision),
+        )
+        return result.returncode == 0
+
     def history_with_parents(self, revision: str) -> list[list[str]]:
         """Read history and parent columns from oldest to newest."""
         raw = self._git("rev-list", "--reverse", "--topo-order", "--parents", revision)

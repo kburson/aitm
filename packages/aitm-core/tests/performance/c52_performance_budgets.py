@@ -285,18 +285,30 @@ def test_complete_guarded_unit_budget(tmp_path, reference_laptop):
     expected = baseline["collections"]["local"]
     assert expected and len(set(expected)) == len(expected)
     node_calls = dict.fromkeys(expected, 1)
-    times = []
-    for trial in range(SAMPLES if reference_laptop else 1):
-        options = ("-n", "8", "--dist=worksteal") if reference_laptop else ()
-        elapsed, receipt = _unit_receive(tmp_path / f"unit-{trial}.json", *options)
+    options = ("-n", "8", "--dist=worksteal") if reference_laptop else ()
+    workers = {f"gw{i}" for i in range(8)} if reference_laptop else {"local"}
+
+    def run_complete_suite(name):
+        elapsed, receipt = _unit_receive(tmp_path / f"unit-{name}.json", *options)
         collections = receipt["collections"]
-        assert set(collections) == (
-            {f"gw{i}" for i in range(8)} if reference_laptop else {"local"}
-        )
+        assert set(collections) == workers
         assert all(items == expected for items in collections.values())
         assert receipt["calls"] == node_calls
-        times.append(elapsed)
-    print(dumps({"unit_count": len(expected), "unit_wall_ms": times}))
+        return elapsed
+
+    setup_ms = run_complete_suite("setup") if reference_laptop else None
+    times = [
+        run_complete_suite(trial) for trial in range(SAMPLES if reference_laptop else 1)
+    ]
+    print(
+        dumps(
+            {
+                "unit_count": len(expected),
+                "unit_setup_ms": setup_ms,
+                "unit_wall_ms": times,
+            }
+        )
+    )
     if reference_laptop:
         assert all(value < 10_000 for value in times) and median(times) <= 9000, times
 

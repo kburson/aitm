@@ -202,15 +202,21 @@ def backend(
     ports: ServicePorts | None = None,
     categories: OperationCategories | None = None,
     code_pin: tuple[str, str] | None = None,
+    reuse_native_prefix: bool = False,
 ) -> GitBackend:
     """Compose the Git backend with the mandatory anchored planning validator."""
     from aitm_core.store.gate import RefIdentity, RefMutationKind, ref_gate
     from aitm_core.store.git_backend import GitBackend
-    from aitm_core.store.validation import ValidationReport, validate_history
+    from aitm_core.store.objects import Repository
+    from aitm_core.store.validation import (
+        ValidationReport,
+        native_transaction_validation,
+        validate_history,
+    )
 
     services = ports if ports is not None else ServicePorts()
 
-    def check(tip: str) -> ValidationReport:
+    def pin_failure(tip: str) -> ValidationReport | None:
         if code_pin is not None:
             ref, revision = code_pin
             symbolic = repository._run("symbolic-ref", "-q", ref)
@@ -225,7 +231,10 @@ def backend(
                     tip,
                     "code-policy pin changed before mutation",
                 )
-        return validate_history(
+        return None
+
+    def check(tip: str) -> ValidationReport:
+        return pin_failure(tip) or validate_history(
             anchor,
             tip,
             repository=repository,
@@ -236,6 +245,23 @@ def backend(
         )
 
     def gate(repo: Repository, target: str) -> AbstractContextManager[Gate]:
+        if (
+            reuse_native_prefix
+            and code_pin is not None
+            and code_pin[0] == anchor.code_default_ref
+            and services.forward_repair_verifier == "default"
+            and type(repo) is Repository
+            and repo is repository
+            and target == anchor.planning_ref
+        ):
+            return ref_gate(
+                repo,
+                RefIdentity(target),
+                RefMutationKind.PLANNING,
+                planning_transition=native_transaction_validation(
+                    anchor, repo, pin_failure
+                ),
+            )
         return ref_gate(
             repo,
             RefIdentity(target),
@@ -842,6 +868,7 @@ def mutate(
         ports=ports,
         categories=categories,
         code_pin=(ref, admitted.observed_commit),
+        reuse_native_prefix=True,
     )
     if isinstance(operation, Operation) and any(
         guard.local_delivery_phase is not None for guard in operation.guards
