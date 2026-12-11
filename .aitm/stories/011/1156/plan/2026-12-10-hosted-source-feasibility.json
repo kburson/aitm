@@ -1,0 +1,49 @@
+{
+  "status": "feasibility-only",
+  "repository_id": 1450406435,
+  "workflow_id": 412848571,
+  "run": 48693989287,
+  "attempt": 1,
+  "head": "1f54df04ccc904e791ebb4ecb2526e9096c66d86",
+  "tested": "8bea2cb850591ceb466088ef61787a9a62bd548d",
+  "tree": "bae09574d5eb94ba786fbf9f71f2357162906845",
+  "job_check_intervals": [
+    {
+      "id": 149677629983,
+      "name": "aitm-ci",
+      "started_at": "2026-12-11T01:58:02Z",
+      "completed_at": "2026-12-11T01:58:09Z"
+    },
+    {
+      "id": 149677493799,
+      "name": "collect-evidence",
+      "started_at": "2026-12-11T01:57:44Z",
+      "completed_at": "2026-12-11T01:58:00Z"
+    },
+    {
+      "id": 149676314591,
+      "name": "file-checks",
+      "started_at": "2026-12-11T01:55:06Z",
+      "completed_at": "2026-12-11T01:55:32Z"
+    },
+    {
+      "id": 149676315004,
+      "name": "python",
+      "started_at": "2026-12-11T01:55:05Z",
+      "completed_at": "2026-12-11T01:57:42Z"
+    },
+    {
+      "id": 149676315215,
+      "name": "python-base",
+      "started_at": "2026-12-11T01:55:05Z",
+      "completed_at": "2026-12-11T01:56:14Z"
+    },
+    {
+      "id": 149676315007,
+      "name": "quality",
+      "started_at": "2026-12-11T01:55:05Z",
+      "completed_at": "2026-12-11T01:55:19Z"
+    }
+  ],
+  "verified_candidate_receipt_sha256": "1f08d335c27c5e508a6f991c8159c84a748de61d95abb847039801841fec76bf"
+}

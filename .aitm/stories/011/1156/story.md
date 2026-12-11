@@ -22,3 +22,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 [Installed source adapter design](design/2026-12-10-1156-installed-source-qualification-design.md) · [Implementation plan](plan/2026-12-10-1156-installed-source-qualification.md) · [Grok 4.7 plan acceptance](plan/reviews/2026-12-10-grok-4.7-plan-pass.md).
 
 [Installed Core reader evidence](plan/2026-12-10-core-source-reader-evidence.md) · [Reader delivery pull request](https://github.com/kburson/aitm/pull/1157).
+
+[Hosted source feasibility](plan/2026-12-10-hosted-source-feasibility.md).
