@@ -262,7 +262,7 @@ jobs:
     name: Core installed wheel (${{ matrix.host }})
     needs: wheel-artifact
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ matrix.host == 'darwin' && 50 || 35 }}
+    timeout-minutes: ${{ matrix.host == 'darwin' && 65 || 35 }}
     strategy:
       fail-fast: false
       matrix:
