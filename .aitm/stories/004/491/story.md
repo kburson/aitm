@@ -6,7 +6,7 @@ kind: "epic"
 state: dev
 issue: "https://github.com/kburson/aitm/issues/491"
 parent: 1
-children: [68, 69, 70, 71, 72]
+children: [68, 69, 70, 71, 72, 1158]
 blocking: []
 blocked-by: [8, 23, 56, 58, 62, 66, 81, 505]
 created: "2026-11-27T04:48:57Z"
@@ -60,3 +60,7 @@ Estimate: **15.5 implementation agent-hours**, including verification and review
 ## Current delivery checkpoint
 
 Dev. The measured-gate amendment and the first-child JIT are independently reviewed. Native ordinary admission returned no holds. #68 had already entered Test when the parent checkpoint was reconciled, and its original dates remain in the delivery evidence. #69 admission follows verified #68 delivery. [Delivery plan](plan/2026-12-10-delivery.md) · [Approved gate](plan/2026-12-10-approved-measured-read-gate.md)
+
+## Laptop timing remediation
+
+[#1158](../../011/1158/story.md) is the sixth child and precedes #69. #71 requires its exact delivery alongside #68, #69 and #70. The new leaf adds three estimated agent-hours to the 15.5-hour original decomposition.

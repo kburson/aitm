@@ -1,0 +1,134 @@
+{
+  "observed_at": "2026-12-11",
+  "baseline": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+  "reference_gate_commit_under_ms": 1000,
+  "status": "disposable feasibility only",
+  "python": "3.13.9; normal bytecode behavior",
+  "sequence": "Initial prototype, hardened prototype, unmodified control; runs were sequential. Host load differed. The paired median is descriptive.",
+  "failed_preparation": [
+    "Missing Repository runtime import",
+    "Older fixture Git lacked --no-lazy-fetch and prototype had not fallen back"
+  ],
+  "samples": {
+    "prototype_initial": {
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "local_transition": [
+        {
+          "wall_ms": 3180.423625,
+          "evaluation_ms": 27.498291,
+          "commit_ms": 584.595875
+        },
+        {
+          "wall_ms": 3385.293542,
+          "evaluation_ms": 35.054375,
+          "commit_ms": 647.081333
+        },
+        {
+          "wall_ms": 3418.994375,
+          "evaluation_ms": 32.337042,
+          "commit_ms": 622.627917
+        },
+        {
+          "wall_ms": 3541.053083,
+          "evaluation_ms": 32.927167,
+          "commit_ms": 626.544084
+        },
+        {
+          "wall_ms": 3082.678208,
+          "evaluation_ms": 31.25725,
+          "commit_ms": 550.681333
+        }
+      ],
+      "load_before": [
+        10.47021484375,
+        12.521484375,
+        14.826171875
+      ],
+      "load_after": [
+        13.11181640625,
+        12.9765625,
+        14.93408203125
+      ]
+    },
+    "prototype_hardened": {
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "local_transition": [
+        {
+          "wall_ms": 2873.923084,
+          "evaluation_ms": 26.08225,
+          "commit_ms": 531.529458
+        },
+        {
+          "wall_ms": 2927.2045,
+          "evaluation_ms": 28.517042,
+          "commit_ms": 539.643416
+        },
+        {
+          "wall_ms": 3143.562083,
+          "evaluation_ms": 30.498125,
+          "commit_ms": 623.667583
+        },
+        {
+          "wall_ms": 3181.683916,
+          "evaluation_ms": 26.169541,
+          "commit_ms": 546.300334
+        },
+        {
+          "wall_ms": 3121.320666,
+          "evaluation_ms": 33.351791,
+          "commit_ms": 633.911333
+        }
+      ],
+      "load_before": [
+        13.78564453125,
+        13.203125,
+        14.7626953125
+      ],
+      "load_after": [
+        17.46044921875,
+        14.1318359375,
+        15.0615234375
+      ]
+    },
+    "unmodified_control": {
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "local_transition": [
+        {
+          "wall_ms": 3649.052834,
+          "evaluation_ms": 31.115167,
+          "commit_ms": 795.775291
+        },
+        {
+          "wall_ms": 3493.369334,
+          "evaluation_ms": 39.875084,
+          "commit_ms": 759.992291
+        },
+        {
+          "wall_ms": 3249.905667,
+          "evaluation_ms": 32.030625,
+          "commit_ms": 680.123334
+        },
+        {
+          "wall_ms": 3346.403667,
+          "evaluation_ms": 36.566375,
+          "commit_ms": 719.340583
+        },
+        {
+          "wall_ms": 3775.802375,
+          "evaluation_ms": 32.257125,
+          "commit_ms": 886.559042
+        }
+      ],
+      "load_before": [
+        19.54931640625,
+        14.74755859375,
+        15.26416015625
+      ],
+      "load_after": [
+        16.83349609375,
+        14.50634765625,
+        15.162109375
+      ]
+    }
+  }
+}

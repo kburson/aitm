@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/71"
 parent: 491
 children: []
 blocking: [72]
-blocked-by: [70]
+blocked-by: [70, 1158]
 created: "2026-11-09T08:04:31Z"
 updated: "2026-11-27T06:32:11.294Z"
 last-branch: "planning"
@@ -108,3 +108,5 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Approved EP22 performance amendment
 
 Exact source admission consumes the three sibling deliveries #68, #69 and #70. [Recorded decision and scope](../../004/491/plan/2026-12-10-approved-measured-read-gate.md)
+
+Exact sibling source admission includes [#1158](../../011/1158/story.md) with #68, #69 and #70.
