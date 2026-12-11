@@ -1,0 +1,128 @@
+{
+  "observed_at": "2026-12-11T01:45:57+00:00",
+  "candidate_head": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+  "source": "4b7e9d97275bb65b44b4a3b76cc5a339f90bac8a",
+  "wheel_sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+  "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+  "fixture_sha256": "ded2ec8f641ef9b1b4dc8bbd453a48d5c8c700484330f7661397135ad2c9147e",
+  "manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+  "linux_installed": {
+    "launcher_sha256": "80c2d3c18623b546d4b29a1880b912ad2df4215030d4f93cf9a55b102d45ef1f",
+    "matched_product_files": 236,
+    "record_sha256": "06a8115a728251d5c3a68e3d06cf0b4adeddbe211f692b79bbf9b49c14f15495",
+    "version": "0.1.0"
+  },
+  "linux_counts": {
+    "guarded_contracts": 2,
+    "linux": 1,
+    "native": 38,
+    "performance": 4,
+    "smoke": 2,
+    "transition": 1
+  },
+  "ordinary_ci": {
+    "attempt": 2,
+    "conclusion": "success",
+    "headSha": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+    "status": "completed",
+    "url": "https://github.com/kburson/aitm/actions/runs/48687298710"
+  },
+  "core_ci": {
+    "attempt": 1,
+    "conclusion": "",
+    "headSha": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+    "jobs": [
+      {
+        "completedAt": "2026-12-11T01:06:15Z",
+        "conclusion": "success",
+        "name": "Core test plan",
+        "startedAt": "2026-12-11T01:05:55Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653278493"
+      },
+      {
+        "completedAt": "2026-12-11T01:06:09Z",
+        "conclusion": "success",
+        "name": "Core wheel artifact",
+        "startedAt": "2026-12-11T01:05:55Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653278888"
+      },
+      {
+        "completedAt": "2026-12-11T01:31:36Z",
+        "conclusion": "success",
+        "name": "Core installed wheel (linux)",
+        "startedAt": "2026-12-11T01:06:11Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653413441"
+      },
+      {
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "name": "Core installed wheel (darwin)",
+        "startedAt": "2026-12-11T01:06:12Z",
+        "status": "in_progress",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653413584"
+      },
+      {
+        "completedAt": "2026-12-11T01:20:00Z",
+        "conclusion": "success",
+        "name": "Core tests (git-2)",
+        "startedAt": "2026-12-11T01:06:17Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653465327"
+      },
+      {
+        "completedAt": "2026-12-11T01:13:49Z",
+        "conclusion": "success",
+        "name": "Core tests (git-3)",
+        "startedAt": "2026-12-11T01:06:18Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653465330"
+      },
+      {
+        "completedAt": "2026-12-11T01:15:32Z",
+        "conclusion": "success",
+        "name": "Core tests (git-1)",
+        "startedAt": "2026-12-11T01:06:17Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653465336"
+      },
+      {
+        "completedAt": "2026-12-11T01:07:19Z",
+        "conclusion": "success",
+        "name": "Core tests (unit)",
+        "startedAt": "2026-12-11T01:06:17Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653465343"
+      },
+      {
+        "completedAt": "2026-12-11T01:06:49Z",
+        "conclusion": "success",
+        "name": "Core Linux containment",
+        "startedAt": "2026-12-11T01:06:17Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653465354"
+      },
+      {
+        "completedAt": "2026-12-11T01:14:26Z",
+        "conclusion": "success",
+        "name": "Core tests (git-4)",
+        "startedAt": "2026-12-11T01:06:17Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149653465365"
+      },
+      {
+        "completedAt": "2026-12-11T01:20:22Z",
+        "conclusion": "success",
+        "name": "Core Python",
+        "startedAt": "2026-12-11T01:20:02Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48687298840/job/149660065759"
+      }
+    ],
+    "status": "in_progress",
+    "url": "https://github.com/kburson/aitm/actions/runs/48687298840"
+  },
+  "reference_disposition": "Blocked after independent adjudication. Earlier identical-wheel result and all current misses retained."
+}
