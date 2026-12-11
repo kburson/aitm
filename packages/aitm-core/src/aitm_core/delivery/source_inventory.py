@@ -248,28 +248,24 @@ def read_source_inventory(
         for stage in ("backlog", "ready", "pickup", "done")
         if stage not in observed
     ]
-    established_holders = {
-        (row.data["attempt"], row.data["generation"], row.data.get("binding"))
-        for row in unique
-        if row.sequence >= first
-        and row.type
-        in {
-            "core.attempt.started",
-            "core.attempt.implementation-rebound",
-            "core.attempt.deliverable-rebound",
+    attempts = state.domains.get("attempts")
+    established_holders = (
+        {
+            event_id
+            for attempt in attempts.attempts.values()
+            for event_id in (
+                attempt.initial_implementation_event,
+                attempt.initial_deliverable_event,
+            )
+            if event_id is not None
         }
-    }
+        if attempts is not None
+        else set()
+    )
     if not any(
-        row.sequence >= first
-        and row.type == "core.session.started"
-        and row.data.get(row.data.get("purpose")) is not None
-        and (
-            row.data.get("attempt"),
-            row.data.get("generation"),
-            row.data.get("binding"),
-        )
-        in established_holders
-        for row in unique
+        boundary.event_type == "core.session.started"
+        and boundary.event in established_holders
+        for boundary in cycle
     ):
         missing.append("assignment")
     terminal = None

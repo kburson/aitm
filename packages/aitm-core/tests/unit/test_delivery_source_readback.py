@@ -202,6 +202,10 @@ def test_assignment_requires_attempt_and_exports_native_rebind():
         )
 
     assert "assignment" in read((first,), session).missing
+    assert (
+        "assignment"
+        in read((first,), (START, clock("e2", None, "active")), session).missing
+    )
     ended, successor, rebound = replacement()
     event_type, coordinates = rebound
     changed = (event_type, {**coordinates, "recovery_id": "op4"})

@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.delivery.record import delivery_proof_path
 from aitm_core.delivery.source_inventory import SourceInventory, read_source_inventory
 from aitm_core.machine.profile import load_profile
 from aitm_core.models.common import CommandResult, LocalOutcome
@@ -146,6 +147,7 @@ def _terminal_origin(repository, snapshot, inventory: SourceInventory) -> str | 
         return None
     record_path = _record_path(terminal.operation)
     close_path = _close_path(inventory.story, terminal.operation)
+    proof_path = delivery_proof_path(inventory.story, terminal.delivery_proof_digest)
     journal_path = story_event_path(inventory.story)
     current = repository.read_blobs(snapshot.tree, (record_path, journal_path))
     raw = current.get(record_path)
@@ -166,11 +168,11 @@ def _terminal_origin(repository, snapshot, inventory: SourceInventory) -> str | 
         if repository.parent(origin) != record.base:
             return None
         original = repository.read_blobs(
-            origin.tree, (record_path, close_path, journal_path)
+            origin.tree, (record_path, close_path, journal_path, proof_path)
         )
         parent = repository.read_tree(record.base)
         previous = repository.read_blobs(
-            parent.tree, (record_path, close_path, journal_path)
+            parent.tree, (record_path, close_path, journal_path, proof_path)
         )
         journal, close = original.get(journal_path), original.get(close_path)
         full = current.get(journal_path)
@@ -182,6 +184,8 @@ def _terminal_origin(repository, snapshot, inventory: SourceInventory) -> str | 
             or not close
             or previous.get(record_path) is not None
             or previous.get(close_path) is not None
+            or previous.get(proof_path) is None
+            or previous.get(proof_path) != original.get(proof_path)
             or original.get(record_path) != raw
             or sha256(close).hexdigest() != terminal.close_receipt_digest
             or not full.startswith(journal)
@@ -192,12 +196,33 @@ def _terminal_origin(repository, snapshot, inventory: SourceInventory) -> str | 
             validate_envelope(line)
             for line in journal[len(before) :].splitlines(keepends=True)
         ]
-        if not events or any(row.operation_id != terminal.operation for row in events):
-            return None
-        if any(
-            row.id == terminal.event and row.type == "core.state.changed"
-            for row in events
+        native_batch = tuple(
+            row.type for row in events if row.type != "core.action.pending"
+        )
+        if (
+            native_batch
+            != (
+                "core.signoff.recorded",
+                "core.outcome.recorded",
+                "core.state.changed",
+                "core.attempt.closed",
+                "core.attempt.clock.changed",
+                "core.session.ended",
+            )
+            or any(row.operation_id != terminal.operation for row in events)
+            or not any(
+                row.id == terminal.event and row.type == "core.state.changed"
+                for row in events
+            )
         ):
+            return None
+        original_inventory = read_source_inventory(
+            inventory.story,
+            origin.revision,
+            inventory.policy,
+            lambda path: repository.read_blobs(origin.tree, (path,)).get(path),
+        )
+        if original_inventory.terminal == terminal:
             return origin.revision
     except (ValueError, OSError, GitCommandError):
         return None
