@@ -371,10 +371,18 @@ def test_pinned_git_refuses_only_verified_cached_non_tree_ancestors(monkeypatch)
 
 
 def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
-    search_path = "/usr/bin" if sys.platform == "darwin" else None
-    git = shutil.which("git", path=search_path)
-    assert git is not None
-    executable = Path(git).absolute()
+    selected_git = (
+        os.environ.get("AITM_GIT_OBSERVER_CALIBRATION_BINARY")
+        if sys.platform == "darwin"
+        else None
+    )
+    if selected_git is None:
+        search_path = "/usr/bin" if sys.platform == "darwin" else None
+        git = shutil.which("git", path=search_path)
+        assert git is not None
+        executable = Path(git).absolute()
+    else:
+        executable = Path(selected_git)
 
     metadata = tmp_path / ".git"
     (metadata / "objects").mkdir(parents=True)
@@ -424,6 +432,8 @@ def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
     trace = tmp_path / "git-trace.jsonl"
 
     def start_process(command, *, env, **kwargs):
+        if selected_git is not None:
+            assert command[0] == selected_git
         return subprocess.Popen(
             command,
             env=env
