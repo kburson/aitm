@@ -1,7 +1,7 @@
 {
   "checkpoint": {
     "count": 8,
-    "digest": "27266ca1b72156e093093b61da93da6425b9b709e87703d63d00801c8f86e313",
+    "digest": "97efed98535223d2d7bff9449e8eefd24226d39827f504df0122316de07a3ef2",
     "scope": {
       "cycle": "00000000-0000-0000-0000-00000001c393",
       "project": "00000000-0000-0000-0000-00000000047f",
@@ -13,53 +13,93 @@
       "sequence": 1,
       "kind": "enroll",
       "id": "enroll",
-      "utc_ms": 1796955222994
+      "utc_ms": 1796955333789
     },
     {
       "sequence": 2,
       "kind": "phase",
       "id": "pickup",
-      "utc_ms": 1796955222995
+      "utc_ms": 1796955333790
     },
     {
       "sequence": 3,
       "kind": "block",
       "id": "notify:forward",
-      "utc_ms": 1796955223208
+      "utc_ms": 1796955334236
     },
     {
       "sequence": 4,
       "kind": "block-observed",
       "id": "notify:forward:observed",
-      "utc_ms": 1796955223210
+      "utc_ms": 1796955334238
     },
     {
       "sequence": 5,
       "kind": "transfer",
       "id": "handoff",
-      "utc_ms": 1796955223291
+      "utc_ms": 1796955334331
     },
     {
       "sequence": 6,
       "kind": "decision",
       "id": "reply:forward",
-      "utc_ms": 1796955223303
+      "utc_ms": 1796955334342
     },
     {
       "sequence": 7,
       "kind": "decision-observed",
       "id": "reply:forward:observed",
-      "utc_ms": 1796955223306
+      "utc_ms": 1796955334345
     },
     {
       "sequence": 8,
       "kind": "done",
       "id": "done",
-      "utc_ms": 1796955223318
+      "utc_ms": 1796955334359
     }
   ],
-  "candidate": "ae7e434a4d618f6a183baacefbcbdd715ac34fb9",
+  "candidate": "6e431ad5d0879b81bc6e547bf9032b090e0b69cb",
   "environment": "installed Codex app-server with isolated scripted localhost model endpoint",
   "concurrent_writer_acknowledgements_rejected": 4,
-  "local_usage_effort_tests": "877 passed in 10.00s"
+  "local_usage_effort_tests": "878 passed in 9.82s",
+  "historical_transport_replay": {
+    "planning": "68a717c7bfb6c3af9b7c1dcc8b93c6b467df9636",
+    "artifacts": [
+      {
+        "story": 1148,
+        "artifact": "story-16",
+        "verified_events": 17,
+        "digest": "81f7923120d95d595404ea7e36149ce6ebd2e83f33b52303401731712d46fcb3",
+        "eligibility": "historical-transport-only"
+      },
+      {
+        "story": 1148,
+        "artifact": "story-17",
+        "verified_events": 6,
+        "digest": "5b775e480778021f0e74881465e7dd156564f8678a85f2dc4f49ddf1f63a649c",
+        "eligibility": "historical-transport-only"
+      },
+      {
+        "story": 1148,
+        "artifact": "story-18",
+        "verified_events": 6,
+        "digest": "5895edfb0f06231da7b81a994adfbd15f50cc83e131f9e03817de21cc2888305",
+        "eligibility": "historical-transport-only"
+      },
+      {
+        "story": 1153,
+        "artifact": "hosted-ci",
+        "verified_events": 5,
+        "digest": "024af57fed0ced8340dd3551346fc9b0dd902055dfdd74ccf5523a573d770e7d",
+        "eligibility": "historical-transport-only"
+      },
+      {
+        "story": 1153,
+        "artifact": "integrated",
+        "verified_events": 10,
+        "digest": "a6a806f997907419ae260e1989e882c1b29bc54acc630b4c4d338dafc7d7d4b7",
+        "eligibility": "historical-transport-only"
+      }
+    ]
+  }
 }
