@@ -1,0 +1,108 @@
+{
+  "candidate": "05f63ff9a2a79e27bf2d8f00f1933d744fc73427",
+  "tree": "4e54f4087dfb83ca5732d7ecf60ef2edeaed9e6a",
+  "attempt": 1,
+  "stage": "installed source cold transition then remaining C52 fixtures",
+  "transition": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 4585.7315,
+        "evaluation_ms": 35.986917,
+        "commit_ms": 803.331875
+      },
+      {
+        "wall_ms": 5741.518416,
+        "evaluation_ms": 61.047333,
+        "commit_ms": 820.784792
+      },
+      {
+        "wall_ms": 4243.024292,
+        "evaluation_ms": 38.969041,
+        "commit_ms": 785.048042
+      },
+      {
+        "wall_ms": 4408.876958,
+        "evaluation_ms": 45.941458,
+        "commit_ms": 799.160416
+      },
+      {
+        "wall_ms": 4302.460375,
+        "evaluation_ms": 38.023458,
+        "commit_ms": 716.061166
+      }
+    ],
+    "load_before": [
+      13.5751953125,
+      14.93798828125,
+      15.48828125
+    ],
+    "load_after": [
+      12.92333984375,
+      14.64208984375,
+      15.36083984375
+    ]
+  },
+  "reads": {
+    "read_budgets": {
+      "index_rebuild_ms": {
+        "backlog": 709.20075,
+        "development": 839.8505
+      },
+      "samples_ms": {
+        "show": [
+          694.040916,
+          629.008042,
+          602.807208,
+          608.446125,
+          603.609666
+        ],
+        "list": [
+          606.965084,
+          696.090958,
+          638.111875,
+          595.123125,
+          619.901459
+        ],
+        "explain": [
+          2103.740084,
+          1868.158917,
+          1676.637209,
+          1491.230917,
+          1661.930959
+        ]
+      }
+    }
+  },
+  "unit": {
+    "unit_count": 4260,
+    "unit_setup_ms": 16494.28225,
+    "unit_wall_ms": [
+      17255.194042,
+      15853.787084,
+      15555.189833,
+      22097.195333,
+      18047.763125
+    ]
+  },
+  "unit_median_ms": 17255.194042,
+  "unit_inventory": "full matching inventory and zero unsuccessful test phases on setup and all five timed runs",
+  "installed_identity": {
+    "version": "0.1.0",
+    "record_sha256": "e07649fe72285e55057f9824c58ee88507dea5860da1e10c0a0e5c6a3095d93f",
+    "launcher_sha256": "34bbd6d7855a7520baccc3e3d8c76a96fe079acadce23815ea3b80734a4fb470"
+  },
+  "verdict": {
+    "local_transition": "pass",
+    "read_limits": "pass",
+    "worker_guards": "pass",
+    "installed_distribution": "pass",
+    "unit_wall_gate": "fail"
+  },
+  "load_after_run": [
+    86.6,
+    40.44,
+    25.17
+  ],
+  "load_measurement_note": "Separate observation shortly after suite exit on a 10-logical-CPU host. Multiple applications and background processes active. This run failed the timing gate."
+}
