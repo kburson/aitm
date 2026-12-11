@@ -448,13 +448,16 @@ def run_installed_suites(
                 "executed_in": "performance: complete guarded unit suite",
             }
         }
-        groups = ("transition", "performance", "native")
+        groups = ("transition", "performance", host, "native")
         if reference_laptop:
             groups += ("reference_legacy",)
-        for group in (*groups, host, "smoke"):
+        for group in (*groups, "smoke"):
             reports[group] = _execute_suite(
                 interpreter, harness, opt_in, root, group, manifest[group]
             )
+            print(f"Installed suite passed: {group}", flush=True)
+            if group in {"transition", "performance"}:
+                print(reports[group]["stdout"].rstrip(), flush=True)
         if json.loads(_run(identity, cwd=root, env=env)) != installed or (
             _digest(wheel) != artifact.sha256
         ):
