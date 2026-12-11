@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/1148"
 parent: 1141
 children: []
 blocking: []
-blocked-by: [1143, 1144, 1145, 1147, 1153]
+blocked-by: [1143, 1144, 1145, 1147, 1153, 1156]
 created: "2026-12-10T13:40:48Z"
 updated: "2026-12-10T14:07:18Z"
 estimate: {"hours": 4, "basis": "clock", "size": "S"}
