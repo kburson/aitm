@@ -1,0 +1,22 @@
+{
+  "previous_head": "a99eba4838121d83220fa154010c34e7b5950c62",
+  "current_head": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+  "changed_paths": [
+    "M\t.github/workflows/core-ci.yml",
+    "M\tpackages/aitm-core/tests/packaging/installed_runner.py",
+    "M\tpackages/aitm-core/tests/packaging/test_wheel.py"
+  ],
+  "previous_artifact": {
+    "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+    "sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+    "source": "cafaf2361c84c2d67b19b94fa6865bb2824de7e3",
+    "wheel": "aitm_core-0.1.0-py3-none-any.whl"
+  },
+  "current_artifact": {
+    "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+    "sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+    "source": "4b7e9d97275bb65b44b4a3b76cc5a339f90bac8a",
+    "wheel": "aitm_core-0.1.0-py3-none-any.whl"
+  },
+  "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759"
+}
