@@ -177,5 +177,93 @@
     "head": "3666d3b1657ea94c16fed2a619ded7d0a00dad10",
     "base": "1f54df04ccc904e791ebb4ecb2526e9096c66d86",
     "scope": "accepted assignment identity and original terminal custody"
+  },
+  "native_shared_parking_control": [
+    {
+      "commit": "c2fde322e3aadf782eb9c16a6f9e634d9d641f32",
+      "stage": "backlog",
+      "missing": [
+        "ready",
+        "pickup",
+        "done",
+        "assignment"
+      ],
+      "boundaries": [
+        {
+          "phase": "backlog",
+          "event": "13cdb9a5b50f48608593703577bb965b:graduation:1",
+          "operation": "13cdb9a5b50f48608593703577bb965b",
+          "sequence": 1,
+          "timestamp": "2026-12-11T02:24:33.335859+00:00",
+          "digest": "8826a442d4d3760681c0d5a704cc15f6a71f9af9c36612a971972e790add81f6"
+        }
+      ]
+    },
+    {
+      "commit": "d515ab5ba4fc8e15e74c317ddcdb1b63dd16f307",
+      "stage": "ready-for-plan",
+      "missing": [
+        "pickup",
+        "done",
+        "assignment"
+      ],
+      "boundaries": [
+        {
+          "phase": "backlog",
+          "event": "13cdb9a5b50f48608593703577bb965b:graduation:1",
+          "operation": "13cdb9a5b50f48608593703577bb965b",
+          "sequence": 1,
+          "timestamp": "2026-12-11T02:24:33.335859+00:00",
+          "digest": "8826a442d4d3760681c0d5a704cc15f6a71f9af9c36612a971972e790add81f6"
+        },
+        {
+          "phase": "ready",
+          "event": "ae8efd8e76314036a2ebc43804814306:state",
+          "operation": "ae8efd8e76314036a2ebc43804814306",
+          "sequence": 18,
+          "timestamp": "2026-12-11T02:26:24.897964+00:00",
+          "digest": "6e4c8620996819707c17884b098824fd1eafa96cc16c603f2ff3c6ec3d8bbf87"
+        }
+      ]
+    },
+    {
+      "commit": "0d08c9f6b9058f381b342423cebd0b25c1cc4413",
+      "stage": "dev",
+      "missing": [
+        "done"
+      ],
+      "boundaries": [
+        {
+          "phase": "backlog",
+          "event": "13cdb9a5b50f48608593703577bb965b:graduation:1",
+          "operation": "13cdb9a5b50f48608593703577bb965b",
+          "sequence": 1,
+          "timestamp": "2026-12-11T02:24:33.335859+00:00",
+          "digest": "8826a442d4d3760681c0d5a704cc15f6a71f9af9c36612a971972e790add81f6"
+        },
+        {
+          "phase": "ready",
+          "event": "ae8efd8e76314036a2ebc43804814306:state",
+          "operation": "ae8efd8e76314036a2ebc43804814306",
+          "sequence": 18,
+          "timestamp": "2026-12-11T02:26:24.897964+00:00",
+          "digest": "6e4c8620996819707c17884b098824fd1eafa96cc16c603f2ff3c6ec3d8bbf87"
+        },
+        {
+          "phase": "pickup",
+          "event": "4c688a293d5445ceafb9758d31b8ddf4:state",
+          "operation": "4c688a293d5445ceafb9758d31b8ddf4",
+          "sequence": 37,
+          "timestamp": "2026-12-11T02:28:51.669048+00:00",
+          "digest": "cd2673ed2e5a1ef5fd83247aa55518b1b40e8213746acfe9b83dbcd91e6e5b84"
+        }
+      ]
+    }
+  ],
+  "rebased_recorder_candidate": {
+    "head": "51936e8fd2e47df2f5fda32dfe89a7d0d24771c8",
+    "base": "6e431ad5d0879b81bc6e547bf9032b090e0b69cb",
+    "core_source_changes_since_review": false,
+    "local_core_units": "4247 passed in 32.28s"
   }
 }
