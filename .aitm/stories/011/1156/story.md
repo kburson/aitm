@@ -34,3 +34,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 [Revised hosted-admission plan review · PASS](plan/reviews/2026-12-11-grok-4.7-hosted-admission-rereview.md).
 
 [Readback implementation and prospective pilot hold](plan/2026-12-11-hosted-readback-and-pilot-hold.md).
+
+[Personal credential dispatch plan and capability evidence](plan/2026-12-11-1156-personal-github-dispatch.md).

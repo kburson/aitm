@@ -1,0 +1,48 @@
+{
+  "scope": "read-only personal-access dispatch capability probe",
+  "intent": {
+    "actor_id": 1082467,
+    "actor_type": "User",
+    "head": "569577ab8485da28608eb587ccdc686f07e8c244",
+    "operation": "2d65702f-47ca-4b29-84b3-cce02f1a8f56",
+    "purpose": "read-only credential and dispatch capability probe",
+    "recorded_utc": "2026-12-11T12:54:22.900509+00:00",
+    "repository_id": 1450406435,
+    "request": {
+      "inputs": {
+        "apply": "false"
+      },
+      "ref": "trunk",
+      "return_run_details": true
+    },
+    "workflow_id": 419159241,
+    "workflow_path": ".github/workflows/blocked-by.yml"
+  },
+  "dispatch": {
+    "http_status": 200,
+    "operation": "2d65702f-47ca-4b29-84b3-cce02f1a8f56",
+    "receipt": {
+      "html_url": "https://github.com/kburson/aitm/actions/runs/48786783169",
+      "run_url": "https://api.github.com/repos/kburson/aitm/actions/runs/48786783169",
+      "workflow_run_id": 48786783169
+    },
+    "response_sha256": "4842dfd83a879ac534c18e4666e77e599f45f67d8eb06d4a41a3f84517375839"
+  },
+  "run": {
+    "id": 48786783169,
+    "attempt": 1,
+    "suite_id": 131885906036,
+    "conclusion": "success",
+    "started_at": "2026-12-11T12:54:24Z"
+  },
+  "checked_job_intervals": [
+    {
+      "job": 149989104579,
+      "name": "verify",
+      "started_at": "2026-12-11T12:54:28Z",
+      "completed_at": "2026-12-11T12:54:43Z"
+    }
+  ],
+  "intent_sha256": "e5a619464d494f7ae5d0200d939e5c4b42d367a57ce58301088766e665bb3442",
+  "dispatch_sha256": "54738f3a9aa01428eb4f5ed2193f597a67326f4f4f249caa34ea45c3554994c5"
+}
