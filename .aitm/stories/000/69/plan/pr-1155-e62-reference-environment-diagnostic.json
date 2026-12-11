@@ -1,0 +1,88 @@
+{
+  "source": "4b7e9d97275bb65b44b4a3b76cc5a339f90bac8a",
+  "head": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+  "transition": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 3878.407166,
+        "evaluation_ms": 32.841667,
+        "commit_ms": 733.044542
+      },
+      {
+        "wall_ms": 3659.0155,
+        "evaluation_ms": 33.268083,
+        "commit_ms": 682.597375
+      },
+      {
+        "wall_ms": 3620.371167,
+        "evaluation_ms": 29.924834,
+        "commit_ms": 741.868042
+      },
+      {
+        "wall_ms": 3725.574083,
+        "evaluation_ms": 28.714208,
+        "commit_ms": 702.707166
+      },
+      {
+        "wall_ms": 3708.724333,
+        "evaluation_ms": 30.418542,
+        "commit_ms": 736.126958
+      }
+    ],
+    "load_before": [
+      24.78125,
+      27.2451171875,
+      28.7412109375
+    ],
+    "load_after": [
+      22.75927734375,
+      26.62841796875,
+      28.48486328125
+    ]
+  },
+  "guarded_units": {
+    "unit_count": 4255,
+    "unit_wall_ms": [
+      11741.382,
+      11848.106417,
+      11992.447,
+      11721.367041,
+      12143.677333
+    ]
+  },
+  "reads": {
+    "read_budgets": {
+      "index_rebuild_ms": {
+        "backlog": 775.111625,
+        "development": 809.890458
+      },
+      "samples_ms": {
+        "show": [
+          713.800375,
+          715.155291,
+          746.292167,
+          757.752,
+          764.417209
+        ],
+        "list": [
+          746.147792,
+          743.5235,
+          757.726625,
+          779.777208,
+          753.072708
+        ],
+        "explain": [
+          1720.849125,
+          1700.707333,
+          1666.635625,
+          1816.039292,
+          1700.675959
+        ]
+      }
+    }
+  },
+  "status": "failed diagnostic",
+  "environment_difference": "Both e62 laptop invocations set PYTHONDONTWRITEBYTECODE=1, which disabled Python bytecode writes. The C52 reference runs and the passing a99 wheel run used normal bytecode settings. Hashing a clean staged tree requires no such override.",
+  "next": "Retain both observed failures. Replay the exact downloaded artifact with the declared settings and collect transition before the other pytest processes."
+}
