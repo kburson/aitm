@@ -59,6 +59,7 @@ _FIXED_ROUTES = MappingProxyType(
         ("deliverable", "validate"): "aitm_core.cli.deliverables",
         ("deliver",): "aitm_core.cli.deliver",
         ("signoff",): "aitm_core.cli.evidence",
+        ("evidence", "delivery-source"): "aitm_core.cli.delivery_source",
         ("evidence", "reconcile"): "aitm_core.cli.evidence",
         ("reopen",): "aitm_core.cli.evidence",
         ("expand",): "aitm_core.cli.expand",
