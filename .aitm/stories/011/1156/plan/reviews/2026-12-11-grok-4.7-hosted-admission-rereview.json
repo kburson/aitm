@@ -1,0 +1,19 @@
+{
+  "reviewer": "Grok 4.7",
+  "implementation_authorized_by_verdict": true,
+  "verdict": "PASS",
+  "reviewed": {
+    "commit": "884da9abd4fd937cb42a6ca08bce4c1a62c51624",
+    "inputs": {
+      ".aitm/stories/011/1156/plan/2026-12-10-hosted-admission-implementation.md": "0eaaef2a6fef16955b7f62feaf4ee7716681461c8bb1472ffb64663d619bd2eb",
+      ".aitm/stories/011/1156/plan/2026-12-10-1156-installed-source-qualification.md": "2eb2e5eceaddac48ff40629222c92d40c087fe4e6973c613434b8d1e19829424",
+      ".aitm/stories/011/1156/plan/2026-12-10-hosted-source-feasibility.md": "7e1c7cd4d4bda8b0e4b4303d1df8f6f0fe5b280efc47de985def0c729870a53e",
+      ".aitm/stories/011/1156/plan/reviews/2026-12-10-grok-4.7-hosted-admission-review.md": "1f9376fb9b69e98b73bb81049fc6f54d1431b7170c5fa3dc69c3afd5b3b5fbc1"
+    }
+  },
+  "primary_authority": "APR_PRIMARY_AUTHORITY_UNAVAILABLE",
+  "route": "direct read-only review",
+  "authorized_launches": 1,
+  "response_sha256": "99f3b789cb927aa1e8646776b43a026e7f60a62906cdaeaa380266f1e16b73ad",
+  "prompt_sha256": "bdaf760309a6cb7b8e8b227814f86911fc8f940cc7a061afd69e8e5bb5eeffbf"
+}

@@ -30,3 +30,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 [Exact reader review and merge evidence](plan/2026-12-10-core-source-reader-delivery.md).
 
 [Hosted source admission implementation sequence](plan/2026-12-10-hosted-admission-implementation.md).
+
+[Revised hosted-admission plan review · PASS](plan/reviews/2026-12-11-grok-4.7-hosted-admission-rereview.md).
