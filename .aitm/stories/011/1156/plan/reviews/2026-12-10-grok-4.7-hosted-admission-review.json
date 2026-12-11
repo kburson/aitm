@@ -1,0 +1,16 @@
+{
+  "reviewer": "Grok 4.7",
+  "verdict": "FAIL",
+  "reviewed": {
+    "commit": "9456221ddfcfb9ca82653f67205b15ff1fb948c0",
+    "inputs": {
+      ".aitm/stories/011/1156/plan/2026-12-10-hosted-admission-implementation.md": "82b2793e094edd3caa8851338e7f87780cb4c0d25b6984866c85a578007a5bcf",
+      ".aitm/stories/011/1156/plan/2026-12-10-1156-installed-source-qualification.md": "2eb2e5eceaddac48ff40629222c92d40c087fe4e6973c613434b8d1e19829424",
+      ".aitm/stories/011/1156/plan/2026-12-10-hosted-source-feasibility.md": "7e1c7cd4d4bda8b0e4b4303d1df8f6f0fe5b280efc47de985def0c729870a53e"
+    }
+  },
+  "initial": "model discovery connection timed out before dispatch",
+  "recovery": "completed",
+  "prompt_sha256": "bbe6ccd659a7158d3fe655d878c13ad884969f7511aaf68cfbc5ad28e576170b",
+  "response_sha256": "0e69d3d780528c2d47369f7a1307fe74046239dcebd4900686807ccd8397a696"
+}
