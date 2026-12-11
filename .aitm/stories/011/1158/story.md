@@ -26,3 +26,5 @@ P1/S, rank 15. #68 is delivered. This story must land before #69 rebuilds the ex
 [Independent design and plan acceptance](plan/reviews/2026-12-11-exact-review.md)
 
 [Test checkpoint and candidate](plan/pr-1160-candidate.json)
+
+The reference transition and installed read checks passed. Every guarded unit test completed in all attempts. The current laptop unit timing gate still holds this candidate. The unmodified build also missed during the diagnostic under current load. Await an available quiet window on the named laptop to rerun the unchanged fixture. [First attempt](plan/pr-1160-reference-attempt-1.json) · [Comparison](plan/pr-1160-laptop-load-diagnostic.json) · [Retry](plan/pr-1160-reference-attempt-2.json)

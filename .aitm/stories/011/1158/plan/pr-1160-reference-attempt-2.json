@@ -1,0 +1,30 @@
+{
+  "candidate": "05f63ff9a2a79e27bf2d8f00f1933d744fc73427",
+  "tree": "4e54f4087dfb83ca5732d7ecf60ef2edeaed9e6a",
+  "attempt": 2,
+  "stage": "retry of unit timing only on exact unchanged installed source",
+  "unit": {
+    "unit_count": 4260,
+    "unit_setup_ms": 14732.145792,
+    "unit_wall_ms": [
+      15439.004541,
+      13175.885708,
+      13832.077,
+      17317.977458,
+      18423.659334
+    ]
+  },
+  "median_ms": 15439.004541,
+  "full_inventory_and_successful_phases": true,
+  "load_before": [
+    19.65,
+    33.77,
+    27.1
+  ],
+  "load_after": [
+    43.35,
+    36.88,
+    28.95
+  ],
+  "verdict": "fail timing"
+}
