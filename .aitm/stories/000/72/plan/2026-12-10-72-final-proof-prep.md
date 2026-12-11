@@ -1,0 +1,5 @@
+# C60 final proof preparation
+
+Wait for landed C53 release preparation and C69 read-only checker before the owner-authorized publication of the exact version, source and expected wheel SHA-256. Run the common C5 suite with that checksum in both OS lanes and the named laptop lane.
+
+Retain the one-time installed C50 benchmark alongside the published-wheel receipts. `packages/aitm-core/tests/performance/c50_release_benchmark.py::test_c50_release_benchmark` derives the source commit and tree with Git at its test path. For the separate benchmark, stage read-only Git metadata for the exact delivered commit beside the copied harness without checking out product files into it. Keep the verified published wheel as the only Core runtime in the test interpreter. The fixture verifies 400 distinct sync operations, retained content for eight stories, and the installed distribution RECORD and launcher identity. Retain the full `c50-release-result.json` and bind it to the downloaded wheel checksum and installed origin report.
