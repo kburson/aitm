@@ -400,6 +400,13 @@ REQUIRED_ROUTES = (
         "the following arguments are required: --binding, --generation, --session, --retro, --confidence",
     ),
     _expect(
+        "evidence delivery-source",
+        ("--commit",),
+        1,
+        "refused",
+        "the following arguments are required: story",
+    ),
+    _expect(
         "evidence reconcile",
         (),
         1,
@@ -875,6 +882,16 @@ POSITIVE_WITNESSES: dict[str, tuple[CliWitness, ...]] = {
             "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
         ),
     ),
+    "evidence delivery-source": (
+        (
+            "installed_pytest",
+            "integration/test_c100.py::test_installed_configured_hosted_rework_and_closeout",
+        ),
+        (
+            "in_process_cli",
+            "unit/test_delivery_source_readback.py::test_installed_route_requires_fresh_shared_ancestry",
+        ),
+    ),
     "evidence reconcile": (
         (
             "installed_pytest",
@@ -1272,8 +1289,8 @@ def _inspect_cli_surface(root, required):
         )
 
     actual = {" ".join(path): adapter for path, adapter in catalog.ROUTES.items()}
-    if len(required) != 56:
-        mismatches.append(f"Expected 56 independent routes, received {len(required)}")
+    if len(required) != 57:
+        mismatches.append(f"Expected 57 independent routes, received {len(required)}")
 
     # C87 uses a separate versioned command/result contract. Keep every
     # original C67 parser probe and also audit the additive installed help.
@@ -1905,7 +1922,7 @@ def test_cli_surface(tmp_path, monkeypatch, policy_inputs):
         SurfaceRequirements(tmp_path, monkeypatch, policy_inputs, REQUIRED_ROUTES)
     )
     assert not report.mismatches, "\n".join(report.mismatches)
-    assert len(report.routes) == 56
+    assert len(report.routes) == 57
 
     repeated = (*REQUIRED_ROUTES, REQUIRED_ROUTES[0])
     with pytest.raises(ValueError, match="Duplicate route declaration: init"):
