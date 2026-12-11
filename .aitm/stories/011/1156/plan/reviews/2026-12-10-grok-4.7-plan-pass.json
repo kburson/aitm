@@ -1,0 +1,15 @@
+{
+  "reviewer": "Grok 4.7",
+  "verdict": "PASS",
+  "reviewed": {
+    "commit": "790b174fbe6dc2435d433fd50994f8f4092b3014",
+    "inputs": {
+      ".aitm/stories/011/1156/design/2026-12-10-1156-installed-source-qualification-design.md": "a631c6767e3b3011f1fb2ab2dc7677f7eff64b2f57e0b1864f1945ebd4aadd5f",
+      ".aitm/stories/011/1156/plan/2026-12-10-1156-installed-source-qualification.md": "2eb2e5eceaddac48ff40629222c92d40c087fe4e6973c613434b8d1e19829424",
+      ".aitm/stories/011/1156/plan/2026-12-10-intake.md": "34b2f922a8ae2629e7e6b0135c738037c82615f4334b12ce4f520518fc1ebe75",
+      ".aitm/stories/011/1153/plan/2026-12-10-integrated-core-and-review.md": "d0086b80e5876a36ba8adfb757c863402fa703fcc5c2d1744c7d402b9a75feba"
+    }
+  },
+  "response_sha256": "80560b593451fda1a9227d5b61f59c53a1ee8d74f9b7b2f4ab720f81b845683f",
+  "prompt_sha256": "f58c27ca6c909160e270f4cbf8b914af04bac8a730484e9e5695368d3401b084"
+}
