@@ -104,6 +104,29 @@ def test_required_installed_node_cannot_be_skipped(tmp_path):
         )
 
 
+def test_parallel_native_workers_execute_the_complete_inventory(tmp_path):
+    harness = stage_harness(tmp_path)
+    paths = [f"tests/integration/c59_native_{name}.py" for name in ("left", "right")]
+    for relative_path in paths:
+        (harness / relative_path).write_text(
+            "def test_first(): pass\n\ndef test_second(): pass\n"
+        )
+    interpreter = Path(sys.executable)
+    report = _execute_suite(
+        interpreter,
+        harness,
+        _environment(interpreter, False),
+        tmp_path,
+        "native",
+        paths,
+        workers=2,
+    )
+    assert set(report["nodes"]) == {
+        f"{path}::{test}" for path in paths for test in ("test_first", "test_second")
+    }
+    assert report["workers"] == 2
+
+
 def test_installed_matrix():
     manifest = os.environ.get("AITM_C59_ARTIFACT_MANIFEST")
     if manifest is None:

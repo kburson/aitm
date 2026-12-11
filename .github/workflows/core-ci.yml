@@ -262,7 +262,7 @@ jobs:
     name: Core installed wheel (${{ matrix.host }})
     needs: wheel-artifact
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 35
+    timeout-minutes: ${{ matrix.host == 'darwin' && 50 || 35 }}
     strategy:
       fail-fast: false
       matrix:
@@ -311,7 +311,7 @@ jobs:
           uv venv --python "$PYTHON_VERSION" "$RUNNER_TEMP/c59-driver"
           uv pip install --require-hashes --python "$RUNNER_TEMP/c59-driver/bin/python" \
             -r "$RUNNER_TEMP/core-wheel/requirements.txt"
-          "$RUNNER_TEMP/c59-driver/bin/python" -m pytest -q \
+          "$RUNNER_TEMP/c59-driver/bin/python" -m pytest -q -s \
             packages/aitm-core/tests/packaging/test_wheel.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

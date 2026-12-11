@@ -262,23 +262,31 @@ def _collect_suite(interpreter, harness, env, root, group, selectors) -> list[st
     return nodes
 
 
-def _execute_suite(interpreter, harness, env, root, group, selectors) -> dict:
+def _execute_suite(
+    interpreter, harness, env, root, group, selectors, *, workers=0
+) -> dict:
     nodes = _collect_suite(interpreter, harness, env, root, group, selectors)
     receipt_path = root / f"{group}.json"
+    options = ("-n", str(workers), "--dist=loadfile") if workers else ()
+    expected_collections = (
+        {f"gw{worker}": nodes for worker in range(workers)}
+        if workers
+        else {"local": nodes}
+    )
     output = _run(
-        (*_pytest(interpreter, harness, receipt_path), *selectors),
+        (*_pytest(interpreter, harness, receipt_path, options), *selectors),
         cwd=harness,
         env=env,
     )
     receipt = json.loads(receipt_path.read_text())
     if (
-        receipt["collections"] != {"local": nodes}
+        receipt["collections"] != expected_collections
         or receipt["exitstatus"]
         or receipt["unsuccessful"]
         or receipt["calls"] != dict.fromkeys(nodes, 1)
     ):
         raise QualificationError(f"incomplete installed suite: {group}\n{output}")
-    return {"nodes": nodes, "stdout": output}
+    return {"nodes": nodes, "stdout": output, "workers": workers}
 
 
 def _verify_harness(interpreter, harness, env, root) -> None:
@@ -452,8 +460,19 @@ def run_installed_suites(
         if reference_laptop:
             groups += ("reference_legacy",)
         for group in (*groups, "smoke"):
+            workers = (
+                2
+                if host == "darwin" and group == "native" and not reference_laptop
+                else 0
+            )
             reports[group] = _execute_suite(
-                interpreter, harness, opt_in, root, group, manifest[group]
+                interpreter,
+                harness,
+                opt_in,
+                root,
+                group,
+                manifest[group],
+                workers=workers,
             )
             print(f"Installed suite passed: {group}", flush=True)
             if group in {"transition", "performance"}:
