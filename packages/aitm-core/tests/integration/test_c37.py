@@ -3,10 +3,10 @@
 import os
 import shlex
 import socket
+import subprocess
 import sys
 from pathlib import Path
 from shutil import which
-from venv import EnvBuilder
 
 import pytest
 
@@ -42,7 +42,15 @@ def resources(tmp_path):
         '[project]\nname = "contained-fixture"\nversion = "0.0.1"\n'
     )
     runtime = tmp_path / "runtime"
-    EnvBuilder(symlinks=True).create(runtime)
+    # A nested test venv can refer to the outer launcher, which is outside
+    # the read-only runtime and selected Python roots mounted by Bubblewrap.
+    python = Path(sys.executable).resolve(strict=True)
+    subprocess.run(
+        (python, "-m", "venv", "--without-pip", runtime),
+        check=True,
+        capture_output=True,
+    )
+    assert (runtime / "bin/python3").resolve(strict=True) == python
     (runtime / "runtime.txt").write_bytes(b"prepared runtime")
     scratch = tmp_path / "scratch"
     scratch.mkdir()
@@ -81,7 +89,7 @@ def resources(tmp_path):
                     installer=str(Path(installer).resolve(strict=True)),
                     installer_version="fixture",
                     installer_digest=stamp,
-                    python=str(Path(sys.executable).resolve(strict=True)),
+                    python=str(python),
                     python_version=sys.version.split()[0],
                     python_digest=stamp,
                     platform=sys.platform,

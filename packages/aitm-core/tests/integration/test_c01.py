@@ -1,8 +1,10 @@
 """Exercise installed wheel startup and entry-point loading outside the checkout."""
 
+import json
 import os
 import subprocess
 import sys
+from importlib.metadata import distribution
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -26,6 +28,19 @@ def invoke(*args, cwd, env=None):
 def installed(tmp_path_factory):
     work = tmp_path_factory.mktemp("wheel")
     assert not work.resolve().is_relative_to(PACKAGE.parents[1])
+    if preinstalled := os.getenv("AITM_C59_PREINSTALLED"):
+        bin_dir = Path(preinstalled).resolve(strict=True)
+        prefix = Path(sys.prefix).resolve(strict=True)
+        runtime = distribution("aitm-core")
+        launcher = (bin_dir / "aitm").resolve(strict=True)
+        assert bin_dir == Path(sys.executable).parent.resolve(strict=True)
+        assert launcher.is_relative_to(prefix)
+        assert launcher in {
+            runtime.locate_file(path).resolve() for path in runtime.files
+        }
+        direct_url = json.loads(runtime.read_text("direct_url.json") or "{}")
+        assert not direct_url.get("dir_info", {}).get("editable")
+        return work, bin_dir
     wheels = work / "wheels"
     environment = work / "venv"
     built = invoke("uv", "build", "--wheel", "--out-dir", wheels, PACKAGE, cwd=work)
@@ -158,6 +173,7 @@ def manifest():
 
     script = """
 import sys
+from importlib.metadata import distribution
 from pathlib import Path
 
 from aitm_core.ext.discovery import installed_declarations

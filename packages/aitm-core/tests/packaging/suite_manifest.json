@@ -1,0 +1,42 @@
+{
+  "schema": "aitm.core-installed-suites/v1",
+  "transition": [
+    "tests/performance/c52_performance_budgets.py::test_local_transition_budget"
+  ],
+  "guarded_contracts": [
+    "tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+    "tests/unit/test_c63.py::test_committed_extension_policy_controls_command_and_provider_effects"
+  ],
+  "performance": [
+    "tests/performance/c52_performance_budgets.py::test_installed_read_regression",
+    "tests/performance/c52_performance_budgets.py::test_complete_guarded_unit_budget",
+    "tests/performance/c52_performance_budgets.py::test_workers_preserve_unit_guards",
+    "tests/performance/c52_performance_budgets.py::test_installed_distribution_and_test_only_xdist"
+  ],
+  "native": [
+    "tests/integration/test_core_walk.py",
+    "tests/integration/test_c61.py",
+    "tests/integration/test_cli_surface.py",
+    "tests/integration/test_lifecycle_recovery.py",
+    "tests/integration/test_shared_store.py",
+    "tests/integration/test_execution_races.py",
+    "tests/integration/test_delivery_races.py",
+    "tests/integration/test_v0_cutover.py",
+    "tests/integration/test_review_import.py",
+    "tests/integration/test_deliverable_verification.py::test_real_check_runs_under_current_branchless_spike_binding",
+    "tests/integration/test_preflight_consumers.py"
+  ],
+  "darwin": [
+    "tests/integration/test_c36.py::test_macos_containment"
+  ],
+  "linux": [
+    "tests/integration/test_c37.py::test_linux_containment"
+  ],
+  "smoke": [
+    "tests/integration/test_c01.py::test_installed_entrypoint",
+    "tests/integration/test_c01.py::test_installed_extension_declaration"
+  ],
+  "reference_legacy": [
+    "tests/integration/c51_pinned_history.py"
+  ]
+}
