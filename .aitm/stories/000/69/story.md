@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 69
 title: "[Core C59] Cross-platform wheel and CI qualification"
 kind: "story"
-state: test
+state: dev
 linked-pr: "https://github.com/kburson/aitm/pull/1155"
 issue: "https://github.com/kburson/aitm/issues/69"
 parent: 491
@@ -11,7 +11,7 @@ children: []
 blocking: [70]
 blocked-by: [43, 44, 56, 59, 60, 61, 62, 64, 65, 66, 67, 68, 82]
 created: "2026-11-09T08:04:23Z"
-updated: "2026-12-11T00:07:46Z"
+updated: "2026-12-11T00:27:14Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -115,3 +115,5 @@ The candidate-wheel pickup is in Planning on the delivered #68 tree. [Exact C59 
 Dev admitted on the exact #68 landing after native admission returned no holds. [Independent acceptance](plan/reviews/2026-12-10-69-exact-jit.md)
 
 Test checkpoint for draft PR #1155. The exact candidate awaits the inspected single wheel and both platform reports, plus the named laptop and normal exact CI. [Candidate receipt](plan/pr-1155-first-candidate.json)
+
+Returned to Dev for the measured shard balance and Linux fixture wiring after the first exact candidate. [Retained attempt and remediation](plan/2026-12-10-69-wheel-qualification.md#exact-first-candidate-remediation)
