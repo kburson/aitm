@@ -1,0 +1,16 @@
+{
+  "source": {
+    "commit": "cafaf2361c84c2d67b19b94fa6865bb2824de7e3",
+    "parents": [
+      "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "a99eba4838121d83220fa154010c34e7b5950c62"
+    ],
+    "tree": "349a84d838c5b5d25247a5b05acdb19ba012072f"
+  },
+  "repair": [
+    "pin the nested Linux containment fixture to the resolved interpreter",
+    "refresh measured durations across 118 Core integration nodes without changing their inventory or CI job limit"
+  ],
+  "previous_attempt": "pr-1155-first-candidate.json",
+  "measured_shards": "pr-1155-measured-core-shard-sizing.json"
+}
