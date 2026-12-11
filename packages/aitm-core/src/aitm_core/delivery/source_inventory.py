@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from hashlib import sha256
+from pathlib import PurePosixPath
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -10,7 +11,7 @@ from aitm_core.delivery.record import delivery_proof_path, read_delivery_proof
 from aitm_core.events import UnavailableReducer, core_reducers, fold
 from aitm_core.models.events import EventEnvelope, validate_envelope
 from aitm_core.models.evidence import DeliveryVerified
-from aitm_core.models.lifecycle import WorkflowObservation
+from aitm_core.models.lifecycle import Signoff, WorkflowObservation
 from aitm_core.models.operations import story_event_path
 from aitm_core.signoff import CloseReceipt, _close_path
 
@@ -21,6 +22,8 @@ _TYPES = {
     "core.state.changed",
     "core.attempt.started",
     "core.attempt.closed",
+    "core.attempt.implementation-rebound",
+    "core.attempt.deliverable-rebound",
     "core.session.started",
     "core.session.ended",
     "core.signoff.recorded",
@@ -49,6 +52,8 @@ class SourceBoundary(BaseModel):
     generation: int | None
     session: str | None
     binding: str | None
+    prior_binding: str | None
+    prior_generation: int | None
     purpose: str | None
 
 
@@ -118,6 +123,8 @@ def _boundary(row: EventEnvelope, pickups: dict[str, EventEnvelope]) -> SourceBo
         generation=data.get("generation"),
         session=data.get("session"),
         binding=data.get("binding"),
+        prior_binding=data.get("prior_binding"),
+        prior_generation=data.get("prior_generation"),
         purpose=data.get("purpose"),
     )
 
@@ -143,6 +150,12 @@ def _terminal(
         or close.delivery_digest is None
     ):
         return None
+    retro_root = PurePosixPath(story_event_path(story)).parent / "retro"
+    if not PurePosixPath(close.retro).is_relative_to(retro_root):
+        return None
+    retro = read_blob(close.retro)
+    if not retro or sha256(retro).hexdigest() != close.retro_digest:
+        return None
     operation = [row for row in rows if row.operation_id == event.operation]
     outcome = [row for row in operation if row.type == "core.outcome.recorded"]
     signoff = [row for row in operation if row.type == "core.signoff.recorded"]
@@ -152,6 +165,9 @@ def _terminal(
         len(outcome) != 1
         or outcome[0].data["phase"] != "close"
         or outcome[0].data["disposition"] != "delivered"
+        or WorkflowObservation.model_validate(outcome[0].data["workflow"])
+        != close.workflow
+        or terminal.data["disposition"] != "delivered"
         or tuple(outcome[0].data["proof_refs"])
         != (*close.proof_refs, f"close-receipt:{digest}")
         or WorkflowObservation.model_validate(terminal.data["to"]) != close.workflow
@@ -159,6 +175,7 @@ def _terminal(
         or signoff[0].data["retro"] != close.retro
         or signoff[0].data["confidence"] != close.confidence
         or signoff[0].data["verdict"] != "delivered"
+        or Signoff.model_validate(signoff[0].data).by != close.author
     ):
         return None
     closed = [row for row in operation if row.type == "core.attempt.closed"]
@@ -231,11 +248,28 @@ def read_source_inventory(
         for stage in ("backlog", "ready", "pickup", "done")
         if stage not in observed
     ]
+    established_holders = {
+        (row.data["attempt"], row.data["generation"], row.data.get("binding"))
+        for row in unique
+        if row.sequence >= first
+        and row.type
+        in {
+            "core.attempt.started",
+            "core.attempt.implementation-rebound",
+            "core.attempt.deliverable-rebound",
+        }
+    }
     if not any(
-        b.event_type == "core.session.started"
-        and b.attempt is not None
-        and b.purpose in {"implementation", "deliverable"}
-        for b in cycle
+        row.sequence >= first
+        and row.type == "core.session.started"
+        and row.data.get(row.data.get("purpose")) is not None
+        and (
+            row.data.get("attempt"),
+            row.data.get("generation"),
+            row.data.get("binding"),
+        )
+        in established_holders
+        for row in unique
     ):
         missing.append("assignment")
     terminal = None

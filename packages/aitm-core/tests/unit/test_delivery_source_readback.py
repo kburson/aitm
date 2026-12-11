@@ -98,12 +98,20 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
     from aitm_core.store.fetch import Freshness
 
     tip, ancestor, foreign = "a" * 40, "b" * 40, "c" * 40
-    anchor, before_anchor = "d" * 40, "e" * 40
+    anchor, before_anchor, quarantined = "d" * 40, "e" * 40, "f" * 40
     repository = SimpleNamespace(
         is_ancestor=lambda older, newer: (
             (older, newer)
-            in {(ancestor, tip), (anchor, ancestor), (before_anchor, tip)}
+            in {
+                (ancestor, tip),
+                (anchor, ancestor),
+                (before_anchor, tip),
+                (quarantined, tip),
+                (anchor, quarantined),
+            }
         ),
+        _oid=lambda revision: revision,
+        resolve_commit_ref=lambda ref: tip,
         read_tree=lambda revision: SimpleNamespace(revision=revision, tree="d" * 40),
         read_blobs=lambda tree, paths: {EVENTS: graduated()},
     )
@@ -111,7 +119,7 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
     checked = SimpleNamespace(
         views=SimpleNamespace(shared=shared, code_freshness=Freshness.FRESH),
         outcome=LocalOutcome.COMPLETED,
-        policy=SimpleNamespace(source=SimpleNamespace(digest=POLICY)),
+        policy=SimpleNamespace(revision=tip, source=SimpleNamespace(digest=POLICY)),
     )
     monkeypatch.setattr(delivery_source, "Repository", lambda root, ref: repository)
     monkeypatch.setattr(
@@ -120,13 +128,35 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
         lambda probe: (
             SimpleNamespace(
                 repository=repository,
-                store=SimpleNamespace(root_commit=anchor, store_uuid="test-store"),
+                store=SimpleNamespace(
+                    root_commit=anchor,
+                    store_uuid="test-store",
+                    model_copy=lambda update: update,
+                ),
             ),
             tip,
         ),
     )
     monkeypatch.setattr(
         delivery_source, "preflight_policy", lambda installation: checked
+    )
+    monkeypatch.setattr(
+        delivery_source,
+        "load_profile",
+        lambda policy: SimpleNamespace(
+            id="core", source=SimpleNamespace(digest=POLICY)
+        ),
+    )
+    monkeypatch.setattr(
+        delivery_source,
+        "validate_history",
+        lambda anchor, revision, **kw: SimpleNamespace(
+            tip=revision,
+            outcome=LocalOutcome.INTEGRITY_ERROR
+            if revision == quarantined
+            else LocalOutcome.COMPLETED,
+            reason="quarantined planning data",
+        ),
     )
     runner = CliRunner()
 
@@ -145,6 +175,47 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
     assert code != 0 and "outside verified" in output["evidence"][0]
     code, output = read("--commit", before_anchor)
     assert code != 0 and "outside verified" in output["evidence"][0]
+    code, output = read("--commit", quarantined)
+    assert code != 0 and "lacks independent admission" in output["evidence"][0]
     shared.status = ContinuityStatus.STALE
     code, output = read()
     assert code != 0 and "inventory" not in output
+
+
+def test_assignment_requires_attempt_and_exports_native_rebind():
+    from aitm_core.models.operations import story_event_path
+    from tests.unit.test_c55 import START, clock, records
+    from tests.unit.test_c608_binding import replacement, started
+
+    first = ("core.story.graduated", loads(graduated())["data"])
+    session = (started("first", 1),)
+
+    def read(*batches):
+        raw = (
+            b"\n".join(
+                event.raw_record.removesuffix(b"\n") for event in records(*batches)
+            )
+            + b"\n"
+        )
+        return read_source_inventory(
+            7, "a" * 40, POLICY, {story_event_path(7): raw}.get
+        )
+
+    assert "assignment" in read((first,), session).missing
+    ended, successor, rebound = replacement()
+    event_type, coordinates = rebound
+    changed = (event_type, {**coordinates, "recovery_id": "op4"})
+    result = read(
+        (first,),
+        session,
+        (START, clock("e3", None, "active")),
+        (ended, successor, changed),
+    )
+    assert "assignment" not in result.missing
+    boundary = next(row for row in result.boundaries if row.event_type == event_type)
+    assert (
+        boundary.prior_binding,
+        boundary.binding,
+        boundary.prior_generation,
+        boundary.generation,
+    ) == ("binding-1", "binding-1", 1, 2)
