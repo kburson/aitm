@@ -1,0 +1,45 @@
+{
+  "story": 1156,
+  "pilot": 1148,
+  "status": "hold-before-enrollment",
+  "pilot_scope": null,
+  "rerun_dispatched": false,
+  "qualification_receipt": null,
+  "reason": "exclusive-dispatch-custody-unavailable",
+  "review": "https://github.com/kburson/aitm/blob/774aaceb499d9905acd2a884e0c0e57f51aee58b/.aitm/stories/011/1156/plan/reviews/2026-12-11-grok-4.7-hosted-admission-rereview.md",
+  "code": {
+    "head": "f9ceb87e19f44c30378c95fc5532eb9ba3ecef6f",
+    "base": "569577ab8485da28608eb587ccdc686f07e8c244",
+    "pr": "https://github.com/kburson/aitm/pull/1159"
+  },
+  "independent_parking_fixture": {
+    "commit": "0d08c9f6b9058f381b342423cebd0b25c1cc4413",
+    "intervals": [
+      {
+        "phase": "backlog",
+        "entry": {
+          "event": "13cdb9a5b50f48608593703577bb965b:graduation:1",
+          "timestamp": "2026-12-11T02:24:33.335859+00:00"
+        },
+        "exit": {
+          "event": "78b6352c639e4832a6217b3b274144ad:state",
+          "timestamp": "2026-12-11T02:24:58.626506+00:00"
+        }
+      },
+      {
+        "phase": "ready",
+        "entry": {
+          "event": "ae8efd8e76314036a2ebc43804814306:state",
+          "timestamp": "2026-12-11T02:26:24.897964+00:00"
+        },
+        "exit": {
+          "event": "dd581d7ca528479784d565b76b843a72:state",
+          "timestamp": "2026-12-11T02:26:46.061890+00:00"
+        }
+      }
+    ],
+    "missing": [
+      "done"
+    ]
+  }
+}
