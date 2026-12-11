@@ -1,0 +1,63 @@
+{
+  "source": "4b7e9d97275bb65b44b4a3b76cc5a339f90bac8a",
+  "head": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+  "wheel_sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+  "status": "failed laptop qualification with normal Python bytecode settings",
+  "transition": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 3504.648334,
+        "evaluation_ms": 29.467792,
+        "commit_ms": 669.596083
+      },
+      {
+        "wall_ms": 3403.1705,
+        "evaluation_ms": 30.790833,
+        "commit_ms": 797.14875
+      },
+      {
+        "wall_ms": 3447.536959,
+        "evaluation_ms": 32.127458,
+        "commit_ms": 660.00525
+      },
+      {
+        "wall_ms": 3155.755208,
+        "evaluation_ms": 27.597583,
+        "commit_ms": 685.336791
+      },
+      {
+        "wall_ms": 3010.248125,
+        "evaluation_ms": 27.3615,
+        "commit_ms": 646.641041
+      }
+    ],
+    "load_before": [
+      25.9990234375,
+      25.9228515625,
+      27.44677734375
+    ],
+    "load_after": [
+      23.9638671875,
+      25.47119140625,
+      27.24951171875
+    ]
+  },
+  "guarded_suite": {
+    "unit_count": 4255,
+    "unit_wall_ms": [
+      10190.16425,
+      9037.744916,
+      8750.521666,
+      9074.362917,
+      8237.406958
+    ]
+  },
+  "gate": "each run <10s and median <=9s",
+  "completed_other_groups": [
+    "darwin",
+    "reference_legacy",
+    "smoke"
+  ],
+  "next": "Check the full guarded setup run described in the reviewed eight-worker fixture amendment; retain this failure."
+}
