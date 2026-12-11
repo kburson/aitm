@@ -1,0 +1,25 @@
+{
+  "pr": "https://github.com/kburson/aitm/pull/1155",
+  "target": "codex/491-integration",
+  "merge": {
+    "commit": "daeb87cd0be35b2ba3569e914af67094e608174f",
+    "parents": [
+      "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "06476e68a0c3c09e192532f2ea711235322d42ed"
+    ],
+    "tree": "0c135274f0876bc3085a1102aa3308b35cf45ef3"
+  },
+  "hosted_ci": "https://github.com/kburson/aitm/actions/runs/48678681207",
+  "core_ci": "https://github.com/kburson/aitm/actions/runs/48678681040",
+  "preliminary": {
+    "ruff": "pass",
+    "file_diff": "pass",
+    "ordinary_core_inventory": {
+      "unit": 4255,
+      "integration": 119
+    },
+    "c01_ordinary_smoke": "pass",
+    "copied_runner_negative_cases": "6 pass",
+    "copied_probe_guard": "pass"
+  }
+}
