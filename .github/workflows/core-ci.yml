@@ -226,3 +226,123 @@ jobs:
           done
           uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
             python -m tools.ci.core_shards reconcile "$RUNNER_TEMP/core-plan.json" --output "$RUNNER_TEMP/core-shards"
+
+  wheel-artifact:
+    name: Core wheel artifact
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      manifest-sha256: ${{ steps.prepare.outputs.manifest-sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Build the universal artifact and pin its manifest
+        id: prepare
+        run: |
+          manifest_sha=$(uv run --no-project --python "$PYTHON_VERSION" \
+            python packages/aitm-core/tests/packaging/installed_runner.py prepare \
+            --source "$GITHUB_SHA" --destination "$RUNNER_TEMP/core-wheel")
+          echo "manifest-sha256=$manifest_sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-wheel
+          path: ${{ runner.temp }}/core-wheel
+          if-no-files-found: error
+          overwrite: true
+
+  wheel-qualify:
+    name: Core installed wheel (${{ matrix.host }})
+    needs: wheel-artifact
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: linux
+            runner: ubuntu-24.04
+          - host: darwin
+            runner: macos-26
+    env:
+      AITM_REQUIRE_C59_WHEEL: '1'
+      AITM_C59_MANIFEST_SHA256: ${{ needs.wheel-artifact.outputs.manifest-sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Install the Ubuntu Bubblewrap package
+        if: matrix.host == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bubblewrap apparmor-profiles
+          if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] &&
+             [[ $(< /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
+            sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: core-wheel
+          path: ${{ runner.temp }}/core-wheel
+      - name: Run the common suites against the supplied wheel
+        shell: bash
+        run: |
+          test -n "$AITM_C59_MANIFEST_SHA256"
+          export AITM_C59_ARTIFACT_MANIFEST="$RUNNER_TEMP/core-wheel/artifact.json"
+          export AITM_C59_REPORT="$RUNNER_TEMP/report.json"
+          uv run --no-project --python "$PYTHON_VERSION" \
+            python packages/aitm-core/tests/packaging/installed_runner.py check-manifest \
+            --manifest "$AITM_C59_ARTIFACT_MANIFEST" --expected "$AITM_C59_MANIFEST_SHA256" \
+            --source "$GITHUB_SHA"
+          uv venv --python "$PYTHON_VERSION" "$RUNNER_TEMP/c59-driver"
+          uv pip install --require-hashes --python "$RUNNER_TEMP/c59-driver/bin/python" \
+            -r "$RUNNER_TEMP/core-wheel/requirements.txt"
+          "$RUNNER_TEMP/c59-driver/bin/python" -m pytest -q \
+            packages/aitm-core/tests/packaging/test_wheel.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-wheel-report-${{ matrix.host }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          overwrite: true
+
+  wheel-qualification:
+    name: Core wheel qualification
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [wheel-artifact, wheel-qualify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      BUILD_RESULT: ${{ needs.wheel-artifact.result }}
+      MATRIX_RESULT: ${{ needs.wheel-qualify.result }}
+    steps:
+      - name: Require the exact artifact and both platform results
+        run: |
+          test "$BUILD_RESULT" = success
+          test "$MATRIX_RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: core-wheel-report-*
+          path: ${{ runner.temp }}/wheel-reports
+      - name: Check both reports used identical artifact and suite bytes
+        run: |
+          python3 packages/aitm-core/tests/packaging/installed_runner.py verify-matrix \
+            --source "$GITHUB_SHA" --reports "$RUNNER_TEMP/wheel-reports"
