@@ -1,0 +1,53 @@
+{
+  "purpose": "Bounded diagnostic comparison. Each sample ran the full guarded eight-worker inventory. These samples are not qualifying repetitions.",
+  "data": [
+    {
+      "sample": "unmodified",
+      "revision": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "load_before": [
+        75.59814453125,
+        45.78125,
+        28.16259765625
+      ],
+      "load_after": [
+        68.12939453125,
+        45.59423828125,
+        28.40380859375
+      ],
+      "ms": 15496.806375,
+      "nodes": 4255
+    },
+    {
+      "sample": "candidate",
+      "revision": "05f63ff9a2a79e27bf2d8f00f1933d744fc73427",
+      "load_before": [
+        64.51513671875,
+        45.21875,
+        28.3720703125
+      ],
+      "load_after": [
+        60.23974609375,
+        45.4697265625,
+        28.85107421875
+      ],
+      "ms": 16405.409541,
+      "nodes": 4260
+    },
+    {
+      "sample": "unmodified-repeat",
+      "revision": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "load_before": [
+        60.23974609375,
+        45.4697265625,
+        28.85107421875
+      ],
+      "load_after": [
+        55.89453125,
+        45.24658203125,
+        29.06201171875
+      ],
+      "ms": 13198.430834,
+      "nodes": 4255
+    }
+  ]
+}
