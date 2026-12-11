@@ -1,0 +1,24 @@
+{
+  "source": {
+    "commit": "daeb87cd0be35b2ba3569e914af67094e608174f",
+    "parents": [
+      "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "06476e68a0c3c09e192532f2ea711235322d42ed"
+    ],
+    "tree": "0c135274f0876bc3085a1102aa3308b35cf45ef3"
+  },
+  "test_nodes": 118,
+  "prior_assignment_seconds": {
+    "git-1": 886.32,
+    "git-2": 477.76,
+    "git-3": 280.42,
+    "git-4": 723.36
+  },
+  "refreshed_assignment_seconds": {
+    "git-1": 591.97,
+    "git-2": 591.97,
+    "git-3": 591.97,
+    "git-4": 591.97
+  },
+  "existing_github_minutes": 15
+}
