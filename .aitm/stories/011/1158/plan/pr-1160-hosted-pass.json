@@ -1,0 +1,92 @@
+{
+  "head": "05f63ff9a2a79e27bf2d8f00f1933d744fc73427",
+  "base": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+  "synthetic_merge": "f18d3a1317cbcfaf2d991b1f5b1a9787597aa1bb",
+  "tested_tree": "4e54f4087dfb83ca5732d7ecf60ef2edeaed9e6a",
+  "workflows": {
+    "CI": {
+      "url": "https://github.com/kburson/aitm/actions/runs/48788396227",
+      "conclusion": "success",
+      "updated_at": "2026-12-11T13:09:10Z",
+      "jobs": [
+        {
+          "name": "python",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396227/job/149994645161"
+        },
+        {
+          "name": "python-base",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396227/job/149994645610"
+        },
+        {
+          "name": "file-checks",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396227/job/149994645721"
+        },
+        {
+          "name": "quality",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396227/job/149994645727"
+        },
+        {
+          "name": "collect-evidence",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396227/job/149996964014"
+        },
+        {
+          "name": "aitm-ci",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396227/job/149997154426"
+        }
+      ]
+    },
+    "Core CI": {
+      "url": "https://github.com/kburson/aitm/actions/runs/48788396314",
+      "conclusion": "success",
+      "updated_at": "2026-12-11T13:17:43Z",
+      "jobs": [
+        {
+          "name": "Core test plan",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/149994645079"
+        },
+        {
+          "name": "Core Linux containment",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/149994888292"
+        },
+        {
+          "name": "Core tests (git-4)",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/149994888385"
+        },
+        {
+          "name": "Core tests (git-3)",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/149994888395"
+        },
+        {
+          "name": "Core tests (git-2)",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/149994888400"
+        },
+        {
+          "name": "Core tests (git-1)",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/149994888402"
+        },
+        {
+          "name": "Core tests (unit)",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/149994888404"
+        },
+        {
+          "name": "Core Python",
+          "conclusion": "success",
+          "url": "https://github.com/kburson/aitm/actions/runs/48788396314/job/150002110527"
+        }
+      ]
+    }
+  }
+}
