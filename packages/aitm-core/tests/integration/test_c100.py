@@ -415,6 +415,15 @@ def test_installed_configured_hosted_rework_and_closeout(
     )
     refresh_and_signoff(case, approved, active, passed_capsule, final)
 
+    done = case.state()
+    readback = case.run("evidence", "delivery-source", STORY).completed()
+    inventory = readback["inventory"]
+    assert inventory["lifecycle_state"] == "done"
+    assert inventory["commit"] == readback["terminal_publication_commit"]
+    assert inventory["missing"] == ["backlog", "ready"]
+    assert inventory["external_qualification"] == "unverified"
+    assert inventory["terminal"]["event"] == done.facts("core.state.changed")[-1]["id"]
+
 
 def pick_up_managed(case, installed):
     initial = case.state()

@@ -1,5 +1,4 @@
-
-### Delivery source inventory
+# Delivery source inventory
 
 An installed Core checkout can read a story's verified shared planning journal
 with `aitm --json evidence delivery-source STORY`. Add `--commit SHA` to read
