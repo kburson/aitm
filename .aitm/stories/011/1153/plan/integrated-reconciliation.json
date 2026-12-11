@@ -1,0 +1,38 @@
+{
+  "events": 10,
+  "missing_done_rejected": true,
+  "other_cycle_rejected": true,
+  "private_source_readback_performed": true,
+  "production_actual_qualified": false,
+  "production_holds": [
+    "seeded Plan only",
+    "Core hosted adapter remained C100 fixture",
+    "Grok evidence was recorded independently of Core sign-off"
+  ],
+  "provider_observed_elapsed_ms": 23097,
+  "provider_response_identity": {
+    "model_usage": {
+      "grok-4.7-build": {
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 0,
+        "inputTokens": 18268,
+        "modelCalls": 1,
+        "outputTokens": 502
+      }
+    },
+    "request_id_sha256": "d198e3dcfb4eb63d21a2e8422e2384ad94eb8b7c50422ff33dfbc4e488ba0dc9",
+    "session_id_sha256": "103592a52133937a3178872792c5afa2196d622513d016efb2353bffcae320be"
+  },
+  "result": "controlled same-cycle sources reconciled",
+  "review_event_inside_user_request": true,
+  "reviewer": [
+    "grok-4.7-build"
+  ],
+  "scope": {
+    "cycle": "1667aef6-4da2-48f7-924c-6cf1d7b50933",
+    "project": "00000000-0000-0000-0000-0000000003ee",
+    "story": 16
+  },
+  "stale_candidate_rejected": true,
+  "user_request_observed_elapsed_ms": 23102
+}

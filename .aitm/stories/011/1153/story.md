@@ -20,3 +20,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-spike.md","plan/2026-12
 [Spike plan](plan/2026-12-10-spike.md) · [Source observations](plan/2026-12-10-source-boundary.md).
 
 [Prospectively bound hosted CI trial](plan/2026-12-10-hosted-ci-trial.md).
+
+[Integrated Core, native handoff and hosted review trial](plan/2026-12-10-integrated-core-and-review.md).
