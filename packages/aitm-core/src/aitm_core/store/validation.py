@@ -2,7 +2,7 @@
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
@@ -404,11 +404,33 @@ def _check_tree(
         )
 
 
+@dataclass(frozen=True, slots=True)
+class _NativePrefix:
+    tip: Snapshot
+    entries: dict[str, _Entry]
+    history: list[list[str]]
+    code: str
+
+
+def _proved_candidate(repository: Repository, candidate: Snapshot) -> bool:
+    try:
+        return (
+            repository.has_complete_history_objects(candidate.revision)
+            and repository.read_tree(candidate.revision) == candidate
+        )
+    except (GitCommandError, OSError):
+        return False
+
+
 def _walk(
     anchor: StoreAnchor,
     tip: str,
     repository: Repository,
     forward_repair_verifier: ForwardRepairVerifier | None,
+    *,
+    accept_prefix: Callable[[_NativePrefix], None] | None = None,
+    prefix: _NativePrefix | None = None,
+    candidate: Snapshot | None = None,
 ) -> ValidationReport:
     if anchor.planning_ref != repository.ref or not anchor.code_default_ref.startswith(
         "refs/"
@@ -428,6 +450,24 @@ def _walk(
 
     history = repository.history_with_parents(revision)
     if (
+        prefix is not None
+        and candidate is not None
+        and code == prefix.code
+        and len(history) == len(prefix.history) + 1
+        and history[:-1] == prefix.history
+        and history[-1] == [revision, prefix.tip.revision]
+        and _proved_candidate(repository, candidate)
+    ):
+        return _walk_v1(
+            anchor,
+            revision,
+            repository,
+            prefix.tip,
+            prefix.entries,
+            history[-1:],
+            forward_repair_verifier,
+        )
+    if (
         not history
         or history[0] != [anchor_root]
         or repository.commit_header_parents(anchor_root)
@@ -441,8 +481,20 @@ def _walk(
     elif _ROOT_MARKER not in repository.read_commit_message(root.revision).splitlines():
         native_error = "planning-root-marker-missing"
     else:
+
+        def accept(tip: Snapshot, entries: dict[str, _Entry]) -> None:
+            if accept_prefix is not None:
+                accept_prefix(_NativePrefix(tip, entries, history, code))
+
         return _walk_v1(
-            anchor, revision, repository, root, {}, history[1:], forward_repair_verifier
+            anchor,
+            revision,
+            repository,
+            root,
+            {},
+            history[1:],
+            forward_repair_verifier,
+            accept_prefix=accept if accept_prefix is not None else None,
         )
     return _walk_legacy(
         anchor,
@@ -566,11 +618,14 @@ def _walk_v1(
     entries: dict[str, _Entry],
     history: list[list[str]],
     forward_repair_verifier: ForwardRepairVerifier | None,
+    *,
+    accept_prefix: Callable[[Snapshot, dict[str, _Entry]], None] | None = None,
 ) -> ValidationReport:
     previous = valid = initial
     last_tree = valid_tree = entries
     first_invalid = reason = None
     repair_refused = False
+    repaired = False
     for (commit, *parents), observed in _history_observations(repository, history):
         if parents == [previous.revision]:
             raw_parents = (
@@ -621,6 +676,7 @@ def _walk_v1(
                     first_invalid = reason = None
                     repair_refused = False
                     valid, valid_tree = candidate, tree
+                    repaired = True
         else:
             try:
                 if added_repair:
@@ -642,6 +698,8 @@ def _walk_v1(
             valid.revision,
             first_invalid,
         )
+    if accept_prefix is not None and not repaired:
+        accept_prefix(valid, valid_tree)
     return ValidationReport(
         LocalOutcome.COMPLETED, revision, valid_prefix=valid.revision
     )
@@ -657,13 +715,69 @@ def validate_history(
     | None = "default",
 ) -> ValidationReport:
     """Read and validate without moving refs, checking out trees or editing the index."""
+    return _validate_history(anchor, tip, repository, forward_repair_verifier)
+
+
+def _validate_history(
+    anchor: StoreAnchor,
+    tip: str,
+    repository: Repository,
+    verifier: ForwardRepairVerifier | Literal["default"] | None,
+    *,
+    accept_prefix: Callable[[_NativePrefix], None] | None = None,
+    prefix: _NativePrefix | None = None,
+    candidate: Snapshot | None = None,
+) -> ValidationReport:
     try:
-        if forward_repair_verifier == "default":
+        if verifier == "default":
             from aitm_core.store.repair import repair_verifier
 
-            forward_repair_verifier = repair_verifier(repository)
-        return _walk(anchor, tip, repository, forward_repair_verifier)
+            verifier = repair_verifier(repository)
+        return _walk(
+            anchor,
+            tip,
+            repository,
+            verifier,
+            accept_prefix=accept_prefix,
+            prefix=prefix,
+            candidate=candidate,
+        )
     except (GitCommandError, OSError, UnavailableReducer) as error:
         return ValidationReport(LocalOutcome.UNAVAILABLE, tip, str(error))
     except ValueError as error:
         return ValidationReport(LocalOutcome.INTEGRITY_ERROR, tip, str(error))
+
+
+def native_transaction_validation(
+    anchor: StoreAnchor,
+    repository: Repository,
+    pin_failure: Callable[[str], ValidationReport | None],
+) -> Callable[[Snapshot, Snapshot | None], ValidationReport]:
+    """Lend a validated native prefix to one candidate inside the same ref gate."""
+    prefix: _NativePrefix | None = None
+
+    def accept(proof: _NativePrefix) -> None:
+        nonlocal prefix
+        prefix = proof
+
+    def check(before: Snapshot, candidate: Snapshot | None) -> ValidationReport:
+        nonlocal prefix
+        proven, prefix = prefix, None
+        target = before if candidate is None else candidate
+        conflict = pin_failure(target.revision)
+        if conflict is not None:
+            return conflict
+        if candidate is None:
+            return _validate_history(
+                anchor, before.revision, repository, "default", accept_prefix=accept
+            )
+        return _validate_history(
+            anchor,
+            candidate.revision,
+            repository,
+            "default",
+            prefix=proven if proven is not None and proven.tip == before else None,
+            candidate=candidate,
+        )
+
+    return check

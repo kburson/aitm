@@ -359,3 +359,114 @@ def test_no_advisory_lock_refuses_clone_mutation(store):
             repo, RefIdentity(REF), RefMutationKind.PLANNING, filesystem=Unavailable()
         ):
             pytest.fail("must hold the clone lock before mutation")
+
+
+@pytest.mark.parametrize("corrupt", ["repair-receipt", "retained-record", "lineage"])
+def test_reused_history_preserves_candidate_refusal(store, monkeypatch, corrupt):
+    repo, anchor = store
+    pin = (DEFAULT, repo.resolve_commit_ref(DEFAULT))
+    full = backend(repo, anchor, ports=PORTS, code_pin=pin)
+    start = repo.tip()
+    first = full.transact(operation(full, start, README, b"initial"), start)
+    assert first.command.local == LocalOutcome.COMPLETED
+    before = first.snapshot
+    repair = ".aitm/repairs/unexpected.json"
+    record = f".aitm/operations/{sha256(first.command.operation_id.encode()).hexdigest()}.json"
+    create_commit = Repository.create_commit
+    commits = []
+
+    def damage(repository, base, writes, operation_id):
+        if corrupt == "repair-receipt":
+            writes = {**writes, repair: b'{"schema":"aitm.forward-repair/v1"}'}
+        elif corrupt == "retained-record":
+            writes = {**writes, record: None}
+        else:
+            base = start
+        result = create_commit(repository, base, writes, operation_id)
+        commits.append(result)
+        return result
+
+    monkeypatch.setattr(Repository, "create_commit", damage)
+    checks = []
+    monkeypatch.setattr(
+        Repository,
+        "has_complete_history_objects",
+        lambda _repository, revision: checks.append(revision) or True,
+        raising=False,
+    )
+    request = operation(full, before, README, b"updated")
+    expected = full.transact(request, before)
+    assert expected.command.local == LocalOutcome.INTEGRITY_ERROR
+    reused = backend(repo, anchor, ports=PORTS, code_pin=pin, reuse_native_prefix=True)
+    actual = reused.transact(request, before)
+    assert (actual.command.local, actual.reason) == (
+        expected.command.local,
+        expected.reason,
+    )
+    assert checks == ([] if corrupt == "lineage" else [commits[-1].revision])
+    assert repo.tip() == before
+
+
+def test_transaction_rechecks_history_after_recovering_an_existing_operation(
+    store, monkeypatch
+):
+    from aitm_core.store import validation
+
+    repo, anchor = store
+    pin = (DEFAULT, repo.resolve_commit_ref(DEFAULT))
+    target = backend(repo, anchor, ports=PORTS, code_pin=pin, reuse_native_prefix=True)
+    root = repo.tip()
+    request = operation(target, root, README, b"initial")
+    first = target.transact(request, root)
+    assert first.command.local == LocalOutcome.COMPLETED
+
+    checked = []
+    check_tree = validation._check_tree
+
+    def observe(repository, anchor, base, candidate, old, new, **kwargs):
+        checked.append(candidate.revision)
+        return check_tree(repository, anchor, base, candidate, old, new, **kwargs)
+
+    monkeypatch.setattr(validation, "_check_tree", observe)
+    monkeypatch.setattr(Repository, "has_complete_history_objects", lambda *_: True)
+    recovered = target.transact(request, root)
+    assert recovered.command == first.command
+    assert checked == [first.snapshot.revision]
+
+    checked.clear()
+    followup = operation(target, first.snapshot, README, b"updated")
+    landed = target.transact(followup, first.snapshot)
+    assert landed.command.local == LocalOutcome.COMPLETED
+    assert checked == [first.snapshot.revision, landed.snapshot.revision]
+
+
+def test_unavailable_connectivity_proof_runs_complete_candidate_validation(
+    store, monkeypatch
+):
+    from aitm_core.store import validation
+
+    repo, anchor = store
+    pin = (DEFAULT, repo.resolve_commit_ref(DEFAULT))
+    target = backend(repo, anchor, ports=PORTS, code_pin=pin, reuse_native_prefix=True)
+    root = repo.tip()
+    first = target.transact(operation(target, root, README, b"initial"), root)
+    assert first.command.local == LocalOutcome.COMPLETED
+
+    checked = []
+    check_tree = validation._check_tree
+
+    def observe(repository, anchor, base, candidate, old, new, **kwargs):
+        checked.append(candidate.revision)
+        return check_tree(repository, anchor, base, candidate, old, new, **kwargs)
+
+    monkeypatch.setattr(validation, "_check_tree", observe)
+    monkeypatch.setattr(Repository, "has_complete_history_objects", lambda *_: False)
+    landed = target.transact(
+        operation(target, first.snapshot, README, b"updated"), first.snapshot
+    )
+    assert landed.command.local == LocalOutcome.COMPLETED
+    assert checked == [
+        first.snapshot.revision,
+        first.snapshot.revision,
+        landed.snapshot.revision,
+    ]

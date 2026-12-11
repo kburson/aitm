@@ -30,6 +30,7 @@ class RefMutationKind(StrEnum):
 
 
 type HistoryCheck = Callable[[str], ValidationReport]
+type PlanningTransitionCheck = Callable[[Snapshot, Snapshot | None], ValidationReport]
 type DeliveryCheck = Callable[[Snapshot, Snapshot], None]
 
 
@@ -68,12 +69,14 @@ class Gate:
         planning_validation: HistoryCheck | None,
         delivery_validation: DeliveryCheck | None,
         filesystem: StateFilesystem,
+        planning_transition: PlanningTransitionCheck | None = None,
     ) -> None:
         self.refs = GitRefAdapter(repository)
         self.target = target
         self.purpose = RefMutationKind(purpose)
         self.fence = _receipt_path(state, target)
         self.planning_validation = planning_validation
+        self.planning_transition = planning_transition
         self.delivery_validation = delivery_validation
         self.filesystem = filesystem
         self.before: Snapshot | None = None
@@ -94,10 +97,13 @@ class Gate:
         self.before = before
         self.candidate = candidate
         if self.purpose == RefMutationKind.PLANNING:
-            if self.planning_validation is None:
-                raise ValidationRejected("configured planning validation is required")
             target = before if candidate is None else candidate
-            report = self.planning_validation(target.revision)
+            if self.planning_transition is not None:
+                report = self.planning_transition(before, candidate)
+            elif self.planning_validation is not None:
+                report = self.planning_validation(target.revision)
+            else:
+                raise ValidationRejected("configured planning validation is required")
             if (
                 report.outcome != LocalOutcome.COMPLETED
                 or report.tip != target.revision
@@ -153,6 +159,7 @@ def ref_gate(
     purpose: RefMutationKind,
     *,
     planning_validation: HistoryCheck | None = None,
+    planning_transition: PlanningTransitionCheck | None = None,
     delivery_validation: DeliveryCheck | None = None,
     filesystem: StateFilesystem | None = None,
 ) -> Iterator[Gate]:
@@ -174,6 +181,7 @@ def ref_gate(
             planning_validation,
             delivery_validation,
             selected,
+            planning_transition,
         )
         gate.assert_excluded()
         observed = gate.refs.revision(target_ref)
