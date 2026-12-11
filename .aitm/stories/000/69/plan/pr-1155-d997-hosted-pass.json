@@ -1,0 +1,37 @@
+{
+  "head": "d9972c8c0ba3be5ae57ffaa96db071d078e7a9ef",
+  "core_ci": "https://github.com/kburson/aitm/actions/runs/48694329787",
+  "paired_reports": {
+    "darwin": {
+      "source": "35f4763d810dd7d23ba61288bec66ea64004c959",
+      "wheel_sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+      "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "harness_sha256": "ded2ec8f641ef9b1b4dc8bbd453a48d5c8c700484330f7661397135ad2c9147e",
+      "executed": {
+        "darwin": 1,
+        "guarded_contracts": 2,
+        "native": 38,
+        "performance": 4,
+        "smoke": 2,
+        "transition": 1
+      }
+    },
+    "linux": {
+      "source": "35f4763d810dd7d23ba61288bec66ea64004c959",
+      "wheel_sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+      "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "harness_sha256": "ded2ec8f641ef9b1b4dc8bbd453a48d5c8c700484330f7661397135ad2c9147e",
+      "executed": {
+        "guarded_contracts": 2,
+        "linux": 1,
+        "native": 38,
+        "performance": 4,
+        "smoke": 2,
+        "transition": 1
+      }
+    }
+  },
+  "disposition": "Hosted passed. The owner selected focused remediation for the separate laptop requirement."
+}
