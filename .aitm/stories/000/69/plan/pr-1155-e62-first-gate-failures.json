@@ -1,0 +1,58 @@
+{
+  "head": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+  "source": "4b7e9d97275bb65b44b4a3b76cc5a339f90bac8a",
+  "wheel_sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+  "transition_status": "fail",
+  "total_ms": [
+    1453.9975829999998,
+    1021.558167,
+    1181.614417,
+    915.708542,
+    760.303499
+  ],
+  "observations": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 7869.843416,
+        "evaluation_ms": 42.038875,
+        "commit_ms": 1411.958708
+      },
+      {
+        "wall_ms": 5066.403958,
+        "evaluation_ms": 98.416292,
+        "commit_ms": 923.141875
+      },
+      {
+        "wall_ms": 4594.100709,
+        "evaluation_ms": 31.27575,
+        "commit_ms": 1150.338667
+      },
+      {
+        "wall_ms": 4564.135208,
+        "evaluation_ms": 31.231875,
+        "commit_ms": 884.476667
+      },
+      {
+        "wall_ms": 3936.447875,
+        "evaluation_ms": 35.381458,
+        "commit_ms": 724.922041
+      }
+    ],
+    "load_before": [
+      38.61669921875,
+      28.49169921875,
+      29.30419921875
+    ],
+    "load_after": [
+      39.4296875,
+      29.94189453125,
+      29.80517578125
+    ]
+  },
+  "generic_ci": {
+    "run": "https://github.com/kburson/aitm/actions/runs/48687298710",
+    "python_base": "failed in unchanged Usage inventory race test (metadata inventory file changed)"
+  },
+  "diagnostic": "Re-run as a separately labelled fixture check. Keep the first failed attempt. Start isolated timed transition before the guard probes and remaining pytest invocations, then record remaining coverage independently."
+}
