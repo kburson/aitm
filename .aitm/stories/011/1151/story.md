@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1151
 title: "[Story] Capture delivery events at managed workflow boundaries"
 kind: "story"
-state: "develop"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1151"
 parent: 1141
 children: []
 blocking: []
 blocked-by: []
 created: "2026-12-10T14:17:04Z"
-updated: "2026-12-10T14:21:58Z"
+updated: "2026-12-11T02:50:17Z"
 estimate: {"hours": 6, "basis": "clock", "size": "M"}
 origin: ".aitm/stories/011/1148/plan/2026-12-10-pilot-readiness.md"
 files: {"events": "events.jsonl", "design": ["design/2026-12-10-1151-managed-delivery-capture-design.md"], "plan": ["plan/2026-12-10-1151-managed-delivery-capture.md"]}
@@ -27,3 +27,5 @@ files: {"events": "events.jsonl", "design": ["design/2026-12-10-1151-managed-del
 [Managed user-wait hardening evidence](plan/2026-12-10-managed-gate-hardening.md).
 
 [Exact recorder review and merge evidence](plan/2026-12-10-recorder-delivery.md).
+
+[Managed recorder closeout](retro/2026-12-10-managed-recorder-closeout.md).

@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1156
 title: "[Story] Qualify managed delivery records with installed source authorities"
 kind: "story"
-state: "plan"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1156"
 parent: 1141
 children: []
 blocking: [1148]
 blocked-by: [1151]
 created: "2026-12-11T01:48:04Z"
-updated: "2026-12-11T01:55:26Z"
+updated: "2026-12-11T02:50:17Z"
 estimate: {"hours":4,"basis":"clock","size":"M"}
 files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 ---
@@ -24,3 +24,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 [Installed Core reader evidence](plan/2026-12-10-core-source-reader-evidence.md) · [Reader delivery pull request](https://github.com/kburson/aitm/pull/1157).
 
 [Hosted source feasibility](plan/2026-12-10-hosted-source-feasibility.md).
+
+[Recorder prerequisite delivered](https://github.com/kburson/aitm/pull/1152). The installed Core reader is in hosted validation on [PR #1157](https://github.com/kburson/aitm/pull/1157).
