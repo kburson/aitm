@@ -1,0 +1,181 @@
+{
+  "scope": "installed disposable leaf workflow readback",
+  "code": {
+    "head": "3666d3b1657ea94c16fed2a619ded7d0a00dad10",
+    "base": "1f54df04ccc904e791ebb4ecb2526e9096c66d86",
+    "pull_request": "https://github.com/kburson/aitm/pull/1157"
+  },
+  "fixture": {
+    "selected_shared_commit": "f5179295fb647a67efb4abce774f82cefd14c341",
+    "original_close_commit": "f5179295fb647a67efb4abce774f82cefd14c341",
+    "workflow_digest": "67744f428a00f2f4483fc4fc3e3a33a6926137a0ca84ffde7dff882a4ea34dfa",
+    "journal_sha256": "3e5c4627cdad14888eff0b1ba4b43fabf44b3f322677e4e83aeac597b6b68b8e",
+    "boundaries": [
+      {
+        "event": "created",
+        "operation": "graduate",
+        "sequence": 1,
+        "timestamp": "2026-11-27T12:00:00Z",
+        "event_type": "core.story.graduated",
+        "digest": "95553d739eac413bd6e70fb4c3cb42b73dd41bd689bad2f09fb0a8ecbb5507ad",
+        "phase": null
+      },
+      {
+        "event": "implementation-9b80cfcdbe7226ffefe29d647c498eb48fe5b324b63e8d679d795d5f5ef37b71:holder:16",
+        "operation": "implementation-9b80cfcdbe7226ffefe29d647c498eb48fe5b324b63e8d679d795d5f5ef37b71",
+        "sequence": 3,
+        "timestamp": "2026-12-11T01:23:03.259859+00:00",
+        "event_type": "core.session.started",
+        "digest": "0a7a512115b29fcfe16f322d2b75a237e1d6b46fd88830b133330c01c68628a5",
+        "phase": null
+      },
+      {
+        "event": "fe94eadc8f4745dc94ad9481397a0cad:started",
+        "operation": "fe94eadc8f4745dc94ad9481397a0cad",
+        "sequence": 4,
+        "timestamp": "2026-12-11T01:25:22.379173+00:00",
+        "event_type": "core.attempt.started",
+        "digest": "7a0a4c5eed215488c71459596f726444c32d7facc02738b392a6b84f0cb76e6a",
+        "phase": null
+      },
+      {
+        "event": "fe94eadc8f4745dc94ad9481397a0cad:state",
+        "operation": "fe94eadc8f4745dc94ad9481397a0cad",
+        "sequence": 9,
+        "timestamp": "2026-12-11T01:25:22.379173+00:00",
+        "event_type": "core.state.changed",
+        "digest": "417f101295d83aa1c586143caa90f712cf6b22b4b07c8c77bdc4e812453ab194",
+        "phase": "pickup"
+      },
+      {
+        "event": "d3262d1b29be4c5281b094a43a3bbf1c:state",
+        "operation": "d3262d1b29be4c5281b094a43a3bbf1c",
+        "sequence": 20,
+        "timestamp": "2026-12-11T01:31:58.199699+00:00",
+        "event_type": "core.state.changed",
+        "digest": "e3d213046b463592abf027941d1245e3605df81b0cc2184da44ceff7ed6980b5",
+        "phase": null
+      },
+      {
+        "event": "3c0b6bb3b9b6420691360cbc92829e4e:state",
+        "operation": "3c0b6bb3b9b6420691360cbc92829e4e",
+        "sequence": 23,
+        "timestamp": "2026-12-11T01:33:16.230225+00:00",
+        "event_type": "core.state.changed",
+        "digest": "453630caf721ce69f4a07ab5002f5fa7d09efbdca7c8d4a0d801c27701a85cdf",
+        "phase": null
+      },
+      {
+        "event": "e6dda54aad16471db42bae690020b645:state",
+        "operation": "e6dda54aad16471db42bae690020b645",
+        "sequence": 30,
+        "timestamp": "2026-12-11T01:38:10.134673+00:00",
+        "event_type": "core.state.changed",
+        "digest": "20014b975983cd10ded6b6953d6cc742410ec84555fa5875056f4f60abcd47ec",
+        "phase": null
+      },
+      {
+        "event": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7:signoff:16",
+        "operation": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7",
+        "sequence": 36,
+        "timestamp": "2026-12-11T01:46:56.059573+00:00",
+        "event_type": "core.signoff.recorded",
+        "digest": "c0717e5def285e6acb4162fd308e7712e8ae3d6eef236e355c1d5d9a5f2d19d7",
+        "phase": null
+      },
+      {
+        "event": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7:done:16",
+        "operation": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7",
+        "sequence": 38,
+        "timestamp": "2026-12-11T01:46:56.059573+00:00",
+        "event_type": "core.state.changed",
+        "digest": "1151521eba4e805e8c40022d337d92e103e78fd527a2893de139ac575ce0fec4",
+        "phase": "done"
+      },
+      {
+        "event": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7:stop:16",
+        "operation": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7",
+        "sequence": 39,
+        "timestamp": "2026-12-11T01:46:56.059573+00:00",
+        "event_type": "core.attempt.closed",
+        "digest": "e3de6af22afdc24dad2de791db514f8bc1653f75d9920d58bf6a6ace96d2873e",
+        "phase": null
+      },
+      {
+        "event": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7:end-session:16",
+        "operation": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7",
+        "sequence": 41,
+        "timestamp": "2026-12-11T01:46:56.059573+00:00",
+        "event_type": "core.session.ended",
+        "digest": "dd8df3cbc4e1e1dba8a262f8badf72f62d2dc5093ca84e675ed817e661425256",
+        "phase": null
+      }
+    ],
+    "unobserved": [
+      "backlog",
+      "ready"
+    ],
+    "terminal": {
+      "event": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7:done:16",
+      "operation": "closeout-648ca516ff8155eed1a16ab627939199fd7f38bbb4fca06d133ee8f54286b2a7",
+      "close_receipt_digest": "654f2e4a4077bbd6c7b5383cf5b5d89208929414dcf95b9c5e9e6e7c316e31f3",
+      "delivery_proof_digest": "04e727806dd6cbd16c508537c6285026369aa0a59bd443460683c41f96457f57"
+    },
+    "external_qualification": "unverified"
+  },
+  "earlier_dev": {
+    "commit": "a0bd4522fdd4497023ea2eccabb89f04e11623ab",
+    "terminal": null,
+    "unobserved": [
+      "backlog",
+      "ready",
+      "done"
+    ]
+  },
+  "terminal_controls": {
+    "origin": {
+      "original": "f5179295fb647a67efb4abce774f82cefd14c341",
+      "incomplete_close_batch": null,
+      "retrospective_added_later": null,
+      "proof_absent_before_done": null
+    },
+    "selected_snapshot": {
+      "altered_close_bytes": {
+        "missing": [
+          "backlog",
+          "ready",
+          "terminal-consistency"
+        ],
+        "state": "done",
+        "terminal": null
+      },
+      "missing_close_receipt": {
+        "missing": [
+          "backlog",
+          "ready",
+          "terminal-consistency"
+        ],
+        "state": "done",
+        "terminal": null
+      },
+      "missing_delivery_proof": {
+        "missing": [
+          "backlog",
+          "ready",
+          "terminal-consistency"
+        ],
+        "state": "done",
+        "terminal": null
+      }
+    }
+  },
+  "foreign_control": "refused",
+  "local_core_units": "4247 passed in 31.88s",
+  "source_review": {
+    "type": "local independent scoped re-review",
+    "verdict": "PASS",
+    "head": "3666d3b1657ea94c16fed2a619ded7d0a00dad10",
+    "base": "1f54df04ccc904e791ebb4ecb2526e9096c66d86",
+    "scope": "accepted assignment identity and original terminal custody"
+  }
+}
