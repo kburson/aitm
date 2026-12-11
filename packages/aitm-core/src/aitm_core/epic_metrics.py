@@ -135,6 +135,46 @@ def _events(subject: Subject):
     ]
 
 
+def child_close_operations(view) -> dict[int, str]:
+    """Pin the first-level terminal transactions from the accepted planning view."""
+    paths = {
+        story_event_path(child): child for child in view.life.relationships.children
+    }
+    children = {}
+    if not paths:
+        return children
+    for path, raw in view.repo.read_blobs(
+        view.snapshot.tree, tuple(sorted(paths))
+    ).items():
+        if not raw:
+            continue
+        story = paths[path]
+        states = [
+            row
+            for row in _events(Subject(story, raw, None))
+            if row.get("v") == 1 and row.get("type") == "core.state.changed"
+        ]
+        if not states:
+            continue
+        terminal = states[-1]
+        data = terminal.get("data")
+        if not isinstance(data, dict):
+            continue
+        edge, state = data.get("edge"), data.get("to")
+        operation = terminal.get("operation_id")
+        if (
+            isinstance(edge, dict)
+            and edge.get("kind") == "terminal"
+            and isinstance(state, dict)
+            and state.get("terminal") is True
+            and data.get("disposition") in ("delivered", "unverified")
+            and isinstance(operation, str)
+            and operation
+        ):
+            children[story] = operation
+    return children
+
+
 def _bounded(row: dict, start: str, end: str, cutoff: datetime) -> Interval | None:
     left, right = _stamp(row.get(start)), _stamp(row.get(end))
     return (
@@ -507,7 +547,7 @@ def build_report(
         *timing_rows,
         "",
         "Effort uses retained close outcomes or qualified agent-turn intervals when close outcomes lack effort. Observed idle merges overlapping registered intervals. Review runtime can overlap idle. Full timing coverage and owner wait may be Unknown.",
-        "Delivery elapsed is the epic’s own Planning-to-close interval.",
+        "Planning-to-close is a calendar interval. The delivery-time projection uses the child close scope retained with the epic outcome.",
         "",
     ]
     return "\n".join(body).encode(), tuple(

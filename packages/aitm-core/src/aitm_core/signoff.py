@@ -14,7 +14,7 @@ from aitm_core.activity import retained_activity
 from aitm_core.aggregation import delivery_evidence_paths
 from aitm_core.delivery.proofs import RecoveryDeliveryReference
 from aitm_core.delivery.record import delivery_proof_path, read_archive_delivery_proof
-from aitm_core.epic_metrics import build_report, report_path
+from aitm_core.epic_metrics import build_report, child_close_operations, report_path
 from aitm_core.evidence import (
     CloseEvidence,
     EvidenceRequirement,
@@ -1084,12 +1084,22 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
             report.measured_millis if report is not None else None,
             report is not None and not report.unknown,
             references,
+            delivery_children=(
+                view.life.relationships.children if view.life.kind == "epic" else None
+            ),
         )
     )
     metrics = None
     metrics_reads = ()
     retired_metrics = None
     if metrics_path is not None:
+        outcome = outcome.model_copy(
+            update={
+                "delivery_child_closes": tuple(
+                    sorted(child_close_operations(view).items())
+                )
+            }
+        )
         metrics, metrics_reads = build_report(
             view, outcome, datetime.fromisoformat(context.stamp)
         )

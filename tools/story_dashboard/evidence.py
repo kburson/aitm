@@ -7,15 +7,17 @@ import os
 import re
 import subprocess
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 if __package__:
+    from .capture_audit import check_capture
     from .filesystem import DashboardFilesystem
 else:
+    from capture_audit import check_capture
     from filesystem import DashboardFilesystem
 
 _FILESYSTEM = DashboardFilesystem()
@@ -35,6 +37,9 @@ COST_SOURCE_KINDS = {
 WAIT_REASONS = {"user", "tool", "ci", "review", "other"}
 KINDS = CLOCK_BOUNDARIES | {
     "blocked-wait",
+    "delivery-window",
+    "orchestration-window",
+    "orchestration-coverage",
     "agent-turn",
     "tool",
     "owner-wait",
@@ -90,6 +95,7 @@ class Story:
     state: str | None
     state_source: str | None
     path: str
+    kind: str | None = None
 
 
 @dataclass(frozen=True)
@@ -115,6 +121,8 @@ class Event:
     actor: dict[str, Any] | None
     version: int | None
     provenance: dict[str, Any] | None
+    operation_id: str | None = None
+    close_receipt: str | None = None
 
 
 @dataclass(frozen=True)
@@ -229,7 +237,7 @@ def _coverage(value):
     _check(isinstance(value, str) and value in COVERAGES, "invalid coverage")
 
 
-def _timing(row, recorded):
+def _timing(row, recorded, source):
     _fields(
         row,
         (
@@ -250,6 +258,7 @@ def _timing(row, recorded):
             "missing_reason",
             "recorded_at_utc",
             "wait_reason",
+            "capture",
         ),
     )
     for key in ("observation_id", "actor", "basis"):
@@ -281,6 +290,39 @@ def _timing(row, recorded):
             all(bound is None or bound <= row_time for bound in (start, end)),
             "observation occurs after its recording",
         )
+    if row["kind"] in {
+        "delivery-window",
+        "orchestration-window",
+        "orchestration-coverage",
+    }:
+        _check(start is not None and end is not None, "delivery window must be bounded")
+        _check(
+            row["basis"] == "verified-" + row["kind"],
+            "delivery coverage must be explicit",
+        )
+        _check(
+            row["role"]
+            in {"delivery-agent", "implementer", "coordinator", "orchestrator"},
+            "delivery coverage must name the accountable agent",
+        )
+        _check(
+            "sha256" in row.get("source", {}) or "sha256" in source,
+            "delivery coverage requires a source digest",
+        )
+        if row["coverage"] == "complete":
+            capture = row.get("capture")
+            check_capture(capture)
+            records = sorted(capture["records"], key=lambda event: event["cursor"])
+            stamps = [_stamp(event.get("at_utc")) for event in records]
+            _check(
+                stamps[0] == start
+                and stamps[-1] == end
+                and stamps == sorted(stamps)
+                and all(stamp.microsecond % 1000 == 0 for stamp in stamps),
+                "capture checkpoints disagree with window occurrence bounds",
+            )
+    elif "capture" in row:
+        raise ValueError("capture trace requires a delivery window")
     if row["kind"] in CLOCK_BOUNDARIES:
         _check(row.get("turn") is not None, "clock boundary requires a window ID")
         release = row["kind"] == "clock-release"
@@ -524,7 +566,7 @@ def validate_receipt(
                 *(
                     bound
                     for row in observations
-                    for bound in _timing(row, recorded)
+                    for bound in _timing(row, recorded, obj["source"])
                     if bound is not None
                 ),
             ]
@@ -663,6 +705,7 @@ def _header(raw):
         if sep and key in {
             "id",
             "title",
+            "kind",
             "state",
             "parent",
             "children",
@@ -724,6 +767,7 @@ def _event(row, story, source):
         row["actor"] if isinstance(row.get("actor"), dict) else None,
         row["v"] if type(row.get("v")) is int else None,
         row["provenance"] if isinstance(row.get("provenance"), dict) else None,
+        row["operation_id"] if _pattern(row.get("operation_id"), TOKEN) else None,
     )
 
 
@@ -738,7 +782,7 @@ def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
     )
     basis = obj.get("basis", "clock" if modern else "effort")
     _check(
-        isinstance(basis, str) and basis in {"clock", "effort"},
+        isinstance(basis, str) and basis in {"clock", "delivery", "effort"},
         "invalid estimate basis",
     )
     _check(
@@ -751,7 +795,13 @@ def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
         "invalid estimate hours",
     )
     _check(size is None or _pattern(size, TOKEN), "invalid estimate size")
-    phase = scope.get("phase") if isinstance(scope, dict) else None
+    phase = (
+        scope.get("phase")
+        if isinstance(scope, dict)
+        else obj.get("phase")
+        if basis == "delivery"
+        else None
+    )
     roles = scope.get("roles") if isinstance(scope, dict) else None
     _check(phase is None or _pattern(phase, TOKEN), "invalid estimate phase")
     _check(
@@ -766,9 +816,84 @@ def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
         None if roles is None else tuple(sorted(set(roles))),
         source,
         basis,
-        isinstance(scope, dict) and scope.get("measure_scope") == "story",
+        basis == "delivery"
+        or isinstance(scope, dict)
+        and scope.get("measure_scope") == "story",
         occurred_at,
     )
+
+
+def _close_receipt(event, git, blobs):
+    if (
+        event.version != 1
+        or event.kind != "core.outcome.recorded"
+        or not event.operation_id
+    ):
+        return event
+    refs = event.data.get("proof_refs")
+    if event.data.get("phase") != "close" or not isinstance(refs, list):
+        return event
+    path = _root(event.story) + f"evidence/closeout/{event.operation_id}.json"
+    blob = blobs.get(path)
+    if blob is None:
+        return event
+    try:
+        raw = git.read(blob)
+        receipt = _json(raw)
+        if (
+            isinstance(receipt, dict)
+            and receipt.get("schema") == "aitm.close-receipt/v1"
+            and receipt.get("operation") == event.operation_id
+            and receipt.get("story") == event.story
+            and receipt.get("workflow") == event.data.get("workflow")
+            and receipt.get("disposition") == event.data.get("disposition")
+            and "close-receipt:" + hashlib.sha256(raw).hexdigest() in refs
+        ):
+            return replace(event, close_receipt=path)
+    except (ValueError, RecursionError):
+        pass
+    return event
+
+
+def _native_state(row):
+    if row.version != 1:
+        return None
+    if row.kind == "core.state.changed":
+        to = row.data.get("to")
+    elif row.kind == "core.story.graduated":
+        to = row.data.get("initial_state")
+    else:
+        return None
+    if not isinstance(to, dict):
+        return None
+    names = [to.get("state_id"), to.get("label")]
+    for name in names:
+        if not isinstance(name, str):
+            continue
+        state = name.strip().lower().replace("_", "-").replace(" ", "-")
+        if state == "ready-for-planning":
+            state = "ready-for-plan"
+        if state in STATES:
+            return state
+    return None
+
+
+def _native_record(prefix, seen, payload, encoded):
+    """Mirror Core's sequence and prefix invariants at the projection boundary."""
+    identifier = payload.get("id")
+    _check(_pattern(identifier, TOKEN), "missing native event identity")
+    if identifier in seen:
+        _check(seen[identifier] == encoded, "conflicting native event replay")
+        return False
+    _check(
+        type(payload.get("sequence")) is int
+        and payload["sequence"] == len(seen) + 1
+        and payload.get("prior_log_digest") == prefix.hexdigest(),
+        "native event sequence or prefix is discontinuous",
+    )
+    seen[identifier] = encoded
+    prefix.update(encoded.removesuffix(b"\n") + b"\n")
+    return True
 
 
 def _facts(git, blobs, as_of, gaps):
@@ -805,7 +930,9 @@ def _facts(git, blobs, as_of, gaps):
             except ValueError:
                 gaps.append(Gap(story, "invalid-journal", journal))
                 raw = b""
-            for line, entry in enumerate(raw.splitlines(), 1):
+            native_prefix, native_seen = hashlib.sha256(), {}
+            native_intact = True
+            for line, entry in enumerate(raw.splitlines(keepends=True), 1):
                 if not entry.strip():
                     continue
                 source = f"{journal}:{line}"
@@ -822,6 +949,18 @@ def _facts(git, blobs, as_of, gaps):
                         gaps.append(Gap(story, "unbound-draft-event", source))
                         continue
                     row = _event(obj, story, source)
+                    if row.version == 1:
+                        if not native_intact:
+                            continue
+                        try:
+                            if not _native_record(
+                                native_prefix, native_seen, obj, entry
+                            ):
+                                continue
+                        except ValueError:
+                            native_intact = False
+                            gaps.append(Gap(story, "native-journal-integrity", source))
+                            continue
                     if row.recorded_at > as_of:
                         gaps.append(Gap(story, "future-event", source))
                     else:
@@ -832,6 +971,7 @@ def _facts(git, blobs, as_of, gaps):
             gaps.append(Gap(story, "missing-journal", journal))
         # Python's stable sort preserves journal order for equal UTC instants.
         rows.sort(key=lambda row: (row.timestamp, row.recorded_at))
+        rows = [_close_receipt(row, git, blobs) for row in rows]
         events.extend(rows)
         try:
             header_eligible = (
@@ -887,6 +1027,8 @@ def _facts(git, blobs, as_of, gaps):
                 else:
                     state, state_source = None, None
                     gaps.append(Gap(story, "invalid-state", row.source))
+            elif (candidate := _native_state(row)) is not None:
+                state, state_source = candidate, row.source
             elif row.kind == "core.estimate.set":
                 try:
                     estimates[story] = _estimate(
@@ -908,7 +1050,18 @@ def _facts(git, blobs, as_of, gaps):
                     child_claims[child].add(story)
                 else:
                     gaps.append(Gap(story, "invalid-ancestry", row.source))
-        stories[story] = Story(story, title, state, state_source, path)
+        try:
+            kind = _header_value(header, "kind") if header_eligible else None
+        except (ValueError, RecursionError):
+            kind = None
+        stories[story] = Story(
+            story,
+            title,
+            state,
+            state_source,
+            path,
+            kind if isinstance(kind, str) else None,
+        )
     return (
         dict(sorted(stories.items())),
         dict(sorted(estimates.items())),

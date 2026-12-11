@@ -37,6 +37,7 @@ class CloseOutcomeInput:
     complete_engagement: bool
     proof_refs: tuple[str, ...]
     lessons: tuple[str, ...] = ()
+    delivery_children: tuple[int, ...] | None = None
 
 
 def build_close_outcome(basis: CloseOutcomeInput) -> OutcomeRecorded:
@@ -54,6 +55,7 @@ def build_close_outcome(basis: CloseOutcomeInput) -> OutcomeRecorded:
         disposition=basis.disposition,
         actual_agent_hours=measured / 3_600_000 if measured is not None else None,
         qualification=qualification,
+        delivery_children=basis.delivery_children,
         lessons=basis.lessons,
         proof_refs=basis.proof_refs,
     )

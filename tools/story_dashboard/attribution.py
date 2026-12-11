@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 
+from .capture_audit import check_capture
 from .evidence import (
     CLOCK_BOUNDARIES,
     LEGACY_PATH,
@@ -176,6 +177,25 @@ def _v1(receipt: Receipt, story_path: str) -> list[TimingObservation]:
                 wait_reason=row.get("wait_reason"),
             )
         )
+        if row.get("capture") and row["coverage"] == "complete":
+            window = result[-1]
+            for start, end in check_capture(row["capture"]):
+                result.append(
+                    replace(
+                        window,
+                        kind="owner-wait",
+                        identity=(
+                            "capture-wait",
+                            claim.project,
+                            str(claim.story),
+                            start["id"],
+                        ),
+                        start_ms=_milliseconds(start["at_utc"]),
+                        end_ms=_milliseconds(end["at_utc"]),
+                        turn=start["request"],
+                        basis="verified-capture-user-pause",
+                    )
+                )
     return result
 
 

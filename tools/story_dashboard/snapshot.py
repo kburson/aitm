@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .attribution import resolve_timing
+from .delivery import VERSION as DELIVERY_VERSION, project_delivery
 from .evidence import STATES, TOKEN, Estimate, Event, Gap, PlanningTree, read_tree
 from .filesystem import DashboardFilesystem
 from .timing import ClockTiming, DurationMeasure, StoryTiming, _stamp, project_timing
@@ -242,6 +243,53 @@ def _variance_ms(estimate: Estimate | None, timing: StoryTiming) -> int | None:
     return variance if abs(variance) <= 2**53 - 1 else None
 
 
+def _delivery_variance(estimate, timing):
+    if (
+        estimate is None
+        or estimate.measure_basis != "delivery"
+        or estimate.agent_hours is None
+        or not estimate.whole_story
+        or timing.actual.coverage != "complete"
+        or timing.done_ms is None
+        or estimate.occurred_at is None
+        or estimate.occurred_at >= _stamp(timing.done_ms)
+        or estimate.agent_hours > Decimal(2**54) / 3_600_000
+    ):
+        return None
+    planned = (estimate.agent_hours * Decimal(3_600_000)).to_integral_value(
+        rounding=ROUND_HALF_EVEN
+    )
+    variance = timing.actual.milliseconds - int(planned)
+    return variance if abs(variance) <= 2**53 - 1 else None
+
+
+def _delivery_payload(commit, timing, estimate):
+    return {
+        "version": DELIVERY_VERSION,
+        "actual": _duration(commit, timing.actual),
+        "calendar": _duration(commit, timing.calendar),
+        "backlog_ms": timing.backlog_ms,
+        "ready_for_planning_ms": timing.ready_for_planning_ms,
+        "user_pause_ms": timing.user_pause_ms,
+        "reviewer_ms": timing.reviewer_ms,
+        "pickup_utc": _boundary_utc(timing.pickup_ms),
+        "done_utc": _boundary_utc(timing.done_ms),
+        "parking": [
+            {
+                "state": state,
+                "start_utc": _boundary_utc(start),
+                "end_utc": _boundary_utc(end),
+            }
+            for state, start, end in timing.parking
+        ],
+        "user_pauses": [
+            {"start_utc": _boundary_utc(start), "end_utc": _boundary_utc(end)}
+            for start, end in timing.user_pauses
+        ],
+        "variance_ms": _delivery_variance(estimate, timing),
+    }
+
+
 def _clock_scope(clock: ClockTiming) -> tuple[str, datetime, datetime] | None:
     projects = {row.scope.project for row in clock.windows}
     if clock.assignment_elapsed_ms is None or len(projects) != 1 or None in projects:
@@ -312,6 +360,7 @@ def _build(
 ) -> tuple[Snapshot, dict]:
     facts = resolve_timing(tree)
     timing = project_timing(tree, facts)
+    delivery = project_delivery(tree, facts)
     usage = select_usage(tree, selector)
     clock_costs = select_clock_costs(
         tree,
@@ -356,7 +405,8 @@ def _build(
                 if estimate is None
                 else {
                     "agent_hours": None
-                    if estimate.agent_hours is None or estimate.measure_basis == "clock"
+                    if estimate.agent_hours is None
+                    or estimate.measure_basis != "effort"
                     else str(estimate.agent_hours),
                     "hours": None
                     if estimate.agent_hours is None
@@ -371,6 +421,7 @@ def _build(
                     "evidence": _evidence(tree.commit, estimate.source),
                 },
                 "timing": _timing(tree.commit, timing[number]),
+                "delivery": _delivery_payload(tree.commit, delivery[number], estimate),
                 "clock": _clock_payload(
                     tree.commit,
                     timing[number],
