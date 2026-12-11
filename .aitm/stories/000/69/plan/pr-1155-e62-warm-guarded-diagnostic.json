@@ -1,0 +1,68 @@
+{
+  "source": "4b7e9d97275bb65b44b4a3b76cc5a339f90bac8a",
+  "head": "e62d8e175571b91517d4c3f0c36d9d463f18ea74",
+  "wheel_sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+  "outcome": "reference attempt failed transition; other selected reference nodes passed",
+  "guarded_setup": {
+    "guarded_count": 4255,
+    "setup_wall_ms": 7826.944959
+  },
+  "guarded_timing": {
+    "unit_count": 4255,
+    "unit_wall_ms": [
+      8829.433667,
+      8320.538125,
+      9033.676667,
+      8253.357459,
+      7935.243166
+    ]
+  },
+  "transition": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 2927.030709,
+        "evaluation_ms": 26.306875,
+        "commit_ms": 607.6835
+      },
+      {
+        "wall_ms": 3007.576125,
+        "evaluation_ms": 27.543125,
+        "commit_ms": 649.73675
+      },
+      {
+        "wall_ms": 3702.06325,
+        "evaluation_ms": 28.784375,
+        "commit_ms": 1259.754208
+      },
+      {
+        "wall_ms": 3256.04675,
+        "evaluation_ms": 31.767792,
+        "commit_ms": 675.645334
+      },
+      {
+        "wall_ms": 3383.989125,
+        "evaluation_ms": 26.687792,
+        "commit_ms": 683.555167
+      }
+    ],
+    "load_before": [
+      24.10009765625,
+      26.9208984375,
+      27.49267578125
+    ],
+    "load_after": [
+      23.27734375,
+      26.52587890625,
+      27.3359375
+    ]
+  },
+  "transition_totals_ms": [
+    633.990375,
+    677.2798750000001,
+    1288.538583,
+    707.413126,
+    710.2429589999999
+  ],
+  "pending": "Independent applicability review for the earlier exact-byte artifact qualification."
+}
