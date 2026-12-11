@@ -1,0 +1,147 @@
+{
+  "purpose": "Disposable attribution only; three trials with added timing hooks and no qualification claim",
+  "wheel_sha256": "830cd42fa1276e9c7b031d92c1a908676b66ea23d88c87e07b84f6acb22f1a20",
+  "observations": [
+    {
+      "gate_ms": {
+        "base": 216.333417,
+        "candidate": 251.175459
+      },
+      "commit_ms": [
+        705.676333
+      ],
+      "native_validation": {
+        "symbolic-ref": [
+          2,
+          21.197
+        ],
+        "show-ref": [
+          2,
+          17.056417
+        ],
+        "rev-parse": [
+          6,
+          61.788626
+        ],
+        "merge-base": [
+          2,
+          18.6535
+        ],
+        "rev-list": [
+          2,
+          19.113
+        ],
+        "cat-file": [
+          18,
+          165.180834
+        ],
+        "ls-tree": [
+          13,
+          118.130542
+        ],
+        "show": [
+          2,
+          14.339125
+        ],
+        "worktree": [
+          2,
+          17.3935
+        ]
+      }
+    },
+    {
+      "gate_ms": {
+        "base": 228.150041,
+        "candidate": 288.007333
+      },
+      "commit_ms": [
+        738.908916
+      ],
+      "native_validation": {
+        "symbolic-ref": [
+          2,
+          18.653416
+        ],
+        "show-ref": [
+          2,
+          19.231666
+        ],
+        "rev-parse": [
+          6,
+          53.423998999999995
+        ],
+        "merge-base": [
+          2,
+          19.541375000000002
+        ],
+        "rev-list": [
+          2,
+          20.15825
+        ],
+        "cat-file": [
+          18,
+          189.94624799999997
+        ],
+        "ls-tree": [
+          13,
+          138.86875
+        ],
+        "show": [
+          2,
+          19.467748999999998
+        ],
+        "worktree": [
+          2,
+          15.493790999999998
+        ]
+      }
+    },
+    {
+      "gate_ms": {
+        "base": 211.626417,
+        "candidate": 252.132292
+      },
+      "commit_ms": [
+        682.761458
+      ],
+      "native_validation": {
+        "symbolic-ref": [
+          2,
+          17.62375
+        ],
+        "show-ref": [
+          2,
+          16.08925
+        ],
+        "rev-parse": [
+          6,
+          56.389664999999994
+        ],
+        "merge-base": [
+          2,
+          18.142333999999998
+        ],
+        "rev-list": [
+          2,
+          24.954709
+        ],
+        "cat-file": [
+          18,
+          165.244211
+        ],
+        "ls-tree": [
+          13,
+          118.90420900000001
+        ],
+        "show": [
+          2,
+          19.012458000000002
+        ],
+        "worktree": [
+          2,
+          16.163333
+        ]
+      }
+    }
+  ]
+}
