@@ -1289,8 +1289,8 @@ def _inspect_cli_surface(root, required):
         )
 
     actual = {" ".join(path): adapter for path, adapter in catalog.ROUTES.items()}
-    if len(required) != 56:
-        mismatches.append(f"Expected 56 independent routes, received {len(required)}")
+    if len(required) != 57:
+        mismatches.append(f"Expected 57 independent routes, received {len(required)}")
 
     # C87 uses a separate versioned command/result contract. Keep every
     # original C67 parser probe and also audit the additive installed help.
