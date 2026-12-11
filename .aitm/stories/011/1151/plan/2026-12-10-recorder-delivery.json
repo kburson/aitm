@@ -1,0 +1,63 @@
+{
+  "reviewer": "Codex independent subagent",
+  "verdict": "approved",
+  "base": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+  "head": "6e431ad5d0879b81bc6e547bf9032b090e0b69cb",
+  "reviewed_tree": "690da479be6757a9edcd0127bb15fb5500125ec0",
+  "tested": "4ab97c78ed4a71bf9941d526531d9d451bcdb7d7",
+  "trusted_ci_receipt": {
+    "archive_digest": "sha256:d0aab723679bae30e2a07ed17db78d840eedd112612bf660741ac4b88494ee9d",
+    "artifact_id": 16479961575,
+    "base": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+    "controls": {
+      "gate": "b5146780f81fbbd7ba915e58a9e6f816673ef916",
+      "lock": "49097d5364f13bc3c72059125a76aa0709d49a0d",
+      "observer": "b382b1a8754f8105243f478065ffce2d2bac5cca",
+      "policy": "a7148ae1daf4649cb366454c580163c40d8fad22",
+      "verifier": "d9d3bbca96dcaabbfdf431833438184ee1d218cd",
+      "workflow": "ef1bde35bad37a16cbe1bda723460d599329edd0"
+    },
+    "coverage": {
+      "helpers": {
+        "covered_lines": 1287,
+        "num_statements": 1367
+      },
+      "product": {
+        "covered_lines": 22686,
+        "num_statements": 23766
+      }
+    },
+    "head": "6e431ad5d0879b81bc6e547bf9032b090e0b69cb",
+    "jobs": {
+      "aitm-ci": 149687021678,
+      "collect-evidence": 149686814836,
+      "file-checks": 149685700558,
+      "python": 149685700412,
+      "python-base": 149685700517,
+      "quality": 149685700414
+    },
+    "pr": 1152,
+    "repository": "kburson/aitm",
+    "repository_id": 1450406435,
+    "reviewed_tree": "690da479be6757a9edcd0127bb15fb5500125ec0",
+    "run": "https://github.com/kburson/aitm/actions/runs/48696691559/attempts/1",
+    "run_attempt": 1,
+    "run_id": 48696691559,
+    "status": "pass",
+    "subject_digest": "0475a845b7192f132e364bed5a43026b7b60d1bab734b103a62f1b6891805be6",
+    "target": "trunk",
+    "tested": "4ab97c78ed4a71bf9941d526531d9d451bcdb7d7",
+    "tree": "690da479be6757a9edcd0127bb15fb5500125ec0",
+    "verified_at": "2026-12-11T02:24:36.945371+00:00",
+    "workflow_id": 412848571
+  },
+  "focused_tests": 93,
+  "legacy_artifact_count": 5,
+  "hosted_runs": [
+    48696691559,
+    48696691127,
+    48696691064,
+    48696691074
+  ],
+  "merged_commit": "d9bc7c6432f6a2ae67dbaf58171a146617d7efe1"
+}

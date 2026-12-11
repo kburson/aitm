@@ -25,3 +25,5 @@ files: {"events": "events.jsonl", "design": ["design/2026-12-10-1151-managed-del
 [Draft implementation PR](https://github.com/kburson/aitm/pull/1152) · [Candidate evidence](plan/2026-12-10-candidate-evidence.md).
 
 [Managed user-wait hardening evidence](plan/2026-12-10-managed-gate-hardening.md).
+
+[Exact recorder review and merge evidence](plan/2026-12-10-recorder-delivery.md).
