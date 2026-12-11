@@ -15,6 +15,8 @@ from aitm_core.store.objects import GitCommandError, Repository
 
 
 class DeliverySourceResult(CommandResult):
+    store_uuid: str
+    verified_shared_tip: str
     inventory: SourceInventory
 
 
@@ -69,9 +71,11 @@ def _read(identity: str, story: int, requested: str | None) -> CommandResult:
         )
     repository = installation.repository
     revision = requested or shared.valid_tip
-    if (
-        revision != shared.valid_tip
-        and repository.is_ancestor(revision, shared.valid_tip) is not True
+    root = installation.store.root_commit
+    if revision != shared.valid_tip and (
+        repository.is_ancestor(revision, shared.valid_tip) is not True
+        or revision != root
+        and repository.is_ancestor(root, revision) is not True
     ):
         return CommandResult(
             operation_id=identity,
@@ -91,5 +95,7 @@ def _read(identity: str, story: int, requested: str | None) -> CommandResult:
         evidence=(
             f"Delivery source inventory for story {story} at {snapshot.revision}.",
         ),
+        store_uuid=installation.store.store_uuid,
+        verified_shared_tip=shared.valid_tip,
         inventory=inventory,
     )

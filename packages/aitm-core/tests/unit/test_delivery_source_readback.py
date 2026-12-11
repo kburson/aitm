@@ -98,8 +98,12 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
     from aitm_core.store.fetch import Freshness
 
     tip, ancestor, foreign = "a" * 40, "b" * 40, "c" * 40
+    anchor, before_anchor = "d" * 40, "e" * 40
     repository = SimpleNamespace(
-        is_ancestor=lambda older, newer: (older, newer) == (ancestor, tip),
+        is_ancestor=lambda older, newer: (
+            (older, newer)
+            in {(ancestor, tip), (anchor, ancestor), (before_anchor, tip)}
+        ),
         read_tree=lambda revision: SimpleNamespace(revision=revision, tree="d" * 40),
         read_blobs=lambda tree, paths: {EVENTS: graduated()},
     )
@@ -113,7 +117,13 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
     monkeypatch.setattr(
         delivery_source,
         "_active_installation",
-        lambda probe: (SimpleNamespace(repository=repository), tip),
+        lambda probe: (
+            SimpleNamespace(
+                repository=repository,
+                store=SimpleNamespace(root_commit=anchor, store_uuid="test-store"),
+            ),
+            tip,
+        ),
     )
     monkeypatch.setattr(
         delivery_source, "preflight_policy", lambda installation: checked
@@ -132,6 +142,8 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
     assert code == 0 and output["inventory"]["commit"] == ancestor
     assert output["inventory"]["external_qualification"] == "unverified"
     code, output = read("--commit", foreign)
+    assert code != 0 and "outside verified" in output["evidence"][0]
+    code, output = read("--commit", before_anchor)
     assert code != 0 and "outside verified" in output["evidence"][0]
     shared.status = ContinuityStatus.STALE
     code, output = read()
