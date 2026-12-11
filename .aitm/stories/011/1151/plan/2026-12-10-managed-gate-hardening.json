@@ -1,0 +1,65 @@
+{
+  "checkpoint": {
+    "count": 8,
+    "digest": "27266ca1b72156e093093b61da93da6425b9b709e87703d63d00801c8f86e313",
+    "scope": {
+      "cycle": "00000000-0000-0000-0000-00000001c393",
+      "project": "00000000-0000-0000-0000-00000000047f",
+      "story": 16
+    }
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "kind": "enroll",
+      "id": "enroll",
+      "utc_ms": 1796955222994
+    },
+    {
+      "sequence": 2,
+      "kind": "phase",
+      "id": "pickup",
+      "utc_ms": 1796955222995
+    },
+    {
+      "sequence": 3,
+      "kind": "block",
+      "id": "notify:forward",
+      "utc_ms": 1796955223208
+    },
+    {
+      "sequence": 4,
+      "kind": "block-observed",
+      "id": "notify:forward:observed",
+      "utc_ms": 1796955223210
+    },
+    {
+      "sequence": 5,
+      "kind": "transfer",
+      "id": "handoff",
+      "utc_ms": 1796955223291
+    },
+    {
+      "sequence": 6,
+      "kind": "decision",
+      "id": "reply:forward",
+      "utc_ms": 1796955223303
+    },
+    {
+      "sequence": 7,
+      "kind": "decision-observed",
+      "id": "reply:forward:observed",
+      "utc_ms": 1796955223306
+    },
+    {
+      "sequence": 8,
+      "kind": "done",
+      "id": "done",
+      "utc_ms": 1796955223318
+    }
+  ],
+  "candidate": "ae7e434a4d618f6a183baacefbcbdd715ac34fb9",
+  "environment": "installed Codex app-server with isolated scripted localhost model endpoint",
+  "concurrent_writer_acknowledgements_rejected": 4,
+  "local_usage_effort_tests": "877 passed in 10.00s"
+}
