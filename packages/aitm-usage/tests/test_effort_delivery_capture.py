@@ -329,12 +329,20 @@ def test_missing_middle_and_terminal_fail_even_with_retained_prefix(tmp_path):
     recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
     enroll(recorder)
     recorder.append(scope(), "done", "owner", "done", source="core:done", children=[])
+    expected = recorder.checkpoint(scope())
+    original = recorder.bundle(scope())
+    original_rows = verify_bundle(original, expected)
     for index in (1, 2):
-        evidence = json.loads(recorder.bundle(scope()))
+        evidence = json.loads(original)
         evidence["events"].pop(index)
         partial = json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
         with pytest.raises(CaptureFault, match="sequence|checkpoint"):
-            verify_bundle(partial, recorder.checkpoint(scope()))
+            verify_bundle(partial, expected)
+        reopened = DeliveryRecorder(tmp_path / "delivery.sqlite")
+        recovered = reopened.bundle(scope())
+        assert reopened.checkpoint(scope()) == expected
+        assert recovered == original
+        assert verify_bundle(recovered, expected) == original_rows
 
 
 def test_installed_cli_record_export_and_independent_verify(tmp_path, capsys):
@@ -736,3 +744,169 @@ def test_legacy_gate_receipts_remain_verifiable_for_transport(tmp_path):
     events[response.record["sequence"] - 1]["id"] = "reply:observed"
     checkpoint = _seal(stream, events)
     assert list(verify_bundle(_encode_bundle(checkpoint, events), checkpoint)) == events
+
+
+def test_lost_unblock_ack_is_held_after_controller_restart(tmp_path):
+    database = tmp_path / "delivery.sqlite"
+    recorder = DeliveryRecorder(database)
+    enroll(recorder)
+    assert dispatch_gate(
+        recorder,
+        scope(),
+        "ask",
+        "owner",
+        "block",
+        lambda: True,
+        request="decision-1",
+        source="codex:request",
+    )
+    forwarded = []
+
+    def forward_once():
+        forwarded.append("decision-1")
+        raise OSError("lost acknowledgment")
+
+    facts = {"request": "decision-1", "disposition": "reply", "source": "codex:reply"}
+    with pytest.raises(OSError, match="lost acknowledgment"):
+        dispatch_gate(
+            recorder, scope(), "resume", "owner", "decision", forward_once, **facts
+        )
+
+    restarted = DeliveryRecorder(database)
+    assert not dispatch_gate(
+        restarted,
+        scope(),
+        "resume",
+        "owner",
+        "decision",
+        lambda: pytest.fail("unblock was forwarded twice"),
+        **facts,
+    )
+    assert forwarded == ["decision-1"]
+    status = restarted.status(scope())
+    assert (status["request"], status["pending_forward"]) == ("decision-1", True)
+    with pytest.raises(CaptureFault, match="unfinished"):
+        restarted.append(
+            scope(), "done", "owner", "done", source="core:done", children=[]
+        )
+    with pytest.raises(CaptureFault, match="checkpoint"):
+        restarted.checkpoint(scope())
+
+
+def test_reconciles_durable_unblock_without_forwarding_again(tmp_path):
+    import sqlite3
+
+    from aitm_usage.effort.delivery_capture import (
+        GateObservation,
+        gate_intent_digest,
+        recover_gate,
+    )
+
+    delivery = tmp_path / "delivery.sqlite"
+    effects = tmp_path / "independent-endpoint.sqlite"
+    with sqlite3.connect(effects) as db:
+        db.execute("CREATE TABLE observed (intent TEXT PRIMARY KEY, at_ms INTEGER)")
+    time_ms = [10]
+    recorder = DeliveryRecorder(delivery, clock=lambda: time_ms[0])
+    enroll(recorder)
+    assert dispatch_gate(
+        recorder,
+        scope(),
+        "ask",
+        "owner",
+        "block",
+        lambda: True,
+        request="decision-1",
+        source="codex:request",
+    )
+    time_ms[0] = 20
+    operation = "resume:forward"
+
+    def commit_effect():
+        intent = recorder._event(scope(), operation)
+        with sqlite3.connect(effects) as db:
+            db.execute(
+                "INSERT INTO observed VALUES (?, ?)", (gate_intent_digest(intent), 22)
+            )
+        raise OSError("acknowledgment lost")
+
+    facts = {"request": "decision-1", "disposition": "reply", "source": "codex:reply"}
+    with pytest.raises(OSError, match="acknowledgment lost"):
+        dispatch_gate(
+            recorder, scope(), "resume", "owner", "decision", commit_effect, **facts
+        )
+
+    time_ms[0] = 40
+    restarted = DeliveryRecorder(delivery, clock=lambda: time_ms[0])
+    assert restarted.status(scope())["pending_forward"] is True
+    with pytest.raises(CaptureFault, match="checkpoint"):
+        restarted.checkpoint(scope())
+    assert not recover_gate(restarted, scope(), "resume", lambda _: None)
+
+    def observe(intent):
+        digest = gate_intent_digest(intent)
+        with sqlite3.connect(effects) as db:
+            ((at_ms,),) = db.execute(
+                "SELECT at_ms FROM observed WHERE intent=?", (digest,)
+            )
+        return GateObservation(digest, at_ms)
+
+    with pytest.raises(CaptureFault, match="receipt"):
+        recover_gate(
+            restarted, scope(), "resume", lambda _: GateObservation("f" * 64, 22)
+        )
+    assert recover_gate(restarted, scope(), "resume", observe)
+    assert not recover_gate(restarted, scope(), "resume", observe)
+    assert restarted.status(scope())["request"] is None
+    time_ms[0] = 50
+    restarted.append(scope(), "done", "owner", "done", source="core:done", children=[])
+    expected = restarted.checkpoint(scope())
+    original = restarted.bundle(scope())
+    assert not recover_gate(restarted, scope(), "resume", observe)
+    assert restarted.checkpoint(scope()) == expected
+    assert restarted.bundle(scope()) == original
+    observed = next(
+        row
+        for row in verify_bundle(original, expected)
+        if row["kind"] == "decision-observed"
+    )
+    assert (observed["facts"]["observed_ms"], observed["utc_ms"]) == (22, 40)
+    with sqlite3.connect(effects) as db:
+        assert db.execute("SELECT COUNT(*) FROM observed").fetchone() == (1,)
+
+
+def test_epic_seals_independent_child_producer_checkpoints(tmp_path):
+    root, child = scope(8, 20), scope(9, 30)
+    parent_producer = DeliveryRecorder(tmp_path / "parent.sqlite")
+    child_producer = DeliveryRecorder(tmp_path / "child.sqlite")
+    enroll(parent_producer, root, children=[child.wire()])
+    enroll(child_producer, child)
+    with pytest.raises(CaptureFault, match="checkpoint"):
+        parent_producer.finish_aggregate(
+            root, "done", "owner", "core:root", child_producer.checkpoint
+        )
+    child_producer.append(
+        child, "done", "owner", "done", source="core:child", children=[]
+    )
+    exact = child_producer.checkpoint(child)
+
+    def foreign_scope(stream):
+        assert stream == child
+        return {**exact, "scope": scope(9, 31).wire()}
+
+    with pytest.raises(CaptureFault, match="enrolled roster"):
+        parent_producer.finish_aggregate(
+            root, "done", "owner", "core:root", foreign_scope
+        )
+    seal = parent_producer.finish_aggregate(
+        root, "done", "owner", "core:root", child_producer.checkpoint
+    )
+    replay = parent_producer.finish_aggregate(
+        root, "done", "owner", "core:root", child_producer.checkpoint
+    )
+    assert seal.created and not replay.created and seal.record == replay.record
+    bundle = parent_producer.bundle(root)
+    expected = parent_producer.checkpoint(root)
+    verify_bundle(bundle, expected, (exact,))
+    with pytest.raises(CaptureFault, match="checkpoint readback"):
+        verify_bundle(bundle, expected, ({**exact, "digest": "0" * 64},))

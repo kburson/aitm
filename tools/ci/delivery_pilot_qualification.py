@@ -47,7 +47,7 @@ def _assignment(binding: str, generation: int) -> str:
     return f"{binding}:{generation}"
 
 
-def _native_lineage(boundaries, attempt, pickup, dispatch):
+def _native_lineage(boundaries, attempt, pickup, dispatch, *, require_transfer=True):
     sessions = [
         event
         for event in boundaries
@@ -62,7 +62,8 @@ def _native_lineage(boundaries, attempt, pickup, dispatch):
         and event.attempt == attempt
     ]
     _require(
-        bool(transfers) and len(sessions) == len(transfers) + 1,
+        (bool(transfers) or not require_transfer)
+        and len(sessions) == len(transfers) + 1,
         "Native pickup and cold handoff lineage is incomplete.",
     )
     first = sessions[0]
@@ -78,7 +79,8 @@ def _native_lineage(boundaries, attempt, pickup, dispatch):
     )
     _require(
         pickup.attempt == attempt
-        and first.sequence < started.sequence < pickup.sequence < transfers[0].sequence
+        and first.sequence < started.sequence < pickup.sequence
+        and (not transfers or pickup.sequence < transfers[0].sequence)
         and (first.binding, first.generation) == (started.binding, started.generation),
         "Native pickup does not reach the first implementation holder.",
     )

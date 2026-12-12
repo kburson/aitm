@@ -50,7 +50,7 @@ jobs:
     name: Core tests (${{ matrix.lane }})
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.lane == 'unit' && 15 || 25 }}
     strategy:
       fail-fast: false
       matrix:

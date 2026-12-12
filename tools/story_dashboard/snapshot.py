@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .attribution import resolve_timing
+from .delivery import DeliveryMeasure
 from .evidence import STATES, TOKEN, Estimate, Event, Gap, PlanningTree, read_tree
 from .filesystem import DashboardFilesystem
 from .timing import ClockTiming, DurationMeasure, StoryTiming, _stamp, project_timing
@@ -233,13 +234,34 @@ def _variance_ms(estimate: Estimate | None, timing: StoryTiming) -> int | None:
         and timing.actual.coverage == "complete"
     ):
         actual = timing.actual.milliseconds
-    if actual is None or estimate.agent_hours > Decimal(2**54) / 3_600_000:
+    return _delta_ms(actual, estimate.agent_hours)
+
+
+def _delta_ms(actual: int | None, hours: Decimal) -> int | None:
+    if actual is None or hours > Decimal(2**54) / 3_600_000:
         return None
-    planned = (estimate.agent_hours * Decimal(3_600_000)).to_integral_value(
-        rounding=ROUND_HALF_EVEN
-    )
+    planned = (hours * Decimal(3_600_000)).to_integral_value(rounding=ROUND_HALF_EVEN)
     variance = actual - int(planned)
     return variance if abs(variance) <= 2**53 - 1 else None
+
+
+def _delivery_payload(measure: DeliveryMeasure, estimate: Estimate | None) -> dict:
+    value = measure.wire()
+    comparable = (
+        estimate is not None
+        and estimate.measure_basis == "delivery"
+        and estimate.agent_hours is not None
+        and estimate.whole_story
+        and estimate.phase is None
+        and estimate.roles is None
+        and estimate.occurred_at is not None
+        and measure.coverage == "complete"
+        and measure.start_ms is not None
+        and estimate.occurred_at <= _stamp(measure.start_ms)
+    )
+    if comparable:
+        value["variance_ms"] = _delta_ms(measure.actual_ms, estimate.agent_hours)
+    return value
 
 
 def _clock_scope(clock: ClockTiming) -> tuple[str, datetime, datetime] | None:
@@ -308,8 +330,11 @@ def _clock_payload(
 
 
 def _build(
-    tree: PlanningTree, selector: ReportSelector | None
+    tree: PlanningTree,
+    selector: ReportSelector | None,
+    delivery: dict[int, DeliveryMeasure] | None = None,
 ) -> tuple[Snapshot, dict]:
+    delivery = delivery or {}
     facts = resolve_timing(tree)
     timing = project_timing(tree, facts)
     usage = select_usage(tree, selector)
@@ -356,7 +381,8 @@ def _build(
                 if estimate is None
                 else {
                     "agent_hours": None
-                    if estimate.agent_hours is None or estimate.measure_basis == "clock"
+                    if estimate.agent_hours is None
+                    or estimate.measure_basis != "effort"
                     else str(estimate.agent_hours),
                     "hours": None
                     if estimate.agent_hours is None
@@ -370,6 +396,12 @@ def _build(
                     "basis": estimate_bases.get(estimate.source),
                     "evidence": _evidence(tree.commit, estimate.source),
                 },
+                "delivery": _delivery_payload(
+                    delivery.get(number, DeliveryMeasure())
+                    if story.state == "done"
+                    else DeliveryMeasure(reasons=("no-current-close",)),
+                    estimate,
+                ),
                 "timing": _timing(tree.commit, timing[number]),
                 "clock": _clock_payload(
                     tree.commit,
@@ -434,10 +466,13 @@ def _build(
 
 
 def build_snapshot(
-    tree: PlanningTree, selector: ReportSelector | None = None
+    tree: PlanningTree,
+    selector: ReportSelector | None = None,
+    *,
+    delivery: dict[int, DeliveryMeasure] | None = None,
 ) -> Snapshot:
     """Serialize the timing and usage projections for one immutable planning view."""
-    return _build(tree, selector)[0]
+    return _build(tree, selector, delivery)[0]
 
 
 def _git_env() -> dict[str, str]:
@@ -539,6 +574,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--as-of", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--usage-report", type=Path, metavar="SELECTOR_JSON")
+    parser.add_argument(
+        "--native-delivery",
+        action="store_true",
+        help="Read current verified timing from this installed Core repository.",
+    )
     args = parser.parse_args(argv)
     try:
         selector = None
@@ -550,7 +590,12 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
         tree = read_tree(args.repo, args.commit, datetime.fromisoformat(args.as_of))
-        snapshot, validation = _build(tree, selector)
+        delivery = None
+        if args.native_delivery:
+            from tools.ci.delivery_actual_source import read_dashboard_delivery
+
+            delivery = read_dashboard_delivery(args.repo, tree)
+        snapshot, validation = _build(tree, selector, delivery)
         payload = _canonical(snapshot)
         validation["snapshot_sha256"] = hashlib.sha256(payload).hexdigest()
         report = _canonical(validation)
