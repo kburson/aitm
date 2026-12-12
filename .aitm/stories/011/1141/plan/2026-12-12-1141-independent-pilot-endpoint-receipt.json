@@ -1,0 +1,45 @@
+{
+  "scope": {
+    "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+    "story": 1,
+    "cycle": "367cefc8-aa80-4b84-b50c-b0837c0b7775"
+  },
+  "source": "registered Codex app-server transcript",
+  "transcript_sha256": "c45d22da77f8930aa18b201e3ae8fd8f74bd86c5cfe32bbdf546f849131c6053",
+  "durable_response_count": 1,
+  "forward_receipts": [
+    {
+      "kind": "block",
+      "intent_id": "parent-ask:forward",
+      "receipt_id": "parent-ask:forward:observed",
+      "sequence": 4,
+      "intent_sha256": "bef91c08073d93ce7eae6558d00743941f00e6ddf2bd10a392654bff2e4428f6",
+      "endpoint_ms": 1797097999826,
+      "recorder_ms": 1797097999833,
+      "recovered_receipt": false
+    },
+    {
+      "kind": "decision",
+      "intent_id": "parent-resume:forward",
+      "receipt_id": "parent-resume:forward:observed",
+      "sequence": 6,
+      "intent_sha256": "8fb734c2682643105824ef80987c682c73f7707f6c027e18ee9578fc947bff14",
+      "endpoint_ms": 1797097999836,
+      "recorder_ms": 1797098001333,
+      "recovered_receipt": true
+    }
+  ],
+  "measured_pause_ms": 3,
+  "recovery_replay": {
+    "scope": {
+      "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+      "story": 1,
+      "cycle": "367cefc8-aa80-4b84-b50c-b0837c0b7775"
+    },
+    "intent_sha256": "8fb734c2682643105824ef80987c682c73f7707f6c027e18ee9578fc947bff14",
+    "native_effect_ms": 1797097999836,
+    "recorder_observed_ms": 1797098001333,
+    "initial_process_appended": true,
+    "replay_process_appended": false
+  }
+}
