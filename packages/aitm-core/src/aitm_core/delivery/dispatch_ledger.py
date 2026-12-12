@@ -1,6 +1,7 @@
 """Retain a prospective hosted dispatch value outside shared planning."""
 
 import os
+import re
 import sqlite3
 import stat
 from collections.abc import Iterator
@@ -70,7 +71,7 @@ class DispatchLedger:
         self._database = self._directory / "dispatch.sqlite3"
 
     @staticmethod
-    def _owned(path: Path, *, directory: bool, mask: int) -> None:
+    def _owned(path: Path, *, directory: bool, mask: int) -> os.stat_result:
         info = path.lstat()
         correct_kind = (
             stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)
@@ -84,6 +85,7 @@ class DispatchLedger:
             raise DispatchHold(
                 "Private hosted dispatch storage has unsafe ownership or permissions."
             )
+        return info
 
     @contextmanager
     def _open(self, *, write: bool) -> Iterator[sqlite3.Connection]:
@@ -127,6 +129,53 @@ class DispatchLedger:
             raise DispatchHold(
                 "Private hosted dispatch storage is unavailable."
             ) from error
+
+    def producer_database(self, operation: str, *, create: bool = False) -> Path:
+        """Resolve only the prospectively registered recorder file for this enrollment."""
+        if re.fullmatch(r"[0-9a-f]{64}", operation) is None:
+            raise DispatchHold("Invalid hosted enrollment operation.")
+        path = self._directory / f"capture-{operation}.sqlite3"
+        with self._open(write=create) as db:
+            if create:
+                db.execute(
+                    "CREATE TABLE IF NOT EXISTS capture_producers "
+                    "(operation TEXT PRIMARY KEY, device TEXT NOT NULL, inode TEXT NOT NULL)"
+                )
+            registered = db.execute(
+                "SELECT device, inode FROM capture_producers WHERE operation=?",
+                (operation,),
+            ).fetchone()
+            if registered is None and create:
+                # Never adopt an existing file, even when an earlier registration failed.
+                fd = os.open(
+                    path, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_NOFOLLOW, 0o600
+                )
+                try:
+                    os.fsync(fd)
+                    created = os.fstat(fd)
+                finally:
+                    os.close(fd)
+                directory = os.open(self._directory, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
+                registered = (str(created.st_dev), str(created.st_ino))
+                db.execute(
+                    "INSERT INTO capture_producers VALUES (?, ?, ?)",
+                    (operation, *registered),
+                )
+            current = self._owned(path, directory=False, mask=0o077)
+            if registered != (str(current.st_dev), str(current.st_ino)):
+                raise DispatchHold("Registered delivery capture producer was replaced.")
+            for suffix in ("-journal", "-wal", "-shm"):
+                try:
+                    self._owned(
+                        path.with_name(path.name + suffix), directory=False, mask=0o077
+                    )
+                except FileNotFoundError:
+                    continue
+        return path
 
     @staticmethod
     def _claim(scope: DispatchScope, value: str) -> DispatchClaim:

@@ -5056,3 +5056,4 @@ tools/ci/tests/test_delivery_pilot_qualification.py::test_holds_incomplete_or_di
 tools/ci/tests/test_delivery_pilot_qualification.py::test_publication_replay_adopts_same_bytes_after_lost_ack	fast-unit	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_qualification_rechecks_provider_before_any_publication[True]	local-integration	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_qualification_rechecks_provider_before_any_publication[False]	local-integration	yes	yes
+tools/ci/tests/test_delivery_pilot_qualification.py::test_alternate_producer_seal_cannot_qualify_registered_cycle	local-integration	yes	yes

@@ -1,7 +1,6 @@
 from types import SimpleNamespace
 
 import pytest
-
 from delivery_pilot import pilot_claim, pilot_sender
 from delivery_pilot_evidence import WORKFLOW_PATH
 from verify_pr import Hold

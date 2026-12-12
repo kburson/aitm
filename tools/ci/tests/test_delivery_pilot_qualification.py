@@ -35,7 +35,9 @@ def native(event, sequence, **fields):
 
 @pytest.fixture
 def sealed(tmp_path):
-    def make(*, pickup_source="pickup", successor="first:2", gate=True):
+    def make(
+        *, pickup_source="pickup", successor="first:2", gate=True, alternate=False
+    ):
         clock = iter(
             (
                 1500,
@@ -53,14 +55,19 @@ def sealed(tmp_path):
                 12000,
             )
         )
-        database = tmp_path / "delivery.sqlite"
+        database = tmp_path / ("mirrored.sqlite" if alternate else "delivery.sqlite")
         recorder = DeliveryRecorder(database, clock=lambda: next(clock))
 
         def append(identity, kind, assignment="first:1", **facts):
             recorder.append(SCOPE, identity, assignment, kind, **facts)
 
-        append("enrollment", "enroll", children=[])
-        append("ready-mark", "phase", phase="ready", source="ready")
+        append("dispatch", "enroll", children=[])
+        append(
+            "mirrored-ready" if alternate else "ready-mark",
+            "phase",
+            phase="ready",
+            source="ready",
+        )
         append("active-mark", "phase", phase="active", source=pickup_source)
         run_work(
             recorder,
@@ -226,7 +233,7 @@ def source():
         ),
         store="store",
         workflow="workflow",
-        enrollment=SimpleNamespace(operation="enrollment"),
+        enrollment=SimpleNamespace(operation="dispatch"),
         receipt=SimpleNamespace(
             digest="hosted-digest",
             sent=SimpleNamespace(
@@ -402,6 +409,10 @@ def test_qualification_rechecks_provider_before_any_publication(
     calls = []
 
     class Ledger:
+        def producer_database(self, operation):
+            assert operation == "dispatch"
+            return producer.database
+
         def recover(self, claim):
             assert claim == basis.receipt.sent.claim
             return "private-value"
@@ -433,12 +444,36 @@ def test_qualification_rechecks_provider_before_any_publication(
     monkeypatch.setattr(qualify, "publish_delivery_qualification", publish)
     if provider_matches:
         assert qualify.publish_qualified_pilot(
-            basis, SCOPE, bundle, producer, Ledger(), observe, "a" * 40
+            basis, SCOPE, bundle, Ledger(), observe, "a" * 40
         ) == ("qualification.json", "d" * 40)
         assert len(calls) == 1
     else:
         with pytest.raises(ValueError, match="provider readback"):
             qualify.publish_qualified_pilot(
-                basis, SCOPE, bundle, producer, Ledger(), observe, "a" * 40
+                basis, SCOPE, bundle, Ledger(), observe, "a" * 40
             )
         assert calls == []
+
+
+def test_alternate_producer_seal_cannot_qualify_registered_cycle(sealed):
+    import delivery_pilot_qualification as qualify
+
+    _, registered = sealed()
+    alternate_bundle, alternate = sealed(alternate=True)
+    basis = source()
+    assert qualify.reconcile_capture(
+        basis, SCOPE, alternate_bundle, alternate.checkpoint(SCOPE)
+    )
+
+    class RegisteredLedger:
+        def producer_database(self, operation):
+            assert operation == basis.enrollment.operation
+            return registered.database
+
+    def observe(*_):
+        pytest.fail("Provider observation started for the alternate producer bundle")
+
+    with pytest.raises(CaptureFault, match="expected checkpoint"):
+        qualify.publish_qualified_pilot(
+            basis, SCOPE, alternate_bundle, RegisteredLedger(), observe, "a" * 40
+        )

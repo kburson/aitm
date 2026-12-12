@@ -258,6 +258,9 @@ def test_enrolled_native_story_cannot_sign_off_with_advisory_unverified(
         policy=NS(config=NS(enforcement=NS(mode="advisory"))),
     )
     monkeypatch.setattr(signoff, "_pending_authority", lambda *_: False)
+    monkeypatch.setattr(
+        signoff, "hosted_enrollment_paths", lambda *_: ("enrolled.json",)
+    )
     monkeypatch.setattr(signoff, "_workflow", lambda *_: (None, None, None))
     monkeypatch.setattr(
         signoff,

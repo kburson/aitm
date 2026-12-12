@@ -245,6 +245,17 @@ def _terminal(
     )
 
 
+def cycle_first_sequence(rows) -> int:
+    return max(
+        (
+            row.sequence
+            for row in rows
+            if row.type == "core.state.changed" and row.data["edge"]["kind"] == "reopen"
+        ),
+        default=1,
+    )
+
+
 def read_source_inventory(
     story: int, commit: str, policy: str, read_blob: BlobReader
 ) -> SourceInventory:
@@ -267,14 +278,7 @@ def read_source_inventory(
     if life is None:
         raise SourceReadbackRefused("The selected Core journal lacks a lifecycle.")
     unique = list({row.id: row for row in rows}.values())
-    first = max(
-        (
-            r.sequence
-            for r in unique
-            if r.type == "core.state.changed" and r.data["edge"]["kind"] == "reopen"
-        ),
-        default=1,
-    )
+    first = cycle_first_sequence(unique)
     pickups = {r.operation_id: r for r in unique if r.type == "core.attempt.started"}
     boundaries = tuple(_boundary(row, pickups) for row in unique if row.type in _TYPES)
     cycle = tuple(boundary for boundary in boundaries if boundary.sequence >= first)

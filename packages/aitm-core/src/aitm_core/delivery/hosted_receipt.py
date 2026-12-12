@@ -20,6 +20,7 @@ from aitm_core.delivery.dispatch_ledger import (
 )
 from aitm_core.delivery.hosted_dispatch import DispatchRecord
 from aitm_core.models.common import PublicationOutcome
+from aitm_core.models.events import validate_envelope
 from aitm_core.models.operations import OperationFact, ReadExpectation, story_event_path
 
 if TYPE_CHECKING:
@@ -128,9 +129,22 @@ class HostedValidationBinding(OperationFact):
 
 
 def hosted_enrollment_paths(view: "_View") -> tuple[str, ...]:
+    from aitm_core.delivery.hosted_enrollment import scoped_hosted_enrollment_paths
+    from aitm_core.delivery.source_inventory import cycle_first_sequence
+
     root = PurePosixPath(story_event_path(view.story)).parent
-    return view.repo.scoped_tree_path_names(
+    paths = view.repo.scoped_tree_path_names(
         view.snapshot.tree, f"{root}/evidence/hosted-enrollment"
+    )
+    if not paths:
+        return ()
+    rows = (validate_envelope(line) for line in view.raw.splitlines(keepends=True))
+    return scoped_hosted_enrollment_paths(
+        view.repo,
+        view.snapshot.tree,
+        view.story,
+        cycle_first_sequence(rows),
+        paths=paths,
     )
 
 

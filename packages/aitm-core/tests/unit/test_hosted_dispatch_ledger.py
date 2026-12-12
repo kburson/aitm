@@ -248,3 +248,46 @@ def test_sent_dispatch_without_native_operation_record_is_refused(scope):
     repo = SimpleNamespace(read_blobs=lambda tree, paths: dict.fromkeys(paths))
     with pytest.raises(DispatchHold, match="registered"):
         verify_dispatch_origin(repo, SimpleNamespace(tree="b" * 40), sent)
+
+
+def test_producer_registry_rejects_file_replacement(tmp_path, scope):
+    ledger = DispatchLedger(tmp_path)
+    with pytest.raises(DispatchHold, match="unavailable"):
+        ledger.producer_database(scope.operation)
+    path = ledger.producer_database(scope.operation, create=True)
+    assert DispatchLedger(tmp_path).producer_database(scope.operation) == path
+    path.rename(path.with_suffix(".original"))
+    path.touch(mode=0o600)
+    with pytest.raises(DispatchHold, match="replaced"):
+        DispatchLedger(tmp_path).producer_database(scope.operation)
+
+
+def test_hosted_enrollment_paths_only_select_the_active_native_cycle(scope):
+    from types import SimpleNamespace
+
+    from aitm_core.delivery.hosted_enrollment import (
+        HostedEnrollment,
+        scoped_hosted_enrollment_paths,
+    )
+
+    coordinates = set(HostedEnrollment.model_fields) - {
+        "planning_commit",
+        "cycle_first_sequence",
+    }
+    initial = HostedEnrollment(
+        **scope.model_dump(include=coordinates),
+        planning_commit="d" * 40,
+    )
+    reopened = initial.model_copy(
+        update={"cycle": "new-cycle", "cycle_first_sequence": 54}
+    )
+    blobs = {value.path: value.content for value in (initial, reopened)}
+    repo = SimpleNamespace(
+        scoped_tree_path_names=lambda *_: tuple(blobs),
+        read_blobs=lambda *_: blobs,
+        has_regular_blob=lambda *_: True,
+    )
+    args = repo, "tree", scope.story
+    assert scoped_hosted_enrollment_paths(*args, 1) == (initial.path,)
+    assert scoped_hosted_enrollment_paths(*args, 54) == (reopened.path,)
+    assert scoped_hosted_enrollment_paths(*args, 99) == ()

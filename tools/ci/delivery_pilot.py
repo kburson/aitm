@@ -50,15 +50,24 @@ def pilot_sender(github: EvidenceGitHub):
 
 def main(argv=None):
     from aitm_core.cli.deliver import handle as deliver
-    from aitm_core.delivery.dispatch_ledger import DispatchHold, DispatchScope
-    from aitm_core.delivery.dispatch_planning import dispatch_installed
+    from aitm_core.delivery.dispatch_ledger import (
+        DispatchHold,
+        DispatchLedger,
+        DispatchScope,
+    )
+    from aitm_core.delivery.dispatch_planning import (
+        NativeDispatchPlanning,
+        dispatch_installed,
+    )
     from aitm_core.delivery.hosted_enrollment import (
         HostedEnrollment,
         enroll_before_pickup,
     )
+    from aitm_core.models.common import LocalOutcome, PublicationOutcome
     from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable
     from aitm_core.services import ServicePorts
     from aitm_core.setup.init import _active_installation
+    from aitm_core.setup.journal import state_directory
     from aitm_core.store.objects import GitCommandError, Repository
     from aitm_core.store.state_filesystem import STATE_FILESYSTEM
     from aitm_core.store.workspace import BindingConflict, Workspace
@@ -122,7 +131,14 @@ def main(argv=None):
                 ports=ports,
             )
             print(result.model_dump_json())
-            return 0 if result.local.value == "completed" else 1
+            return (
+                0
+                if (
+                    result.local == LocalOutcome.COMPLETED
+                    and result.publication == PublicationOutcome.VERIFIED
+                )
+                else 1
+            )
         if args.spec is None:
             raise DispatchHold("An exact prospective scope is required.")
         installation, _ = _active_installation(
@@ -149,7 +165,11 @@ def main(argv=None):
             }
         else:
             scope = DispatchScope.model_validate_json(raw)
-            validate_pilot_ref(github, pilot_claim(scope))
+            existing = (
+                NativeDispatchPlanning(authority, scope).read(scope.operation).record
+            )
+            if existing is None or existing.sent_at is None:
+                validate_pilot_ref(github, pilot_claim(scope))
             sent = dispatch_installed(authority, scope, pilot_sender(github))
             result = {
                 "operation": sent.record.claim.scope.operation,
@@ -157,6 +177,14 @@ def main(argv=None):
                 "sent_at": sent.record.sent_at,
                 "acknowledged_run_id": sent.acknowledged_run_id,
             }
+            if sent.acknowledged_run_id is None:
+                ledger = DispatchLedger(state_directory(installation.repository))
+                value = ledger.recover(sent.record.claim)
+                evidence = observer(scope, value, sent.record.sent_at, None)
+                if evidence is None:
+                    print(dumps({"status": "pending", **result}))
+                    return 1
+                result["observed_run_id"] = evidence.run_id
     except (
         OSError,
         ValueError,

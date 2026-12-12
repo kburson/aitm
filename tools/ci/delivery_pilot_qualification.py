@@ -205,20 +205,29 @@ def _managed_work(rows, dispatch, receipt):
     ]
 
 
+def _require_enrollment(basis: HostedCloseSource, scope: DeliveryScope) -> None:
+    dispatch = basis.receipt.sent.claim.scope
+    _require(
+        (dispatch.project, dispatch.story, dispatch.cycle)
+        == (str(scope.project), scope.story, str(scope.cycle))
+        and dispatch.store == basis.store
+        and dispatch.operation == basis.enrollment.operation
+        and basis.inventory.story == basis.close.story == dispatch.story,
+        "Producer capture and native delivery do not cover the same enrolled cycle.",
+    )
+
+
 def reconcile_capture(
     basis, scope: DeliveryScope, bundle: bytes, checkpoint: dict
 ) -> dict:
     """Join all mandatory managed observations to the original native cycle."""
+    _require_enrollment(basis, scope)
     rows = verify_bundle(bundle, checkpoint)
     inventory, close, receipt = basis.inventory, basis.close, basis.receipt
     dispatch = receipt.sent.claim.scope
     terminal = inventory.terminal
     _require(
         checkpoint["scope"] == scope.wire()
-        and (dispatch.project, dispatch.story, dispatch.cycle)
-        == (str(scope.project), scope.story, str(scope.cycle))
-        and dispatch.store == basis.store
-        and inventory.story == close.story == dispatch.story
         and (close.attempt, close.generation) == (dispatch.attempt, dispatch.generation)
         and inventory.policy == close.policy == dispatch.policy
         and basis.workflow == dispatch.core_workflow
@@ -272,6 +281,19 @@ def reconcile_capture(
         "Managed Done is not held by the native hosted assignment.",
     )
     hosted, tools = _managed_work(rows, dispatch, receipt)
+    by_identity = {row["id"]: row for row in rows}
+    _require(
+        all(
+            by_identity[resume]["sequence"] < by_identity[hosted[0]]["sequence"]
+            for _, resume in pauses
+        )
+        and all(
+            row["kind"] != "block"
+            or row["sequence"] < by_identity[hosted[0]]["sequence"]
+            for row in rows
+        ),
+        "The controlled user pause must finish before the hosted observation starts.",
+    )
     return {
         "bundle_sha256": sha256(bundle).hexdigest(),
         "checkpoint": checkpoint,
@@ -285,6 +307,10 @@ def reconcile_capture(
         "managed_pause_events": pauses,
         "managed_tool_events": tools,
         "managed_hosted_events": hosted,
+        "authoritative_hosted_job": {
+            "started_at": receipt.evidence.job.started_at,
+            "completed_at": receipt.evidence.job.completed_at,
+        },
         "done": done.event,
     }
 
@@ -293,12 +319,13 @@ def publish_qualified_pilot(
     basis: HostedCloseSource,
     scope: DeliveryScope,
     bundle: bytes,
-    producer: DeliveryRecorder,
     ledger: DispatchLedger,
     observe: HostedValidationObserver,
     expected_head: str,
 ) -> tuple[str, str]:
     """Reread producer and provider custody before attempting planning publication."""
+    _require_enrollment(basis, scope)
+    producer = DeliveryRecorder(ledger.producer_database(basis.enrollment.operation))
     coverage = reconcile_capture(basis, scope, bundle, producer.checkpoint(scope))
     installation = basis.installation
     remote = installation.store.planning_remote
@@ -376,9 +403,6 @@ def main(argv=None):
     parser.add_argument("--project", type=UUID, required=True)
     parser.add_argument("--cycle", type=UUID, required=True)
     parser.add_argument(
-        "--database", type=Path, required=True, help="The live producer database"
-    )
-    parser.add_argument(
         "--bundle", type=Path, required=True, help="The exact exported sealed bundle"
     )
     parser.add_argument(
@@ -403,13 +427,11 @@ def main(argv=None):
     try:
         scope = DeliveryScope(args.project, args.story, args.cycle)
         basis = read_hosted_close(scope.story)
-        producer = DeliveryRecorder(args.database)
         ledger = DispatchLedger(state_directory(basis.installation.repository))
         path, revision = publish_qualified_pilot(
             basis,
             scope,
             _read(args.bundle),
-            producer,
             ledger,
             observe,
             args.expected_head,

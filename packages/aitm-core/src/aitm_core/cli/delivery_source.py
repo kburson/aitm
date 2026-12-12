@@ -11,6 +11,7 @@ from aitm_core.delivery.dispatch_ledger import DispatchHold
 from aitm_core.delivery.dispatch_planning import verify_dispatch_origin
 from aitm_core.delivery.hosted_enrollment import (
     HostedEnrollment,
+    scoped_hosted_enrollment_paths,
     verify_enrollment_origin,
 )
 from aitm_core.delivery.hosted_receipt import HostedValidationReceipt
@@ -279,9 +280,12 @@ def read_hosted_close(story: int) -> HostedCloseSource:
     close_path = _close_path(story, terminal.operation)
     proof_path = delivery_proof_path(story, terminal.delivery_proof_digest)
     root = PurePosixPath(journal).parent
-    directory = f"{root}/evidence/hosted-enrollment"
-    paths = repo.tree_path_names_under(tree, directory)
-    if len(paths) != 1 or repo.tree_path_names_under(current, directory) != paths:
+    cycle = result.inventory.cycle_first_sequence
+    paths = scoped_hosted_enrollment_paths(repo, tree, story, cycle)
+    if (
+        len(paths) != 1
+        or scoped_hosted_enrollment_paths(repo, current, story, cycle) != paths
+    ):
         raise DispatchHold(
             "The original native Close requires exactly one hosted enrollment."
         )

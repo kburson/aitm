@@ -6,6 +6,7 @@ from pathlib import PurePosixPath
 from aitm_core.delivery.dispatch_ledger import (
     Digest,
     DispatchHold,
+    DispatchLedger,
     DispatchScope,
     Identity,
     ObjectID,
@@ -30,6 +31,7 @@ from aitm_core.models.operations import (
     story_event_path,
 )
 from aitm_core.services import mutate, preflight_policy
+from aitm_core.setup.journal import state_directory
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.git_backend import _Record, _record_path
 
@@ -40,6 +42,7 @@ class HostedEnrollment(OperationFact):
     story: Positive
     cycle: Identity
     planning_commit: ObjectID
+    cycle_first_sequence: Positive = 1
     policy: Digest
     core_workflow: Digest
     repository_id: Positive
@@ -63,9 +66,36 @@ class HostedEnrollment(OperationFact):
         return self.model_dump_json().encode()
 
     def matches(self, scope: DispatchScope) -> bool:
-        return self.model_dump(exclude={"planning_commit"}) == scope.model_dump(
-            include=set(HostedEnrollment.model_fields) - {"planning_commit"}
+        coordinates = set(HostedEnrollment.model_fields) - {
+            "planning_commit",
+            "cycle_first_sequence",
+        }
+        return self.model_dump(include=coordinates) == scope.model_dump(
+            include=coordinates
         )
+
+
+def scoped_hosted_enrollment_paths(repo, tree, story, first_sequence, *, paths=None):
+    """Select enrollment by its native lifecycle cycle, preserving historical records."""
+    if paths is None:
+        root = PurePosixPath(story_event_path(story)).parent
+        paths = repo.scoped_tree_path_names(tree, f"{root}/evidence/hosted-enrollment")
+    if not paths:
+        return ()
+    retained = repo.read_blobs(tree, paths)
+    selected = []
+    for path in paths:
+        payload = retained[path]
+        if payload is None or not repo.has_regular_blob(tree, path):
+            raise DispatchHold("Native hosted enrollment is unavailable.")
+        record = HostedEnrollment.model_validate_json(payload)
+        if (record.story, record.path, record.content) != (story, path, payload):
+            raise DispatchHold(
+                "Native hosted enrollment bytes disagree with their path."
+            )
+        if record.cycle_first_sequence == first_sequence:
+            selected.append(path)
+    return tuple(selected)
 
 
 def verify_enrollment_origin(repository, snapshot, enrollment: HostedEnrollment):
@@ -106,7 +136,8 @@ def _ready_code_inventory(enrollment, revision, retained):
         enrollment.story, revision, enrollment.policy, retained.get
     )
     if (
-        inventory.lifecycle_state not in {"ready-for-plan", "ready-for-planning"}
+        inventory.cycle_first_sequence != enrollment.cycle_first_sequence
+        or inventory.lifecycle_state not in {"ready-for-plan", "ready-for-planning"}
         or {"backlog", "ready"} & set(inventory.missing)
         or "pickup" not in inventory.missing
     ):
@@ -148,18 +179,22 @@ def enroll_before_pickup(authority, enrollment: HostedEnrollment) -> str:
     repo = workspace.repo
     snapshot = repo.read_tree(shared.valid_tip)
     event_path = story_event_path(enrollment.story)
-    directory = str(PurePosixPath(enrollment.path).parent)
-    paths = repo.scoped_tree_path_names(snapshot.tree, directory)
+    paths = scoped_hosted_enrollment_paths(
+        repo, snapshot.tree, enrollment.story, enrollment.cycle_first_sequence
+    )
     if paths and paths != (enrollment.path,):
         raise DispatchHold("A different native hosted enrollment already exists.")
+    ledger = DispatchLedger(state_directory(installation.repository))
     retained = repo.read_blobs(snapshot.tree, (event_path, enrollment.path))
     if retained[enrollment.path] is not None:
         if retained[enrollment.path] != enrollment.content:
             raise DispatchHold("Existing hosted enrollment has conflicting bytes.")
+        ledger.producer_database(enrollment.operation)
         return verify_enrollment_origin(repo, snapshot, enrollment).revision
     if snapshot.revision != enrollment.planning_commit:
         raise DispatchHold("Shared planning changed before hosted enrollment.")
     inventory = _ready_code_inventory(enrollment, snapshot.revision, retained)
+    ledger.producer_database(enrollment.operation, create=True)
     reads = (
         ReadExpectation(path=event_path, digest=inventory.journal_sha256),
         ReadExpectation(path=enrollment.path, digest=None),
