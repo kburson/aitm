@@ -465,7 +465,9 @@ def _aggregate_enrollment(installation, story, native, snapshot):
     return enrollment, origin
 
 
-def _aggregate_cycle(native, enrollment, bundle, checkpoint, children, cutoff):
+def _aggregate_cycle(
+    native, enrollment, bundle, checkpoint, children, cutoff, *, observe_gate=None
+):
     rows = verify_bundle(bundle, checkpoint, [mark for _, mark in children])
     inventory = native.inventory
     boundaries = tuple(
@@ -535,7 +537,7 @@ def _aggregate_cycle(native, enrollment, bundle, checkpoint, children, cutoff):
             (span.phase, (_ms(span.entry.timestamp), _ms(span.exit.timestamp)))
             for span in spans
         ),
-        pauses=_pauses(rows),
+        pauses=_pauses(rows, observe_gate=observe_gate),
         work=tuple(work),
         children=tuple(key for key, _ in children),
         checkpoint=(checkpoint["count"], checkpoint["digest"]),
@@ -630,6 +632,7 @@ def read_aggregate_cycles(
     publish=False,
     visiting=(),
     publication_tip=None,
+    observe_gate=None,
 ):
     if story in visiting:
         raise DispatchHold("Cyclic aggregate scope.")
@@ -666,6 +669,7 @@ def read_aggregate_cycles(
             requested=original.revision,
             visiting=visiting,
             publication_tip=publication_tip,
+            observe_gate=observe_gate,
         )
         records.update(retained)
         earlier = records[prior]
@@ -680,11 +684,17 @@ def read_aggregate_cycles(
                 requested=native.parent,
                 visiting=(*visiting, story),
                 publication_tip=publication_tip,
+                observe_gate=observe_gate,
             )
             records.update(branch)
         else:
             cycles = read_verified_cycles(
-                installation, number, cutoff, observe=observe, requested=native.parent
+                installation,
+                number,
+                cutoff,
+                observe=observe,
+                requested=native.parent,
+                observe_gate=observe_gate,
             )
             child_key = cycles[-1].key
             records[child_key] = cycles
@@ -704,7 +714,15 @@ def read_aggregate_cycles(
     ledger = DispatchLedger(state_directory(repo))
     recorder = DeliveryRecorder(ledger.producer_database(enrollment.operation))
     bundle, checkpoint = recorder.bundle(scope), recorder.checkpoint(scope)
-    cycle = _aggregate_cycle(native, enrollment, bundle, checkpoint, children, cutoff)
+    cycle = _aggregate_cycle(
+        native,
+        enrollment,
+        bundle,
+        checkpoint,
+        children,
+        cutoff,
+        observe_gate=observe_gate,
+    )
     records[cycle.key] = (*earlier, cycle)
     qualified = _aggregate_qualification(
         installation,
