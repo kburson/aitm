@@ -256,6 +256,7 @@ class HostedCloseSource:
     enrollment: HostedEnrollment
     close: CloseReceipt
     receipt: HostedValidationReceipt
+    review_id: str
     source_blobs: dict[str, bytes]
 
 
@@ -376,6 +377,7 @@ def read_hosted_close(story: int) -> HostedCloseSource:
         enrollment,
         close,
         binding.receipt,
+        proof.review.review_id,
         raw,
     )
 

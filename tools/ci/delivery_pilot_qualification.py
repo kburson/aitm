@@ -176,7 +176,7 @@ def _managed_handoffs(rows, native, first, done):
     return [row["id"] for row in transfers], pauses
 
 
-def _managed_work(rows, dispatch, receipt):
+def _managed_work(rows, dispatch, receipt, review_id):
     starts = [row for row in rows if row["kind"] == "work-start"]
     ends = {row["facts"]["operation"]: row for row in rows if row["kind"] == "work-end"}
     tools = [row for row in starts if row["facts"]["role"] == "tool"]
@@ -200,9 +200,33 @@ def _managed_work(rows, dispatch, receipt):
         and (end["facts"]["outcome"], end["facts"]["exit_code"]) == ("exited", 0),
         "Managed CI coverage differs from the exact hosted operation or interval.",
     )
-    return [hosted["id"], end["id"]], [
-        [row["id"], ends[row["facts"]["operation"]]["id"]] for row in tools
-    ]
+    reviewer = _one(
+        (row for row in starts if row["facts"]["role"] == "review"),
+        "Exactly one independently timed reviewer must cover the accepted pilot review.",
+    )
+    review_end = ends[reviewer["facts"]["operation"]]
+    _require(
+        reviewer["facts"]["operation"] == review_id
+        and reviewer["facts"]["source"] == dispatch.commit
+        and reviewer["assignment"]
+        == _assignment(dispatch.assignment, dispatch.generation)
+        and (review_end["facts"]["outcome"], review_end["facts"]["exit_code"])
+        == ("exited", 0),
+        "Managed reviewer interval differs from the exact accepted native review.",
+    )
+    review = {
+        "native_review": review_id,
+        "candidate": dispatch.commit,
+        "start_event": reviewer["id"],
+        "start_utc_ms": reviewer["utc_ms"],
+        "end_event": review_end["id"],
+        "end_utc_ms": review_end["utc_ms"],
+    }
+    return (
+        [hosted["id"], end["id"]],
+        [[row["id"], ends[row["facts"]["operation"]]["id"]] for row in tools],
+        review,
+    )
 
 
 def _require_enrollment(basis: HostedCloseSource, scope: DeliveryScope) -> None:
@@ -280,7 +304,7 @@ def reconcile_capture(
         rows[-1]["assignment"] == _assignment(dispatch.assignment, dispatch.generation),
         "Managed Done is not held by the native hosted assignment.",
     )
-    hosted, tools = _managed_work(rows, dispatch, receipt)
+    hosted, tools, reviewer = _managed_work(rows, dispatch, receipt, basis.review_id)
     hosted_start = next(row["sequence"] for row in rows if row["id"] == hosted[0])
     user_boundaries = {"block", "block-observed", "decision", "decision-observed"}
     _require(
@@ -302,6 +326,7 @@ def reconcile_capture(
         "managed_transfer_events": handoffs,
         "managed_pause_events": pauses,
         "managed_tool_events": tools,
+        "managed_reviewer_interval": reviewer,
         "managed_hosted_events": hosted,
         "authoritative_hosted_job": {
             "started_at": receipt.evidence.job.started_at,

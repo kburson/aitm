@@ -42,6 +42,7 @@ def sealed(tmp_path):
         gate=True,
         alternate=False,
         overlap=False,
+        reviewer_candidate="reviewed-candidate",
     ):
         clock = iter(
             (
@@ -55,6 +56,7 @@ def sealed(tmp_path):
                 7100,
                 7200,
                 7300,
+                *((7350, 7450) if reviewer_candidate else ()),
                 *((7500, 7600) if overlap else ()),
                 7900,
                 *((8100, 8200) if overlap else ()),
@@ -112,6 +114,23 @@ def sealed(tmp_path):
         else:
             for _ in range(4):
                 next(clock)
+        if reviewer_candidate:
+            append(
+                "reviewer-begins",
+                "work-start",
+                successor,
+                operation="native-review",
+                role="review",
+                source=reviewer_candidate,
+            )
+            append(
+                "reviewer-finishes",
+                "work-end",
+                successor,
+                operation="native-review",
+                outcome="exited",
+                exit_code=0,
+            )
         if overlap:
             dispatch_gate(
                 recorder,
@@ -224,8 +243,10 @@ def source():
         operation="dispatch",
         policy="policy",
         core_workflow="workflow",
+        commit="reviewed-candidate",
     )
     return SimpleNamespace(
+        review_id="native-review",
         inventory=SimpleNamespace(
             story=SCOPE.story,
             cycle_first_sequence=1,
@@ -286,8 +307,14 @@ def test_reconciles_exact_native_and_managed_coverage(sealed):
 
     bundle, producer = sealed()
     coverage = reconcile_capture(source(), SCOPE, bundle, producer.checkpoint(SCOPE))
+    reviewer = coverage["managed_reviewer_interval"]
+    assert (reviewer["native_review"], reviewer["candidate"]) == (
+        "native-review",
+        "reviewed-candidate",
+    )
+    assert (reviewer["start_utc_ms"], reviewer["end_utc_ms"]) == (7350, 7450)
     assert coverage["bundle_sha256"] == sha256(bundle).hexdigest()
-    assert coverage["checkpoint"]["count"] == 13
+    assert coverage["checkpoint"]["count"] == 15
     assert coverage["parking"] == [
         {"phase": "backlog", "entry": "backlog", "exit": "design"},
         {"phase": "ready", "entry": "ready", "exit": "plan"},
@@ -605,3 +632,12 @@ def test_native_qualification_publishes_to_named_planning_remote(tmp_path, route
         git("rev-parse", "refs/heads/planning", repo=unrelated).decode().strip()
         == expected
     )
+
+
+@pytest.mark.parametrize("reviewer_candidate", [None, "another-candidate"])
+def test_requires_timing_for_the_exact_native_reviewer(sealed, reviewer_candidate):
+    from delivery_pilot_qualification import reconcile_capture
+
+    bundle, producer = sealed(reviewer_candidate=reviewer_candidate)
+    with pytest.raises(CaptureFault, match="[Rr]eviewer"):
+        reconcile_capture(source(), SCOPE, bundle, producer.checkpoint(SCOPE))
