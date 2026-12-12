@@ -1,0 +1,86 @@
+from dataclasses import dataclass, replace
+
+import pytest
+
+from tools.story_dashboard.board_delivery import (
+    ItemIdentity,
+    ItemObservation,
+    ItemValue,
+    apply_item,
+    build_plan,
+)
+from tools.story_dashboard.delivery import DeliveryMeasure
+
+REPO = "kburson/aitm"
+DIGEST = "b" * 64
+ITEM = ItemIdentity(12, "PVTI_item")
+
+
+def manifest(delivery, state="done"):
+    snapshot = {
+        "repository": REPO,
+        "planning": {"commit": "a" * 40},
+        "stories": [{"id": 12, "state": state, "delivery": delivery.wire()}],
+    }
+    board = {
+        "totalCount": 1,
+        "items": [
+            {
+                "id": ITEM.item_id,
+                "status": "Done",
+                "actual": 2.0,
+                "actual coverage": "Legacy measured effort",
+                "content": {"number": 12, "repository": REPO, "type": "Issue"},
+            }
+        ],
+    }
+    return build_plan(snapshot, board)["items"][0]
+
+
+@dataclass
+class Writer:
+    value: ItemValue
+    interrupt: int = 0
+    writes: int = 0
+
+    def read(self, identity):
+        return ItemObservation(identity, "Done", self.value)
+
+    def set_actual(self, identity, value):
+        self.commit(replace(self.value, actual=value))
+
+    def set_coverage(self, identity, value):
+        self.commit(replace(self.value, coverage=value))
+
+    def commit(self, value):
+        self.value = value
+        self.writes += 1
+        if self.writes == self.interrupt:
+            raise OSError("acknowledgment lost")
+
+
+def test_completed_legacy_value_has_explicit_blank_target_and_preimage():
+    row = manifest(DeliveryMeasure())
+    assert row["before"] == {"actual": 2.0, "coverage": "Legacy measured effort"}
+    assert row["after"] == {"actual": None, "coverage": "Delivery v1 · Unknown"}
+    assert manifest(DeliveryMeasure(), state="dev")["action"] == "hold"
+
+
+@pytest.mark.parametrize("interrupt", [1, 2, 3])
+def test_paired_update_resumes_each_lost_ack_without_repeating_mutation(interrupt):
+    row = manifest(DeliveryMeasure())
+    writer = Writer(ItemValue(**row["before"]), interrupt)
+    with pytest.raises(OSError, match="acknowledgment lost"):
+        apply_item(row, manifest_digest=DIGEST, writer=writer)
+    apply_item(row, manifest_digest=DIGEST, writer=writer)
+    assert writer.value == ItemValue(**row["after"])
+    assert writer.writes == 3
+
+
+def test_rounded_board_hours_and_unknown_live_drift():
+    row = manifest(DeliveryMeasure(actual_ms=540, coverage="complete"))
+    assert row["after"]["actual"] == 0.0002
+    writer = Writer(ItemValue(3, "Unexpected"))
+    with pytest.raises(ValueError, match="drifted"):
+        apply_item(row, manifest_digest=DIGEST, writer=writer)
+    assert writer.writes == 0

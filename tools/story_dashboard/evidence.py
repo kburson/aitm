@@ -738,7 +738,7 @@ def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
     )
     basis = obj.get("basis", "clock" if modern else "effort")
     _check(
-        isinstance(basis, str) and basis in {"clock", "effort"},
+        isinstance(basis, str) and basis in {"clock", "effort", "delivery"},
         "invalid estimate basis",
     )
     _check(

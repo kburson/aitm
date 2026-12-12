@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .delivery import VERSION
 from .evidence import COVERAGES, STATES, UTC_STAMP
 from .filesystem import DashboardFilesystem
 from .snapshot import (
@@ -211,7 +212,7 @@ def _validate_story(value: object) -> None:
         value,
         "story",
         "id title state parent descendants last_progress estimate timing cost",
-        "clock",
+        "clock delivery",
     )
     if not _story_id(row["id"]):
         raise ValueError("snapshot story must have a canonical numeric ID")
@@ -243,11 +244,40 @@ def _validate_story(value: object) -> None:
             raise ValueError("snapshot story has an invalid estimate")
         if not _optional_text(estimate.get("hours")) or estimate.get(
             "measure_basis"
-        ) not in (None, "clock", "effort"):
+        ) not in (None, "clock", "effort", "delivery"):
             raise ValueError("snapshot story has invalid estimate measure")
         if estimate["roles"] is not None:
             _text_array(estimate["roles"], "estimate roles")
         _validate_evidence(estimate["evidence"])
+    if "delivery" in row:
+        durations = "actual_ms calendar_ms backlog_ms ready_ms user_pause_ms reviewer_ms tool_ms ci_ms pickup_ms start_ms cutoff_ms"
+        delivery = _object(
+            row["delivery"],
+            "delivery",
+            f"version coverage project reasons closes cycles evidence {durations}",
+            "variance_ms",
+        )
+        if (
+            delivery["version"] != VERSION
+            or not _optional_text(delivery["project"])
+            or delivery["coverage"] not in {"complete", "partial", "unknown"}
+            or (delivery["actual_ms"] is not None)
+            != (delivery["coverage"] == "complete")
+            or not all(
+                delivery[key] is None or _millis(delivery[key])
+                for key in durations.split()
+            )
+        ):
+            raise ValueError("invalid verified delivery measure")
+        variance = delivery.get("variance_ms")
+        if variance is not None and (
+            type(variance) is not int
+            or abs(variance) >= 2**53
+            or delivery["coverage"] != "complete"
+        ):
+            raise ValueError("invalid delivery variance")
+        for key in ("reasons", "closes", "cycles", "evidence"):
+            _text_array(delivery[key], "delivery " + key)
     timing = _object(
         row["timing"], "timing", " ".join((*_MEASURES, "contributions", "calibration"))
     )

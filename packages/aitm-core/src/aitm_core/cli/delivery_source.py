@@ -279,13 +279,19 @@ class HostedCloseSource:
     source_blobs: dict[str, bytes]
 
 
-def read_hosted_close(story: int) -> HostedCloseSource:
+def read_hosted_close(
+    story: int,
+    *,
+    installation: Installation | None = None,
+    requested: str | None = None,
+) -> HostedCloseSource:
     """Read exact hosted terminal evidence using installed shared planning authority."""
-    installation, _ = _active_installation(
-        Repository(Path.cwd(), "refs/heads/aitm-source-probe")
-    )
+    if installation is None:
+        installation, _ = _active_installation(
+            Repository(Path.cwd(), "refs/heads/aitm-source-probe")
+        )
     result = _read_installed(
-        installation, uuid4().hex, story, None, allow_local_hosted_policy=True
+        installation, uuid4().hex, story, requested, allow_local_hosted_policy=True
     )
     if not isinstance(result, DeliverySourceResult):
         raise DispatchHold("Verified shared planning and code policy are required.")

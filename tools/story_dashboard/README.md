@@ -45,10 +45,10 @@ Match the digest to `snapshot_sha256` in `validation.json`. The report records s
 
 ## Read the numbers
 
-- **Actual** is qualified agent effort. It includes in-turn tool execution once and excludes owner waits and idle time. An epic combines direct and descendant effort. Parallel agents add effort for their overlapping minutes.
+- **Actual** is verified delivery time. Tool, CI and review waits remain in elapsed delivery. Backlog, Ready for Planning and user-only pauses are excluded. The versioned delivery contract describes epic aggregation and evidence admission. [M6 delivery timing contract](delivery-contract.md)
 - **Observed working wall time** counts overlapping work once. Workflow elapsed and age use their own all-phase and implementation boundaries. Check the scope shown on each measure.
 - **Owner wait** and **Cost** each have their own coverage and evidence. Owner wait needs evidenced boundaries. Cost uses separately verified provider usage at the chosen report cutoff. Supply a validated local selector with `--usage-report selector.json` on the snapshot command if available. Unknown Cost has no implied zero price.
-- **Partial** marks observed evidence with incomplete coverage. Expand the measure to see its evidence-through, basis and sources. For calibration, compare estimates to complete Actual evidence for the same phase and agent scope.
+- **Partial** and **Unknown** leave Delivery Actual blank. Expand timing details to review legacy effort, the coverage reason and any separate elapsed or cost evidence.
 
 Use the same planning pin, cutoff and optional usage selector to reproduce a view. To refresh, fetch planning, set a new pin and UTC cutoff, choose a separate output directory, and rerun both commands. Keep a prior snapshot and validation pair when you want to compare them later.
 
@@ -63,7 +63,7 @@ Use the commands above with these exact planning inputs. Choose a fresh output d
 | Historical backfill | `17761cc1928fd916cf32a9c078d4a742bfcb32b8` | `2026-11-11T04:23:16Z` |
 | Live capture pilot | `527dce9bd7847181a67dc23c6bb2c9844f15c87f` | `2026-11-11T04:45:27Z` |
 
-The historical view includes #111's 2.5 h estimate, 36m 26.725s of partial Actual, and 12m 54s of implementation elapsed. All-phase elapsed and Cost are Unknown for #111. The later view shows #191's separate partial pilot Actual and its Unknown owner wait. Filter by epic #100 or #181 to inspect the corresponding story and epic evidence.
+The historical view includes #111's 2.5 h estimate, 36m 26.725s of partial legacy effort, and 12m 54s of implementation elapsed. All-phase elapsed and Cost are Unknown for #111. The later view shows #191's separate partial pilot effort and its Unknown owner wait. Filter by epic #100 or #181 to inspect the corresponding story and epic evidence.
 
 [Qualification evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/001/193/plan/delivery-checklist.md) retains the pinned digests and offline readback.
 

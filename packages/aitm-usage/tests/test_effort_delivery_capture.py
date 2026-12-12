@@ -2,7 +2,6 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID
 
 import pytest
-
 from aitm_usage.effort.delivery_capture import (
     CaptureFault,
     DeliveryRecorder,
@@ -329,12 +328,20 @@ def test_missing_middle_and_terminal_fail_even_with_retained_prefix(tmp_path):
     recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
     enroll(recorder)
     recorder.append(scope(), "done", "owner", "done", source="core:done", children=[])
+    expected = recorder.checkpoint(scope())
+    original = recorder.bundle(scope())
+    original_rows = verify_bundle(original, expected)
     for index in (1, 2):
-        evidence = json.loads(recorder.bundle(scope()))
+        evidence = json.loads(original)
         evidence["events"].pop(index)
         partial = json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
         with pytest.raises(CaptureFault, match="sequence|checkpoint"):
-            verify_bundle(partial, recorder.checkpoint(scope()))
+            verify_bundle(partial, expected)
+        reopened = DeliveryRecorder(tmp_path / "delivery.sqlite")
+        recovered = reopened.bundle(scope())
+        assert reopened.checkpoint(scope()) == expected
+        assert recovered == original
+        assert verify_bundle(recovered, expected) == original_rows
 
 
 def test_installed_cli_record_export_and_independent_verify(tmp_path, capsys):
@@ -736,3 +743,50 @@ def test_legacy_gate_receipts_remain_verifiable_for_transport(tmp_path):
     events[response.record["sequence"] - 1]["id"] = "reply:observed"
     checkpoint = _seal(stream, events)
     assert list(verify_bundle(_encode_bundle(checkpoint, events), checkpoint)) == events
+
+
+def test_lost_unblock_ack_is_held_after_controller_restart(tmp_path):
+    database = tmp_path / "delivery.sqlite"
+    recorder = DeliveryRecorder(database)
+    enroll(recorder)
+    assert dispatch_gate(
+        recorder,
+        scope(),
+        "ask",
+        "owner",
+        "block",
+        lambda: True,
+        request="decision-1",
+        source="codex:request",
+    )
+    forwarded = []
+
+    def forward_once():
+        forwarded.append("decision-1")
+        raise OSError("lost acknowledgment")
+
+    facts = {"request": "decision-1", "disposition": "reply", "source": "codex:reply"}
+    with pytest.raises(OSError, match="lost acknowledgment"):
+        dispatch_gate(
+            recorder, scope(), "resume", "owner", "decision", forward_once, **facts
+        )
+
+    restarted = DeliveryRecorder(database)
+    assert not dispatch_gate(
+        restarted,
+        scope(),
+        "resume",
+        "owner",
+        "decision",
+        lambda: pytest.fail("unblock was forwarded twice"),
+        **facts,
+    )
+    assert forwarded == ["decision-1"]
+    status = restarted.status(scope())
+    assert (status["request"], status["pending_forward"]) == ("decision-1", True)
+    with pytest.raises(CaptureFault, match="unfinished"):
+        restarted.append(
+            scope(), "done", "owner", "done", source="core:done", children=[]
+        )
+    with pytest.raises(CaptureFault, match="checkpoint"):
+        restarted.checkpoint(scope())
