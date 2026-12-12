@@ -1,0 +1,17 @@
+{
+  "reviewer": "Grok 4.7",
+  "verdict": "FAIL",
+  "reviewed": {
+    "commit": "41f7a8b59d9c144159175a3bcf060482bcb7ab0f",
+    "inputs": {
+      ".aitm/stories/011/1156/plan/2026-12-11-1156-personal-github-dispatch.md": "e376bd70d4dbe37363d03c5b8eb0c0086cc23d7244a8b3004111a357e43ad082",
+      ".aitm/stories/011/1156/plan/2026-12-11-1156-personal-github-dispatch.json": "486a73b8c9ff5213e2e45a5c707873bdf934fd076136f567b80d2eb81d745c33",
+      ".aitm/stories/011/1156/plan/2026-12-10-hosted-admission-implementation.md": "0eaaef2a6fef16955b7f62feaf4ee7716681461c8bb1472ffb64663d619bd2eb"
+    }
+  },
+  "route": "direct read-only review",
+  "primary_authority": "APR_PRIMARY_AUTHORITY_UNAVAILABLE",
+  "authorized_launches": 1,
+  "response_sha256": "a9341a270e8e450c14618b6d4e4a796583103d382bc6bd5f27aad1ff89d5ab2a",
+  "prompt_sha256": "d29693f4440c46813ae7ca83caf22eebc13b736501412cc150e46a88f936d764"
+}
