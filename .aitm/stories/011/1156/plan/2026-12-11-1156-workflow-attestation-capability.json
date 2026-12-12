@@ -1,0 +1,19 @@
+{
+  "scope": "independently verified native GitHub workflow provenance capability",
+  "certificate": {
+    "issuer": "https://token.actions.githubusercontent.com",
+    "sourceRepositoryIdentifier": "1450406435",
+    "sourceRepositoryURI": "https://github.com/kburson/aitm",
+    "sourceRepositoryDigest": "51efa403f12d696b16ac72657ba454f830670e93",
+    "sourceRepositoryRef": "refs/pull/1157/merge",
+    "buildSignerURI": "https://github.com/kburson/aitm/.github/workflows/ci.yml@refs/pull/1157/merge",
+    "buildSignerDigest": "51efa403f12d696b16ac72657ba454f830670e93",
+    "buildConfigURI": "https://github.com/kburson/aitm/.github/workflows/ci.yml@refs/pull/1157/merge",
+    "buildConfigDigest": "51efa403f12d696b16ac72657ba454f830670e93",
+    "buildTrigger": "pull_request",
+    "runInvocationURI": "https://github.com/kburson/aitm/actions/runs/48702875535/attempts/1",
+    "runnerEnvironment": "github-hosted"
+  },
+  "subject_sha256": "02be458353ee8347c383e8229c5c07a92ccb789d1640c726da9caf6551d11cf5",
+  "bundle_sha256": "0a5cb5830c24598b3fee91298ee6ee81a85918f454bc5f68c964dc7f31b3ed57"
+}
