@@ -196,6 +196,27 @@ def test_installed_route_requires_fresh_shared_ancestry(monkeypatch):
     code, output = read()
     assert code != 0 and "inventory" not in output
 
+    shared.status = ContinuityStatus.VERIFIED
+    installation, _ = delivery_source._active_installation(repository)
+    installation.code_remote = installation.code_remote_ref = None
+    installation.store.code_default_ref = "refs/heads/trunk"
+    checked.policy.writes_fenced = False
+    checked.views.code_freshness = Freshness.LOCAL_ONLY
+    checked.views.local = SimpleNamespace(
+        ref="refs/heads/trunk", remote=None, observed_commit=tip
+    )
+    direct, _ = read()
+    assert direct != 0
+    result = delivery_source._read_installed(
+        installation, "hosted", 16, None, allow_local_hosted_policy=True
+    )
+    assert result.inventory.commit == tip
+    checked.views.local.observed_commit = foreign
+    refused = delivery_source._read_installed(
+        installation, "hosted", 16, None, allow_local_hosted_policy=True
+    )
+    assert refused.local == LocalOutcome.UNAVAILABLE
+
 
 def test_assignment_requires_attempt_and_exports_native_rebind():
     from aitm_core.models.operations import story_event_path
