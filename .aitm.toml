@@ -34,7 +34,7 @@ id = "disposable-test"
 [review.documents]
 binding = "exact-content"
 design_coverage = "own-document"
-design = ["xpr"]
+design = ["sar"]
 plan = ["sar"]
 assurances = ["declared-manual"]
 [review.source]
