@@ -592,6 +592,11 @@ def main() -> None:
     manifest.add_argument("--manifest", type=Path, required=True)
     manifest.add_argument("--expected", required=True)
     manifest.add_argument("--source", required=True)
+    supplied = subcommands.add_parser("qualify")
+    supplied.add_argument("--manifest", type=Path, required=True)
+    supplied.add_argument("--source", required=True)
+    supplied.add_argument("--report", type=Path, required=True)
+    supplied.add_argument("--reference-laptop", action="store_true")
     verify = subcommands.add_parser("verify-matrix")
     verify.add_argument("--source", required=True)
     verify.add_argument("--reports", type=Path, required=True)
@@ -600,6 +605,12 @@ def main() -> None:
         print(_digest(prepare_candidate(options.destination, options.source)))
     elif options.command == "check-manifest":
         read_artifact(options.manifest, options.expected, options.source)
+    elif options.command == "qualify":
+        artifact = read_artifact(options.manifest, source=options.source)
+        report = qualify_wheel(
+            artifact, sys.platform, reference_laptop=options.reference_laptop
+        )
+        options.report.write_text(report.to_json() + "\n", encoding="utf-8")
     else:
         verify_matrix_reports(options.reports, options.source)
 
