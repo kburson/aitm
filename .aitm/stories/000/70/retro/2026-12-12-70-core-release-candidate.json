@@ -1,0 +1,280 @@
+{
+  "base": "55a0428a4c10cdd35fbaf622e08435a40f6d82ae",
+  "candidate_only": true,
+  "candidate_run": "https://github.com/kburson/aitm/actions/runs/49033036057",
+  "head": "6ee67f2c97c44b38b559d602b9dafad7d5785c84",
+  "identical_core_ci_artifact_run": "https://github.com/kburson/aitm/actions/runs/49033036055",
+  "installed_wheel_reports": {
+    "darwin": {
+      "harness_sha256": "9a8581aaa26240fd08349679b6b452f7754989ba4bb90b26deb127587217173e",
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "python": "3.13.9",
+      "sha256": "c9cc821a9c873a3aee56f594ba048ba4e3ff784ae1ffc1fd7180091480b9c2b3",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "suites": {
+        "darwin": {
+          "nodes": [
+            "tests/integration/test_c36.py::test_macos_containment"
+          ],
+          "workers": 0
+        },
+        "guarded_contracts": {
+          "nodes": [
+            "tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+            "tests/unit/test_c63.py::test_committed_extension_policy_controls_command_and_provider_effects"
+          ],
+          "workers": null
+        },
+        "native": {
+          "nodes": [
+            "tests/integration/test_core_walk.py::test_complete_cli_walk[default]",
+            "tests/integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+            "tests/integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+            "tests/integration/test_core_walk.py::test_default_publication_pending",
+            "tests/integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+            "tests/integration/test_c61.py::test_evidence_only_rerun[shared-stopped]",
+            "tests/integration/test_cli_surface.py::test_cli_surface",
+            "tests/integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+            "tests/integration/test_lifecycle_recovery.py::test_provisional_attempt",
+            "tests/integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+            "tests/integration/test_shared_store.py::test_disjoint_sync_replays_after_stale_lease",
+            "tests/integration/test_shared_store.py::test_conflicting_inputs",
+            "tests/integration/test_shared_store.py::test_publication_recovery",
+            "tests/integration/test_execution_races.py::test_expansion_completion_fence",
+            "tests/integration/test_execution_races.py::test_shared_stop_no_test_launch",
+            "tests/integration/test_execution_races.py::test_trip_before_sync_and_pass",
+            "tests/integration/test_execution_races.py::test_reservation_and_review_rebuild",
+            "tests/integration/test_delivery_races.py::test_local_delivery_admission",
+            "tests/integration/test_delivery_races.py::test_delivery_crash_reconcile",
+            "tests/integration/test_delivery_races.py::test_delivery_checkout_race",
+            "tests/integration/test_v0_cutover.py::test_full_corpus_inventory",
+            "tests/integration/test_v0_cutover.py::test_cutover_fresh_clone",
+            "tests/integration/test_v0_cutover.py::test_migrated_kinds",
+            "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[missing]",
+            "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[unknown]",
+            "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[contradictory]",
+            "tests/integration/test_review_import.py::test_cutover_review_binding_replays_portable_bytes_from_pinned_git",
+            "tests/integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+            "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[incomplete]",
+            "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[blocked]",
+            "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[unsubmitted]",
+            "tests/integration/test_review_import.py::test_hosted_native_review_binds_exact_originals_and_rejects_blocked_or_unsubmitted",
+            "tests/integration/test_deliverable_verification.py::test_real_check_runs_under_current_branchless_spike_binding",
+            "tests/integration/test_preflight_consumers.py::test_reconcile_with_real_preflight",
+            "tests/integration/test_preflight_consumers.py::test_provisional_attempt_with_real_preflight",
+            "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[local-build]",
+            "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[shared-build]",
+            "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[compete-lost-ack]"
+          ],
+          "workers": 2
+        },
+        "performance": {
+          "nodes": [
+            "tests/performance/c52_performance_budgets.py::test_installed_read_regression",
+            "tests/performance/c52_performance_budgets.py::test_complete_guarded_unit_budget",
+            "tests/performance/c52_performance_budgets.py::test_workers_preserve_unit_guards",
+            "tests/performance/c52_performance_budgets.py::test_installed_distribution_and_test_only_xdist"
+          ],
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": [
+            "tests/integration/test_c01.py::test_installed_entrypoint",
+            "tests/integration/test_c01.py::test_installed_extension_declaration"
+          ],
+          "workers": 0
+        },
+        "transition": {
+          "nodes": [
+            "tests/performance/c52_performance_budgets.py::test_local_transition_budget"
+          ],
+          "workers": 0
+        }
+      }
+    },
+    "linux": {
+      "harness_sha256": "9a8581aaa26240fd08349679b6b452f7754989ba4bb90b26deb127587217173e",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.13.9",
+      "sha256": "2b46a336ec32c30d72fdeeb09d97c46a475918ff99d05559ac14a03b4b351498",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "suites": {
+        "guarded_contracts": {
+          "nodes": [
+            "tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+            "tests/unit/test_c63.py::test_committed_extension_policy_controls_command_and_provider_effects"
+          ],
+          "workers": null
+        },
+        "linux": {
+          "nodes": [
+            "tests/integration/test_c37.py::test_linux_containment"
+          ],
+          "workers": 0
+        },
+        "native": {
+          "nodes": [
+            "tests/integration/test_core_walk.py::test_complete_cli_walk[default]",
+            "tests/integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+            "tests/integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+            "tests/integration/test_core_walk.py::test_default_publication_pending",
+            "tests/integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+            "tests/integration/test_c61.py::test_evidence_only_rerun[shared-stopped]",
+            "tests/integration/test_cli_surface.py::test_cli_surface",
+            "tests/integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+            "tests/integration/test_lifecycle_recovery.py::test_provisional_attempt",
+            "tests/integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+            "tests/integration/test_shared_store.py::test_disjoint_sync_replays_after_stale_lease",
+            "tests/integration/test_shared_store.py::test_conflicting_inputs",
+            "tests/integration/test_shared_store.py::test_publication_recovery",
+            "tests/integration/test_execution_races.py::test_expansion_completion_fence",
+            "tests/integration/test_execution_races.py::test_shared_stop_no_test_launch",
+            "tests/integration/test_execution_races.py::test_trip_before_sync_and_pass",
+            "tests/integration/test_execution_races.py::test_reservation_and_review_rebuild",
+            "tests/integration/test_delivery_races.py::test_local_delivery_admission",
+            "tests/integration/test_delivery_races.py::test_delivery_crash_reconcile",
+            "tests/integration/test_delivery_races.py::test_delivery_checkout_race",
+            "tests/integration/test_v0_cutover.py::test_full_corpus_inventory",
+            "tests/integration/test_v0_cutover.py::test_cutover_fresh_clone",
+            "tests/integration/test_v0_cutover.py::test_migrated_kinds",
+            "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[missing]",
+            "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[unknown]",
+            "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[contradictory]",
+            "tests/integration/test_review_import.py::test_cutover_review_binding_replays_portable_bytes_from_pinned_git",
+            "tests/integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+            "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[incomplete]",
+            "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[blocked]",
+            "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[unsubmitted]",
+            "tests/integration/test_review_import.py::test_hosted_native_review_binds_exact_originals_and_rejects_blocked_or_unsubmitted",
+            "tests/integration/test_deliverable_verification.py::test_real_check_runs_under_current_branchless_spike_binding",
+            "tests/integration/test_preflight_consumers.py::test_reconcile_with_real_preflight",
+            "tests/integration/test_preflight_consumers.py::test_provisional_attempt_with_real_preflight",
+            "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[local-build]",
+            "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[shared-build]",
+            "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[compete-lost-ack]"
+          ],
+          "workers": 0
+        },
+        "performance": {
+          "nodes": [
+            "tests/performance/c52_performance_budgets.py::test_installed_read_regression",
+            "tests/performance/c52_performance_budgets.py::test_complete_guarded_unit_budget",
+            "tests/performance/c52_performance_budgets.py::test_workers_preserve_unit_guards",
+            "tests/performance/c52_performance_budgets.py::test_installed_distribution_and_test_only_xdist"
+          ],
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": [
+            "tests/integration/test_c01.py::test_installed_entrypoint",
+            "tests/integration/test_c01.py::test_installed_extension_declaration"
+          ],
+          "workers": 0
+        },
+        "transition": {
+          "nodes": [
+            "tests/performance/c52_performance_budgets.py::test_local_transition_budget"
+          ],
+          "workers": 0
+        }
+      }
+    }
+  },
+  "literal_parent": "codex/491-integration",
+  "manifest": {
+    "assets": {
+      "aitm_core-0.1.0-py3-none-any.whl": {
+        "sha256": "1d1ce4bdfe957d6986b2488aebc878a382777b8e2f5b86b973226175c8187696",
+        "size": 732951
+      },
+      "requirements.txt": {
+        "sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+        "size": 14039
+      }
+    },
+    "operation": "c7ceeca50f4f8d8b9d0b9a09bac447a88e5652623441b5eebb940d0e2c14fb3c",
+    "repository": "kburson/aitm",
+    "schema": "aitm.core-release/v1",
+    "source": "926dab5b6cdf2fcf379f43897187f2eebfdd2ed8",
+    "tag": "core-v0.1.0",
+    "tree": "ebb7c65b92b0a06eb9b2ec4e1b73522a6fa962ad",
+    "version": "0.1.0",
+    "wheel_sha256": "1d1ce4bdfe957d6986b2488aebc878a382777b8e2f5b86b973226175c8187696"
+  },
+  "manifest_sha256": "3128bb1bbed473630a6f1c6b40d260d8ee10897bbefdfd95bce19f2b50ad6b75",
+  "merged_at": "2026-12-12T22:58:10Z",
+  "pr": "https://github.com/kburson/aitm/pull/1163",
+  "provider_artifact_digest": "sha256:1608eb441d0744c17e020e47a3cf5e101ae88b3f77fcae65b2493c52aa8b2a68",
+  "provider_artifact_id": 16641936363,
+  "source_review": "https://github.com/kburson/aitm/blob/f0cd7a65646156af29434f20a493cf25f89d127c/.aitm/stories/000/70/plan/reviews/2026-12-12-70-exact-source-review.md",
+  "trusted_ordinary_ci": {
+    "archive_digest": "sha256:6fa2bef4f7caa0ca5237c6e1e7c75136d91c092bebe55be99f597fef436a66d8",
+    "artifact_id": 16641698608,
+    "base": "55a0428a4c10cdd35fbaf622e08435a40f6d82ae",
+    "controls": {
+      "gate": "b5146780f81fbbd7ba915e58a9e6f816673ef916",
+      "lock": "49097d5364f13bc3c72059125a76aa0709d49a0d",
+      "observer": "b382b1a8754f8105243f478065ffce2d2bac5cca",
+      "policy": "a7148ae1daf4649cb366454c580163c40d8fad22",
+      "verifier": "d9d3bbca96dcaabbfdf431833438184ee1d218cd",
+      "workflow": "ef1bde35bad37a16cbe1bda723460d599329edd0"
+    },
+    "coverage": {
+      "helpers": {
+        "covered_lines": 1287,
+        "num_statements": 1367
+      },
+      "product": {
+        "covered_lines": 22245,
+        "num_statements": 23222
+      }
+    },
+    "head": "6ee67f2c97c44b38b559d602b9dafad7d5785c84",
+    "jobs": {
+      "aitm-ci": 150822820898,
+      "collect-evidence": 150822756732,
+      "file-checks": 150821365910,
+      "python": 150821365653,
+      "python-base": 150821365973,
+      "quality": 150821365975
+    },
+    "pr": 1163,
+    "repository": "kburson/aitm",
+    "repository_id": 1450406435,
+    "reviewed_tree": "ebb7c65b92b0a06eb9b2ec4e1b73522a6fa962ad",
+    "run": "https://github.com/kburson/aitm/actions/runs/49033036036/attempts/1",
+    "run_attempt": 1,
+    "run_id": 49033036036,
+    "status": "pass",
+    "subject_digest": "3494acd9a847bfb4824ea6d7cd62fcf4d31993ab559b727e83f309a9eeb756ce",
+    "target": "codex/491-integration",
+    "tested": "926dab5b6cdf2fcf379f43897187f2eebfdd2ed8",
+    "tree": "ebb7c65b92b0a06eb9b2ec4e1b73522a6fa962ad",
+    "verified_at": "2026-12-12T22:58:03.530215+00:00",
+    "workflow_id": 412848571
+  },
+  "verified_merge": "44049dbdcb5fd81f2b26cd190c4c6afeadcbe190",
+  "workflow_runs": {
+    "CI": {
+      "attempt": 1,
+      "conclusion": "success",
+      "headSha": "6ee67f2c97c44b38b559d602b9dafad7d5785c84",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/49033036036"
+    },
+    "Core CI": {
+      "attempt": 1,
+      "conclusion": "success",
+      "headSha": "6ee67f2c97c44b38b559d602b9dafad7d5785c84",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/49033036055"
+    },
+    "Core release": {
+      "attempt": 1,
+      "conclusion": "success",
+      "headSha": "6ee67f2c97c44b38b559d602b9dafad7d5785c84",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/49033036057"
+    }
+  }
+}

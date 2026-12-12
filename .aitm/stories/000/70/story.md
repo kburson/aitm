@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 70
 title: "[Core C53] Release workflow, tutorials and candidate handoff"
 kind: "story"
-state: test
+state: done
 linked-pr: "https://github.com/kburson/aitm/pull/1163"
 issue: "https://github.com/kburson/aitm/issues/70"
 parent: 491
@@ -11,7 +11,7 @@ children: []
 blocking: [71, 72]
 blocked-by: [5, 69]
 created: "2026-11-09T08:04:27Z"
-updated: "2026-12-12T22:14:48Z"
+updated: "2026-12-12T22:58:30Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -117,3 +117,5 @@ Dev resumed after the [first independent source review](plan/reviews/2026-12-12-
 Test resumed on the repaired PR head. The [verified candidate receipt](plan/pr-1163-repaired-candidate.json) binds the synthetic merge to the exact release wheel and recipe. Both files match the Core CI qualification inputs byte for byte.
 
 The corrected PR passed [independent exact source review](plan/reviews/2026-12-12-70-exact-source-review.md) and [trusted ordinary CI verification](plan/pr-1163-exact-ordinary-ci.json). Hosted installed-wheel qualification is required before merge.
+
+[Exact release candidate and delivery closeout](retro/2026-12-12-70-core-release-closeout.md). The Project 24 Actual remains blank pending complete verified delivery timing.

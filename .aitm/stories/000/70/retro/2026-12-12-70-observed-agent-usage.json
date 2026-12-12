@@ -1,0 +1,57 @@
+{
+  "author": {
+    "cached_input_tokens": 26296448,
+    "new_input_tokens": 179946,
+    "observed_through": "2026-12-12T22:58:14.427Z",
+    "output_tokens": 65050,
+    "reviewer_tokens": null,
+    "scope": "partial author turn through closeout snapshot",
+    "started_at": "2026-12-12T21:55:22.864Z",
+    "story": 70,
+    "verified_billed_usd": null
+  },
+  "reviewers": {
+    "Design and plan review": [
+      {
+        "cached_input_tokens": 578432,
+        "completed_at": "2026-12-12T22:01:05.498Z",
+        "new_input_tokens": 52665,
+        "output_tokens": 5043,
+        "started_at": "2026-12-12T21:58:55.462Z",
+        "turn": 1,
+        "verified_billed_usd": null
+      },
+      {
+        "cached_input_tokens": 323712,
+        "completed_at": "2026-12-12T22:01:51.848Z",
+        "new_input_tokens": 4542,
+        "output_tokens": 1551,
+        "started_at": "2026-12-12T22:01:15.553Z",
+        "turn": 2,
+        "verified_billed_usd": null
+      }
+    ],
+    "Source review": [
+      {
+        "cached_input_tokens": 649344,
+        "completed_at": "2026-12-12T22:13:00.903Z",
+        "new_input_tokens": 57304,
+        "output_tokens": 4503,
+        "started_at": "2026-12-12T22:11:11.464Z",
+        "turn": 1,
+        "verified_billed_usd": null
+      },
+      {
+        "cached_input_tokens": 473600,
+        "completed_at": "2026-12-12T22:31:14.164Z",
+        "new_input_tokens": 13240,
+        "output_tokens": 3209,
+        "started_at": "2026-12-12T22:30:02.665Z",
+        "turn": 2,
+        "verified_billed_usd": null
+      }
+    ]
+  },
+  "source": "local Codex rollout token counters",
+  "story": 70
+}
