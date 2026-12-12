@@ -1,0 +1,45 @@
+[store]
+code_repository = "aitm:023f2bec-403c-4059-b0e2-fb46ba1d0882"
+repository = "aitm:023f2bec-403c-4059-b0e2-fb46ba1d0882"
+branch = "planning"
+trunk = "trunk"
+remote = "pilot-planning"
+uuid = "023f2bec-403c-4059-b0e2-fb46ba1d0882"
+root_commit = "a7da479ee513dbfd7f295c78c100036ae5027148"
+
+[enforcement]
+mode = "advisory"
+[limits]
+leaf_agent_hours = 4
+expansions_per_attempt = 1
+idle_gap_minutes = 15
+[providers]
+backlog = "local"
+backlog_repository = "aitm:023f2bec-403c-4059-b0e2-fb46ba1d0882"
+numbering_namespace = "023f2bec-403c-4059-b0e2-fb46ba1d0882"
+githost = "none"
+[extensions]
+enabled = []
+[test]
+command = "uv run pytest"
+inputs = []
+assurance = "captured-export"
+prepare_network = "deny"
+[workflow]
+file = "aitm-workflow.toml"
+
+[review]
+    schema = "aitm.review-policy/v1"
+id = "disposable-test"
+[review.documents]
+binding = "exact-content"
+design_coverage = "own-document"
+design = ["xpr"]
+plan = ["sar"]
+assurances = ["declared-manual"]
+[review.source]
+record_schema = "aitm.source-review/v1"
+independence = "distinct-session"
+assurances = ["declared-manual"]
+[review.exceptions]
+enabled = false

@@ -1,0 +1,90 @@
+
+schema = "aitm.workflow/v1"
+id = "delivery"
+contract = "core.hosted-delivery/v1"
+
+[lifecycle]
+terminal = "done"
+non_delivery = "done"
+reopen_design = "design"
+reopen_plan = "plan"
+
+[recovery]
+design_rework = "design"
+implementation_rework = "dev"
+trip = "plan"
+scope_pivot = "plan"
+
+[[states]]
+id = "backlog"
+label = "Backlog"
+onEnter = ["core.story.identity-recorded"]
+action = []
+onExit = ["core.story.description-complete"]
+
+[[states]]
+id = "design"
+label = "Design"
+onEnter = []
+action = []
+onExit = ["core.design.accepted-current"]
+
+[[states]]
+id = "refine"
+label = "Refine"
+onEnter = ["core.design.accepted-current"]
+action = []
+onExit = ["core.refine.complete"]
+
+[[states]]
+id = "ready-for-plan"
+label = "Ready for Plan"
+onEnter = ["core.refine.complete"]
+action = []
+onExit = ["core.plan.admission-ready"]
+
+[[states]]
+id = "plan"
+label = "Plan"
+onEnter = ["core.plan.admission-ready"]
+action = []
+onExit = ["core.plan.pickup-basis-current"]
+
+[[states]]
+id = "dev"
+label = "Dev"
+onEnter = ["core.dev.binding-ready"]
+action = []
+onExit = ["core.dev.review-candidate-current"]
+
+[[states]]
+id = "review"
+label = "Review"
+onEnter = ["core.dev.review-candidate-current"]
+action = []
+onExit = ["core.closeout.complete"]
+
+[[states]]
+id = "done"
+label = "Done"
+onEnter = ["core.closeout.terminal-disposition-valid"]
+action = ["core.backlog.project"]
+onExit = []
+
+[[edges]]
+from = "plan"
+to = "dev"
+prepare = ["core.dev.prepare-binding"]
+operation = "core.attempt.begin-or-resume"
+
+[[edges]]
+from = "review"
+to = "dev"
+kind = "rework"
+guards = ["core.review.rework-authorized"]
+operation = "core.attempt.resume-for-rework"
+
+[[edges]]
+from = "review"
+to = "done"
+operation = "core.story.finalize-delivery"
