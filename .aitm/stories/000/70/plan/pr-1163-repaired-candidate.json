@@ -1,0 +1,31 @@
+{
+  "base": "55a0428a4c10cdd35fbaf622e08435a40f6d82ae",
+  "candidate_only": true,
+  "candidate_run": "https://github.com/kburson/aitm/actions/runs/49033036057",
+  "head": "6ee67f2c97c44b38b559d602b9dafad7d5785c84",
+  "identical_core_ci_artifact_run": "https://github.com/kburson/aitm/actions/runs/49033036055",
+  "manifest": {
+    "assets": {
+      "aitm_core-0.1.0-py3-none-any.whl": {
+        "sha256": "1d1ce4bdfe957d6986b2488aebc878a382777b8e2f5b86b973226175c8187696",
+        "size": 732951
+      },
+      "requirements.txt": {
+        "sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+        "size": 14039
+      }
+    },
+    "operation": "c7ceeca50f4f8d8b9d0b9a09bac447a88e5652623441b5eebb940d0e2c14fb3c",
+    "repository": "kburson/aitm",
+    "schema": "aitm.core-release/v1",
+    "source": "926dab5b6cdf2fcf379f43897187f2eebfdd2ed8",
+    "tag": "core-v0.1.0",
+    "tree": "ebb7c65b92b0a06eb9b2ec4e1b73522a6fa962ad",
+    "version": "0.1.0",
+    "wheel_sha256": "1d1ce4bdfe957d6986b2488aebc878a382777b8e2f5b86b973226175c8187696"
+  },
+  "manifest_sha256": "3128bb1bbed473630a6f1c6b40d260d8ee10897bbefdfd95bce19f2b50ad6b75",
+  "pr": "https://github.com/kburson/aitm/pull/1163",
+  "provider_artifact_digest": "sha256:1608eb441d0744c17e020e47a3cf5e101ae88b3f77fcae65b2493c52aa8b2a68",
+  "provider_artifact_id": 16641936363
+}

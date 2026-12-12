@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 70
 title: "[Core C53] Release workflow, tutorials and candidate handoff"
 kind: "story"
-state: develop
+state: test
 linked-pr: "https://github.com/kburson/aitm/pull/1163"
 issue: "https://github.com/kburson/aitm/issues/70"
 parent: 491
@@ -11,7 +11,7 @@ children: []
 blocking: [71, 72]
 blocked-by: [5, 69]
 created: "2026-11-09T08:04:27Z"
-updated: "2026-12-12T22:13:45Z"
+updated: "2026-12-12T22:14:48Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -113,3 +113,5 @@ Independent Codex Design and Plan acceptance is bound to the revised artifact ha
 Test checkpoint for draft PR #1163. The [first candidate receipt](plan/pr-1163-first-candidate.json) records the authenticated hosted wheel and manifest. Exact source review and full CI remain in progress.
 
 Dev resumed after the [first independent source review](plan/reviews/2026-12-12-70-initial-source-review.md) found that temporary GitHub draft asset URLs could block replay and publication. Verify draft asset IDs through the provider API and final download URLs after publication.
+
+Test resumed on the repaired PR head. The [verified candidate receipt](plan/pr-1163-repaired-candidate.json) binds the synthetic merge to the exact release wheel and recipe. Both files match the Core CI qualification inputs byte for byte.
