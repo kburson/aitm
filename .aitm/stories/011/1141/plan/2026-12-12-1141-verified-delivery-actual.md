@@ -6,7 +6,7 @@
 
 **Architecture** · Use one pure interval and graph projector with typed, provenance-bound inputs from Core and the enrolled Usage recorder. The admission adapter verifies sources independently of the calculation. The dashboard and Project 24 read the same versioned result with separate legacy effort and cost.
 
-**Spec** · [Owner-approved design](../design/actual-delivery-time-design.md), the owner's December 12 instruction that incomplete historical Actuals stay blank, and [qualified #1148 evidence](../1148/retro/2026-12-12-1148-pilot-closeout.md).
+**Spec** · [Owner-approved design](../design/actual-delivery-time-design.md), the owner's December 12 instruction that incomplete historical Actuals stay blank, and [qualified #1148 evidence](../../1148/retro/2026-12-12-1148-pilot-closeout.md).
 
 ## Global constraints
 
