@@ -1,0 +1,45 @@
+{
+  "schema": "aitm.epic-pilot.endpoint-progress/v1",
+  "scope": {
+    "project": "0ef993b6-545c-4515-a1f6-09365da6a0ac",
+    "story": 1,
+    "cycle": "56f66188-837c-4c87-9a18-df2f159172ed"
+  },
+  "native_pickup": "5876d34e64ae4f68afa8cdcb297eef93:state",
+  "enrollment_commit": "7994493091953bcc6562808f8fbd2b990685f5fa",
+  "expected_direct_children": [
+    {
+      "story": 2,
+      "cycle": "eec2ce10-9feb-4e9b-91ad-59999101ab85"
+    },
+    {
+      "story": 3,
+      "cycle": "bf2c2780-4adb-42ce-b27b-42575fe48e71"
+    }
+  ],
+  "native_receipt_sha256": "c1ba1d9700229a629792a4917ff18f73df094f91d2f106abc5b9f426d7620679",
+  "native_decision_count": 1,
+  "first_read": {
+    "recovered": true,
+    "scope": {
+      "project": "0ef993b6-545c-4515-a1f6-09365da6a0ac",
+      "story": 1,
+      "cycle": "56f66188-837c-4c87-9a18-df2f159172ed"
+    },
+    "intent_sha256": "8759b2f5f6aba75f0ba0143e1351f000c329cd9ac14d60083bd33cdd2e19a84a",
+    "native_effect_ms": 1797094958689,
+    "recorder_observed_ms": 1797094960672
+  },
+  "cold_replay": {
+    "recovered": false,
+    "scope": {
+      "project": "0ef993b6-545c-4515-a1f6-09365da6a0ac",
+      "story": 1,
+      "cycle": "56f66188-837c-4c87-9a18-df2f159172ed"
+    },
+    "intent_sha256": "8759b2f5f6aba75f0ba0143e1351f000c329cd9ac14d60083bd33cdd2e19a84a",
+    "native_effect_ms": 1797094958689,
+    "recorder_observed_ms": 1797094960672
+  },
+  "qualification": "endpoint-witnessed-aggregate-pending"
+}
