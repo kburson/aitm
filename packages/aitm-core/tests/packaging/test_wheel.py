@@ -5,15 +5,21 @@ import os
 import sys
 from hashlib import sha256
 from pathlib import Path
+from shutil import rmtree
+from zipfile import ZipFile
 
 import pytest
 
+from tests.packaging import installed_runner
 from tests.packaging.installed_runner import (
+    IDENTITY_PROBE,
     PACKAGE,
     QualificationError,
     WheelArtifact,
     _environment,
     _execute_suite,
+    _run,
+    _verify_harness,
     load_manifest,
     qualify_wheel,
     read_artifact,
@@ -27,6 +33,70 @@ def test_wheel_digest_is_checked_before_install(tmp_path):
     request = WheelArtifact(artifact, "0" * 64, "a" * 40, tmp_path / "requirements.txt")
     with pytest.raises(QualificationError, match="wheel SHA-256 differs"):
         qualify_wheel(request, "darwin")
+
+
+def test_unsupported_host_is_refused_before_install(tmp_path):
+    artifact = tmp_path / "aitm_core-0.1.0-py3-none-any.whl"
+    artifact.write_bytes(b"wheel fixture")
+    request = WheelArtifact(
+        artifact,
+        sha256(artifact.read_bytes()).hexdigest(),
+        "a" * 40,
+        tmp_path / "requirements.txt",
+    )
+    with pytest.raises(QualificationError, match="unsupported qualification platform"):
+        qualify_wheel(request, "unsupported")
+    assert not request.requirements.exists()
+
+
+@pytest.mark.parametrize(
+    ("fault", "expected_error"),
+    [
+        ("stale", "installed Core payload differs"),
+        ("editable", "editable Core install"),
+    ],
+)
+def test_installed_payload_probe_refuses_stale_or_editable_core(
+    tmp_path, fault, expected_error
+):
+    consumer = tmp_path / "consumer"
+    interpreter = consumer / "bin/python"
+    env = _environment(interpreter, False)
+    _run(("uv", "venv", "--python", sys.executable, consumer), cwd=tmp_path, env=env)
+    site = Path(
+        _run(
+            (
+                interpreter,
+                "-I",
+                "-c",
+                "import sysconfig; print(sysconfig.get_path('purelib'))",
+            ),
+            cwd=tmp_path,
+            env=env,
+        ).strip()
+    )
+    module = site / "aitm_core/__init__.py"
+    module.parent.mkdir()
+    module.write_bytes(b"# original installed fixture\n")
+    launcher = interpreter.with_name("aitm")
+    launcher.write_text("# fixture launcher\n")
+    metadata = site / "aitm_core-0.1.0.dist-info"
+    metadata.mkdir()
+    (metadata / "METADATA").write_text("Name: aitm-core\nVersion: 0.1.0\n")
+    (metadata / "RECORD").write_text(
+        "aitm_core/__init__.py,,\n" + os.path.relpath(launcher, site) + ",,\n"
+    )
+    wheel = tmp_path / "aitm_core-0.1.0-py3-none-any.whl"
+    with ZipFile(wheel, "w") as archive:
+        archive.write(module, "aitm_core/__init__.py")
+    probe = (interpreter, "-I", "-c", IDENTITY_PROBE, wheel)
+    assert json.loads(_run(probe, cwd=tmp_path, env=env))["matched_product_files"] == 1
+    if fault == "stale":
+        module.write_bytes(b"# stale installed file\n")
+    else:
+        (metadata / "direct_url.json").write_text('{"dir_info":{"editable":true}}')
+    with pytest.raises(QualificationError, match=expected_error):
+        _run(probe, cwd=tmp_path, env=env)
 
 
 def test_manifest_cannot_omit_required_platform_lane(tmp_path):
@@ -59,6 +129,48 @@ def test_staged_harness_preserves_only_pytest_configuration(tmp_path):
     assert "[project]" not in config
     assert "--import-mode=importlib" in config
     assert "post_release" in config
+
+
+@pytest.mark.parametrize(
+    ("option", "target", "failed_check"),
+    [
+        ("--rootdir", "..", "required selector did not collect"),
+        ("--confcutdir", "..", 'pytestconfig.getoption("confcutdir")'),
+        ("-c", "pyproject.toml", "pytestconfig.inipath == root"),
+        ("--import-mode", "prepend", 'pytestconfig.getoption("importmode")'),
+    ],
+)
+def test_run_rejects_wrong_effective_pytest_configuration(
+    tmp_path, monkeypatch, option, target, failed_check
+):
+    harness = stage_harness(tmp_path)
+    interpreter = Path(sys.executable)
+    make_command = installed_runner._pytest
+
+    def substitute(executable, package, receipt, options=()):
+        command = list(make_command(executable, package, receipt, options))
+        if option == "--import-mode":
+            command[command.index("--import-mode=importlib")] = f"{option}={target}"
+        else:
+            command[command.index(option) + 1] = target
+        return tuple(command)
+
+    monkeypatch.setattr(installed_runner, "_pytest", substitute)
+    with pytest.raises(QualificationError) as error:
+        _verify_harness(
+            interpreter, harness, _environment(interpreter, False), tmp_path
+        )
+    assert failed_check in str(error.value)
+
+
+def test_run_rejects_missing_copied_helper(tmp_path):
+    harness = stage_harness(tmp_path)
+    rmtree(harness / "tests/support")
+    interpreter = Path(sys.executable)
+    with pytest.raises(QualificationError, match="No module named 'tests.support'"):
+        _verify_harness(
+            interpreter, harness, _environment(interpreter, False), tmp_path
+        )
 
 
 def test_artifact_manifest_rejects_source_and_dependency_substitution(tmp_path):
@@ -101,6 +213,29 @@ def test_required_installed_node_cannot_be_skipped(tmp_path):
             tmp_path,
             "denial",
             [selected],
+        )
+
+
+def test_required_installed_node_cannot_be_omitted_at_collection(tmp_path):
+    harness = stage_harness(tmp_path)
+    fixture = harness / "tests/integration/c59-omission"
+    fixture.mkdir()
+    (fixture / "conftest.py").write_text(
+        "def pytest_collection_modifyitems(items):\n"
+        "    items[:] = [item for item in items if item.name != 'test_required']\n"
+    )
+    probe = fixture / "test_selection.py"
+    probe.write_text("def test_kept(): pass\n\ndef test_required(): pass\n")
+    selected = probe.relative_to(harness).as_posix()
+    interpreter = Path(sys.executable)
+    with pytest.raises(QualificationError, match="required selector did not collect"):
+        _execute_suite(
+            interpreter,
+            harness,
+            _environment(interpreter, False),
+            tmp_path,
+            "omission",
+            [selected + "::test_kept", selected + "::test_required"],
         )
 
 
