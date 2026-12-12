@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-12-12T22:59:17.069303+00:00",
+  "integration_head": "44049dbdcb5fd81f2b26cd190c4c6afeadcbe190",
+  "integration_ref": "codex/491-integration",
+  "story": 71,
+  "story_70_candidate": "https://github.com/kburson/aitm/blob/b477e40867fbc9e92e32294c3bf6a0ef5a77047f/.aitm/stories/000/70/retro/2026-12-12-70-core-release-candidate.json",
+  "story_70_planning": "b477e40867fbc9e92e32294c3bf6a0ef5a77047f",
+  "verified_deliveries": {
+    "1158": {
+      "merged": "be6beb0c0a575b564c2c2222d5db0a53441e42d0",
+      "pr": "https://github.com/kburson/aitm/pull/1160",
+      "tree": "bab8dae9c2187976eedf4895b8062f93f288e7f0"
+    },
+    "68": {
+      "merged": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "pr": "https://github.com/kburson/aitm/pull/1154",
+      "tree": "5d8eed837a98ddbc79b8f8d8d80d1fa858cb8dd4"
+    },
+    "69": {
+      "merged": "55a0428a4c10cdd35fbaf622e08435a40f6d82ae",
+      "pr": "https://github.com/kburson/aitm/pull/1155",
+      "tree": "c8e67116fdd09f8562cb8c18f05065a0983a86d2"
+    },
+    "70": {
+      "merged": "44049dbdcb5fd81f2b26cd190c4c6afeadcbe190",
+      "pr": "https://github.com/kburson/aitm/pull/1163",
+      "tree": "ebb7c65b92b0a06eb9b2ec4e1b73522a6fa962ad"
+    }
+  }
+}

@@ -110,3 +110,5 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 Exact source admission consumes the three sibling deliveries #68, #69 and #70. [Recorded decision and scope](../../004/491/plan/2026-12-10-approved-measured-read-gate.md)
 
 Exact sibling source admission includes [#1158](../../011/1158/story.md) with #68, #69 and #70.
+
+[Verified sibling intake](plan/2026-12-12-71-verified-intake.json) binds #68, #1158, #69 and #70 to their exact integration deliveries. The receipt anchors #71 planning for the read-only release checker and composed source landing.
