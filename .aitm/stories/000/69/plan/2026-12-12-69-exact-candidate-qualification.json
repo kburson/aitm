@@ -1,0 +1,220 @@
+{
+  "schema": "aitm.c59-exact-candidate-qualification/v1",
+  "pr": 1155,
+  "head": "bf2aaefad1485b043633595cd4d9fd0c672923a0",
+  "literal_base": "codex/491-integration",
+  "base": "be6beb0c0a575b564c2c2222d5db0a53441e42d0",
+  "tree": "1d87617256d2b438c4264d18aa536036f56741b8",
+  "tested_commit": "70178857c99a4f19ff731f89f6d2d2ad4c34656e",
+  "wheel": {
+    "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+    "sha256": "8b326e5cffce1509dc420e9ec9de81ddb943a3581b7d5ffac6d119a00d5c9f4c",
+    "source": "70178857c99a4f19ff731f89f6d2d2ad4c34656e",
+    "wheel": "aitm_core-0.1.0-py3-none-any.whl"
+  },
+  "wheel_archive_sha256": "e93c5436c5e963f41519bf9fcc2f05f29ca00b255e7a015936a029d823631fba",
+  "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+  "harness_sha256": "d8bab9b21c6c5cf4a14ec522bc478ffb25ceebaa099fbc92ed6ac5e80f4bf4ef",
+  "hosted_core_run": 49019078737,
+  "standard_ci_run": 49019078742,
+  "reports": {
+    "linux": {
+      "report_sha256": "155202931e2b2d21de1c9caab22ca41f6f048f1c90441f36ae07be22ff6f6b28",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "python": "3.13.9",
+      "installed": {
+        "launcher_sha256": "ef495a441ebf2d8a8041ee9820be9fb8a6eb0d41175ade997137fe3c6570a224",
+        "matched_product_files": 236,
+        "record_sha256": "4088030c9332d4bc475d50f10d1d0efce4d46040d3f483e06a1c12547a3d5cc1",
+        "version": "0.1.0"
+      },
+      "guarded_contracts": 2,
+      "suites": {
+        "guarded_contracts": {
+          "nodes": 2,
+          "workers": null
+        },
+        "linux": {
+          "nodes": 1,
+          "workers": 0
+        },
+        "native": {
+          "nodes": 38,
+          "workers": 0
+        },
+        "performance": {
+          "nodes": 4,
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "transition": {
+          "nodes": 1,
+          "workers": 0
+        }
+      }
+    },
+    "darwin": {
+      "report_sha256": "977b0bffe25be2dd2be85313bd9c6e09084b76882085a2a6d2461440d4b207df",
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.9",
+      "installed": {
+        "launcher_sha256": "1cd3789eadf15d5da46a6e4ec6b60dab07e65c9540a09d58d0556c595eb238aa",
+        "matched_product_files": 236,
+        "record_sha256": "f236341dc9b61cda6e627441aae194fb942ab53e5ba55a6b6f35e821c71a123a",
+        "version": "0.1.0"
+      },
+      "guarded_contracts": 2,
+      "suites": {
+        "darwin": {
+          "nodes": 1,
+          "workers": 0
+        },
+        "guarded_contracts": {
+          "nodes": 2,
+          "workers": null
+        },
+        "native": {
+          "nodes": 38,
+          "workers": 2
+        },
+        "performance": {
+          "nodes": 4,
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "transition": {
+          "nodes": 1,
+          "workers": 0
+        }
+      }
+    },
+    "reference": {
+      "report_sha256": "3094812debb3981bb8b466d23c27bef25ed8d67816765e7a85b7f671f1581044",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.9",
+      "installed": {
+        "launcher_sha256": "24b4b6932346593ffac9a46f376905ba7e25065ea642b6eec48ea2aac707fed5",
+        "matched_product_files": 236,
+        "record_sha256": "bb5b9f3e1664298618c217e34eeca0735121d29f48c553fe1e6fb68926bc99e7",
+        "version": "0.1.0"
+      },
+      "guarded_contracts": 2,
+      "suites": {
+        "darwin": {
+          "nodes": 1,
+          "workers": 0
+        },
+        "guarded_contracts": {
+          "nodes": 2,
+          "workers": null
+        },
+        "performance": {
+          "nodes": 4,
+          "workers": 0
+        },
+        "reference_legacy": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "transition": {
+          "nodes": 1,
+          "workers": 0
+        }
+      }
+    }
+  },
+  "reference_evidence_scope": "accepted reference timing, containment, original C51 history and smoke",
+  "reference_local_native": "Interrupted supplementary run. Native suite qualified separately on both hosted platforms.",
+  "reference_receipt_sha256": {
+    "configuration.json": "9faa3d92beb17dd23ec0e395dfefee22ec44c933036c4d6d6c315aad43703c91",
+    "darwin.json": "f0ece9c9aa9c74babd733e2985c1c47fa4d98600510bceb1d542d231e5e00b07",
+    "guard-probe.json": "ed6f8b95d22645177a5512ac1cb524da5ce8a739c12255201f4ca46c14bd4821",
+    "guarded-contracts-inventory.json": "3d3a3d6865654b18db11cf1f44ac81bf671eda441951a45119b70602f6b55964",
+    "performance.json": "a40e01fb63367d10d875751446b2b75dcc093689348209a08e1aaaa7e5810be9",
+    "transition.json": "7eef9c667913ce324e2723703271925361819674bbf1c4292c935d9b38dde2fd",
+    "unit-0.json": "5ef754d38a4fa324156fbe52b2af8acb7ffb53049e4c5cfabc93787b09fc40da",
+    "unit-1.json": "476b084e93fe2326d7a5c8fd519195b04b4c6fb64fe08a7626d0635e2aeb445b",
+    "unit-2.json": "8f1df912385ddaf9c0703ff9161c1213c63d99f22ee41ab36fe635b8a5a0630c",
+    "unit-3.json": "f24716362b10e4aa4a643c7318373dc01af71239bbe6fb27c86cac04afcd5c4c",
+    "unit-4.json": "c6e82d96d366bf4ea76f090d41a264c44ea09271a4e8070879e0388c63d33258",
+    "unit-setup.json": "80b7cc603bb1c8b9106a8d9e6001a32694e4350d6a10a0ae3a178dcb498f32eb"
+  },
+  "reference_original_history": {
+    "commit": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+    "tree": "e3f84d44d9f45d27174a876ad23aed73476dc939"
+  },
+  "reference_timing": {
+    "transition_evaluation_and_commit_ms": [
+      485.835125,
+      482.514708,
+      521.594917,
+      572.521166,
+      632.806126
+    ],
+    "read_budgets": {
+      "index_rebuild_ms": {
+        "backlog": 490.821625,
+        "development": 530.01975
+      },
+      "samples_ms": {
+        "show": [
+          465.552542,
+          448.234917,
+          432.236542,
+          451.19525,
+          504.364584
+        ],
+        "list": [
+          440.732708,
+          469.615584,
+          420.445625,
+          426.185334,
+          424.86275
+        ],
+        "explain": [
+          1218.030667,
+          1235.921042,
+          1132.679541,
+          1149.167167,
+          1296.417375
+        ]
+      }
+    },
+    "guarded_unit": {
+      "unit_count": 4261,
+      "unit_setup_ms": 9234.60075,
+      "unit_wall_ms": [
+        7050.678583,
+        7510.198,
+        6975.756292,
+        7107.779417,
+        7802.269875
+      ]
+    }
+  },
+  "hosted_archive_receipts": {
+    "linux": {
+      "artifact_id": 16636866624,
+      "archive_sha256": "31328f40756dde1093ee5e028f91b4448238e54c265c05c8d4643b51d52dd754",
+      "report_sha256": "155202931e2b2d21de1c9caab22ca41f6f048f1c90441f36ae07be22ff6f6b28"
+    },
+    "darwin": {
+      "artifact_id": 16637702058,
+      "archive_sha256": "49145d12db086086b5e601c17f29fb6c17125530f5544d4e675c4db6669c91e9",
+      "report_sha256": "977b0bffe25be2dd2be85313bd9c6e09084b76882085a2a6d2461440d4b207df"
+    }
+  }
+}
