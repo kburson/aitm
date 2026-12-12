@@ -1,0 +1,10 @@
+{
+  "reviewer": "Grok 4.7",
+  "verdict": "FAIL",
+  "reviewed": {
+    "head": "253c02f4839e36a5291f11e507e694f6b3d07b57",
+    "path": ".aitm/stories/011/1141/plan/2026-12-12-1141-verified-delivery-actual.md",
+    "sha256": "d5bdb36d6be071a0a045d534d5c36dcef20d5ddb5262b9b1422a83fe20ce1b5e"
+  },
+  "response_sha256": "2400026eae1e0d4da471368038d0bcc1592d18607a04cd24050cda41bb50c1ba"
+}
