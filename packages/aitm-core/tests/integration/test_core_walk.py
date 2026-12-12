@@ -194,7 +194,7 @@ def _install(fixture, scratch, *, shared):
         git(root, "commit", "-qm", "Commit the prepared local policy")
     adopted, exit_code = cli(root, *init)
     assert (adopted["local"], exit_code) == ("completed", 0), adopted
-    assert adopted["publication"] == "not-applicable"
+    assert adopted["publication"] == ("verified" if shared else "not-applicable")
     config = root / ".aitm.toml"
     selected = config.read_text().replace('mode = "advisory"', 'mode = "enforce"')
     selected = selected.replace(
