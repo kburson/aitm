@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "reviewer": "Grok 4.7",
+  "reviewed": {
+    "head": "1015a9e32e70a3e53aec20de9064327aca09b48e",
+    "path": ".aitm/stories/011/1141/plan/2026-12-12-1141-verified-delivery-actual.md",
+    "sha256": "bb3024bdd24b517bc9820eea4c534f47bb2a1a1cbf93d1d51d313a9a5b960b3a"
+  },
+  "route": "direct read-only review",
+  "response_sha256": "df84b99191c586902c133ab377325fbdb4cff2cb5526deaad19223504a7d2cf3",
+  "prompt_sha256": "b23534fc4223a3759ec60f9997bff1bd5d959eca2cf0378d806515ddbe5b17f6"
+}
