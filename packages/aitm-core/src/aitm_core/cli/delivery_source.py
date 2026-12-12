@@ -2,10 +2,20 @@
 
 import argparse
 import re
+from dataclasses import dataclass
 from hashlib import sha256
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from uuid import uuid4
 
+from aitm_core.delivery.dispatch_ledger import DispatchHold
+from aitm_core.delivery.dispatch_planning import verify_dispatch_origin
+from aitm_core.delivery.hosted_enrollment import (
+    HostedEnrollment,
+    scoped_hosted_enrollment_paths,
+    verify_enrollment_origin,
+)
+from aitm_core.delivery.hosted_receipt import HostedValidationReceipt
+from aitm_core.delivery.proofs import VerifiedDeliveryProof
 from aitm_core.delivery.record import delivery_proof_path
 from aitm_core.delivery.source_inventory import SourceInventory, read_source_inventory
 from aitm_core.machine.profile import load_profile
@@ -14,10 +24,11 @@ from aitm_core.models.events import validate_envelope
 from aitm_core.models.operations import AuthorityOrigin, story_event_path
 from aitm_core.services import preflight_policy
 from aitm_core.setup.init import _active_installation
-from aitm_core.signoff import _close_path
+from aitm_core.signoff import CloseReceipt, _close_path
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import Freshness, _code_pin
 from aitm_core.store.git_backend import _Record, _record_path
+from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.validation import validate_history
 
@@ -65,6 +76,12 @@ def _read(identity: str, story: int, requested: str | None) -> CommandResult:
     installation, _ = _active_installation(
         Repository(Path.cwd(), "refs/heads/aitm-source-probe")
     )
+    return _read_installed(installation, identity, story, requested)
+
+
+def _read_installed(
+    installation, identity: str, story: int, requested: str | None
+) -> CommandResult:
     checked = preflight_policy(installation)
     shared = checked.views.shared
     if (
@@ -227,3 +244,160 @@ def _terminal_origin(repository, snapshot, inventory: SourceInventory) -> str | 
     except (ValueError, OSError, GitCommandError):
         return None
     return None
+
+
+@dataclass(frozen=True, slots=True)
+class HostedCloseSource:
+    installation: Installation
+    store: str
+    workflow: str
+    origin: str
+    inventory: SourceInventory
+    enrollment: HostedEnrollment
+    close: CloseReceipt
+    receipt: HostedValidationReceipt
+    review_id: str
+    source_blobs: dict[str, bytes]
+
+
+def read_hosted_close(story: int) -> HostedCloseSource:
+    """Read exact hosted terminal evidence using installed shared planning authority."""
+    installation, _ = _active_installation(
+        Repository(Path.cwd(), "refs/heads/aitm-source-probe")
+    )
+    result = _read_installed(installation, uuid4().hex, story, None)
+    if not isinstance(result, DeliverySourceResult):
+        raise DispatchHold("Verified shared planning and code policy are required.")
+    terminal = result.inventory.terminal
+    origin = result.terminal_publication_commit
+    if terminal is None or origin is None or result.inventory.missing:
+        raise DispatchHold(
+            "The verified current cycle has no complete original native Close."
+        )
+    repo = installation.repository
+    tree = repo.read_tree(origin).tree
+    current = repo.read_tree(result.verified_shared_tip).tree
+    journal = story_event_path(story)
+    close_path = _close_path(story, terminal.operation)
+    proof_path = delivery_proof_path(story, terminal.delivery_proof_digest)
+    root = PurePosixPath(journal).parent
+    cycle = result.inventory.cycle_first_sequence
+    paths = scoped_hosted_enrollment_paths(repo, tree, story, cycle)
+    if (
+        len(paths) != 1
+        or scoped_hosted_enrollment_paths(repo, current, story, cycle) != paths
+    ):
+        raise DispatchHold(
+            "The original native Close requires exactly one hosted enrollment."
+        )
+    (enrollment_path,) = paths
+    raw = _exact_hosted_blobs(
+        repo, tree, current, (close_path, proof_path, enrollment_path)
+    )
+    close = CloseReceipt.model_validate_json(raw[close_path])
+    proof = VerifiedDeliveryProof.model_validate_json(raw[proof_path])
+    enrollment = HostedEnrollment.model_validate_json(raw[enrollment_path])
+    binding = proof.hosted_validation
+    if (
+        close.content != raw[close_path]
+        or sha256(raw[close_path]).hexdigest() != terminal.close_receipt_digest
+        or close.delivery_digest != terminal.delivery_proof_digest
+        or proof.content != raw[proof_path]
+        or proof.digest != terminal.delivery_proof_digest
+        or binding is None
+        or f"hosted-validation:{binding.digest}" not in close.proof_refs
+        or enrollment.content != raw[enrollment_path]
+        or enrollment.path != enrollment_path
+        or enrollment.store != result.store_uuid
+        or enrollment.policy != result.inventory.policy
+        or enrollment.core_workflow != result.workflow_digest
+        or not enrollment.matches(binding.receipt.sent.claim.scope)
+    ):
+        raise DispatchHold(
+            "The exact native Close, delivery proof and hosted enrollment disagree."
+        )
+    sent = binding.receipt.sent
+    dispatch_path = f"{root}/evidence/hosted-dispatch/{enrollment.operation}.json"
+    raw.update(_exact_hosted_blobs(repo, tree, current, (dispatch_path, close.retro)))
+    if raw[dispatch_path] != sent.model_dump_json().encode():
+        raise DispatchHold(
+            "The original native Close does not retain the exact sent claim."
+        )
+    snapshot = repo.read_tree(origin)
+    enrollment_origin = verify_enrollment_origin(repo, snapshot, enrollment)
+    dispatch_origin = verify_dispatch_origin(repo, snapshot, sent)
+    proof_origin = repo.record_origin(snapshot, proof_path)
+    if not (
+        enrollment_origin.revision != dispatch_origin.revision != proof_origin.revision
+        and repo.is_ancestor(enrollment_origin.revision, dispatch_origin.revision)
+        is True
+        and repo.is_ancestor(dispatch_origin.revision, proof_origin.revision) is True
+    ):
+        raise DispatchHold(
+            "Hosted enrollment, send and delivery proof lack prospective custody."
+        )
+    inventory = read_source_inventory(
+        story,
+        origin,
+        result.inventory.policy,
+        lambda path: repo.read_blobs(tree, (path,)).get(path),
+    )
+    before = repo.read_tree(enrollment.planning_commit)
+    before_pickup = read_source_inventory(
+        story,
+        before.revision,
+        enrollment.policy,
+        lambda path: repo.read_blobs(before.tree, (path,)).get(path),
+    )
+    if (
+        inventory.terminal != terminal
+        or inventory.missing
+        or before_pickup.cycle_first_sequence != inventory.cycle_first_sequence
+        or before_pickup.lifecycle_state not in {"ready-for-plan", "ready-for-planning"}
+        or "pickup" not in before_pickup.missing
+        or tuple(span.entry for span in before_pickup.parking_intervals)
+        != tuple(span.entry for span in inventory.parking_intervals)
+    ):
+        raise DispatchHold(
+            "Original native lifecycle does not match the pre-pickup enrollment."
+        )
+    current_journal = repo.read_blobs(current, (journal,)).get(journal)
+    if (
+        current_journal is None
+        or sha256(current_journal).hexdigest() != result.inventory.journal_sha256
+    ):
+        raise DispatchHold("Native source journal changed during verified readback.")
+    raw[journal] = current_journal
+    return HostedCloseSource(
+        installation,
+        result.store_uuid,
+        result.workflow_digest,
+        origin,
+        inventory,
+        enrollment,
+        close,
+        binding.receipt,
+        proof.review.review_id,
+        raw,
+    )
+
+
+def _exact_hosted_blobs(
+    repo, original: str, current: str, paths: tuple[str, ...]
+) -> dict[str, bytes]:
+    original_blobs = repo.read_blobs(original, paths)
+    current_blobs = repo.read_blobs(current, paths)
+    result = {}
+    for path in paths:
+        data = original_blobs.get(path)
+        if (
+            data is None
+            or data != current_blobs.get(path)
+            or not repo.has_regular_blob(original, path)
+            or not repo.has_regular_blob(current, path)
+        ):
+            raise DispatchHold(
+                "Verified planning changed an original native Close dependency."
+            )
+        result[path] = data
+    return result

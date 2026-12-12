@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
 
+from aitm_core.delivery.hosted_receipt import read_hosted_validation
 from aitm_core.delivery.observe import (
     DeliveryInputs,
     DeliveryObservation,
@@ -81,7 +82,13 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
     )
 
     if isinstance(view, RecoveryDeliveryView):
-        return inspect_recovery_close_evidence(view)
+        basis = inspect_recovery_close_evidence(view)
+        if basis.proof is not None:
+            try:
+                read_hosted_validation(view, basis.proof)
+            except (OSError, ValueError, GitCommandError):
+                return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+        return basis
     if view.life.kind == "spike":
         return inspect_spike_close_evidence(view)
     active = view.attempt
@@ -292,6 +299,10 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
             if effect is not None:
                 raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
             continue
+        try:
+            hosted_reads = read_hosted_validation(view, proof)
+        except (OSError, ValueError, GitCommandError):
+            continue
         claim_read = None
         if proof.application is not None:
             from aitm_core.delivery.hosted import hosted_closeout_claim
@@ -306,10 +317,10 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
             )
             if claim_read is None:
                 continue
-        receipts.append((proof, path, row.envelope, claim_read))
+        receipts.append((proof, path, row.envelope, claim_read, hosted_reads))
     if len(receipts) != 1:
         return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
-    proof, path, event, claim_read = receipts[0]
+    proof, path, event, claim_read, hosted_reads = receipts[0]
     references = (
         f"review-entry:{predecessor.envelope.id}",
         f"review-activation:{activated.envelope.id}",
@@ -317,6 +328,11 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
         f"delivery:{event.id}",
         path,
     )
+    if proof.hosted_validation is not None:
+        references = (
+            *references,
+            f"hosted-validation:{proof.hosted_validation.digest}",
+        )
     reads = (
         ReadExpectation(
             path=capsule_path(view.story, review.review_id),
@@ -327,6 +343,12 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
     if effect is None:
         if claim_read is not None:
             reads = (*reads, claim_read)
+        if hosted_reads:
+            try:
+                origin = _retained_hosted_delivery(view, proof, event, hosted_reads)
+            except (OSError, ValueError, GitCommandError):
+                return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+            reads = (*reads, *hosted_reads, origin)
         return CloseEvidence(proof=proof, reads=reads, proof_refs=references)
     assert local is not None
     assert proof.result is not None
@@ -349,7 +371,8 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
     reads = (
         *reads,
         effect.record_read,
-        _retained_local_delivery(view, proof, event, reads),
+        _retained_local_delivery(view, proof, event, reads, related_reads=hosted_reads),
+        *hosted_reads,
     )
     phase = retained_local_phase(view, use, event.sequence, reads)
     references = (*references, f"local-verification:{effect.marker.id}")
@@ -361,7 +384,57 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
     return CloseEvidence(proof, None, reads, references, use)
 
 
-def _retained_local_delivery(view, proof, event, proof_reads) -> ReadExpectation:
+def _retained_hosted_delivery(view, proof, event, dependencies) -> ReadExpectation:
+    """Pin the registered write and its exact hosted dependencies before Done."""
+    from aitm_core.models.operations import AuthorityOrigin
+    from aitm_core.store.git_backend import _Record, _record_path
+
+    repo, snapshot = view.repo, view.snapshot
+    path = _record_path(event.operation_id)
+    receipt = delivery_proof_path(view.story, proof.digest)
+    journal = story_event_path(view.story)
+    if not repo.has_regular_blob(snapshot.tree, path):
+        raise ValueError("Hosted delivery has no registered native receipt.")
+    raw = repo.read_blobs(snapshot.tree, (path,))[path]
+    if raw is None:
+        raise ValueError("Hosted delivery has no registered native receipt.")
+    record = _Record.model_validate_json(raw)
+    origin = repo.record_origin(snapshot, path)
+    parent = repo.read_tree(record.base)
+    dependency_paths = tuple(read.path for read in dependencies)
+    before = repo.read_blobs(parent.tree, (journal, receipt, path, *dependency_paths))
+    after = repo.read_blobs(origin.tree, (journal, receipt, path))
+    if (
+        record.command.operation_id != event.operation_id
+        or record.command.local != LocalOutcome.COMPLETED
+        or record.authorization is None
+        or not record.authorization.allowed
+        or record.authorization.origin != AuthorityOrigin.REGISTERED
+        or repo.parent(origin) != parent.revision
+        or repo.is_ancestor(origin.revision, snapshot.revision) is not True
+        or before[journal] is None
+        or before[path] is not None
+        or before[receipt] is not None
+        or after[journal]
+        != before[journal].removesuffix(b"\n")
+        + b"\n"
+        + event.raw_record.removesuffix(b"\n")
+        + b"\n"
+        or after[path] != raw
+        or after[receipt] != proof.content
+        or any(
+            before[read.path] is None
+            or sha256(before[read.path]).hexdigest() != read.digest
+            for read in dependencies
+        )
+    ):
+        raise ValueError("Hosted delivery native receipt custody disagrees.")
+    return ReadExpectation(path=path, digest=sha256(raw).hexdigest())
+
+
+def _retained_local_delivery(
+    view, proof, event, proof_reads, *, related_reads=()
+) -> ReadExpectation:
     """Verify the original registered C39 observation and its exact Git postimage."""
     from aitm_core.models.operations import (
         AuthorityOrigin,
@@ -409,6 +482,7 @@ def _retained_local_delivery(view, proof, event, proof_reads) -> ReadExpectation
         ReadExpectation(path=journal, digest=sha256(before).hexdigest()),
         capsule,
         ReadExpectation(path=receipt.path, digest=None),
+        *related_reads,
     )
     operation = Operation(
         operation_id=event.operation_id,
@@ -472,7 +546,7 @@ def _observe_local_close(view, proof, *, historical: bool) -> None:
             observed = observe_delivery(repo, inputs)
     except GitCommandError as error:
         raise LocalCompletionHold(EvidenceRequirement.DELIVERY) from error
-    if observed.proof != proof:
+    if observed.proof != proof.model_copy(update={"hosted_validation": None}):
         raise LocalCompletionHold(
             EvidenceRequirement.DELIVERY, refused=observed.status != "unavailable"
         )

@@ -17,6 +17,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 HOST = "github.com"
 API_HOST = f"api.{HOST}"
+_MAX_GITHUB_DATABASE_ID = (1 << 63) - 1
 PLANNING_RELAY_REPOSITORY = "kburson/aitm"
 PLANNING_RELAY_REPOSITORY_ID = 1450406435
 PLANNING_RELAY_REF = "refs/heads/planning"
@@ -412,6 +413,76 @@ class GhTransport:
         raise GitHubTransportError(
             "pagination", "GitHub pagination page limit exceeded"
         )
+
+    def dispatch_delivery_workflow(
+        self,
+        workflow_id: int,
+        ref: str,
+        nonce: str,
+        *,
+        candidate_commit: str,
+        candidate_tree: str,
+    ) -> int:
+        """Submit one delivery dispatch and require its repository-bound run details."""
+        if (
+            type(workflow_id) is not int
+            or not 0 < workflow_id <= _MAX_GITHUB_DATABASE_ID
+            or not isinstance(ref, str)
+            or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._/-]{0,254}", ref)
+            or ".." in ref
+            or ref.endswith(".")
+            or any(
+                not part or part.startswith(".") or part.endswith(".lock")
+                for part in ref.split("/")
+            )
+            or not isinstance(nonce, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", nonce)
+            or any(
+                not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}", value)
+                for value in (candidate_commit, candidate_tree)
+            )
+        ):
+            raise GitHubTransportError(
+                "configuration", "invalid delivery workflow dispatch"
+            )
+        payload = json.dumps(
+            {
+                "ref": ref,
+                "inputs": {
+                    "dispatch_value": nonce,
+                    "candidate_commit": candidate_commit,
+                    "candidate_tree": candidate_tree,
+                },
+                "return_run_details": True,
+            }
+        ).encode()
+        receipt, _ = self._request(
+            "POST",
+            self._endpoint(f"actions/workflows/{workflow_id}/dispatches"),
+            time.monotonic() + self._timeout,
+            self._max_bytes,
+            payload,
+        )
+        if receipt.status != 200:
+            raise GitHubTransportError(
+                "invalid-response",
+                "delivery workflow dispatch did not return HTTP 200",
+                receipt.status,
+            )
+        details = _json(receipt.body)
+        run_id = details.get("workflow_run_id") if isinstance(details, dict) else None
+        if (
+            type(run_id) is not int
+            or not 0 < run_id <= _MAX_GITHUB_DATABASE_ID
+            or details.get("run_url")
+            != f"https://{API_HOST}/repos/{self._repository}/actions/runs/{run_id}"
+            or details.get("html_url")
+            != f"https://{HOST}/{self._repository}/actions/runs/{run_id}"
+        ):
+            raise GitHubTransportError(
+                "invalid-response", "invalid delivery workflow dispatch run details"
+            )
+        return run_id
 
     def dispatch_planning_relay(self, source_ref: str) -> None:
         """Send only the planning push notification after checking the target ID."""

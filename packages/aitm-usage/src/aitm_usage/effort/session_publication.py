@@ -149,8 +149,11 @@ class GitReceiptPublisher:
         if self._is_exact_local_origin(remote):
             return
         self._require_origin_urls(remote, self._read)
+        self._require_literal_endpoint(remote)
+
+    def _require_literal_endpoint(self, remote: str) -> None:
+        # A resolved URL can be rewritten again when passed as a literal.
         endpoint = remote.encode()
-        # A resolved origin can be rewritten again when passed as a literal.
         rewrites = self._run(
             "config",
             "--null",
@@ -167,6 +170,33 @@ class GitReceiptPublisher:
                 raise PublicationHold(
                     "Git configuration would rewrite the approved planning endpoint"
                 )
+
+    def native_planning_endpoint(self, remote: str) -> str:
+        """Pin the single resolved endpoint used by an installed Core remote."""
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,127}", remote):
+            raise PublicationHold("Expected an installed planning remote name")
+        fetch = self._read_report(
+            "remote", "get-url", "--all", "--", remote
+        ).splitlines()
+        push = self._read_report(
+            "remote", "get-url", "--push", "--all", "--", remote
+        ).splitlines()
+        if len(fetch) != 1 or not fetch[0] or push != fetch or b"\0" in fetch[0]:
+            raise PublicationHold(
+                "Native planning requires one matching fetch and push endpoint"
+            )
+        try:
+            endpoint = fetch[0].decode()
+        except UnicodeDecodeError as error:
+            raise PublicationHold(
+                "Expected a valid native planning endpoint"
+            ) from error
+        self._require_literal_endpoint(endpoint)
+        return endpoint
+
+    def _require_native_planning_endpoint(self, remote: str, endpoint: str) -> None:
+        if self.native_planning_endpoint(remote) != endpoint:
+            raise PublicationHold("Native planning endpoint changed during publication")
 
     def _is_exact_local_origin(self, remote: str) -> bool:
         path = Path(remote)
@@ -266,6 +296,18 @@ class GitReceiptPublisher:
         """Read the report tip using the validated named origin and its settings."""
         self._require_report_fetch_ref(fetch_ref)
         self._require_origin_urls(remote, self._read_report)
+        return self._fetch_report_tip(fetch_ref, "origin")
+
+    def fetch_native_planning_tip(
+        self, remote: str, endpoint: str, fetch_ref: str
+    ) -> str | None:
+        self._require_report_fetch_ref(fetch_ref)
+        self._require_native_planning_endpoint(remote, endpoint)
+        return self._fetch_report_tip(
+            fetch_ref, "--no-recurse-submodules", "--", endpoint
+        )
+
+    def _fetch_report_tip(self, fetch_ref: str, *route: str) -> str | None:
         symbolic = self._run("symbolic-ref", "-q", fetch_ref, transport=True)
         if symbolic.returncode != 1:
             raise PublicationHold("Expected a direct private report fetch ref")
@@ -276,7 +318,7 @@ class GitReceiptPublisher:
             "--no-write-fetch-head",
             "--no-auto-maintenance",
             "--refmap=",
-            "origin",
+            *route,
             f"+{_PLANNING}:{fetch_ref}",
             transport=True,
         )
@@ -338,6 +380,10 @@ class GitReceiptPublisher:
             == 0
         )
 
+    def has_exact_parent(self, revision: str, parent: str) -> bool:
+        raw = self._read_report("rev-list", "--parents", "-n", "1", revision)
+        return raw.split() == [revision.encode(), parent.encode()]
+
     def recent_path_commits(self, tip: str, path: str) -> list[str]:
         return (
             self._read_report(
@@ -378,12 +424,12 @@ class GitReceiptPublisher:
         )
 
     def stage_delivery(
-        self, index: Path, tip: str, path: str, bundle: bytes
+        self, index: Path, tip: str, files: Mapping[str, bytes]
     ) -> _StagedReceiptCommit:
         return self._stage(
             index,
             tip,
-            {path: bundle},
+            files,
             "Publish managed delivery capture",
             self._read_report,
         )
@@ -427,13 +473,22 @@ class GitReceiptPublisher:
     def push_report(self, remote: str, commit: _StagedReceiptCommit) -> None:
         """Publish only against the selected tip through the validated named origin."""
         self._require_origin_urls(remote, self._read_report)
+        self._push_report_to(commit, "origin")
+
+    def push_native_planning(
+        self, remote: str, endpoint: str, commit: _StagedReceiptCommit
+    ) -> None:
+        self._require_native_planning_endpoint(remote, endpoint)
+        self._push_report_to(commit, "--", endpoint)
+
+    def _push_report_to(self, commit: _StagedReceiptCommit, *route: str) -> None:
         self._run(
             "push",
             "--porcelain",
             "--no-follow-tags",
             "--no-recurse-submodules",
             f"--force-with-lease={_PLANNING}:{commit.parent}",
-            "origin",
+            *route,
             f"{commit.revision}:{_PLANNING}",
             transport=True,
         )
