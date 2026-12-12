@@ -1,0 +1,496 @@
+{
+  "checkpoints": [
+    {
+      "count": 10,
+      "digest": "ec92b408650a9299dfbe7da7c3ec001aa0ca1abaec4e7fd15e7af986f35bc210",
+      "scope": {
+        "cycle": "02ba0fba-f274-4f14-a043-e7dcddbecc3d",
+        "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+        "story": 2
+      }
+    },
+    {
+      "count": 10,
+      "digest": "7234293feafa74f838b0ca512faf96cce71334c65d505faae42d075608f84734",
+      "scope": {
+        "cycle": "7ea4f0a8-7056-408b-80b3-db6798f8d7d1",
+        "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+        "story": 3
+      }
+    },
+    {
+      "count": 11,
+      "digest": "bd53f464c7796e07260484e53f684cec4e6e3fb4393ec39f39fb02a0ab1163ab",
+      "scope": {
+        "cycle": "367cefc8-aa80-4b84-b50c-b0837c0b7775",
+        "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+        "story": 1
+      }
+    }
+  ],
+  "child_close_receipts": {
+    "2": {
+      "candidate": {
+        "branch": "refs/heads/codex/1148-pilot-02ba0fba",
+        "head": "2e6ce79c33d1eafb4fae7d9e5fa328167df31a83",
+        "tree": "1fd91a7277d4b5cbcc06d8fa3c010ecc28f2975f"
+      },
+      "checkpoint": {
+        "count": 10,
+        "digest": "ec92b408650a9299dfbe7da7c3ec001aa0ca1abaec4e7fd15e7af986f35bc210",
+        "scope": {
+          "cycle": "02ba0fba-f274-4f14-a043-e7dcddbecc3d",
+          "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+          "story": 2
+        }
+      },
+      "close": {
+        "close_receipt_digest": "51e12e463500036fca2c4ba2fd25bb6ffa6986795bcee09cd28f3296a96d1945",
+        "delivery_proof_digest": "97167aa2a93d666c10c1550d27b4637dc4c64a9f03b2196a2736f8c5b4c9de89",
+        "event": "closeout-00530a714353452ea6eb3e152120ce858f3d578319707651cc3116bec9a5c795:done:2",
+        "operation": "closeout-00530a714353452ea6eb3e152120ce858f3d578319707651cc3116bec9a5c795"
+      },
+      "hosted_receipt": {
+        "archive_sha256": "9d8101ea1f12d308fe3df3a773decffdffd405558de6d64b53966470a06e2de0",
+        "artifact_id": 16630764042,
+        "attempt_record_sha256": "b04ebd7696dd35253effce9e49f0b70a319c99025142c9f8ce086e318d828589",
+        "bundle_sha256": "b14df5f25fc6fad8dacca088e29e07c6bbbcc46b2d5059785620129309eb888f",
+        "check_suite_id": 132490623691,
+        "invocation": "https://github.com/kburson/aitm/actions/runs/49008243231/attempts/1",
+        "job": {
+          "check_endpoint": "check-runs/150740863192",
+          "check_record_sha256": "99abe70c858511f419d268f8ea863d7282bccdab7824a9e895b601187b8c2e71",
+          "completed_at": "2026-12-12T18:10:26+00:00",
+          "job": 150740863192,
+          "jobs_endpoint": "actions/runs/49008243231/attempts/1/jobs?per_page=100",
+          "jobs_record_sha256": "bec5c3e3a7962531225bce0cfcc60a31f03094c56e79968830026cb06d1683e2",
+          "name": "pilot",
+          "started_at": "2026-12-12T18:10:17+00:00"
+        },
+        "run_attempt": 1,
+        "run_id": 49008243231,
+        "run_url": "https://github.com/kburson/aitm/actions/runs/49008243231",
+        "started_at": "2026-12-12T18:10:12+00:00",
+        "subject_sha256": "c41cbee8ce2610e843693792b1715982ae904fd6775d8406626c2aed950b887c"
+      },
+      "producer_bundle_sha256": "19c5b7bc23518b3eb82cb64a9074f175fde39c75463b9bbd0a0886c91475ac8b",
+      "producer_events": [
+        {
+          "event": "f7eb81a6c34f12d9c6b0e498531be53d17bb6d0a71643f4551a9432cd8d35e86",
+          "kind": "enroll",
+          "role": null,
+          "sequence": 1,
+          "source": null,
+          "utc_ms": 1797098215621
+        },
+        {
+          "event": "native-ready",
+          "kind": "phase",
+          "role": null,
+          "sequence": 2,
+          "source": "ba9d95941b204d45979b9351dd8e1b43:state",
+          "utc_ms": 1797098215622
+        },
+        {
+          "event": "native-pickup",
+          "kind": "phase",
+          "role": null,
+          "sequence": 3,
+          "source": "4592adee200645399205c27b9aee9e7f:state",
+          "utc_ms": 1797098335731
+        },
+        {
+          "event": "local-checker-2:start",
+          "kind": "work-start",
+          "role": "tool",
+          "sequence": 4,
+          "source": "native-local-checker-2",
+          "utc_ms": 1797098734932
+        },
+        {
+          "event": "local-checker-2:end",
+          "kind": "work-end",
+          "role": null,
+          "sequence": 5,
+          "source": null,
+          "utc_ms": 1797098734967
+        },
+        {
+          "event": "github-start",
+          "kind": "work-start",
+          "role": "ci",
+          "sequence": 6,
+          "source": "f7eb81a6c34f12d9c6b0e498531be53d17bb6d0a71643f4551a9432cd8d35e86",
+          "utc_ms": 1797098918184
+        },
+        {
+          "event": "pilot1141-2-peer:start",
+          "kind": "work-start",
+          "role": "review",
+          "sequence": 7,
+          "source": "2e6ce79c33d1eafb4fae7d9e5fa328167df31a83",
+          "utc_ms": 1797099017520
+        },
+        {
+          "event": "pilot1141-2-peer:end",
+          "kind": "work-end",
+          "role": null,
+          "sequence": 8,
+          "source": null,
+          "utc_ms": 1797099035285
+        },
+        {
+          "event": "github-finish",
+          "kind": "work-end",
+          "role": null,
+          "sequence": 9,
+          "source": null,
+          "utc_ms": 1797099369538
+        },
+        {
+          "event": "native-done",
+          "kind": "done",
+          "role": null,
+          "sequence": 10,
+          "source": "closeout-00530a714353452ea6eb3e152120ce858f3d578319707651cc3116bec9a5c795:done:2",
+          "utc_ms": 1797099644792
+        }
+      ],
+      "scope": {
+        "cycle": "02ba0fba-f274-4f14-a043-e7dcddbecc3d",
+        "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+        "story": 2
+      }
+    },
+    "3": {
+      "candidate": {
+        "branch": "refs/heads/codex/1148-pilot-7ea4f0a8",
+        "head": "4183f567bfba98569bff7e1c59497367c725b2d7",
+        "tree": "20b4c2d486a43d7b499cd110dd81cc062bd96412"
+      },
+      "checkpoint": {
+        "count": 10,
+        "digest": "7234293feafa74f838b0ca512faf96cce71334c65d505faae42d075608f84734",
+        "scope": {
+          "cycle": "7ea4f0a8-7056-408b-80b3-db6798f8d7d1",
+          "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+          "story": 3
+        }
+      },
+      "close": {
+        "close_receipt_digest": "ef7d27ecdfd7ac0c6728238cc5b727a79e3bbd27d9b5cb1f0961693f2834d466",
+        "delivery_proof_digest": "427d6dd53669fb72b88b90ee137998d11f524deaae4f239421902045a5300295",
+        "event": "closeout-15508fd2339505664d22e74a3ff85575afa7a32de2e9023243ca601514621590:done:3",
+        "operation": "closeout-15508fd2339505664d22e74a3ff85575afa7a32de2e9023243ca601514621590"
+      },
+      "hosted_receipt": {
+        "archive_sha256": "f53bcaae0088833a94c6f8413d9972520d4e2fe4087f41485e44d933610cfea4",
+        "artifact_id": 16631173249,
+        "attempt_record_sha256": "a40522512e8a5c4cdcfa88bf27c3b49940fe0ab17f9ae07937ea692351cdbb8e",
+        "bundle_sha256": "375d11e6fdaa264e63aefb0c66f0a169ab0d67eb9ddf683124c77b1f541a26db",
+        "check_suite_id": 132492102333,
+        "invocation": "https://github.com/kburson/aitm/actions/runs/49008785377/attempts/1",
+        "job": {
+          "check_endpoint": "check-runs/150742626691",
+          "check_record_sha256": "e41f76b807f017f931fee392a6aa38fad61d3eb7ab1354349e7942d4d07c1331",
+          "completed_at": "2026-12-12T18:15:49+00:00",
+          "job": 150742626691,
+          "jobs_endpoint": "actions/runs/49008785377/attempts/1/jobs?per_page=100",
+          "jobs_record_sha256": "bc566bc83fddd996fbe1ed25655039719a83a453796970a763b930c31bc800e0",
+          "name": "pilot",
+          "started_at": "2026-12-12T18:15:32+00:00"
+        },
+        "run_attempt": 1,
+        "run_id": 49008785377,
+        "run_url": "https://github.com/kburson/aitm/actions/runs/49008785377",
+        "started_at": "2026-12-12T18:15:27+00:00",
+        "subject_sha256": "882bff2277f5bb8c2d5cabe7e59ed3268ea491f3cd1cefd07de4bb9221e96546"
+      },
+      "producer_bundle_sha256": "b3314be53e78b8ad3e3a6c80c14ffe058a01c7731fe133785b5d29a1f990dc59",
+      "producer_events": [
+        {
+          "event": "d0fc72768b9a082c65e30d96b9815241867593bb277ebc8363bd5bc7288de993",
+          "kind": "enroll",
+          "role": null,
+          "sequence": 1,
+          "source": null,
+          "utc_ms": 1797098593179
+        },
+        {
+          "event": "native-ready",
+          "kind": "phase",
+          "role": null,
+          "sequence": 2,
+          "source": "7c9e1861b6194a079d9e6197d3a11e0e:state",
+          "utc_ms": 1797098593179
+        },
+        {
+          "event": "native-pickup",
+          "kind": "phase",
+          "role": null,
+          "sequence": 3,
+          "source": "ede38ff0d4a64ce8a1d4641c7c568e8d:state",
+          "utc_ms": 1797098733973
+        },
+        {
+          "event": "local-checker-3:start",
+          "kind": "work-start",
+          "role": "tool",
+          "sequence": 4,
+          "source": "native-local-checker-3",
+          "utc_ms": 1797099036174
+        },
+        {
+          "event": "local-checker-3:end",
+          "kind": "work-end",
+          "role": null,
+          "sequence": 5,
+          "source": null,
+          "utc_ms": 1797099036207
+        },
+        {
+          "event": "github-start",
+          "kind": "work-start",
+          "role": "ci",
+          "sequence": 6,
+          "source": "d0fc72768b9a082c65e30d96b9815241867593bb277ebc8363bd5bc7288de993",
+          "utc_ms": 1797099226014
+        },
+        {
+          "event": "pilot1141-3-peer:start",
+          "kind": "work-start",
+          "role": "review",
+          "sequence": 7,
+          "source": "4183f567bfba98569bff7e1c59497367c725b2d7",
+          "utc_ms": 1797099332860
+        },
+        {
+          "event": "pilot1141-3-peer:end",
+          "kind": "work-end",
+          "role": null,
+          "sequence": 8,
+          "source": null,
+          "utc_ms": 1797099349582
+        },
+        {
+          "event": "github-finish",
+          "kind": "work-end",
+          "role": null,
+          "sequence": 9,
+          "source": null,
+          "utc_ms": 1797099711974
+        },
+        {
+          "event": "native-done",
+          "kind": "done",
+          "role": null,
+          "sequence": 10,
+          "source": "closeout-15508fd2339505664d22e74a3ff85575afa7a32de2e9023243ca601514621590:done:3",
+          "utc_ms": 1797099998182
+        }
+      ],
+      "scope": {
+        "cycle": "7ea4f0a8-7056-408b-80b3-db6798f8d7d1",
+        "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+        "story": 3
+      }
+    }
+  },
+  "child_wall_clock_overlap_ms": 976628,
+  "children": {
+    "2": {
+      "actual_ms": 1359741,
+      "backlog_ms": 45202,
+      "calendar_ms": 1359741,
+      "ci_ms": 59083,
+      "closes": [
+        "closeout-00530a714353452ea6eb3e152120ce858f3d578319707651cc3116bec9a5c795"
+      ],
+      "coverage": "complete",
+      "cutoff_ms": 1797099603479,
+      "cycles": [
+        "02ba0fba-f274-4f14-a043-e7dcddbecc3d"
+      ],
+      "evidence": [
+        "19c5b7bc23518b3eb82cb64a9074f175fde39c75463b9bbd0a0886c91475ac8b",
+        "3f58e1aae9762c40be55470684b6d72295cb42550032a5b6c58ac98beb36a4ea",
+        "51e12e463500036fca2c4ba2fd25bb6ffa6986795bcee09cd28f3296a96d1945",
+        "97167aa2a93d666c10c1550d27b4637dc4c64a9f03b2196a2736f8c5b4c9de89",
+        "c1100a18fefdbe3de6d884dd9701b286aa199c18",
+        "ec92b408650a9299dfbe7da7c3ec001aa0ca1abaec4e7fd15e7af986f35bc210",
+        "f3e6845656d67f1ea94df943b3f52da2fde845bd"
+      ],
+      "pickup_ms": 1797098243738,
+      "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+      "ready_ms": 332765,
+      "reasons": [],
+      "reviewer_ms": 17765,
+      "start_ms": 1797098243738,
+      "tool_ms": 35,
+      "user_pause_ms": 0,
+      "version": "aitm.delivery-time/v1"
+    },
+    "3": {
+      "actual_ms": 1330373,
+      "backlog_ms": 204354,
+      "calendar_ms": 1330373,
+      "ci_ms": 69754,
+      "closes": [
+        "closeout-15508fd2339505664d22e74a3ff85575afa7a32de2e9023243ca601514621590"
+      ],
+      "coverage": "complete",
+      "cutoff_ms": 1797099957224,
+      "cycles": [
+        "7ea4f0a8-7056-408b-80b3-db6798f8d7d1"
+      ],
+      "evidence": [
+        "427d6dd53669fb72b88b90ee137998d11f524deaae4f239421902045a5300295",
+        "55c4f11fa9e18664e034396aa9d3a6e4ec6f3cd1",
+        "7234293feafa74f838b0ca512faf96cce71334c65d505faae42d075608f84734",
+        "b3314be53e78b8ad3e3a6c80c14ffe058a01c7731fe133785b5d29a1f990dc59",
+        "d446b07bddc70cad7d0950e8d20e7fb921474953",
+        "e355c5d831dd32751cbfd97886e6b685c13d4cd7ae96ceb05076be48c2f4bec7",
+        "ef7d27ecdfd7ac0c6728238cc5b727a79e3bbd27d9b5cb1f0961693f2834d466"
+      ],
+      "pickup_ms": 1797098626851,
+      "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+      "ready_ms": 473852,
+      "reasons": [],
+      "reviewer_ms": 16722,
+      "start_ms": 1797098626851,
+      "tool_ms": 33,
+      "user_pause_ms": 0,
+      "version": "aitm.delivery-time/v1"
+    }
+  },
+  "endpoint_receipt_planning_commit": "9a995a4ccf98c4653a9c59e875287ff597d1ef8a",
+  "epic": {
+    "actual_ms": 2690175,
+    "backlog_ms": 37291,
+    "calendar_ms": 2202025,
+    "ci_ms": 0,
+    "closes": [
+      "closeout-494f2ad6f630977a450ac0fe1d1921cd1c1fddbeaf4664f77c2cf9dc2a6a3a27"
+    ],
+    "coverage": "complete",
+    "cutoff_ms": 1797100168609,
+    "cycles": [
+      "367cefc8-aa80-4b84-b50c-b0837c0b7775"
+    ],
+    "evidence": [
+      "1075fd4d6d8c71981d5990a70c72ae2253fd64de2674153f1a10268a8519dc4f",
+      "3287f9d90276daabbd26046a80d8d60b2c4a4a7c",
+      "46b6db6884eee2046816255f3d3339e90c1f261c22b9d3d0aeef75a498b83961",
+      "5cd61f8ba25711248a7701ce2660a7edd7933620",
+      "bd53f464c7796e07260484e53f684cec4e6e3fb4393ec39f39fb02a0ab1163ab"
+    ],
+    "pickup_ms": 1797097966584,
+    "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+    "ready_ms": 16662,
+    "reasons": [],
+    "reviewer_ms": 0,
+    "start_ms": 1797097966584,
+    "tool_ms": 0,
+    "user_pause_ms": 3,
+    "version": "aitm.delivery-time/v1"
+  },
+  "epic_producer_bundle_sha256": "46b6db6884eee2046816255f3d3339e90c1f261c22b9d3d0aeef75a498b83961",
+  "epic_producer_events": [
+    {
+      "event": "dfb65d5b11303689b28e4a101a8f4ec32961e5792e0abe87deb1ec2c19cd671e",
+      "kind": "enroll",
+      "role": null,
+      "sequence": 1,
+      "source": null,
+      "utc_ms": 1797097963026
+    },
+    {
+      "event": "native-pickup",
+      "kind": "phase",
+      "role": null,
+      "sequence": 2,
+      "source": "e8949208efa84304979c42f30646df67:state",
+      "utc_ms": 1797097966584
+    },
+    {
+      "event": "parent-ask:forward",
+      "kind": "block",
+      "role": null,
+      "sequence": 3,
+      "source": "codex:call-fixture-1",
+      "utc_ms": 1797097999831
+    },
+    {
+      "event": "parent-ask:forward:observed",
+      "kind": "block-observed",
+      "role": null,
+      "sequence": 4,
+      "source": null,
+      "utc_ms": 1797097999833
+    },
+    {
+      "event": "parent-resume:forward",
+      "kind": "decision",
+      "role": null,
+      "sequence": 5,
+      "source": "codex:call-fixture-1",
+      "utc_ms": 1797097999834
+    },
+    {
+      "event": "parent-resume:forward:observed",
+      "kind": "decision-observed",
+      "role": null,
+      "sequence": 6,
+      "source": null,
+      "utc_ms": 1797098001333
+    },
+    {
+      "event": "parent-orchestration:start",
+      "kind": "work-start",
+      "role": "agent",
+      "sequence": 7,
+      "source": "pilot-roster",
+      "utc_ms": 1797098001407
+    },
+    {
+      "event": "parent-orchestration:end",
+      "kind": "work-end",
+      "role": null,
+      "sequence": 8,
+      "source": null,
+      "utc_ms": 1797098001440
+    },
+    {
+      "event": "epic-verify-two-children:start",
+      "kind": "work-start",
+      "role": "agent",
+      "sequence": 9,
+      "source": "native-composition",
+      "utc_ms": 1797100103606
+    },
+    {
+      "event": "epic-verify-two-children:end",
+      "kind": "work-end",
+      "role": null,
+      "sequence": 10,
+      "source": null,
+      "utc_ms": 1797100103634
+    },
+    {
+      "event": "native-epic-done",
+      "kind": "done",
+      "role": null,
+      "sequence": 11,
+      "source": "closeout-494f2ad6f630977a450ac0fe1d1921cd1c1fddbeaf4664f77c2cf9dc2a6a3a27:done:1",
+      "utc_ms": 1797100208027
+    }
+  ],
+  "native_aggregate_close": "3287f9d90276daabbd26046a80d8d60b2c4a4a7c",
+  "own_orchestration_ms": 61,
+  "scope": {
+    "cycle": "367cefc8-aa80-4b84-b50c-b0837c0b7775",
+    "project": "26c0890e-c905-42a8-81ed-5a3dfb03a1ef",
+    "story": 1
+  },
+  "source_candidate_head": "e1dee418e1e6f63b77ae94c44fff04ad61a34392"
+}
