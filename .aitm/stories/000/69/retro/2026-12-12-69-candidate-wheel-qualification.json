@@ -1,0 +1,231 @@
+{
+  "schema": "aitm.c59-exact-candidate-qualification/v1",
+  "pr": 1155,
+  "head": "c9b24b4da65c6b82062f8623481dcadfa93c2441",
+  "literal_base": "codex/491-integration",
+  "base": "be6beb0c0a575b564c2c2222d5db0a53441e42d0",
+  "tree": "c8e67116fdd09f8562cb8c18f05065a0983a86d2",
+  "tested_commit": "29942f35b58d911a4d09a884757c84eb7390c0d0",
+  "wheel": {
+    "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+    "sha256": "8b326e5cffce1509dc420e9ec9de81ddb943a3581b7d5ffac6d119a00d5c9f4c",
+    "source": "29942f35b58d911a4d09a884757c84eb7390c0d0",
+    "wheel": "aitm_core-0.1.0-py3-none-any.whl"
+  },
+  "wheel_archive_sha256": "216b65696cea3525e37a86b4cb0365c4be8311c5265659fa2944abb9d94757af",
+  "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+  "harness_sha256": "fb9e3a35fd0d6dc18c83e04fa9fb667bbe619eb555cc5ad60b80e85da75d985a",
+  "hosted_core_run": 49023670441,
+  "standard_ci_run": 49023670402,
+  "reports": {
+    "linux": {
+      "report_sha256": "ff871005b6989e270ba343c7b34587cf20840a93de2355f8b9c1e42634a650d9",
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "python": "3.13.9",
+      "installed": {
+        "launcher_sha256": "d58a404aa20ddc91f8f8da2a1952212480ff9bc49ee6506bd22ec769761a5b46",
+        "matched_product_files": 236,
+        "record_sha256": "a8d62e2e74a472d2b1dab52ce07e213d76e71a6c1f1518874f6535d0b8267671",
+        "version": "0.1.0"
+      },
+      "guarded_contracts": 2,
+      "suites": {
+        "guarded_contracts": {
+          "nodes": 2,
+          "workers": null
+        },
+        "linux": {
+          "nodes": 1,
+          "workers": 0
+        },
+        "native": {
+          "nodes": 38,
+          "workers": 0
+        },
+        "performance": {
+          "nodes": 4,
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "transition": {
+          "nodes": 1,
+          "workers": 0
+        }
+      }
+    },
+    "darwin": {
+      "report_sha256": "10685edd04a53100f4df0c0d0ef2886092d2f852ad1c8e347aa53adcaf1a77ea",
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.9",
+      "installed": {
+        "launcher_sha256": "24d17baac713dc18221743be65bc4654c4e7bbab2d898a12346b9949c7dc1ff1",
+        "matched_product_files": 236,
+        "record_sha256": "71ee999d5b6810d427ff4142d0c5be4cce9cec782a0bd4322f13f9340e9fd838",
+        "version": "0.1.0"
+      },
+      "guarded_contracts": 2,
+      "suites": {
+        "darwin": {
+          "nodes": 1,
+          "workers": 0
+        },
+        "guarded_contracts": {
+          "nodes": 2,
+          "workers": null
+        },
+        "native": {
+          "nodes": 38,
+          "workers": 2
+        },
+        "performance": {
+          "nodes": 4,
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "transition": {
+          "nodes": 1,
+          "workers": 0
+        }
+      }
+    },
+    "reference": {
+      "report_sha256": "0b6fe84cc43c52965c9951b71d21dd32b2d73f86ee8995dbfb98579cee31185e",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "python": "3.13.9",
+      "installed": {
+        "launcher_sha256": "d8d975a1c6b7c03f9599db3e9ca0f4b9e907d35a5e4bd5b98a2996b99024eee3",
+        "matched_product_files": 236,
+        "record_sha256": "563b1809b6019cb36a554205632f3038d516b09e91119fe23fea836b09906db9",
+        "version": "0.1.0"
+      },
+      "guarded_contracts": 2,
+      "suites": {
+        "darwin": {
+          "nodes": 1,
+          "workers": 0
+        },
+        "guarded_contracts": {
+          "nodes": 2,
+          "workers": null
+        },
+        "performance": {
+          "nodes": 4,
+          "workers": 0
+        },
+        "reference_legacy": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "smoke": {
+          "nodes": 2,
+          "workers": 0
+        },
+        "transition": {
+          "nodes": 1,
+          "workers": 0
+        }
+      }
+    }
+  },
+  "reference_evidence_scope": "accepted reference timing, containment, original C51 history and smoke",
+  "native_suite_scope": "complete on both hosted platforms",
+  "reference_receipt_sha256": {
+    "configuration.json": "9faa3d92beb17dd23ec0e395dfefee22ec44c933036c4d6d6c315aad43703c91",
+    "darwin.json": "f0ece9c9aa9c74babd733e2985c1c47fa4d98600510bceb1d542d231e5e00b07",
+    "guard-probe.json": "ed6f8b95d22645177a5512ac1cb524da5ce8a739c12255201f4ca46c14bd4821",
+    "guarded-contracts-inventory.json": "3d3a3d6865654b18db11cf1f44ac81bf671eda441951a45119b70602f6b55964",
+    "performance.json": "a40e01fb63367d10d875751446b2b75dcc093689348209a08e1aaaa7e5810be9",
+    "reference_legacy.json": "d0ab12cf048de8526da3101d4df406f5b6df88b9ba47d347d9d175dd4077d5ec",
+    "smoke.json": "072b05aefe0b9392d4c829b69fc2d1254bbfd498c4ff4bc9741d8bce6d341fdd",
+    "transition.json": "7eef9c667913ce324e2723703271925361819674bbf1c4292c935d9b38dde2fd",
+    "unit-0.json": "59d524d15be245896df2f7960d7e05d3725435118bbd6c51a695dd42c17bb31d",
+    "unit-1.json": "aec9e7cd54a4986725cc690fe6659819206a87da9cc1ce425462c84e170eb7fc",
+    "unit-2.json": "d26cc354ed74ef8fd747dd4c73a4e27d8780ceb42884c36645e7eafc5ef1299c",
+    "unit-3.json": "3aa1db2c3c930a33ca3b3a9d35d7a35e5df7840f3b2366cf4325cefcfd815f67",
+    "unit-4.json": "4c0c686515629965040b46cddf9c6dff9174719879cc7de1ea7bd5614f21eece",
+    "unit-setup.json": "a69f86834068eaaa8ef40bdaa96cd38098d9b4fcb286bc6e2f6eb3e8fcdc5094"
+  },
+  "reference_original_history": {
+    "commit": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+    "tree": "e3f84d44d9f45d27174a876ad23aed73476dc939"
+  },
+  "reference_timing": {
+    "transition_evaluation_and_commit_ms": [
+      512.8352090000001,
+      526.814917,
+      554.457292,
+      515.196583,
+      644.058958
+    ],
+    "read_budgets": {
+      "index_rebuild_ms": {
+        "backlog": 513.520708,
+        "development": 508.531541
+      },
+      "samples_ms": {
+        "show": [
+          488.461667,
+          462.23825,
+          455.671042,
+          452.17675,
+          422.254084
+        ],
+        "list": [
+          422.06325,
+          423.29175,
+          418.764917,
+          423.976917,
+          447.914417
+        ],
+        "explain": [
+          1167.815792,
+          1116.886958,
+          1155.266125,
+          1363.48825,
+          1149.144041
+        ]
+      }
+    },
+    "guarded_unit": {
+      "unit_count": 4261,
+      "unit_setup_ms": 6667.527667,
+      "unit_wall_ms": [
+        6977.016583,
+        7309.156375,
+        7166.466833,
+        6942.796958,
+        6869.27225
+      ]
+    }
+  },
+  "hosted_archive_receipts": {
+    "linux": {
+      "artifact_id": 16639045419,
+      "archive_sha256": "b015aa04dfb370fef99056e03719083d3e971651e85db958e0f888d47986dad4",
+      "report_sha256": "ff871005b6989e270ba343c7b34587cf20840a93de2355f8b9c1e42634a650d9"
+    },
+    "darwin": {
+      "artifact_id": 16638988547,
+      "archive_sha256": "783bc12033bfd0f73f18188fbb6bd5b7215b5a4fb5afc130f504e023dbb9d238",
+      "report_sha256": "10685edd04a53100f4df0c0d0ef2886092d2f852ad1c8e347aa53adcaf1a77ea"
+    }
+  },
+  "native_admission": {
+    "hold": [],
+    "infrastructure": [],
+    "queue": []
+  },
+  "admission_planning": "15d407a3de9b2ff75b93f391f90b441225f5ac63",
+  "merged": "55a0428a4c10cdd35fbaf622e08435a40f6d82ae",
+  "exact_ci": "https://github.com/kburson/aitm/actions/runs/49023670402/attempts/1",
+  "source_review_planning": "6d2560dbe8811b60f16ebd24024d4e80c3fe0a53"
+}
