@@ -8,7 +8,7 @@ uuid = "26c0890e-c905-42a8-81ed-5a3dfb03a1ef"
 root_commit = "5e0b5443771f71d928ae27e84c0b434b942239cb"
 
 [enforcement]
-mode = "advisory"
+mode = "enforce"
 [limits]
 leaf_agent_hours = 4
 expansions_per_attempt = 1
@@ -21,10 +21,10 @@ githost = "none"
 [extensions]
 enabled = []
 [test]
-command = "uv run pytest"
+command = "uv run python checker.py"
 inputs = []
 assurance = "captured-export"
-prepare_network = "deny"
+prepare_network = "allow"
 [workflow]
 file = "aitm-workflow.toml"
 
