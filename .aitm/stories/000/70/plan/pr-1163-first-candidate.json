@@ -1,0 +1,28 @@
+{
+  "base": "55a0428a4c10cdd35fbaf622e08435a40f6d82ae",
+  "candidate_only": true,
+  "candidate_run": "https://github.com/kburson/aitm/actions/runs/49032754862",
+  "head": "d03f60357439502e9257f0081b7454bd86297adb",
+  "manifest": {
+    "assets": {
+      "aitm_core-0.1.0-py3-none-any.whl": {
+        "sha256": "1d1ce4bdfe957d6986b2488aebc878a382777b8e2f5b86b973226175c8187696",
+        "size": 732951
+      },
+      "requirements.txt": {
+        "sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+        "size": 14039
+      }
+    },
+    "operation": "114cd53fc588e937149df9d77eab6885c23a789a8617bbf0914bb8de954bbea8",
+    "repository": "kburson/aitm",
+    "schema": "aitm.core-release/v1",
+    "source": "211d9621b476e20d38b0c334501043e463b72154",
+    "tag": "core-v0.1.0",
+    "tree": "5b236d236096c0a5f44b8d8d398354fd43701022",
+    "version": "0.1.0",
+    "wheel_sha256": "1d1ce4bdfe957d6986b2488aebc878a382777b8e2f5b86b973226175c8187696"
+  },
+  "pr": "https://github.com/kburson/aitm/pull/1163",
+  "provider_artifact_id": 16642095637
+}

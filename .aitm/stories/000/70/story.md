@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 70
 title: "[Core C53] Release workflow, tutorials and candidate handoff"
 kind: "story"
-state: develop
+state: test
+linked-pr: "https://github.com/kburson/aitm/pull/1163"
 issue: "https://github.com/kburson/aitm/issues/70"
 parent: 491
 children: []
 blocking: [71, 72]
 blocked-by: [5, 69]
 created: "2026-11-09T08:04:27Z"
-updated: "2026-12-12T22:03:20Z"
+updated: "2026-12-12T22:13:01Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -108,3 +109,5 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 [Release preparation design](design/2026-12-12-70-core-release-design.md) · [Exact implementation plan](plan/2026-12-12-70-core-release-plan.md).
 
 Independent Codex Design and Plan acceptance is bound to the revised artifact hashes in the [review](plan/reviews/2026-12-12-70-revised-review.md).
+
+Test checkpoint for draft PR #1163. The [first candidate receipt](plan/pr-1163-first-candidate.json) records the authenticated hosted wheel and manifest. Exact source review and full CI remain in progress.
