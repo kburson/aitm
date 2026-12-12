@@ -80,14 +80,33 @@ def _read(identity: str, story: int, requested: str | None) -> CommandResult:
 
 
 def _read_installed(
-    installation, identity: str, story: int, requested: str | None
+    installation,
+    identity: str,
+    story: int,
+    requested: str | None,
+    *,
+    allow_local_hosted_policy: bool = False,
 ) -> CommandResult:
     checked = preflight_policy(installation)
     shared = checked.views.shared
+    code_is_admitted = checked.views.code_freshness == Freshness.FRESH
+    if (
+        allow_local_hosted_policy
+        and checked.views.code_freshness == Freshness.LOCAL_ONLY
+        and checked.policy is not None
+    ):
+        local = checked.views.local
+        code_is_admitted = (
+            installation.code_remote is None
+            and installation.code_remote_ref is None
+            and not checked.policy.writes_fenced
+            and (local.ref, local.remote, local.observed_commit)
+            == (installation.store.code_default_ref, None, checked.policy.revision)
+        )
     if (
         checked.outcome != LocalOutcome.COMPLETED
         or checked.policy is None
-        or checked.views.code_freshness != Freshness.FRESH
+        or not code_is_admitted
         or shared is None
         or shared.status != ContinuityStatus.VERIFIED
         or shared.valid_tip is None
@@ -265,7 +284,9 @@ def read_hosted_close(story: int) -> HostedCloseSource:
     installation, _ = _active_installation(
         Repository(Path.cwd(), "refs/heads/aitm-source-probe")
     )
-    result = _read_installed(installation, uuid4().hex, story, None)
+    result = _read_installed(
+        installation, uuid4().hex, story, None, allow_local_hosted_policy=True
+    )
     if not isinstance(result, DeliverySourceResult):
         raise DispatchHold("Verified shared planning and code policy are required.")
     terminal = result.inventory.terminal
