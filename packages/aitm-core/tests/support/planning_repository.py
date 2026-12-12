@@ -277,7 +277,16 @@ class DiscardRepository:
                     for rev in reversed(tuple(self._lineage(revision)))
                 )
                 return ok("".join(f"{row}\n" for row in rows).encode())
-            case ("--no-lazy-fetch", "cat-file", "--batch-command"):
+            case ("--no-lazy-fetch", "cat-file", "--batch-command") | (
+                "--no-lazy-fetch",
+                "-c",
+                "core.commitGraph=false",
+                "rev-list",
+                "--objects",
+                "--missing=error",
+                "--quiet",
+                _,
+            ):
                 return absent()
             case ("cat-file", "commit", revision):
                 commit = self.read_tree(revision)
