@@ -115,3 +115,5 @@ Test checkpoint for draft PR #1163. The [first candidate receipt](plan/pr-1163-f
 Dev resumed after the [first independent source review](plan/reviews/2026-12-12-70-initial-source-review.md) found that temporary GitHub draft asset URLs could block replay and publication. Verify draft asset IDs through the provider API and final download URLs after publication.
 
 Test resumed on the repaired PR head. The [verified candidate receipt](plan/pr-1163-repaired-candidate.json) binds the synthetic merge to the exact release wheel and recipe. Both files match the Core CI qualification inputs byte for byte.
+
+The corrected PR passed [independent exact source review](plan/reviews/2026-12-12-70-exact-source-review.md) and [trusted ordinary CI verification](plan/pr-1163-exact-ordinary-ci.json). Hosted installed-wheel qualification is required before merge.
