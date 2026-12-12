@@ -39,3 +39,5 @@ The owner converted this story to an epic and accepts incomplete historical reco
 [Independent Grok 4.7 calculation plan review · PASS](plan/reviews/2026-12-12-grok-4.7-actual-revised.md).
 
 [Actual delivery implementation checkpoint](plan/2026-12-12-1141-actual-delivery-checkpoint.md) · [Draft PR #1162](https://github.com/kburson/aitm/pull/1162).
+
+[Cutover readiness after #1156 close](plan/2026-12-12-1141-cutover-readiness.md).
