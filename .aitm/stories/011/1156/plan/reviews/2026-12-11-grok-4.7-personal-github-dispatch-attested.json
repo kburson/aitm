@@ -1,0 +1,18 @@
+{
+  "reviewer": "Grok 4.7",
+  "verdict": "PASS",
+  "reviewed": {
+    "commit": "5f321a1aac6aa3903f12b989d60e532889c4536c",
+    "inputs": {
+      ".aitm/stories/011/1156/plan/2026-12-11-1156-personal-github-dispatch.md": "dbe9b12e9bf6b49a96858c28d53b028aa8f88f345861818c9fcf45b8312b6334",
+      ".aitm/stories/011/1156/plan/2026-12-11-1156-workflow-attestation-capability.json": "15af210c5fe67dc71e17ea0af646ba92758eb771e5e0aa220c328f8e41c3776f",
+      ".aitm/stories/011/1156/plan/2026-12-11-1156-personal-github-dispatch.json": "486a73b8c9ff5213e2e45a5c707873bdf934fd076136f567b80d2eb81d745c33",
+      ".aitm/stories/011/1156/plan/reviews/2026-12-11-grok-4.7-personal-github-dispatch.md": "63aa592b9f9aa11f38f8e979092dbcf5b82db34edc206d4b7d026e6c48b24d83"
+    }
+  },
+  "route": "direct read-only review",
+  "primary_authority": "APR_PRIMARY_AUTHORITY_UNAVAILABLE",
+  "authorized_launches": 1,
+  "response_sha256": "e82625cf7da179d14acc6854df55ad268131c62c758453a5c346f5be7548e8e4",
+  "prompt_sha256": "40cfec3a85bbd47f3116013eaaee3f87f39f335e59ec4ccfdec7e5425fac6345"
+}

@@ -38,3 +38,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 [Personal credential dispatch plan and capability evidence](plan/2026-12-11-1156-personal-github-dispatch.md).
 
 [Personal GitHub dispatch plan review · FAIL](plan/reviews/2026-12-11-grok-4.7-personal-github-dispatch.md).
+
+[Personal GitHub dispatch plan review · PASS](plan/reviews/2026-12-11-grok-4.7-personal-github-dispatch-attested.md).
