@@ -103,14 +103,15 @@ class Provider:
     def upload(self, release_id, path):
         assert release_id == 17
         self.writes.append(path.name)
-        tag = self.release["tag_name"]
+        asset_id = len(self.uploaded) + 31
         self.uploaded[path.name] = {
-            "id": len(self.uploaded) + 31,
+            "id": asset_id,
+            "url": f"https://api.github.com/repos/kburson/aitm/releases/assets/{asset_id}",
             "name": path.name,
             "size": path.stat().st_size,
             "digest": "sha256:" + sha256(path.read_bytes()).hexdigest(),
             "state": "uploaded",
-            "browser_download_url": f"https://github.com/kburson/aitm/releases/download/{tag}/{path.name}",
+            "browser_download_url": f"https://github.com/kburson/aitm/releases/download/untagged-fixture/{path.name}",
         }
         self.check_uncertainty(path.name)
         return self.uploaded[path.name]["id"]
@@ -120,6 +121,10 @@ class Provider:
         self.writes.append("finish")
         self.release.update(draft=False, body=body)
         self.commit = SOURCE
+        for asset in self.uploaded.values():
+            asset["browser_download_url"] = asset["browser_download_url"].replace(
+                "/untagged-fixture/", f"/{self.release['tag_name']}/"
+            )
         self.check_uncertainty("finish")
 
 
@@ -148,6 +153,17 @@ def test_fresh_publish_and_replay_use_exact_assets(prepared):
     assert provider.writes == writes
 
 
+def test_published_replay_requires_observed_tagged_download_url(prepared):
+    directory, manifest = prepared
+    provider = Provider()
+    reconcile(manifest, directory, provider, RUN)
+    writes = provider.writes.copy()
+    provider.uploaded[WHEEL]["browser_download_url"] = provider.uploaded[WHEEL]["url"]
+    with pytest.raises(Hold, match="verified bytes"):
+        reconcile(manifest, directory, provider, RUN)
+    assert provider.writes == writes
+
+
 @pytest.mark.parametrize(
     "uncertain",
     ["create", WHEEL, "requirements.txt", "release-manifest.json", "finish"],
@@ -166,7 +182,16 @@ def test_uncertainty_stops_writes_and_subsequent_observation_recovers(
 
 
 @pytest.mark.parametrize(
-    "conflict", ["tag", "release", "target", "unknown-asset", "digest", "changed-bytes"]
+    "conflict",
+    [
+        "tag",
+        "release",
+        "target",
+        "unknown-asset",
+        "digest",
+        "asset-id-url",
+        "changed-bytes",
+    ],
 )
 def test_conflict_holds_before_any_additional_write(prepared, conflict):
     directory, manifest = prepared
@@ -184,6 +209,10 @@ def test_conflict_holds_before_any_additional_write(prepared, conflict):
         provider.uploaded[WHEEL]["name"] = "unexpected"
     elif conflict == "digest":
         provider.uploaded[WHEEL]["digest"] = None
+    elif conflict == "asset-id-url":
+        provider.uploaded[WHEEL]["url"] = (
+            "https://api.github.com/repos/other/repo/releases/assets/31"
+        )
     elif conflict == "changed-bytes":
         (directory / "requirements.txt").write_bytes(b"changed")
     writes = provider.writes.copy()

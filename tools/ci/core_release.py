@@ -246,16 +246,25 @@ def _observe(provider, manifest, expected, release_id=None):
         ):
             raise Hold("unexpected or duplicate GitHub release asset")
         fingerprint = expected[name]
+        api_url = (
+            f"https://api.github.com/repos/{REPOSITORY}/releases/assets/{asset_id}"
+        )
         url = f"{RELEASE_ROOT}/download/{quote(tag, safe='')}/{quote(name, safe='')}"
         if (
             asset.get("state") != "uploaded"
             or type(asset.get("size")) is not int
             or asset["size"] != fingerprint["size"]
             or asset.get("digest") != "sha256:" + fingerprint["sha256"]
-            or asset.get("browser_download_url") != url
+            or asset.get("url") != api_url
+            or (not draft and asset.get("browser_download_url") != url)
         ):
             raise Hold(f"GitHub release asset {name} lacks the expected verified bytes")
-        assets[name] = {"id": asset_id, "name": name, "url": url, **fingerprint}
+        assets[name] = {
+            "id": asset_id,
+            "name": name,
+            "url": api_url if draft else url,
+            **fingerprint,
+        }
         ids.add(asset_id)
     if not draft and set(assets) != set(expected):
         raise Hold("published release is missing expected assets")
