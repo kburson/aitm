@@ -1,0 +1,65 @@
+{
+  "schema": "aitm.c59-reference-requalification/v1",
+  "head": "c9b24b4da65c6b82062f8623481dcadfa93c2441",
+  "base": "be6beb0c0a575b564c2c2222d5db0a53441e42d0",
+  "tree": "c8e67116fdd09f8562cb8c18f05065a0983a86d2",
+  "artifact": {
+    "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+    "sha256": "8b326e5cffce1509dc420e9ec9de81ddb943a3581b7d5ffac6d119a00d5c9f4c",
+    "source": "29942f35b58d911a4d09a884757c84eb7390c0d0",
+    "wheel": "aitm_core-0.1.0-py3-none-any.whl"
+  },
+  "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+  "harness_sha256": "fb9e3a35fd0d6dc18c83e04fa9fb667bbe619eb555cc5ad60b80e85da75d985a",
+  "reference_report_sha256": "0b6fe84cc43c52965c9951b71d21dd32b2d73f86ee8995dbfb98579cee31185e",
+  "reference_receipts_sha256": {
+    "configuration.json": "9faa3d92beb17dd23ec0e395dfefee22ec44c933036c4d6d6c315aad43703c91",
+    "darwin.json": "f0ece9c9aa9c74babd733e2985c1c47fa4d98600510bceb1d542d231e5e00b07",
+    "guard-probe.json": "ed6f8b95d22645177a5512ac1cb524da5ce8a739c12255201f4ca46c14bd4821",
+    "guarded-contracts-inventory.json": "3d3a3d6865654b18db11cf1f44ac81bf671eda441951a45119b70602f6b55964",
+    "performance.json": "a40e01fb63367d10d875751446b2b75dcc093689348209a08e1aaaa7e5810be9",
+    "reference_legacy.json": "d0ab12cf048de8526da3101d4df406f5b6df88b9ba47d347d9d175dd4077d5ec",
+    "smoke.json": "072b05aefe0b9392d4c829b69fc2d1254bbfd498c4ff4bc9741d8bce6d341fdd",
+    "transition.json": "7eef9c667913ce324e2723703271925361819674bbf1c4292c935d9b38dde2fd",
+    "unit-0.json": "59d524d15be245896df2f7960d7e05d3725435118bbd6c51a695dd42c17bb31d",
+    "unit-1.json": "aec9e7cd54a4986725cc690fe6659819206a87da9cc1ce425462c84e170eb7fc",
+    "unit-2.json": "d26cc354ed74ef8fd747dd4c73a4e27d8780ceb42884c36645e7eafc5ef1299c",
+    "unit-3.json": "3aa1db2c3c930a33ca3b3a9d35d7a35e5df7840f3b2366cf4325cefcfd815f67",
+    "unit-4.json": "4c0c686515629965040b46cddf9c6dff9174719879cc7de1ea7bd5614f21eece",
+    "unit-setup.json": "a69f86834068eaaa8ef40bdaa96cd38098d9b4fcb286bc6e2f6eb3e8fcdc5094"
+  },
+  "reference_groups": [
+    "darwin",
+    "guarded_contracts",
+    "performance",
+    "reference_legacy",
+    "smoke",
+    "transition"
+  ],
+  "guarded_unit": {
+    "unit_count": 4261,
+    "unit_setup_ms": 6667.527667,
+    "unit_wall_ms": [
+      6977.016583,
+      7309.156375,
+      7166.466833,
+      6942.796958,
+      6869.27225
+    ]
+  },
+  "transition_evaluation_and_commit_ms": [
+    512.8352090000001,
+    526.814917,
+    554.457292,
+    515.196583,
+    644.058958
+  ],
+  "original_history": {
+    "commit": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+    "tree": "e3f84d44d9f45d27174a876ad23aed73476dc939"
+  },
+  "previous_snapshot": "0d2b8dc7b7152a86c5d5d20c1af53eb61c49f46b",
+  "previous_source_review": "e14163d0abae359d5d46878a8877d540aee4a3b8",
+  "hosted_requalification": 49023670441,
+  "status": "reference-passed-hosted-matrix-pending"
+}
