@@ -16,7 +16,7 @@ from aitm_core.events import UnavailableReducer, core_reducers, fold
 from aitm_core.models.common import CommandResult, LocalOutcome, StoreAnchor
 from aitm_core.models.operations import WriteAuthorization, repository_path, story_scope
 from aitm_core.store.backend import Snapshot
-from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
 
 _ROOT_MARKER = b"aitm-planning-root: v1"
 MIGRATION_RECEIPT_PATH = ".aitm/migration-receipt.json"
@@ -418,7 +418,7 @@ def _proved_candidate(repository: Repository, candidate: Snapshot) -> bool:
             repository.has_complete_history_objects(candidate.revision)
             and repository.read_tree(candidate.revision) == candidate
         )
-    except (GitCommandError, OSError):
+    except (GitCommandError, OSError, UnknownTree):
         return False
 
 

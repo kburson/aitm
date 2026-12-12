@@ -30,7 +30,7 @@ from aitm_core.store.gate import (
     ref_gate,
 )
 from aitm_core.store.git_backend import ValidationRejected
-from aitm_core.store.objects import Repository
+from aitm_core.store.objects import Repository, UnknownTree
 from aitm_core.store.state_filesystem import StateLockUnavailable
 from aitm_core.store.validation import (
     validate_history,
@@ -440,8 +440,9 @@ def test_transaction_rechecks_history_after_recovering_an_existing_operation(
     assert checked == [first.snapshot.revision, landed.snapshot.revision]
 
 
+@pytest.mark.parametrize("proof_gap", ["connectivity", "candidate-tree"])
 def test_unavailable_connectivity_proof_runs_complete_candidate_validation(
-    store, monkeypatch
+    store, monkeypatch, proof_gap
 ):
     from aitm_core.store import validation
 
@@ -460,7 +461,23 @@ def test_unavailable_connectivity_proof_runs_complete_candidate_validation(
         return check_tree(repository, anchor, base, candidate, old, new, **kwargs)
 
     monkeypatch.setattr(validation, "_check_tree", observe)
-    monkeypatch.setattr(Repository, "has_complete_history_objects", lambda *_: False)
+    read_tree = Repository.read_tree
+    incomplete = set()
+
+    def connectivity(repository, revision):
+        if proof_gap == "connectivity":
+            return False
+        incomplete.add(revision)
+        return True
+
+    def look_up(repository, revision):
+        if revision in incomplete:
+            incomplete.remove(revision)
+            raise UnknownTree("candidate tree could not be reread")
+        return read_tree(repository, revision)
+
+    monkeypatch.setattr(Repository, "has_complete_history_objects", connectivity)
+    monkeypatch.setattr(Repository, "read_tree", look_up)
     landed = target.transact(
         operation(target, first.snapshot, README, b"updated"), first.snapshot
     )
