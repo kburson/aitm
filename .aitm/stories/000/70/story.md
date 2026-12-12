@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 70
 title: "[Core C53] Release workflow, tutorials and candidate handoff"
 kind: "story"
-state: plan
+state: develop
 issue: "https://github.com/kburson/aitm/issues/70"
 parent: 491
 children: []
 blocking: [71, 72]
 blocked-by: [5, 69]
 created: "2026-11-09T08:04:27Z"
-updated: "2026-12-12T21:58:44Z"
+updated: "2026-12-12T22:03:20Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -106,3 +106,5 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 **Ready for Planning** · rank **30** · **P1/S** · **3.5 agent-hours**. Design accepted for this manual workflow through issue #491 with scope entry **C53**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
 
 [Release preparation design](design/2026-12-12-70-core-release-design.md) · [Exact implementation plan](plan/2026-12-12-70-core-release-plan.md).
+
+Independent Codex Design and Plan acceptance is bound to the revised artifact hashes in the [review](plan/reviews/2026-12-12-70-revised-review.md).
