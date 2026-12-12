@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 71
 title: "[Core C69] Read-only release checker and dual-platform workflow"
 kind: "story"
-state: develop
+state: test
+linked-pr: "https://github.com/kburson/aitm/pull/1164"
 issue: "https://github.com/kburson/aitm/issues/71"
 parent: 491
 children: []
 blocking: [72]
 blocked-by: [70, 1158]
 created: "2026-11-09T08:04:31Z"
-updated: "2026-12-12T23:40:36Z"
+updated: "2026-12-12T23:49:17Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -116,3 +117,5 @@ Exact sibling source admission includes [#1158](../../011/1158/story.md) with #6
 Planning started on the exact #70 landing. [Design](design/2026-12-12-71-core-release-checker-design.md) · [Implementation plan](plan/2026-12-12-71-core-release-checker-plan.md).
 
 Dev admitted after [independent Design and Plan acceptance](plan/reviews/2026-12-12-71-revised-review.md) and [native admission](plan/2026-12-12-71-native-admission.json).
+
+Test checkpoint for the draft leaf PR. [Exact leaf candidate](plan/2026-12-12-71-leaf-candidate.json) binds the integration base, source head and synthetic merge tree. The trunk composition remains a distinct landing gate.

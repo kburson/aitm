@@ -1,0 +1,27 @@
+{
+  "pr": {
+    "baseRefName": "codex/491-integration",
+    "baseRefOid": "44049dbdcb5fd81f2b26cd190c4c6afeadcbe190",
+    "headRefOid": "3414bd95db2b734ab81072007989f4b2901405c1",
+    "isDraft": true,
+    "potentialMergeCommit": {
+      "oid": "a122ddd42100c9dfdcb35b714f203a67ed10bc1e"
+    },
+    "state": "OPEN",
+    "url": "https://github.com/kburson/aitm/pull/1164"
+  },
+  "run_ids": {
+    "candidate": 49042195453,
+    "checker_fixtures": 49042195566,
+    "core_ci": 49042195442,
+    "trusted_ci": 49042195423
+  },
+  "tested": {
+    "parents": [
+      "44049dbdcb5fd81f2b26cd190c4c6afeadcbe190",
+      "3414bd95db2b734ab81072007989f4b2901405c1"
+    ],
+    "sha": "a122ddd42100c9dfdcb35b714f203a67ed10bc1e",
+    "tree": "796cccfb85eed767a4969d39347ac5203a97a861"
+  }
+}
