@@ -1,0 +1,16 @@
+{
+  "conflicts": {
+    "packages/aitm-core/README.md": "df5a2d2d79dce9d424862d9b06e5c78a68e3051e3dbfa7fcc7b00dd79214b9f8",
+    "tools/ci/external_call_policy.json": "e00a52bc47466fd7f0c9f5a4b19a73f806cb25116f8fbb76c1cec7d93a064782"
+  },
+  "integration_candidate": "3414bd95db2b734ab81072007989f4b2901405c1",
+  "status": "preview-only",
+  "tests": {
+    "actionlint": "pass",
+    "external_call_guard": "pass",
+    "installed_opt_in_skipped": 1,
+    "packaging_passed": 61,
+    "ruff": "pass"
+  },
+  "trunk": "01f8f64744228f70f4b14fe2d872a49bca5ee989"
+}

@@ -119,3 +119,5 @@ Planning started on the exact #70 landing. [Design](design/2026-12-12-71-core-re
 Dev admitted after [independent Design and Plan acceptance](plan/reviews/2026-12-12-71-revised-review.md) and [native admission](plan/2026-12-12-71-native-admission.json).
 
 Test checkpoint for the draft leaf PR. [Exact leaf candidate](plan/2026-12-12-71-leaf-candidate.json) binds the integration base, source head and synthetic merge tree. The trunk composition remains a distinct landing gate.
+
+The exact leaf passed [trusted ordinary CI](plan/2026-12-12-71-leaf-trusted-ci.json). The local [trunk composition preview](plan/2026-12-12-71-trunk-composition-preview.json) preserves both README and external-call policy changes and passes local fixture and guard checks. The hosted installed-wheel matrix and final source reviews govern delivery.
