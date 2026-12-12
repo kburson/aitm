@@ -16,6 +16,7 @@ def test_enrollment_binds_exact_roster_without_replacing_the_cycle_identity():
         "policy": "b" * 64,
         "workflow": "c" * 64,
         "binding": "accepted-planning-holder",
+        "session": "epic-planning",
         "generation": 1,
     }
     enrollment = AggregateEnrollment(**fields, children=((45, UUID(int=3)),))
@@ -39,6 +40,7 @@ def test_enrollment_refuses_rosters_that_cannot_pin_unique_direct_children(stori
             policy="b" * 64,
             workflow="c" * 64,
             binding="accepted-planning-holder",
+            session="epic-planning",
             generation=1,
             children=tuple((story, UUID(int=3)) for story in stories),
         )

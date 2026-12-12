@@ -98,3 +98,19 @@ def test_rollback_restores_the_archived_pair_after_interruption():
     apply_item(row, manifest_digest=DIGEST, writer=writer, rollback=True)
     assert writer.value == ItemValue(**row["before"])
     assert writer.writes == 3
+
+
+def test_final_field_drift_reinstates_pending_coverage():
+    row = manifest(DeliveryMeasure())
+
+    class RacingWriter(Writer):
+        def set_coverage(self, identity, value, *, expected):
+            super().set_coverage(identity, value, expected=expected)
+            if value == row["after"]["coverage"]:
+                self.value = replace(self.value, actual=9)
+
+    writer = RacingWriter(ItemValue(**row["before"]))
+    with pytest.raises(ValueError, match="Final Actual and coverage"):
+        apply_item(row, manifest_digest=DIGEST, writer=writer)
+    assert writer.value.actual == 9
+    assert "Pending verification" in writer.value.coverage

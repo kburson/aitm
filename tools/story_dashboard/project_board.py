@@ -3,13 +3,14 @@
 from dataclasses import dataclass
 from json import dumps, loads
 from math import isfinite
-from subprocess import run
+from time import monotonic
 
-from .board_delivery import ItemIdentity, ItemObservation, ItemValue
+from tools.ci.github_transport import GhTransport
+
+from .board_delivery import REPOSITORY, ItemIdentity, ItemObservation, ItemValue
 
 _OWNER = "kburson"
-_READ = """
-query($id: ID!) {
+_READ = """query($id: ID!) {
   node(id: $id) {
     ... on ProjectV2Item {
       id
@@ -50,6 +51,15 @@ query($id: ID!) {
 }
 """
 
+_UPDATE = (
+    "mutation($input: UpdateProjectV2ItemFieldValueInput!) {"
+    "updateProjectV2ItemFieldValue(input: $input) { projectV2Item { id } }}"
+)
+_CLEAR = (
+    "mutation($input: ClearProjectV2ItemFieldValueInput!) {"
+    "clearProjectV2ItemFieldValue(input: $input) { projectV2Item { id } }}"
+)
+
 
 @dataclass(frozen=True, slots=True)
 class _LiveRow:
@@ -61,7 +71,7 @@ class _LiveRow:
 
 def _decode(value, expected):
     try:
-        row = value["data"]["node"]
+        row = value["node"]
         project = row["project"]
         issue = row["content"]
         observed = ItemIdentity(
@@ -112,16 +122,16 @@ def _decode(value, expected):
 
 
 class GitHubBoardWriter:
+    def __init__(self, transport: GhTransport | None = None):
+        self._transport = transport or GhTransport.from_cli(REPOSITORY)
+
     def _inspect(self, identity: ItemIdentity) -> _LiveRow:
-        result = run(
-            ["gh", "api", "graphql", "--input", "-"],
-            input=dumps({"query": _READ, "variables": {"id": identity.item_id}}),
-            text=True,
-            capture_output=True,
-            check=True,
-            timeout=45,
+        if identity.repository != REPOSITORY or identity.project != 24:
+            raise ValueError("Incorrect Project 24 authority")
+        document = self._transport.graphql(
+            _READ, {"id": identity.item_id}, limit=65_536
         )
-        return _decode(loads(result.stdout), identity)
+        return _decode(document, identity)
 
     def read(self, identity: ItemIdentity) -> ItemObservation:
         return self._inspect(identity).observation
@@ -129,31 +139,46 @@ class GitHubBoardWriter:
     def set_actual(
         self, identity: ItemIdentity, value: float | None, *, expected: ItemValue
     ) -> None:
-        self._update(identity, "actual", "--number", value, expected)
+        self._update(identity, "actual", "number", value, expected)
 
     def set_coverage(
         self, identity: ItemIdentity, value: str | None, *, expected: ItemValue
     ) -> None:
-        self._update(identity, "coverage", "--text", value, expected)
+        self._update(identity, "coverage", "text", value, expected)
 
-    def _update(self, identity, field, option, value, expected):
+    def _update(self, identity, field, value_key, value, expected):
         row = self._inspect(identity)
         if row.observation.value != expected:
             raise ValueError("Project Actual or coverage changed before update")
-        run(
-            [
-                "gh",
-                "project",
-                "item-edit",
-                "--id",
-                identity.item_id,
-                "--project-id",
-                row.project,
-                "--field-id",
-                getattr(row, field),
-                *(["--clear"] if value is None else [option, str(value)]),
-            ],
-            capture_output=True,
-            check=True,
-            timeout=45,
+        selection = {
+            "itemId": identity.item_id,
+            "projectId": row.project,
+            "fieldId": getattr(row, field),
+        }
+        if value is None:
+            query, result_key = _CLEAR, "clearProjectV2ItemFieldValue"
+        else:
+            selection["value"] = {value_key: value}
+            query, result_key = _UPDATE, "updateProjectV2ItemFieldValue"
+        body = dumps(
+            {"query": query, "variables": {"input": selection}}, allow_nan=False
+        ).encode()
+        response, _ = self._transport._request(
+            "POST",
+            "graphql",
+            monotonic() + 45,
+            65_536,
+            body,
+            parse_graphql_errors=True,
         )
+        document = loads(response.body)
+        if (
+            not isinstance(document, dict)
+            or document.get("errors")
+            or (document.get("data") or {})
+            .get(result_key, {})
+            .get("projectV2Item", {})
+            .get("id")
+            != identity.item_id
+        ):
+            raise ValueError("Project mutation acknowledgment is unverified")

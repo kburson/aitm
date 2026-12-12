@@ -24,7 +24,7 @@ from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import WorkflowEdge
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
-from aitm_core.models.events import validate_envelope
+from aitm_core.models.events import EventActor, validate_envelope
 from aitm_core.models.operations import (
     AuthorityOrigin,
     BlobWrite,
@@ -32,6 +32,7 @@ from aitm_core.models.operations import (
     Operation,
     OperationCategory,
     OperationFact,
+    OperationOwner,
     ReadExpectation,
     RelatedWriteSet,
     WriteAuthorization,
@@ -54,6 +55,7 @@ class AggregateEnrollment(OperationFact):
     policy: Digest
     workflow: Digest
     binding: Identity
+    session: Identity
     generation: Positive
     children: tuple[tuple[Positive, UUID], ...]
 
@@ -143,6 +145,37 @@ def _preimage(repo, snapshot, enrollment: AggregateEnrollment):
     return (ReadExpectation(path=path, digest=sha256(raw).hexdigest()), *scope.reads)
 
 
+def aggregate_owner(enrollment: AggregateEnrollment) -> OperationOwner:
+    return OperationOwner(
+        actor=EventActor(kind="tool", harness="aitm-cli", session=enrollment.session),
+        binding=enrollment.binding,
+        generation=enrollment.generation,
+    )
+
+
+def _operation(repo, snapshot, enrollment):
+    reads = (
+        *_preimage(repo, snapshot, enrollment),
+        ReadExpectation(path=enrollment.path, digest=None),
+    )
+    return Operation(
+        operation_id=enrollment.operation,
+        owner=aggregate_owner(enrollment),
+        policy_digest=enrollment.policy,
+        category=OperationCategory.NORMAL,
+        intent=FinalizationIntent(
+            kind="delivery.aggregate-enroll",
+            version=1,
+            related_preconditions=reads,
+            payload=enrollment.content,
+        ),
+        change=RelatedWriteSet(
+            read_set=reads,
+            writes=(BlobWrite(path=enrollment.path, content=enrollment.content),),
+        ),
+    )
+
+
 def verify_aggregate_enrollment(repo, snapshot, enrollment: AggregateEnrollment):
     path = _record_path(enrollment.operation)
     raw = repo.read_blobs(snapshot.tree, (path,))[path]
@@ -174,7 +207,10 @@ def verify_aggregate_enrollment(repo, snapshot, enrollment: AggregateEnrollment)
         )
     ):
         raise DispatchHold("Aggregate enrollment custody disagrees.")
-    _preimage(repo, before, enrollment)
+    if record.request_digest != _operation(repo, before, enrollment).request_digest:
+        raise DispatchHold(
+            "Aggregate enrollment request does not match its exact preimage."
+        )
     return origin
 
 
@@ -189,8 +225,9 @@ def enroll_aggregate(
     if (
         authority.story != enrollment.story
         or binding.purpose != BindingPurpose.PLANNING
-        or (binding.identity, binding.generation)
-        != (enrollment.binding, enrollment.generation)
+        or (binding.identity, binding.generation, binding.session)
+        != (enrollment.binding, enrollment.generation, enrollment.session)
+        or authority.owner != aggregate_owner(enrollment)
         or install.store.store_uuid != enrollment.store
         or checked.outcome != LocalOutcome.COMPLETED
         or checked.policy is None
@@ -220,27 +257,8 @@ def enroll_aggregate(
         return verify_aggregate_enrollment(repo, snapshot, enrollment).revision
     if snapshot.revision != enrollment.planning_commit:
         raise DispatchHold("Planning changed before aggregate enrollment.")
-    reads = (
-        *_preimage(repo, snapshot, enrollment),
-        ReadExpectation(path=enrollment.path, digest=None),
-    )
+    operation = _operation(repo, snapshot, enrollment)
     ledger.producer_database(enrollment.operation, create=True)
-    operation = Operation(
-        operation_id=enrollment.operation,
-        owner=authority.owner,
-        policy_digest=enrollment.policy,
-        category=OperationCategory.NORMAL,
-        intent=FinalizationIntent(
-            kind="delivery.aggregate-enroll",
-            version=1,
-            related_preconditions=reads,
-            payload=enrollment.content,
-        ),
-        change=RelatedWriteSet(
-            read_set=reads,
-            writes=(BlobWrite(path=enrollment.path, content=enrollment.content),),
-        ),
-    )
 
     def authorize(owner, change):
         return WriteAuthorization(

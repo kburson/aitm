@@ -3117,6 +3117,7 @@ tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_output_rejec
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_rebuild_seed_snapshot_byte_for_byte	fast-unit	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_selected_usage_keeps_exact_decimal_and_independent_cutoff	systems-integration	yes	yes
 tools/story_dashboard/tests/test_board_delivery.py::test_completed_legacy_value_has_explicit_blank_target_and_preimage	fast-unit	yes	yes
+tools/story_dashboard/tests/test_board_delivery.py::test_final_field_drift_reinstates_pending_coverage	fast-unit	yes	yes
 tools/story_dashboard/tests/test_board_delivery.py::test_paired_update_resumes_each_lost_ack_without_repeating_mutation[1]	fast-unit	yes	yes
 tools/story_dashboard/tests/test_board_delivery.py::test_paired_update_resumes_each_lost_ack_without_repeating_mutation[2]	fast-unit	yes	yes
 tools/story_dashboard/tests/test_board_delivery.py::test_paired_update_resumes_each_lost_ack_without_repeating_mutation[3]	fast-unit	yes	yes

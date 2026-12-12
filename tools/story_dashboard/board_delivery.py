@@ -156,15 +156,17 @@ def apply_item(
         ItemValue(after.actual, pending),
     }
 
-    def read():
+    def current_value():
         live = writer.read(identity)
-        if (
-            live.identity != identity
-            or live.status != "Done"
-            or live.value not in possible
-        ):
-            raise ValueError("Project item drifted from the archived preimage")
+        if live.identity != identity or live.status != "Done":
+            raise ValueError("Project item identity or completion drifted")
         return live.value
+
+    def read():
+        value = current_value()
+        if value not in possible:
+            raise ValueError("Project item drifted from the archived preimage")
+        return value
 
     current = read()
     if current == after:
@@ -181,7 +183,12 @@ def apply_item(
         raise ValueError("Projected Actual was not verified")
     if current.coverage != after.coverage:
         writer.set_coverage(identity, after.coverage, expected=current)
-    if read() != after:
+    final = current_value()
+    if final != after:
+        if final.coverage == after.coverage:
+            writer.set_coverage(identity, pending, expected=final)
+            if current_value().coverage != pending:
+                raise ValueError("Project drift could not be marked pending")
         raise ValueError("Final Actual and coverage were not verified")
 
 

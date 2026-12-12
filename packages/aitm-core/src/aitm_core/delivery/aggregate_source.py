@@ -1,8 +1,11 @@
 """Read an admitted native epic Close and the children it originally qualified."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from hashlib import sha256
 from json import dumps
+from pathlib import PurePosixPath
+from types import SimpleNamespace
 from uuid import uuid4
 
 from aitm_core.aggregation import (
@@ -15,7 +18,7 @@ from aitm_core.aggregation import (
 from aitm_core.cli.delivery_source import DeliverySourceResult, _read_installed
 from aitm_core.delivery.dispatch_ledger import DispatchHold
 from aitm_core.delivery.source_inventory import SourceInventory
-from aitm_core.epic_metrics import report_path
+from aitm_core.epic_metrics import build_report, report_path
 from aitm_core.events import core_reducers, fold
 from aitm_core.machine.guards import GuardCall
 from aitm_core.machine.obligations import HOSTED_DELIVERY
@@ -24,8 +27,19 @@ from aitm_core.models.common import LocalOutcome
 from aitm_core.models.events import EventEnvelope, validate_envelope
 from aitm_core.models.evidence import GuardEvaluated, OutcomeRecorded
 from aitm_core.models.lifecycle import Signoff, StateChange
-from aitm_core.models.operations import AuthorityOrigin, story_event_path
-from aitm_core.signoff import CloseReceipt, _close_path
+from aitm_core.models.operations import (
+    AuthorityOrigin,
+    BlobWrite,
+    EventAppend,
+    FinalizationIntent,
+    Operation,
+    OperationCategory,
+    OperationOwner,
+    ReadExpectation,
+    RelatedWriteSet,
+    story_event_path,
+)
+from aitm_core.signoff import CloseReceipt, _close_path, _deduplicate_reads
 from aitm_core.store.git_backend import _Record, _record_path
 from aitm_core.store.installation import Installation
 
@@ -39,6 +53,7 @@ class AggregateCloseSource:
     close: CloseReceipt
     terminal: EventEnvelope
     children: tuple[tuple[int, str], ...]
+    aggregate_reads: tuple[ReadExpectation, ...]
 
 
 def _require(condition: bool, reason: str) -> None:
@@ -230,4 +245,113 @@ def read_aggregate_close(
         close,
         terminal,
         tuple(sorted(children)),
+        evaluation.reads,
+    )
+
+
+def verify_aggregate_close_request(
+    installation: Installation, source: AggregateCloseSource, owner: OperationOwner
+) -> None:
+    """Bind an ordinary aggregate to the recorded native transaction and guard reads."""
+    repo = installation.repository
+    before, after = repo.read_tree(source.parent), repo.read_tree(source.origin)
+    close = source.close
+    journal = story_event_path(close.story)
+    metrics = report_path(close.story)
+    close_path = _close_path(close.story, close.operation)
+    record_path = _record_path(close.operation)
+    paths = (journal, metrics, close_path, close.retro, record_path)
+    old, current = (
+        repo.read_blobs(before.tree, paths),
+        repo.read_blobs(after.tree, paths),
+    )
+    old_events = old[journal]
+    rows = _events(current[journal][len(old_events) :])
+    _require(
+        all(row.actor == owner.actor for row in rows)
+        and not any(
+            row.type == "core.state.changed" and row.id != source.terminal.id
+            for row in rows
+        ),
+        "Aggregate Close does not belong to the enrolled planning holder.",
+    )
+    state = fold(_events(old_events), core_reducers())
+    outcome = next(
+        OutcomeRecorded.model_validate_json(dumps(row.data))
+        for row in rows
+        if row.type == "core.outcome.recorded"
+    )
+    _, metric_reads = build_report(
+        SimpleNamespace(
+            story=close.story,
+            raw=old_events,
+            state=state,
+            life=state.domains["lifecycle"],
+            repo=repo,
+            snapshot=before,
+        ),
+        outcome,
+        datetime.fromisoformat(source.terminal.ts),
+    )
+    prior = {path: old[path] for path in (close.retro, close_path, metrics)}
+    writes = [BlobWrite(path=close_path, content=close.content)]
+    if old[close.retro] is None:
+        writes.append(BlobWrite(path=close.retro, content=current[close.retro]))
+    if old[metrics] != current[metrics]:
+        writes.append(BlobWrite(path=metrics, content=current[metrics]))
+        if old[metrics] is not None:
+            archive = str(
+                PurePosixPath(metrics).parent
+                / "epic-metrics-history"
+                / (sha256(old[metrics]).hexdigest() + ".md")
+            )
+            prior[archive] = repo.read_blobs(before.tree, (archive,))[archive]
+            if prior[archive] is None:
+                writes.append(BlobWrite(path=archive, content=old[metrics]))
+    reads = _deduplicate_reads(
+        (
+            ReadExpectation(path=journal, digest=sha256(old_events).hexdigest()),
+            *(
+                ReadExpectation(
+                    path=path, digest=None if raw is None else sha256(raw).hexdigest()
+                )
+                for path, raw in prior.items()
+            ),
+            *source.aggregate_reads,
+            *metric_reads,
+        )
+    )
+    change = RelatedWriteSet(
+        read_set=reads,
+        writes=tuple(writes),
+        events=(
+            EventAppend(
+                story=close.story,
+                records=tuple(row.raw_record.removesuffix(b"\n") for row in rows),
+            ),
+        ),
+    )
+    record = _Record.model_validate_json(current[record_path])
+    expected = Operation(
+        operation_id=close.operation,
+        owner=owner,
+        policy_digest=close.policy,
+        category=OperationCategory.NORMAL,
+        intent=FinalizationIntent(
+            kind="closeout.signoff",
+            version=1,
+            related_preconditions=reads,
+            payload=close.content,
+        ),
+        change=change,
+        guards=record.guards,
+        pending_actions=tuple(
+            row.id for row in rows if row.type == "core.action.pending"
+        ),
+    )
+    _require(
+        len(record.guards) == 1
+        and record.guards[0].read_set_digest == change.read_set_digest
+        and record.request_digest == expected.request_digest,
+        "Original aggregate operation is missing exact native read-set custody.",
     )

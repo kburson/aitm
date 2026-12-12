@@ -11,9 +11,13 @@ from uuid import UUID
 from aitm_core.cli.delivery_source import read_hosted_close
 from aitm_core.delivery.aggregate_enrollment import (
     AggregateEnrollment,
+    aggregate_owner,
     verify_aggregate_enrollment,
 )
-from aitm_core.delivery.aggregate_source import read_aggregate_close
+from aitm_core.delivery.aggregate_source import (
+    read_aggregate_close,
+    verify_aggregate_close_request,
+)
 from aitm_core.delivery.dispatch_ledger import DispatchHold, DispatchLedger
 from aitm_core.delivery.hosted_receipt import HostedRunEvidence
 from aitm_core.models.operations import story_event_path
@@ -457,6 +461,7 @@ def _aggregate_enrollment(installation, story, native, snapshot):
         repo.is_ancestor(origin.revision, native.parent) is True,
         "Aggregate enrollment must predate native Close.",
     )
+    verify_aggregate_close_request(installation, native, aggregate_owner(enrollment))
     return enrollment, origin
 
 
@@ -491,7 +496,8 @@ def _aggregate_cycle(native, enrollment, bundle, checkpoint, children, cutoff):
         and rows[0]["assignment"]
         == _assignment(enrollment.binding, enrollment.generation)
         and not any(row["kind"] == "transfer" for row in rows)
-        and _ms(pickup.timestamp) <= active["utc_ms"] <= done <= _ms(cutoff)
+        and rows[0]["utc_ms"] <= _ms(pickup.timestamp) == active["utc_ms"]
+        and active["utc_ms"] <= done <= _ms(cutoff)
         and active["facts"]["source"] == pickup.event
         and rows[-1]["facts"]["source"] == native.terminal.id
         and rows[-1]["utc_ms"] >= done
