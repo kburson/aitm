@@ -1,0 +1,103 @@
+{
+  "schema": "aitm.c59-candidate/v1",
+  "status": "qualification-running",
+  "pr": 1155,
+  "literal_base": "codex/491-integration",
+  "base": "be6beb0c0a575b564c2c2222d5db0a53441e42d0",
+  "head": "bf2aaefad1485b043633595cd4d9fd0c672923a0",
+  "tree": "1d87617256d2b438c4264d18aa536036f56741b8",
+  "tested_commit": "70178857c99a4f19ff731f89f6d2d2ad4c34656e",
+  "wheel": {
+    "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+    "sha256": "8b326e5cffce1509dc420e9ec9de81ddb943a3581b7d5ffac6d119a00d5c9f4c",
+    "source": "70178857c99a4f19ff731f89f6d2d2ad4c34656e",
+    "wheel": "aitm_core-0.1.0-py3-none-any.whl"
+  },
+  "artifact_id": 16635937195,
+  "artifact_archive_sha256": "e93c5436c5e963f41519bf9fcc2f05f29ca00b255e7a015936a029d823631fba",
+  "hosted_core_run": 49019078737,
+  "standard_ci_run": 49019078742,
+  "admission_planning": "d7696143c995f795bf9fb3b8645986531c157ef4",
+  "native_admission": {
+    "hold": [],
+    "infrastructure": [],
+    "queue": []
+  },
+  "prerequisites": [
+    {
+      "number": 43,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 44,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 56,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 59,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 60,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 61,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 62,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 64,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 65,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 66,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 67,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 68,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 82,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 1158,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED"
+    },
+    {
+      "number": 491,
+      "state": "OPEN",
+      "stateReason": null
+    }
+  ]
+}
