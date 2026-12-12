@@ -2,6 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID
 
 import pytest
+
 from aitm_usage.effort.delivery_capture import (
     CaptureFault,
     DeliveryRecorder,
