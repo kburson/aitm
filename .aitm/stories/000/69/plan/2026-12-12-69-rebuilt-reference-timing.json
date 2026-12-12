@@ -1,0 +1,75 @@
+{
+  "schema": "aitm.c59-reference-timing-checkpoint/v1",
+  "candidate_head": "bf2aaefad1485b043633595cd4d9fd0c672923a0",
+  "tested_commit": "70178857c99a4f19ff731f89f6d2d2ad4c34656e",
+  "wheel": {
+    "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+    "sha256": "8b326e5cffce1509dc420e9ec9de81ddb943a3581b7d5ffac6d119a00d5c9f4c",
+    "source": "70178857c99a4f19ff731f89f6d2d2ad4c34656e",
+    "wheel": "aitm_core-0.1.0-py3-none-any.whl"
+  },
+  "reference_host": {
+    "chip": "Apple M1 Max",
+    "macos": "26.6.2",
+    "python": "3.13.9"
+  },
+  "transition_evaluation_and_commit_ms": [
+    485.835125,
+    482.514708,
+    521.594917,
+    572.521166,
+    632.806126
+  ],
+  "guarded_unit": {
+    "unit_count": 4261,
+    "unit_setup_ms": 9234.60075,
+    "unit_wall_ms": [
+      7050.678583,
+      7510.198,
+      6975.756292,
+      7107.779417,
+      7802.269875
+    ]
+  },
+  "warm_reads": {
+    "index_rebuild_ms": {
+      "backlog": 490.821625,
+      "development": 530.01975
+    },
+    "samples_ms": {
+      "show": [
+        465.552542,
+        448.234917,
+        432.236542,
+        451.19525,
+        504.364584
+      ],
+      "list": [
+        440.732708,
+        469.615584,
+        420.445625,
+        426.185334,
+        424.86275
+      ],
+      "explain": [
+        1218.030667,
+        1235.921042,
+        1132.679541,
+        1149.167167,
+        1296.417375
+      ]
+    }
+  },
+  "receipt_sha256": {
+    "darwin.json": "f0ece9c9aa9c74babd733e2985c1c47fa4d98600510bceb1d542d231e5e00b07",
+    "performance.json": "a40e01fb63367d10d875751446b2b75dcc093689348209a08e1aaaa7e5810be9",
+    "transition.json": "7eef9c667913ce324e2723703271925361819674bbf1c4292c935d9b38dde2fd",
+    "unit-0.json": "5ef754d38a4fa324156fbe52b2af8acb7ffb53049e4c5cfabc93787b09fc40da",
+    "unit-1.json": "476b084e93fe2326d7a5c8fd519195b04b4c6fb64fe08a7626d0635e2aeb445b",
+    "unit-2.json": "8f1df912385ddaf9c0703ff9161c1213c63d99f22ee41ab36fe635b8a5a0630c",
+    "unit-3.json": "f24716362b10e4aa4a643c7318373dc01af71239bbe6fb27c86cac04afcd5c4c",
+    "unit-4.json": "c6e82d96d366bf4ea76f090d41a264c44ea09271a4e8070879e0388c63d33258",
+    "unit-setup.json": "80b7cc603bb1c8b9106a8d9e6001a32694e4350d6a10a0ae3a178dcb498f32eb"
+  },
+  "status": "timing-passed-full-reference-and-hosted-matrix-pending"
+}
