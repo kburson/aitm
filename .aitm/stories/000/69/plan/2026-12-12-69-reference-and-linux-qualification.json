@@ -1,0 +1,41 @@
+{
+  "schema": "aitm.c59-reference-and-linux-checkpoint/v1",
+  "tested_commit": "70178857c99a4f19ff731f89f6d2d2ad4c34656e",
+  "wheel_sha256": "8b326e5cffce1509dc420e9ec9de81ddb943a3581b7d5ffac6d119a00d5c9f4c",
+  "head": "bf2aaefad1485b043633595cd4d9fd0c672923a0",
+  "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+  "harness_sha256": "d8bab9b21c6c5cf4a14ec522bc478ffb25ceebaa099fbc92ed6ac5e80f4bf4ef",
+  "hosted_linux": {
+    "artifact_id": 16636866624,
+    "archive_sha256": "31328f40756dde1093ee5e028f91b4448238e54c265c05c8d4643b51d52dd754",
+    "native_nodes": 38,
+    "installed_product_files": 236,
+    "report_sha256": "155202931e2b2d21de1c9caab22ca41f6f048f1c90441f36ae07be22ff6f6b28"
+  },
+  "reference": {
+    "timing_planning": "8d4c106aa5cfb8cd849166973a8fb8ef3b86d38a",
+    "receipt_sha256": {
+      "configuration.json": "9faa3d92beb17dd23ec0e395dfefee22ec44c933036c4d6d6c315aad43703c91",
+      "darwin.json": "f0ece9c9aa9c74babd733e2985c1c47fa4d98600510bceb1d542d231e5e00b07",
+      "guard-probe.json": "ed6f8b95d22645177a5512ac1cb524da5ce8a739c12255201f4ca46c14bd4821",
+      "guarded-contracts-inventory.json": "3d3a3d6865654b18db11cf1f44ac81bf671eda441951a45119b70602f6b55964",
+      "performance.json": "a40e01fb63367d10d875751446b2b75dcc093689348209a08e1aaaa7e5810be9",
+      "transition.json": "7eef9c667913ce324e2723703271925361819674bbf1c4292c935d9b38dde2fd",
+      "unit-0.json": "5ef754d38a4fa324156fbe52b2af8acb7ffb53049e4c5cfabc93787b09fc40da",
+      "unit-1.json": "476b084e93fe2326d7a5c8fd519195b04b4c6fb64fe08a7626d0635e2aeb445b",
+      "unit-2.json": "8f1df912385ddaf9c0703ff9161c1213c63d99f22ee41ab36fe635b8a5a0630c",
+      "unit-3.json": "f24716362b10e4aa4a643c7318373dc01af71239bbe6fb27c86cac04afcd5c4c",
+      "unit-4.json": "c6e82d96d366bf4ea76f090d41a264c44ea09271a4e8070879e0388c63d33258",
+      "unit-setup.json": "80b7cc603bb1c8b9106a8d9e6001a32694e4350d6a10a0ae3a178dcb498f32eb"
+    },
+    "history_commit": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+    "history_tree": "e3f84d44d9f45d27174a876ad23aed73476dc939",
+    "supplemental_report_sha256": "3094812debb3981bb8b466d23c27bef25ed8d67816765e7a85b7f671f1581044",
+    "passed_supplemental_groups": [
+      "reference_legacy",
+      "smoke"
+    ],
+    "local_native_disposition": "interrupted-extra-local-run; the accepted reference selection is complete; full native evidence is required on both hosted platforms"
+  },
+  "status": "reference-and-linux-passed-hosted-macos-pending"
+}
