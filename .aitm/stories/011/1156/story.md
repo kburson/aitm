@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1156
 title: "[Story] Qualify managed delivery records with installed source authorities"
 kind: "story"
-state: "develop"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1156"
 parent: 1141
 children: []
 blocking: [1148]
 blocked-by: [1151]
 created: "2026-12-11T01:48:04Z"
-updated: "2026-12-11T02:50:17Z"
+updated: "2026-12-12T16:04:03Z"
 estimate: {"hours":4,"basis":"clock","size":"M"}
 files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 ---
@@ -40,3 +40,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-intake.md"]}
 [Personal GitHub dispatch plan review · FAIL](plan/reviews/2026-12-11-grok-4.7-personal-github-dispatch.md).
 
 [Personal GitHub dispatch plan review · PASS](plan/reviews/2026-12-11-grok-4.7-personal-github-dispatch-attested.md).
+
+[Installed source qualification closeout](retro/2026-12-12-1156-installed-source-closeout.md).
