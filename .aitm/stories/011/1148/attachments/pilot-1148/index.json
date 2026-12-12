@@ -1,0 +1,18 @@
+{
+  "scope": {
+    "cycle": "d6ce45ef-6ed5-4b5f-8222-be7fa5be1583",
+    "project": "023f2bec-403c-4059-b0e2-fb46ba1d0882",
+    "story": 1
+  },
+  "qualification_commit": "fb7079372921e795ad62fe0777689d5efe553916",
+  "provider_run": "https://github.com/kburson/aitm/actions/runs/48936453701",
+  "provider_attempt": 1,
+  "artifacts": {
+    "events.jsonl": "c012654828907e899e87dd275a0955bd6016e1d1d0a45a8e08eede7e86e2e289",
+    "close-receipt.json": "5c6e971ce044cecf6e3995e89f9b0ccefc1a53b96de1b70f0a6ac936d5a25b62",
+    "delivery-proof.json": "61ae6ed663e8f8f137e47341c5607e70ce61c612734796a8d307f90f82ac96f6",
+    "hosted-receipt.json": "a493431182c9aaacce87e5c0c6f4abfa5b5dc4718b2acbf1ec07c40943e7c0db",
+    "qualification.json": "457b1fee006c9577677df571cac1d8e9636350e2b7a75fefb30bb79a0a714595",
+    "managed-bundle.json": "adec34ae5e12c20a132334d1fdd1ad8e19dc1eaf7b65dc1bef04ea7c693c24ba"
+  }
+}
