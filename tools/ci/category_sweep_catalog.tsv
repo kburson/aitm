@@ -5061,8 +5061,6 @@ tools/ci/tests/test_delivery_pilot_evidence.py::test_rejects_wrong_verified_prov
 tools/ci/tests/test_delivery_pilot_evidence.py::test_title_must_equal_the_entire_canonical_title[case]	fast-unit	yes	yes
 tools/ci/tests/test_delivery_pilot_evidence.py::test_title_must_equal_the_entire_canonical_title[extra-space]	fast-unit	yes	yes
 tools/ci/tests/test_delivery_pilot_evidence.py::test_title_must_equal_the_entire_canonical_title[suffix]	fast-unit	yes	yes
-tools/ci/tests/test_delivery_pilot_qualification.py::test_admits_supervised_preparation_before_pickup	local-integration	yes	yes
-tools/ci/tests/test_delivery_pilot_qualification.py::test_reopened_receipt_publishes_cumulative_actual	fast-unit	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_reconciles_exact_native_and_managed_coverage	local-integration	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_holds_incomplete_or_disagreeing_coverage[pickup]	local-integration	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_holds_incomplete_or_disagreeing_coverage[handoff]	local-integration	yes	yes

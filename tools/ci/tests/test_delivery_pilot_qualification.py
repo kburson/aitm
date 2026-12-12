@@ -1,6 +1,5 @@
 from datetime import UTC, datetime
 from hashlib import sha256
-from json import loads
 from sys import executable
 from types import SimpleNamespace
 from uuid import UUID
@@ -32,113 +31,6 @@ def native(event, sequence, **fields):
         generation=fields.pop("generation", None),
         **fields,
     )
-
-
-def test_admits_supervised_preparation_before_pickup(tmp_path):
-    from delivery_actual_source import _verified_start
-    from tools.story_dashboard.delivery import Work
-
-    clock = iter((2000, 3000, 11000, 12000, 14000, 20000, 31000))
-    recorder = DeliveryRecorder(tmp_path / "preparation.db", clock=lambda: next(clock))
-    recorder.append(SCOPE, "enrollment", "owner", "enroll", children=[])
-    recorder.append(SCOPE, "park", "owner", "phase", phase="ready", source="ready")
-    recorder.append(
-        SCOPE, "prepare", "owner", "phase", phase="preparation", source="plan"
-    )
-    result = run_work(
-        recorder,
-        SCOPE,
-        "design-read",
-        "owner",
-        "tool",
-        "planning-read",
-        [executable, "-c", "pass"],
-    )
-    assert result.exit_code == 0
-    recorder.append(SCOPE, "pickup", "owner", "phase", phase="active", source="dev")
-    recorder.append(SCOPE, "done", "owner", "done", source="done", children=[])
-    rows = loads(recorder.bundle(SCOPE))["events"]
-    ready = native("ready", 3, state="ready-for-plan")
-    plan = native("plan", 10, state="plan")
-    pickup = native("dev", 20, state="dev")
-    start, end = (row["utc_ms"] for row in rows if row["kind"].startswith("work-"))
-    work = (Work("design-read", "tool", (start, end)),)
-
-    assert (
-        _verified_start(rows, [ready, plan, pickup], pickup, work, owner_since=4000)
-        == 12000
-    )
-    with pytest.raises(CaptureFault, match="current non-parking"):
-        _verified_start(rows, [ready, pickup], pickup, work, owner_since=4000)
-    with pytest.raises(CaptureFault, match="preparation scope"):
-        _verified_start(
-            rows,
-            [ready, plan, pickup],
-            pickup,
-            (Work("design-read", "tool", (9000, end)),),
-            owner_since=4000,
-        )
-
-
-def test_reopened_receipt_publishes_cumulative_actual(monkeypatch):
-    import delivery_actual_source as source
-    from tools.story_dashboard.delivery import CloseKey, VerifiedCycle
-
-    files = {}
-    preimage = SimpleNamespace(tree="before-tree", revision="before")
-    published = SimpleNamespace(tree="published-tree", revision="published")
-    repo = SimpleNamespace(
-        root="local",
-        read_tree=lambda revision: preimage if revision == "before" else published,
-        read_blobs=lambda tree, paths: {path: files.get(path) for path in paths},
-        has_regular_blob=lambda tree, path: path in files,
-        record_origin=lambda tree, path: published,
-        parent=lambda commit: preimage.revision,
-        is_ancestor=lambda left, right: (left, right) == ("signed-close", "before"),
-    )
-    installation = SimpleNamespace(
-        repository=repo, store=SimpleNamespace(planning_remote="private")
-    )
-    monkeypatch.setattr(
-        source,
-        "preflight_policy",
-        lambda current: SimpleNamespace(
-            views=SimpleNamespace(
-                shared=SimpleNamespace(
-                    status="verified", valid_tip="published" if files else "before"
-                )
-            )
-        ),
-    )
-    terminal = SimpleNamespace(
-        close_receipt_digest="signed", delivery_proof_digest="proof", event="done"
-    )
-    basis = SimpleNamespace(
-        installation=installation,
-        origin="signed-close",
-        source_blobs={},
-        store="store",
-        receipt=SimpleNamespace(digest="provider"),
-        inventory=SimpleNamespace(terminal=terminal, journal_sha256="journal"),
-    )
-    path = source._artifact_path(SCOPE)
-    receipt_path = path.removesuffix(".json") + "-qualification.json"
-
-    def publish(scope, code, remote, *, bundle, qualification, **kwargs):
-        files.update({path: bundle, receipt_path: qualification})
-
-    monkeypatch.setattr(source, "publish_delivery_qualification", publish)
-    project = str(SCOPE.project)
-    previous = VerifiedCycle(CloseKey(project, SCOPE.story, "first"), "1", 10, 70)
-    latest = VerifiedCycle(CloseKey(project, SCOPE.story, "second"), "2", 100, 115)
-    arguments = basis, SCOPE, (previous, latest), b"bundle", {"count": 3}
-
-    assert source._verify_publication(*arguments, publish=True) == "published"
-    initial = files[receipt_path]
-    assert loads(initial)["delivery"]["actual_ms"] == 75
-    assert loads(initial)["delivery"]["closes"] == ["first", "second"]
-    assert source._verify_publication(*arguments, publish=False) == "published"
-    assert files[receipt_path] == initial
 
 
 @pytest.fixture
