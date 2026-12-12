@@ -184,7 +184,7 @@ def _validate(row: dict):
             ):
                 raise CaptureFault("invalid child roster")
         case "phase":
-            if not _same(facts["phase"], "backlog", "ready", "active"):
+            if not _same(facts["phase"], "backlog", "ready", "preparation", "active"):
                 raise CaptureFault("invalid workflow phase")
         case "decision":
             if not _same(facts["disposition"], "reply", "cancel"):
@@ -255,7 +255,9 @@ class _State:
                 )
             self.phase = phase
             return
-        if self.phase != "active":
+        if self.phase == "preparation" and kind in {"transfer", "done"}:
+            raise CaptureFault("holder transfer and Done require active pickup")
+        if self.phase not in {"preparation", "active"}:
             raise CaptureFault("delivery is parked")
         match kind:
             case "work-start":

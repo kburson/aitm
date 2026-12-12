@@ -376,14 +376,17 @@ def read_hosted_close(
         enrollment.policy,
         lambda path: repo.read_blobs(before.tree, (path,)).get(path),
     )
+    enrolled_journal = repo.read_blobs(before.tree, (journal,)).get(journal)
+    closed_journal = repo.read_blobs(tree, (journal,)).get(journal)
     if (
         inventory.terminal != terminal
         or inventory.missing
         or before_pickup.cycle_first_sequence != inventory.cycle_first_sequence
         or before_pickup.lifecycle_state not in {"ready-for-plan", "ready-for-planning"}
         or "pickup" not in before_pickup.missing
-        or tuple(span.entry for span in before_pickup.parking_intervals)
-        != tuple(span.entry for span in inventory.parking_intervals)
+        or not enrolled_journal
+        or not closed_journal
+        or not closed_journal.startswith(enrolled_journal)
     ):
         raise DispatchHold(
             "Original native lifecycle does not match the pre-pickup enrollment."

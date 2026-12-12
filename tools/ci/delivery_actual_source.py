@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from dataclasses import replace
 from datetime import UTC, datetime
 from hashlib import sha256
+from itertools import pairwise
 from json import dumps, loads
 from pathlib import Path, PurePosixPath
 from uuid import UUID
@@ -152,6 +153,40 @@ def _work(rows, dispatch, basis):
     )
 
 
+def _verified_start(rows, boundaries, pickup, work, *, owner_since):
+    picked_up = _ms(pickup.timestamp)
+    states = (entry for entry in boundaries if entry.state is not None)
+    preparation = {
+        entry.event: (_ms(entry.timestamp), _ms(exit.timestamp))
+        for entry, exit in pairwise(states)
+        if entry.state in {"design", "plan"} and exit.sequence <= pickup.sequence
+    }
+    windows = []
+    for row in rows:
+        if row["kind"] != "phase" or row["facts"]["phase"] != "preparation":
+            continue
+        boundary = preparation.get(row["facts"]["source"])
+        start = row["utc_ms"]
+        _require(
+            boundary is not None
+            and max(boundary[0], owner_since) <= start < boundary[1] <= picked_up,
+            "Preparation lacks a current non-parking native lifecycle boundary.",
+        )
+        windows.append((start, boundary[1]))
+    earlier = [item for item in work if item.span[0] < picked_up]
+    _require(
+        all(
+            item.role in {"agent", "tool"}
+            and any(
+                begin <= item.span[0] <= item.span[1] <= end for begin, end in windows
+            )
+            for item in earlier
+        ),
+        "Early work lacks independently admitted preparation scope.",
+    )
+    return min((item.span[0] for item in earlier), default=None)
+
+
 def _observed_cycle(basis, rows, checkpoint, cutoff, bundle, *, observe_gate=None):
     receipt, inventory = basis.receipt, basis.inventory
     dispatch = receipt.sent.claim.scope
@@ -194,7 +229,11 @@ def _observed_cycle(basis, rows, checkpoint, cutoff, bundle, *, observe_gate=Non
         and all(span.exit is not None for span in spans),
         "Native parking coverage is incomplete.",
     )
-    marks = [row for row in rows if row["kind"] == "phase"]
+    marks = [
+        row
+        for row in rows
+        if row["kind"] == "phase" and row["facts"]["phase"] != "preparation"
+    ]
     _require(
         {(row["facts"]["phase"], row["facts"]["source"]) for row in marks}
         <= {
@@ -209,12 +248,12 @@ def _observed_cycle(basis, rows, checkpoint, cutoff, bundle, *, observe_gate=Non
         )
         and all(
             any(
-                row["facts"] == {"phase": "ready", "source": span.entry.event}
+                row["facts"] == {"phase": span.phase, "source": span.entry.event}
                 and row["utc_ms"] >= _ms(span.entry.timestamp)
                 for row in marks
             )
             for span in spans
-            if span.phase == "ready"
+            if span.phase == "ready" or _ms(span.entry.timestamp) >= rows[0]["utc_ms"]
         ),
         "Managed phase sources differ from native parking and pickup.",
     )
@@ -246,6 +285,9 @@ def _observed_cycle(basis, rows, checkpoint, cutoff, bundle, *, observe_gate=Non
         dispatch.cycle,
         pickup=_ms(pickup.timestamp),
         done=end,
+        start=_verified_start(
+            rows, boundaries, pickup, work, owner_since=_ms(lineage[0].timestamp)
+        ),
         parking=tuple(
             (span.phase, (_ms(span.entry.timestamp), _ms(span.exit.timestamp)))
             for span in spans
@@ -264,7 +306,7 @@ def _observed_cycle(basis, rows, checkpoint, cutoff, bundle, *, observe_gate=Non
     )
 
 
-def _receipt_data(basis, scope, cycle, bundle, checkpoint, expected):
+def _receipt_data(basis, scope, delivery, bundle, checkpoint, expected):
     terminal = basis.inventory.terminal
     return {
         "schema": "aitm.delivery-source-qualification/v1",
@@ -278,9 +320,7 @@ def _receipt_data(basis, scope, cycle, bundle, checkpoint, expected):
             "journal_sha256": basis.inventory.journal_sha256,
         },
         "provider": {"receipt_sha256": basis.receipt.digest},
-        "delivery": project_delivery({cycle.key: (cycle,)}, {scope.story: cycle.key})[
-            scope.story
-        ].wire(),
+        "delivery": delivery.wire(),
         "coverage": {
             "checkpoint": checkpoint,
             "bundle_sha256": sha256(bundle).hexdigest(),
@@ -289,7 +329,7 @@ def _receipt_data(basis, scope, cycle, bundle, checkpoint, expected):
     }
 
 
-def _verify_publication(basis, scope, cycle, bundle, checkpoint, *, publish):
+def _verify_publication(basis, scope, cycles, bundle, checkpoint, *, publish):
     installation = basis.installation
     repo = installation.repository
     checked = preflight_policy(installation)
@@ -304,12 +344,15 @@ def _verify_publication(basis, scope, cycle, bundle, checkpoint, *, publish):
     files = repo.read_blobs(tip.tree, (bundle_path, path))
     raw = files[path]
     is_pilot = (str(scope.project), str(scope.cycle)) == _PILOT
+    key = cycles[-1].key
+    delivery = project_delivery({key: cycles}, {scope.story: key})[scope.story]
     if raw is None and publish and not is_pilot:
-        result = project_delivery({cycle.key: (cycle,)}, {scope.story: cycle.key})[
-            scope.story
-        ]
-        _require(result.coverage == "complete", "Incomplete timing cannot be admitted.")
-        receipt = _receipt_data(basis, scope, cycle, bundle, checkpoint, tip.revision)
+        _require(
+            delivery.coverage == "complete", "Incomplete timing cannot be admitted."
+        )
+        receipt = _receipt_data(
+            basis, scope, delivery, bundle, checkpoint, tip.revision
+        )
         publish_delivery_qualification(
             scope,
             repo.root,
@@ -323,7 +366,7 @@ def _verify_publication(basis, scope, cycle, bundle, checkpoint, *, publish):
             ).encode(),
         )
         return _verify_publication(
-            basis, scope, cycle, bundle, checkpoint, publish=False
+            basis, scope, cycles, bundle, checkpoint, publish=False
         )
     _require(
         raw is not None
@@ -333,7 +376,7 @@ def _verify_publication(basis, scope, cycle, bundle, checkpoint, *, publish):
     )
     receipt = loads(raw)
     required = _receipt_data(
-        basis, scope, cycle, bundle, checkpoint, receipt["expected_head"]
+        basis, scope, delivery, bundle, checkpoint, receipt["expected_head"]
     )
     origin = repo.record_origin(tip, path)
     _require(
@@ -365,7 +408,7 @@ def _verify_publication(basis, scope, cycle, bundle, checkpoint, *, publish):
     return origin.revision
 
 
-def _read_cycle(basis, cutoff, observe, *, publish=False, observe_gate=None):
+def _read_cycle(basis, cutoff, observe, *, earlier, publish=False, observe_gate=None):
     sent = basis.receipt.sent
     dispatch = sent.claim.scope
     scope = DeliveryScope(UUID(dispatch.project), dispatch.story, UUID(dispatch.cycle))
@@ -386,7 +429,7 @@ def _read_cycle(basis, cutoff, observe, *, publish=False, observe_gate=None):
         basis, rows, checkpoint, cutoff, bundle, observe_gate=observe_gate
     )
     origin = _verify_publication(
-        basis, scope, cycle, bundle, checkpoint, publish=publish
+        basis, scope, (*earlier, cycle), bundle, checkpoint, publish=publish
     )
     return replace(cycle, evidence=(*cycle.evidence, origin))
 
@@ -423,9 +466,20 @@ def read_verified_cycles(
         earlier = read_hosted_close(
             story, installation=installation, requested=origin.revision
         )
-        cycles.append(_read_cycle(earlier, cutoff, observe, observe_gate=observe_gate))
+        cycles.append(
+            _read_cycle(
+                earlier, cutoff, observe, earlier=cycles, observe_gate=observe_gate
+            )
+        )
     cycles.append(
-        _read_cycle(basis, cutoff, observe, publish=publish, observe_gate=observe_gate)
+        _read_cycle(
+            basis,
+            cutoff,
+            observe,
+            earlier=cycles,
+            publish=publish,
+            observe_gate=observe_gate,
+        )
     )
     return tuple(cycles)
 
@@ -522,7 +576,7 @@ def _aggregate_cycle(
             and start["id"] == operation + ":start"
             and stop["id"] == operation + ":end"
             and start["facts"]["role"] in {"agent", "tool"}
-            and active["utc_ms"] <= start["utc_ms"] <= stop["utc_ms"] <= done,
+            and rows[0]["utc_ms"] <= start["utc_ms"] <= stop["utc_ms"] <= done,
             "An orchestration effect lacks independently admitted scope.",
         )
         work.append(
@@ -533,6 +587,9 @@ def _aggregate_cycle(
         str(enrollment.cycle),
         pickup=_ms(pickup.timestamp),
         done=done,
+        start=_verified_start(
+            rows, boundaries, pickup, work, owner_since=rows[0]["utc_ms"]
+        ),
         parking=tuple(
             (span.phase, (_ms(span.entry.timestamp), _ms(span.exit.timestamp)))
             for span in spans
