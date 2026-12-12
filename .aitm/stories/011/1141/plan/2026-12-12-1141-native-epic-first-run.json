@@ -1,0 +1,50 @@
+{
+  "schema": "aitm.delivery-epic-pilot-disposition/v1",
+  "status": "held",
+  "qualified_identity_child": {
+    "delivery": {
+      "actual_ms": 1756546,
+      "backlog_ms": 155967,
+      "calendar_ms": 1756546,
+      "ci_ms": 65090,
+      "closes": [
+        "closeout-2e758963d7f012c29823812626a2ba53c42f32c2bfd241c5b05dc3086a8eece8"
+      ],
+      "coverage": "complete",
+      "cutoff_ms": 1797097020901,
+      "cycles": [
+        "eec2ce10-9feb-4e9b-91ad-59999101ab85"
+      ],
+      "evidence": [
+        "2ab6582e4e098592e65c4048a5b4e1d592bcaa8d",
+        "6a3c40cedf54faa3af4183b18c2e3a637e94039c9e6d65b664ac14da98ca82b5",
+        "6ef3d42d296fdd610161b2c27508dd88a31dbb625ce0037f1d3573b440968493",
+        "853225431c5d2e78e88e53bc25b60d396cdecfd8b7057682a53a6360ae0caaca",
+        "8d60e45ccf818391ff0601924b13cd0a9a39607f27e7a7b31b262ab738428ba5",
+        "97bae95bd219cb26835d9e0d788623c2cda3814e",
+        "9a1919943d345dd5464a87a81f03d7e11ccedb56a58d17be521c612e9a85d547"
+      ],
+      "pickup_ms": 1797095264355,
+      "project": "0ef993b6-545c-4515-a1f6-09365da6a0ac",
+      "ready_ms": 392842,
+      "reasons": [],
+      "reviewer_ms": 20282,
+      "start_ms": 1797095264355,
+      "tool_ms": 34,
+      "user_pause_ms": 0,
+      "version": "aitm.delivery-time/v1"
+    },
+    "pilot": false,
+    "scope": {
+      "cycle": "eec2ce10-9feb-4e9b-91ad-59999101ab85",
+      "project": "0ef993b6-545c-4515-a1f6-09365da6a0ac",
+      "story": 2
+    }
+  },
+  "sequence_provider": {
+    "run": 49004298415,
+    "attempt": 1,
+    "invocation": "https://github.com/kburson/aitm/actions/runs/49004298415/attempts/1"
+  },
+  "reason": "native-child-close-target-baseline-advanced"
+}
