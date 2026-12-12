@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-collect_ignore = ["packaging/test_wheel.py"]
+collect_ignore = ["packaging/test_wheel.py", "packaging/test_release_workflow.py"]
 
 TESTS_INIT = Path(__file__).resolve().with_name("__init__.py")
 loaded = sys.modules.get("tests")

@@ -2,6 +2,7 @@
 name = "aitm-core"
 version = "0.1.0"
 description = "Core records and workflow for AITM"
+readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "packaging>=26,<27",
