@@ -40,6 +40,7 @@ class VerifiedCycle:
     children: tuple[CloseKey, ...] | None = None
     evidence: tuple[str, ...] = ()
     gaps: tuple[str, ...] = ()
+    checkpoint: tuple[int, str] | None = None
 
 
 @dataclass(frozen=True, slots=True)

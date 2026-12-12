@@ -46,10 +46,12 @@ class Writer:
     def read(self, identity):
         return ItemObservation(identity, "Done", self.value)
 
-    def set_actual(self, identity, value):
+    def set_actual(self, identity, value, *, expected):
+        assert self.value == expected
         self.commit(replace(self.value, actual=value))
 
-    def set_coverage(self, identity, value):
+    def set_coverage(self, identity, value, *, expected):
+        assert self.value == expected
         self.commit(replace(self.value, coverage=value))
 
     def commit(self, value):
@@ -84,3 +86,15 @@ def test_rounded_board_hours_and_unknown_live_drift():
     with pytest.raises(ValueError, match="drifted"):
         apply_item(row, manifest_digest=DIGEST, writer=writer)
     assert writer.writes == 0
+
+
+def test_rollback_restores_the_archived_pair_after_interruption():
+    row = manifest(DeliveryMeasure())
+    writer = Writer(ItemValue(**row["after"]), interrupt=2)
+    with pytest.raises(OSError, match="acknowledgment lost"):
+        apply_item(row, manifest_digest=DIGEST, writer=writer, rollback=True)
+    assert writer.value.actual == row["before"]["actual"]
+    assert "Pending rollback" in writer.value.coverage
+    apply_item(row, manifest_digest=DIGEST, writer=writer, rollback=True)
+    assert writer.value == ItemValue(**row["before"])
+    assert writer.writes == 3

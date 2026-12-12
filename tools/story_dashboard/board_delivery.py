@@ -38,8 +38,12 @@ class ItemObservation:
 
 class BoardWriter(Protocol):
     def read(self, identity: ItemIdentity) -> ItemObservation: ...
-    def set_actual(self, identity: ItemIdentity, value: float | None) -> None: ...
-    def set_coverage(self, identity: ItemIdentity, value: str | None) -> None: ...
+    def set_actual(
+        self, identity: ItemIdentity, value: float | None, *, expected: ItemValue
+    ) -> None: ...
+    def set_coverage(
+        self, identity: ItemIdentity, value: str | None, *, expected: ItemValue
+    ) -> None: ...
 
 
 def _proposed(delivery: dict) -> ItemValue:
@@ -125,7 +129,13 @@ def build_plan(snapshot, board):
     }
 
 
-def apply_item(row: dict, *, manifest_digest: str, writer: BoardWriter) -> None:
+def apply_item(
+    row: dict,
+    *,
+    manifest_digest: str,
+    writer: BoardWriter,
+    rollback: bool = False,
+) -> None:
     """Apply a verified archived preimage and converge after any lost acknowledgment."""
     if not fullmatch(r"[0-9a-f]{64}", manifest_digest):
         raise ValueError("Expected the retained rollback manifest digest")
@@ -135,7 +145,10 @@ def apply_item(row: dict, *, manifest_digest: str, writer: BoardWriter) -> None:
     if (identity.repository, identity.project) != (REPOSITORY, 24):
         raise ValueError("Project authority differs")
     before, after = ItemValue(**row["before"]), ItemValue(**row["after"])
-    pending = f"Delivery v1 · Pending verification · {manifest_digest}"
+    operation = "Pending rollback" if rollback else "Pending verification"
+    if rollback:
+        before, after = after, before
+    pending = f"Delivery v1 · {operation} · {manifest_digest}"
     possible = {
         before,
         after,
@@ -157,17 +170,17 @@ def apply_item(row: dict, *, manifest_digest: str, writer: BoardWriter) -> None:
     if current == after:
         return
     if current == before:
-        writer.set_coverage(identity, pending)
+        writer.set_coverage(identity, pending, expected=current)
     current = read()
     if current != after and current.coverage != pending:
         raise ValueError("Pending coverage was not verified")
     if current.actual != after.actual:
-        writer.set_actual(identity, after.actual)
+        writer.set_actual(identity, after.actual, expected=current)
     current = read()
     if current.actual != after.actual:
         raise ValueError("Projected Actual was not verified")
     if current.coverage != after.coverage:
-        writer.set_coverage(identity, after.coverage)
+        writer.set_coverage(identity, after.coverage, expected=current)
     if read() != after:
         raise ValueError("Final Actual and coverage were not verified")
 

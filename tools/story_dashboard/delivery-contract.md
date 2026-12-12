@@ -34,3 +34,18 @@ The #1148 native witness uses its disposable story and cannot assign its value
 to the historical tracking issue or production project. A legacy estimate,
 effort figure, manually dated status, or dashboard rollup supplies no
 qualification by itself.
+
+Native aggregate admission uses the epic planning binding to register its
+producer prospectively and pins each direct child's cycle. The original
+aggregate Close is evaluated against its parent commit, including the
+accepted documents, exact child terminal operations and native aggregate
+guard. The parent producer seals against each child's separately read
+checkpoint. The aggregate publication carries the exact Close, roster,
+bundle and projected milliseconds.
+
+After a controller restart, a trusted endpoint observer can recover a
+managed effect using the original forwarding intent digest. The observation
+retains the endpoint's actual timestamp and the recorder's later append
+timestamp. Production admission independently rereads the endpoint
+observation before using its time. A transport without a registered,
+readable acknowledgment source holds the value.

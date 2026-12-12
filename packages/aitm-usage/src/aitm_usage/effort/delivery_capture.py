@@ -36,6 +36,8 @@ _FACTS = {
 _FIELDS = {"scope", "id", "assignment", "kind", "facts", "sequence", "utc_ms"}
 _GATE_INTENT = ":forward"
 _GATE_OBSERVED = ":observed"
+_RECOVERED_FIELDS = {"intent_sha256", "observed_ms"}
+_GATE_OBSERVATIONS = {"block-observed", "decision-observed"}
 _RESERVED_EFFECT_SUFFIXES = (_GATE_INTENT, _GATE_OBSERVED, ":start", ":end")
 
 
@@ -134,7 +136,13 @@ def _validate(row: dict):
         or not isinstance(kind, str)
         or kind not in _FACTS
         or type(facts) is not dict
-        or facts.keys() != _FACTS[kind]
+        or (
+            facts.keys() != _FACTS[kind]
+            and (
+                kind not in _GATE_OBSERVATIONS
+                or facts.keys() != _FACTS[kind] | _RECOVERED_FIELDS
+            )
+        )
         or not _positive(row["sequence"])
         or type(row["utc_ms"]) is not int
         or not 0 <= row["utc_ms"] < 2**63
@@ -154,6 +162,14 @@ def _validate(row: dict):
             kind not in kinds or row["id"] != facts[key] + suffix
         ):
             raise CaptureFault("event identity is reserved for a managed effect")
+    if "observed_ms" in facts and (
+        type(facts["observed_ms"]) is not int
+        or not 0 <= facts["observed_ms"] < 2**63
+        or not isinstance(facts["intent_sha256"], str)
+        or not _DIGEST.fullmatch(facts["intent_sha256"])
+        or not row["id"].endswith(_GATE_OBSERVED)
+    ):
+        raise CaptureFault("invalid recovered gate receipt")
     match kind:
         case "enroll":
             children = facts["children"]
@@ -333,7 +349,7 @@ class _State:
 
 def _fold(rows: list[dict], scope: DeliveryScope) -> _State:
     state = _State()
-    seen = set()
+    seen = {}
     if len(rows) > MAX_EVENTS:
         raise CaptureFault("delivery event limit exceeded")
     for index, row in enumerate(rows, 1):
@@ -344,9 +360,30 @@ def _fold(rows: list[dict], scope: DeliveryScope) -> _State:
             or row["id"] in seen
         ):
             raise CaptureFault("delivery event scope, identity or sequence disagrees")
-        seen.add(row["id"])
+        _check_gate_receipt(row, seen)
+        seen[row["id"]] = row
         state.apply(row)
     return state
+
+
+def gate_intent_digest(intent: dict) -> str:
+    """Bind an endpoint receipt to the exact retained forwarding event."""
+    return sha256(_canonical(intent)).hexdigest()
+
+
+def _check_gate_receipt(row, records):
+    facts = row["facts"]
+    if "observed_ms" not in facts:
+        return
+    origin = records.get(facts["intent"])
+    if (
+        origin is None
+        or origin["kind"] != row["kind"].removesuffix("-observed")
+        or origin["assignment"] != row["assignment"]
+        or facts["intent_sha256"] != gate_intent_digest(origin)
+        or not origin["utc_ms"] <= facts["observed_ms"] <= row["utc_ms"]
+    ):
+        raise CaptureFault("recovered gate receipt differs from its exact intent")
 
 
 def _seal(scope: DeliveryScope, rows: list[dict]) -> dict:
@@ -469,7 +506,31 @@ class DeliveryRecorder:
             raise CaptureFault("event identity is reserved for the effect supervisor")
         return self._append(scope, identity, assignment, kind, facts)
 
-    def _append(self, scope, identity, assignment, kind, facts):
+    def finish_aggregate(
+        self,
+        scope: DeliveryScope,
+        identity: str,
+        assignment: str,
+        source: str,
+        read_checkpoint: Callable[[DeliveryScope], dict],
+    ) -> AppendResult:
+        """Seal the enrolled roster using independent child producer readback."""
+        with self._connect(write=False) as db:
+            rows = self._records(db, scope)
+            roster = tuple(_scope(item) for item in _fold(rows, scope).children)
+        if not roster:
+            raise CaptureFault("aggregate finish requires an enrolled child roster")
+        checkpoints = [read_checkpoint(child) for child in roster]
+        return self._append(
+            scope,
+            identity,
+            assignment,
+            "done",
+            {"source": source, "children": checkpoints},
+            external=checkpoints,
+        )
+
+    def _append(self, scope, identity, assignment, kind, facts, *, external=None):
         request = {
             "scope": scope.wire(),
             "id": identity,
@@ -496,6 +557,7 @@ class DeliveryRecorder:
                 raise CaptureFault("delivery event limit exceeded")
             record = {**request, "sequence": len(rows) + 1, "utc_ms": self._clock()}
             _validate(record)
+            _check_gate_receipt(record, {row["id"]: row for row in rows})
             regressed_done = (
                 kind == "done"
                 and state.phase == "active"
@@ -509,7 +571,7 @@ class DeliveryRecorder:
                 )
             else:
                 state.clock_fault |= self._retained_clock_fault(db, scope)
-                self._write_event(db, scope, state, rows, record)
+                self._write_event(db, scope, state, rows, record, external=external)
         if regressed_done:
             raise CaptureFault("recorder clock moved backwards before Done")
         return AppendResult(record, True)
@@ -523,7 +585,7 @@ class DeliveryRecorder:
             is not None
         )
 
-    def _write_event(self, db, scope, state, rows, record):
+    def _write_event(self, db, scope, state, rows, record, *, external=None):
         state.apply(record)
         rows.append(record)
         payload = _canonical(record)
@@ -542,10 +604,14 @@ class DeliveryRecorder:
             if result.rowcount != 1:
                 raise CaptureFault("story already has an open cycle in this producer")
         if record["kind"] == "done":
-            observed = [
-                self._checkpoint(db, _scope(child["scope"]))
-                for child in record["facts"]["children"]
-            ]
+            observed = (
+                external
+                if external is not None
+                else [
+                    self._checkpoint(db, _scope(child["scope"]))
+                    for child in record["facts"]["children"]
+                ]
+            )
             _check_children(record, scope, observed)
             db.execute(
                 "INSERT INTO delivery_checkpoints VALUES (?,?)",
@@ -636,6 +702,55 @@ def dispatch_gate(
             {"request": facts["request"], "intent": intent},
         )
     return True
+
+
+@dataclass(frozen=True, slots=True)
+class GateObservation:
+    intent_sha256: str
+    observed_ms: int
+
+
+def recover_gate(
+    recorder: DeliveryRecorder,
+    scope: DeliveryScope,
+    identity: str,
+    observe: Callable[[dict], GateObservation | None],
+) -> bool:
+    """Reconcile an existing intent from a trusted, read-only endpoint observer."""
+    if not isinstance(identity, str) or not _token(
+        identity + _GATE_INTENT + _GATE_OBSERVED
+    ):
+        raise CaptureFault("invalid forwarding intent")
+    intent_id = identity + _GATE_INTENT
+    intent = recorder._event(scope, intent_id)
+    if intent is None or intent["kind"] not in {"block", "decision"}:
+        raise CaptureFault("no retained forwarding intent")
+    observed_id = intent_id + _GATE_OBSERVED
+    existing = recorder._event(scope, observed_id)
+    if existing is not None and "observed_ms" not in existing["facts"]:
+        return False
+
+    receipt = observe(decode_capture(_canonical(intent)))
+    if receipt is None:
+        if existing is not None:
+            raise CaptureFault("independent recovered gate receipt is unavailable")
+        return False
+    if not isinstance(
+        receipt, GateObservation
+    ) or receipt.intent_sha256 != gate_intent_digest(intent):
+        raise CaptureFault("endpoint receipt does not match the retained intent")
+    return recorder._append(
+        scope,
+        observed_id,
+        intent["assignment"],
+        intent["kind"] + "-observed",
+        {
+            "request": intent["facts"]["request"],
+            "intent": intent_id,
+            "intent_sha256": receipt.intent_sha256,
+            "observed_ms": receipt.observed_ms,
+        },
+    ).created
 
 
 @dataclass(frozen=True, slots=True)

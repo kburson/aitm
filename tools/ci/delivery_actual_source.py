@@ -9,6 +9,11 @@ from pathlib import Path, PurePosixPath
 from uuid import UUID
 
 from aitm_core.cli.delivery_source import read_hosted_close
+from aitm_core.delivery.aggregate_enrollment import (
+    AggregateEnrollment,
+    verify_aggregate_enrollment,
+)
+from aitm_core.delivery.aggregate_source import read_aggregate_close
 from aitm_core.delivery.dispatch_ledger import DispatchHold, DispatchLedger
 from aitm_core.delivery.hosted_receipt import HostedRunEvidence
 from aitm_core.models.operations import story_event_path
@@ -51,7 +56,7 @@ def _ms(value: str | datetime) -> int:
     return (stamp - _EPOCH) // (datetime.resolution * 1000)
 
 
-def _pauses(rows):
+def _pauses(rows, *, observe_gate=None):
     pending = {}
     blocked = {}
     observed = []
@@ -59,15 +64,26 @@ def _pauses(rows):
         kind, identity, at, facts = row["kind"], row["id"], row["utc_ms"], row["facts"]
         if kind in {"block", "decision"}:
             _require(identity.endswith(":forward"), "Unsupervised user boundary.")
-            pending[identity] = (kind, facts["request"])
+            pending[identity] = row
         elif kind in {"block-observed", "decision-observed"}:
             intent, request = facts["intent"], facts["request"]
+            before = pending.pop(intent, None)
             _require(
                 identity == intent + ":observed"
-                and pending.pop(intent, None)
+                and before is not None
+                and (before["kind"], before["facts"]["request"])
                 == (kind.removesuffix("-observed"), request),
                 "Unmatched observed user boundary.",
             )
+            if "observed_ms" in facts:
+                receipt = observe_gate(before) if observe_gate is not None else None
+                _require(
+                    receipt is not None
+                    and (receipt.intent_sha256, receipt.observed_ms)
+                    == (facts["intent_sha256"], facts["observed_ms"]),
+                    "Recovered user boundary lacks independent endpoint readback.",
+                )
+                at = receipt.observed_ms
             if kind == "block-observed":
                 blocked[request] = at
             else:
@@ -132,7 +148,7 @@ def _work(rows, dispatch, basis):
     )
 
 
-def _observed_cycle(basis, rows, checkpoint, cutoff, bundle):
+def _observed_cycle(basis, rows, checkpoint, cutoff, bundle, *, observe_gate=None):
     receipt, inventory = basis.receipt, basis.inventory
     dispatch = receipt.sent.claim.scope
     terminal = inventory.terminal
@@ -215,7 +231,7 @@ def _observed_cycle(basis, rows, checkpoint, cutoff, bundle):
     )
     end = _ms(done.timestamp)
     work = tuple(_work(rows, dispatch, basis))
-    pauses = _pauses(rows)
+    pauses = _pauses(rows, observe_gate=observe_gate)
     _require(
         all(item.span[1] <= end for item in work)
         and all(stop <= end for _, stop in pauses),
@@ -232,6 +248,7 @@ def _observed_cycle(basis, rows, checkpoint, cutoff, bundle):
         ),
         pauses=pauses,
         work=work,
+        checkpoint=(checkpoint["count"], checkpoint["digest"]),
         evidence=(
             basis.origin,
             terminal.close_receipt_digest,
@@ -344,7 +361,7 @@ def _verify_publication(basis, scope, cycle, bundle, checkpoint, *, publish):
     return origin.revision
 
 
-def _read_cycle(basis, cutoff, observe, *, publish=False):
+def _read_cycle(basis, cutoff, observe, *, publish=False, observe_gate=None):
     sent = basis.receipt.sent
     dispatch = sent.claim.scope
     scope = DeliveryScope(UUID(dispatch.project), dispatch.story, UUID(dispatch.cycle))
@@ -361,7 +378,9 @@ def _read_cycle(basis, cutoff, observe, *, publish=False):
     )
     if observed != basis.receipt.evidence:
         raise DispatchHold("Re-observed provider result differs from native delivery.")
-    cycle = _observed_cycle(basis, rows, checkpoint, cutoff, bundle)
+    cycle = _observed_cycle(
+        basis, rows, checkpoint, cutoff, bundle, observe_gate=observe_gate
+    )
     origin = _verify_publication(
         basis, scope, cycle, bundle, checkpoint, publish=publish
     )
@@ -376,6 +395,7 @@ def read_verified_cycles(
     observe,
     publish=False,
     requested=None,
+    observe_gate=None,
 ) -> tuple[VerifiedCycle, ...]:
     """Read the current close and its original signed predecessor cycles."""
     selected = preflight_policy(installation).views.shared
@@ -399,9 +419,312 @@ def read_verified_cycles(
         earlier = read_hosted_close(
             story, installation=installation, requested=origin.revision
         )
-        cycles.append(_read_cycle(earlier, cutoff, observe))
-    cycles.append(_read_cycle(basis, cutoff, observe, publish=publish))
+        cycles.append(_read_cycle(earlier, cutoff, observe, observe_gate=observe_gate))
+    cycles.append(
+        _read_cycle(basis, cutoff, observe, publish=publish, observe_gate=observe_gate)
+    )
     return tuple(cycles)
+
+
+def _aggregate_enrollment(installation, story, native, snapshot):
+    repo = installation.repository
+    directory = str(
+        PurePosixPath(story_event_path(story)).parent
+        / "evidence"
+        / "aggregate-enrollment"
+    )
+    paths = repo.scoped_tree_path_names(snapshot.tree, directory)
+    matches = []
+    for path, raw in repo.read_blobs(snapshot.tree, paths).items():
+        entry = AggregateEnrollment.model_validate_json(raw)
+        _require(
+            entry.path == path and entry.content == raw,
+            "Invalid aggregate enrollment bytes.",
+        )
+        if entry.cycle_first_sequence == native.inventory.cycle_first_sequence:
+            matches.append(entry)
+    enrollment = _one(iter(matches), "Missing exact aggregate enrollment.")
+    _require(
+        enrollment.store == native.store
+        and enrollment.workflow == native.close.workflow.revision
+        and enrollment.policy == native.close.policy
+        and tuple(number for number, _ in enrollment.children)
+        == tuple(number for number, _ in native.children),
+        "The prospectively enrolled roster differs from the accepted Close.",
+    )
+    origin = verify_aggregate_enrollment(repo, snapshot, enrollment)
+    _require(
+        repo.is_ancestor(origin.revision, native.parent) is True,
+        "Aggregate enrollment must predate native Close.",
+    )
+    return enrollment, origin
+
+
+def _aggregate_cycle(native, enrollment, bundle, checkpoint, children, cutoff):
+    rows = verify_bundle(bundle, checkpoint, [mark for _, mark in children])
+    inventory = native.inventory
+    boundaries = tuple(
+        row
+        for row in inventory.boundaries
+        if row.sequence >= inventory.cycle_first_sequence
+    )
+    pickup = _one(
+        (
+            row
+            for row in boundaries
+            if row.state == "dev" and row.event_type == "core.state.changed"
+        ),
+        "No unique native epic pickup.",
+    )
+    active = _one(
+        (
+            row
+            for row in rows
+            if row["kind"] == "phase" and row["facts"]["phase"] == "active"
+        ),
+        "No unique managed epic pickup.",
+    )
+    done = _ms(native.terminal.ts)
+    spans = inventory.parking_intervals
+    _require(
+        rows[0]["id"] == enrollment.operation
+        and rows[0]["assignment"]
+        == _assignment(enrollment.binding, enrollment.generation)
+        and not any(row["kind"] == "transfer" for row in rows)
+        and _ms(pickup.timestamp) <= active["utc_ms"] <= done <= _ms(cutoff)
+        and active["facts"]["source"] == pickup.event
+        and rows[-1]["facts"]["source"] == native.terminal.id
+        and rows[-1]["utc_ms"] >= done
+        and native.close.generation == enrollment.generation
+        and {span.phase for span in spans} == {"backlog", "ready"}
+        and all(span.exit is not None for span in spans),
+        "Epic pickup, parking, assignment or Done coverage is incomplete.",
+    )
+    starts = {
+        row["facts"]["operation"]: row for row in rows if row["kind"] == "work-start"
+    }
+    stops = {
+        row["facts"]["operation"]: row for row in rows if row["kind"] == "work-end"
+    }
+    work = []
+    for operation, start in starts.items():
+        stop = stops.get(operation)
+        _require(
+            stop is not None
+            and start["id"] == operation + ":start"
+            and stop["id"] == operation + ":end"
+            and start["facts"]["role"] in {"agent", "tool"}
+            and active["utc_ms"] <= start["utc_ms"] <= stop["utc_ms"] <= done,
+            "An orchestration effect lacks independently admitted scope.",
+        )
+        work.append(
+            Work(operation, start["facts"]["role"], (start["utc_ms"], stop["utc_ms"]))
+        )
+    return VerifiedCycle(
+        CloseKey(str(enrollment.project), enrollment.story, native.close.operation),
+        str(enrollment.cycle),
+        pickup=_ms(pickup.timestamp),
+        done=done,
+        parking=tuple(
+            (span.phase, (_ms(span.entry.timestamp), _ms(span.exit.timestamp)))
+            for span in spans
+        ),
+        pauses=_pauses(rows),
+        work=tuple(work),
+        children=tuple(key for key, _ in children),
+        checkpoint=(checkpoint["count"], checkpoint["digest"]),
+        evidence=(
+            native.origin,
+            sha256(native.close.content).hexdigest(),
+            checkpoint["digest"],
+            sha256(bundle).hexdigest(),
+        ),
+    )
+
+
+def _aggregate_qualification(
+    installation,
+    snapshot,
+    enrollment,
+    origin,
+    native,
+    cycle,
+    records,
+    bundle,
+    *,
+    publish,
+):
+    scope = DeliveryScope(enrollment.project, enrollment.story, enrollment.cycle)
+    repo = installation.repository
+    path = _artifact_path(scope)
+    qualification = path.removesuffix(".json") + "-qualification.json"
+    files = repo.read_blobs(snapshot.tree, (path, qualification))
+    raw = files[qualification]
+    expected = loads(raw)["expected_head"] if raw else snapshot.revision
+    projected = project_delivery(records, {enrollment.story: cycle.key})[
+        enrollment.story
+    ]
+    _require(projected.coverage == "complete", "The aggregate is not fully measured.")
+    receipt = {
+        "schema": "aitm.delivery-aggregate-qualification/v1",
+        "store": native.store,
+        "scope": scope.wire(),
+        "expected_head": expected,
+        "close": cycle.key.operation,
+        "native_origin": native.origin,
+        "enrollment_origin": origin.revision,
+        "native_children": native.children,
+        "bundle_sha256": sha256(bundle).hexdigest(),
+        "delivery": projected.wire(),
+    }
+    payload = dumps(receipt, sort_keys=True, separators=(",", ":")).encode()
+    if raw is None and publish:
+        pins = (
+            story_event_path(scope.story),
+            enrollment.path,
+            _close_path(scope.story, cycle.key.operation),
+        )
+        _, revision = publish_delivery_qualification(
+            scope,
+            repo.root,
+            installation.store.planning_remote,
+            expected_head=expected,
+            terminal_commit=native.origin,
+            source_blobs=repo.read_blobs(snapshot.tree, pins),
+            bundle=bundle,
+            qualification=payload,
+        )
+        return revision
+    _require(
+        raw == payload and files[path] == bundle,
+        "Qualified aggregate publication is missing.",
+    )
+    retained = repo.record_origin(snapshot, qualification)
+    _require(
+        repo.parent(retained) == expected
+        and repo.is_ancestor(native.origin, expected) is True
+        and repo.read_blobs(retained.tree, (path, qualification)) == files
+        and all(
+            repo.has_regular_blob(tree, item)
+            for tree in (snapshot.tree, retained.tree)
+            for item in (path, qualification)
+        ),
+        "Original aggregate qualification does not retain both artifacts.",
+    )
+    return retained.revision
+
+
+def read_aggregate_cycles(
+    installation,
+    story,
+    cutoff,
+    *,
+    observe,
+    requested,
+    publish=False,
+    visiting=(),
+    publication_tip=None,
+):
+    if story in visiting:
+        raise DispatchHold("Cyclic aggregate scope.")
+    repo = installation.repository
+    snapshot = repo.read_tree(requested)
+    native = read_aggregate_close(installation, story, requested=requested)
+    enrollment, origin = _aggregate_enrollment(installation, story, native, snapshot)
+    if publication_tip is None:
+        shared = preflight_policy(installation).views.shared
+        _require(
+            shared is not None and shared.status == "verified",
+            "Planning is unverified.",
+        )
+        publication_tip = repo.read_tree(shared.valid_tip)
+    children = []
+    records = {}
+    previous = next(
+        (
+            row
+            for row in reversed(native.inventory.boundaries)
+            if row.phase == "done"
+            and row.sequence < native.inventory.cycle_first_sequence
+        ),
+        None,
+    )
+    earlier = ()
+    if previous is not None:
+        original = repo.record_origin(snapshot, _close_path(story, previous.operation))
+        prior, retained = read_aggregate_cycles(
+            installation,
+            story,
+            cutoff,
+            observe=observe,
+            requested=original.revision,
+            visiting=visiting,
+            publication_tip=publication_tip,
+        )
+        records.update(retained)
+        earlier = records[prior]
+    scopes = dict(enrollment.children)
+    for number, operation in native.children:
+        if _has_aggregate_enrollment(repo, repo.read_tree(native.parent), number):
+            child_key, branch = read_aggregate_cycles(
+                installation,
+                number,
+                cutoff,
+                observe=observe,
+                requested=native.parent,
+                visiting=(*visiting, story),
+                publication_tip=publication_tip,
+            )
+            records.update(branch)
+        else:
+            cycles = read_verified_cycles(
+                installation, number, cutoff, observe=observe, requested=native.parent
+            )
+            child_key = cycles[-1].key
+            records[child_key] = cycles
+        child = records[child_key][-1]
+        _require(
+            (child.key.project, child.key.story, child.key.operation, child.cycle)
+            == (str(enrollment.project), number, operation, str(scopes[number]))
+            and child.checkpoint is not None,
+            "Child producer checkpoint differs from its frozen native Close.",
+        )
+        count, digest = child.checkpoint
+        scope = DeliveryScope(enrollment.project, number, scopes[number])
+        children.append(
+            (child_key, {"scope": scope.wire(), "count": count, "digest": digest})
+        )
+    scope = DeliveryScope(enrollment.project, story, enrollment.cycle)
+    ledger = DispatchLedger(state_directory(repo))
+    recorder = DeliveryRecorder(ledger.producer_database(enrollment.operation))
+    bundle, checkpoint = recorder.bundle(scope), recorder.checkpoint(scope)
+    cycle = _aggregate_cycle(native, enrollment, bundle, checkpoint, children, cutoff)
+    records[cycle.key] = (*earlier, cycle)
+    qualified = _aggregate_qualification(
+        installation,
+        publication_tip,
+        enrollment,
+        origin,
+        native,
+        cycle,
+        records,
+        bundle,
+        publish=publish,
+    )
+    records[cycle.key] = (
+        *earlier,
+        replace(cycle, evidence=(*cycle.evidence, qualified)),
+    )
+    return cycle.key, records
+
+
+def _has_aggregate_enrollment(repo, snapshot, story):
+    root = (
+        PurePosixPath(story_event_path(story)).parent
+        / "evidence"
+        / "aggregate-enrollment"
+    )
+    return bool(repo.scoped_tree_path_names(snapshot.tree, str(root)))
 
 
 def github_observer():
@@ -442,6 +765,7 @@ def read_dashboard_delivery(root, tree):
     records = {}
     selected = {}
     holds = {}
+    pinned = installation.repository.read_tree(tree.commit)
     for number, story in tree.stories.items():
         if story.state != "done":
             continue
@@ -453,9 +777,24 @@ def read_dashboard_delivery(root, tree):
             )
             + "/"
         )
-        if not any(path.startswith(evidence) for path in tree._blobs):
+        aggregate = _has_aggregate_enrollment(installation.repository, pinned, number)
+        if not aggregate and not any(path.startswith(evidence) for path in tree._blobs):
             continue
         try:
+            if aggregate:
+                key, branch = read_aggregate_cycles(
+                    installation,
+                    number,
+                    tree.as_of,
+                    observe=observe,
+                    requested=tree.commit,
+                )
+                _require(
+                    key.project != _PILOT[0] and key.story == number, "Foreign scope."
+                )
+                records.update(branch)
+                selected[number] = key
+                continue
             cycles = read_verified_cycles(
                 installation, number, tree.as_of, observe=observe, requested=tree.commit
             )
@@ -472,6 +811,7 @@ def read_dashboard_delivery(root, tree):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("story", type=int)
+    parser.add_argument("--aggregate", action="store_true")
     parser.add_argument(
         "--pilot", action="store_true", help="Show only the isolated #1148 witness."
     )
@@ -486,6 +826,28 @@ def main():
         _require(
             not (options.pilot and options.publish), "Pilot receipts are read-only."
         )
+        if options.aggregate:
+            _require(not options.pilot, "The isolated pilot is a leaf.")
+            shared = preflight_policy(installation).views.shared
+            _require(
+                shared is not None and shared.status == "verified",
+                "Planning is unverified.",
+            )
+            key, records = read_aggregate_cycles(
+                installation,
+                options.story,
+                datetime.now(UTC),
+                observe=github_observer(),
+                requested=shared.valid_tip,
+                publish=options.publish,
+            )
+            print(
+                dumps(
+                    project_delivery(records, {key.story: key})[key.story].wire(),
+                    sort_keys=True,
+                )
+            )
+            return
         cycles = read_verified_cycles(
             installation,
             options.story,
