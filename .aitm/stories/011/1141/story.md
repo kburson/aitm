@@ -11,7 +11,7 @@ blocking: []
 blocked-by: []
 created: "2026-12-10T13:13:43Z"
 updated: "2026-12-10T13:51:37Z"
-files: {"events":"events.jsonl","design":["design/actual-delivery-time-design.md"],"plan":["plan/actual-delivery-time.md","plan/2026-12-10-event-measurement-spikes.md","plan/2026-12-10-research-pickup.md"]}
+files: {"events":"events.jsonl","design":["design/actual-delivery-time-design.md"],"plan":["plan/actual-delivery-time.md","plan/2026-12-10-event-measurement-spikes.md","plan/2026-12-10-research-pickup.md","plan/2026-12-12-1141-verified-delivery-actual.md"]}
 ---
 
 # [Epic] Reliable delivery event capture and Actual measurement
@@ -33,3 +33,5 @@ The owner converted this story to an epic and accepts incomplete historical reco
 [Accepted research pickup](plan/2026-12-10-research-pickup.md).
 
 [Managed capture implementation plan](../1151/plan/2026-12-10-1151-managed-delivery-capture.md).
+
+[Verified-event Actual implementation plan](plan/2026-12-12-1141-verified-delivery-actual.md).
