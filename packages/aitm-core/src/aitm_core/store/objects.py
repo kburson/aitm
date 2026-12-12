@@ -34,6 +34,15 @@ class UnknownTree(ValueError):
     """The requested Git object does not identify a tree."""
 
 
+def _commit_parents(raw: bytes) -> tuple[str, ...]:
+    headers = raw.partition(b"\n\n")[0]
+    return tuple(
+        line.removeprefix(b"parent ").decode("ascii")
+        for line in headers.splitlines()
+        if line.startswith(b"parent ")
+    )
+
+
 class NonDirectRef(ValueError):
     """Git did not establish a direct, fully qualified local ref."""
 
@@ -598,13 +607,62 @@ class Repository:
 
     def commit_header_parents(self, revision: str) -> tuple[str, ...]:
         """Read parent identities from the native commit header."""
-        raw = self._git("cat-file", "commit", self._oid(revision))
-        headers = raw.partition(b"\n\n")[0]
-        return tuple(
-            line.removeprefix(b"parent ").decode("ascii")
-            for line in headers.splitlines()
-            if line.startswith(b"parent ")
-        )
+        return _commit_parents(self._git("cat-file", "commit", self._oid(revision)))
+
+    def read_history_commits(
+        self, revisions: Sequence[str]
+    ) -> tuple[tuple[Snapshot, tuple[str, ...]], ...] | None:
+        """Read pinned commit headers and tree identities, or request individual reads."""
+        if type(self) is not Repository:
+            return None
+        try:
+            commits = tuple(self._oid(revision) for revision in revisions)
+            requests = "".join(
+                f"contents {revision}\ninfo {revision}^{{tree}}\n"
+                for revision in commits
+            )
+            response = BytesIO(
+                self._git(
+                    "--no-lazy-fetch",
+                    "cat-file",
+                    "--batch-command",
+                    data=requests.encode("ascii"),
+                )
+            )
+            observations = []
+            for revision in commits:
+                header = response.readline().split()
+                if len(header) != 3 or header[:2] != [
+                    revision.encode("ascii"),
+                    b"commit",
+                ]:
+                    return None
+                size = int(header[2])
+                if size < 0 or size >= len(response.getbuffer()) - response.tell():
+                    return None
+                raw = response.read(size)
+                if len(raw) != size or response.read(1) != b"\n":
+                    return None
+
+                tree_header = response.readline()
+                metadata = tree_header.split()
+                if (
+                    not tree_header.endswith(b"\n")
+                    or len(metadata) != 3
+                    or metadata[1] != b"tree"
+                    or int(metadata[2]) < 0
+                    or raw.partition(b"\n")[0] != b"tree " + metadata[0]
+                ):
+                    return None
+                tree = self._oid(metadata[0].decode("ascii"))
+                observations.append(
+                    (Snapshot(self.identity, revision, tree), _commit_parents(raw))
+                )
+            if response.read(1):
+                return None
+            return tuple(observations)
+        except (GitCommandError, OSError, ValueError):
+            return None
 
     def history_with_parents(self, revision: str) -> list[list[str]]:
         """Read history and parent columns from oldest to newest."""
