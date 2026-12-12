@@ -5062,3 +5062,4 @@ tools/ci/tests/test_delivery_pilot_qualification.py::test_native_qualification_p
 tools/ci/tests/test_delivery_pilot_qualification.py::test_native_qualification_publishes_to_named_planning_remote[different-push-url]	local-integration	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_requires_timing_for_the_exact_native_reviewer[None]	local-integration	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_requires_timing_for_the_exact_native_reviewer[another-candidate]	local-integration	yes	yes
+tools/ci/tests/test_delivery_pilot_qualification.py::test_manually_asserted_reviewer_times_cannot_qualify	local-integration	yes	yes

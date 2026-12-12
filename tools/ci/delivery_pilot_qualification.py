@@ -207,6 +207,8 @@ def _managed_work(rows, dispatch, receipt, review_id):
     review_end = ends[reviewer["facts"]["operation"]]
     _require(
         reviewer["facts"]["operation"] == review_id
+        and reviewer["id"] == review_id + ":start"
+        and review_end["id"] == review_id + ":end"
         and reviewer["facts"]["source"] == dispatch.commit
         and reviewer["assignment"]
         == _assignment(dispatch.assignment, dispatch.generation)

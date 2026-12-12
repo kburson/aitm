@@ -43,6 +43,7 @@ def sealed(tmp_path):
         alternate=False,
         overlap=False,
         reviewer_candidate="reviewed-candidate",
+        supervised_reviewer=True,
     ):
         clock = iter(
             (
@@ -114,9 +115,19 @@ def sealed(tmp_path):
         else:
             for _ in range(4):
                 next(clock)
-        if reviewer_candidate:
+        if reviewer_candidate and supervised_reviewer:
+            run_work(
+                recorder,
+                SCOPE,
+                "native-review",
+                successor,
+                "review",
+                reviewer_candidate,
+                [executable, "-c", "pass"],
+            )
+        elif reviewer_candidate:
             append(
-                "reviewer-begins",
+                "manual-reviewer-start",
                 "work-start",
                 successor,
                 operation="native-review",
@@ -124,7 +135,7 @@ def sealed(tmp_path):
                 source=reviewer_candidate,
             )
             append(
-                "reviewer-finishes",
+                "manual-reviewer-end",
                 "work-end",
                 successor,
                 operation="native-review",
@@ -640,4 +651,12 @@ def test_requires_timing_for_the_exact_native_reviewer(sealed, reviewer_candidat
 
     bundle, producer = sealed(reviewer_candidate=reviewer_candidate)
     with pytest.raises(CaptureFault, match="[Rr]eviewer"):
+        reconcile_capture(source(), SCOPE, bundle, producer.checkpoint(SCOPE))
+
+
+def test_manually_asserted_reviewer_times_cannot_qualify(sealed):
+    from delivery_pilot_qualification import reconcile_capture
+
+    bundle, producer = sealed(supervised_reviewer=False)
+    with pytest.raises(CaptureFault, match="Managed reviewer interval"):
         reconcile_capture(source(), SCOPE, bundle, producer.checkpoint(SCOPE))
