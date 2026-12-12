@@ -5058,3 +5058,5 @@ tools/ci/tests/test_delivery_pilot_qualification.py::test_qualification_rechecks
 tools/ci/tests/test_delivery_pilot_qualification.py::test_qualification_rechecks_provider_before_any_publication[False]	local-integration	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_alternate_producer_seal_cannot_qualify_registered_cycle	local-integration	yes	yes
 tools/ci/tests/test_delivery_pilot_qualification.py::test_rejects_a_second_user_pause_overlapping_hosted_observation	local-integration	yes	yes
+tools/ci/tests/test_delivery_pilot_qualification.py::test_native_qualification_publishes_to_named_planning_remote[verified]	local-integration	yes	yes
+tools/ci/tests/test_delivery_pilot_qualification.py::test_native_qualification_publishes_to_named_planning_remote[different-push-url]	local-integration	yes	yes

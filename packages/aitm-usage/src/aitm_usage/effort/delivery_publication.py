@@ -1,10 +1,12 @@
 """Expected-head publication of independently reconciled delivery evidence."""
 
+import json
 from collections.abc import Mapping
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+from ..types import _unique_fields
 from .delivery_capture import (
     MAX_BUNDLE,
     DeliveryRecorder,
@@ -26,9 +28,13 @@ from .session_publication import (
 )
 
 
+def _native_story_root(scope: DeliveryScope) -> str:
+    return f".aitm/stories/{scope.story // 100:03d}/{scope.story}"
+
+
 def _artifact_path(scope: DeliveryScope) -> str:
     return (
-        f".aitm/stories/{scope.story // 100:03d}/{scope.story}/attachments/delivery/"
+        f"{_native_story_root(scope)}/attachments/delivery/"
         f"{scope.project}-{scope.cycle}.json"
     )
 
@@ -88,6 +94,35 @@ def publish_delivery(
         git.remove_report_fetch_ref(fetch_ref)
 
 
+def _validate_native_tree(tree: _PlanningTree, scope: DeliveryScope, path: str) -> None:
+    for parent in PurePosixPath(path).parents:
+        if parent != PurePosixPath("."):
+            entry = tree.entry(parent.as_posix())
+            if entry is not None and entry[0] != b"040000":
+                raise PublicationHold(
+                    "Native delivery requires normal story directories"
+                )
+    story = tree.entry(f"{_native_story_root(scope)}/story.md")
+    if story is not None and story[0] == b"100644":
+        start, _, rest = tree.blob(story[1]).partition(b"\n")
+        header, separator, _ = rest.partition(b"\n---\n")
+        if start == b"---" and separator:
+            try:
+                metadata = json.loads(header, object_pairs_hook=_unique_fields)
+            except (ValueError, RecursionError) as error:
+                raise PublicationHold(
+                    "Native story catalogue has invalid JSON frontmatter"
+                ) from error
+            if (
+                type(metadata) is dict
+                and metadata.get("schema") == "aitm.story/v1"
+                and type(metadata.get("id")) is int
+                and metadata["id"] == scope.story
+            ):
+                return
+    raise PublicationHold("Native planning story does not match the delivery scope")
+
+
 def publish_delivery_qualification(
     scope: DeliveryScope,
     repository: Path,
@@ -108,19 +143,26 @@ def publish_delivery_qualification(
         raise PublicationHold("Delivery qualification artifacts exceed the size limit.")
     bundle_path = _artifact_path(scope)
     path = f"{bundle_path.removesuffix('.json')}-qualification.json"
+    if not source_blobs.get(f"{_native_story_root(scope)}/events.jsonl"):
+        raise PublicationHold(
+            "Expected the independently verified native story journal"
+        )
     git = GitReceiptPublisher(repository)
+    endpoint = git.native_planning_endpoint(authorized_remote)
     fetch_ref = f"refs/aitm/pinned-report-publication/{uuid4().hex}"
     try:
         with TemporaryDirectory(prefix="aitm-delivery-qualification-") as directory:
             index = Path(directory) / "index"
             for attempt in range(_MAX_PUSHES + 1):
-                tip = git.fetch_report_tip(authorized_remote, fetch_ref)
+                tip = git.fetch_native_planning_tip(
+                    authorized_remote, endpoint, fetch_ref
+                )
                 if tip is None:
                     continue
                 _require_ancestor(git, expected_head, tip)
                 _require_ancestor(git, terminal_commit, expected_head)
                 tree = _PlanningTree(repository, tip, git=git)
-                _validate_tree(tree, scope.story, path)
+                _validate_native_tree(tree, scope, path)
                 for source_path, expected in source_blobs.items():
                     _require_bytes(
                         tree,
@@ -172,7 +214,7 @@ def publish_delivery_qualification(
                 if attempt < _MAX_PUSHES:
                     candidate = git.stage_delivery(index, tip, files)
                     try:
-                        git.push_report(authorized_remote, candidate)
+                        git.push_native_planning(authorized_remote, endpoint, candidate)
                     except TimeoutError:
                         continue
         raise PublicationHold("Delivery qualification publication remains unverified.")

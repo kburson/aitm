@@ -344,14 +344,22 @@ def test_publication_replay_adopts_same_bytes_after_lost_ack(tmp_path, monkeypat
     source_path = ".aitm/stories/011/1148/events.jsonl"
     story_path = ".aitm/stories/011/1148/story.md"
     views = {
-        head: {story_path: b"---\nid: 1148\n---\n", source_path: b"closed"},
+        head: {
+            story_path: b'---\n{"id":1148,"schema":"aitm.story/v1"}\n---\n',
+            source_path: b"closed",
+        },
     }
 
     class Transport:
         live = head
         pushes = 0
 
-        def fetch_report_tip(self, remote, fetch_ref):
+        def native_planning_endpoint(self, remote):
+            assert remote == "selected"
+            return "pinned-endpoint"
+
+        def fetch_native_planning_tip(self, remote, endpoint, fetch_ref):
+            assert (remote, endpoint) == ("selected", "pinned-endpoint")
             return self.live
 
         def remove_report_fetch_ref(self, fetch_ref):
@@ -381,7 +389,8 @@ def test_publication_replay_adopts_same_bytes_after_lost_ack(tmp_path, monkeypat
             assert len(files) == 2
             return files
 
-        def push_report(self, remote, candidate):
+        def push_native_planning(self, remote, endpoint, candidate):
+            assert (remote, endpoint) == ("selected", "pinned-endpoint")
             self.pushes += 1
             views[applied] = views[head] | candidate
             self.live = applied
@@ -515,3 +524,84 @@ def test_rejects_a_second_user_pause_overlapping_hosted_observation(sealed):
     bundle, producer = sealed(overlap=True)
     with pytest.raises(CaptureFault, match="pause must finish"):
         reconcile_capture(source(), SCOPE, bundle, producer.checkpoint(SCOPE))
+
+
+@pytest.mark.parametrize("route", ["verified", "different-push-url"])
+def test_native_qualification_publishes_to_named_planning_remote(tmp_path, route):
+    from subprocess import run
+
+    from aitm_usage.effort.delivery_publication import publish_delivery_qualification
+    from aitm_usage.effort.session_publication import PublicationHold
+
+    checkout = tmp_path / "checkout"
+    remote = tmp_path / "shared planning.git"
+    unrelated = tmp_path / "other.git"
+    checkout.mkdir()
+
+    def git(*args, repo=checkout, check=True):
+        return run(
+            ["git", "-C", str(repo), *map(str, args)], check=check, capture_output=True
+        ).stdout
+
+    git("init", "-q")
+    git("init", "-q", "--bare", remote)
+    git("init", "-q", "--bare", unrelated)
+    git("config", "user.name", "Pilot fixture")
+    git("config", "user.email", "pilot@example.invalid")
+    git("remote", "add", "origin", unrelated)
+    git("remote", "add", "pilot-planning", remote)
+    story = checkout / ".aitm/stories/000/1"
+    story.mkdir(parents=True)
+    (story / "story.md").write_bytes(
+        b'---\n{\n  "id": 1,\n  "schema": "aitm.story/v1"\n}\n---\n\n# Pilot\n'
+    )
+    (story / "events.jsonl").write_bytes(b"fixture journal\n")
+    git("add", ".aitm")
+    git("commit", "-qm", "native fixture")
+    expected = git("rev-parse", "HEAD").decode().strip()
+    git("push", "-q", "pilot-planning", "HEAD:refs/heads/planning")
+    git("push", "-q", "origin", "HEAD:refs/heads/planning")
+    if route == "different-push-url":
+        git("remote", "set-url", "--push", "pilot-planning", unrelated)
+    hook = checkout / ".git/hooks/pre-push"
+    hook.write_text("#!/bin/sh\necho called >> .git/pilot-pre-push-witness\n")
+    hook.chmod(0o700)
+    scope = DeliveryScope(SCOPE.project, 1, SCOPE.cycle)
+    kwargs = dict(
+        expected_head=expected,
+        terminal_commit=expected,
+        source_blobs={".aitm/stories/000/1/events.jsonl": b"fixture journal\n"},
+        bundle=b"fixture bundle",
+        qualification=b"fixture qualification",
+    )
+
+    def publish():
+        return publish_delivery_qualification(
+            scope, checkout, "pilot-planning", **kwargs
+        )
+
+    if route == "different-push-url":
+        with pytest.raises(PublicationHold, match="fetch and push endpoint"):
+            publish()
+        assert (
+            git("rev-parse", "refs/heads/planning", repo=remote).decode().strip()
+            == expected
+        )
+        assert not (checkout / ".git/pilot-pre-push-witness").exists()
+    else:
+        path, applied = publish()
+        assert publish() == (path, applied)
+        assert (
+            git("rev-parse", "refs/heads/planning", repo=remote).decode().strip()
+            == applied
+        )
+        assert git("rev-parse", f"{applied}^", repo=remote).decode().strip() == expected
+        assert git("show", f"{applied}:{path}", repo=remote) == b"fixture qualification"
+        bundle_path = path.replace("-qualification.json", ".json")
+        assert git("show", f"{applied}:{bundle_path}", repo=remote) == b"fixture bundle"
+        assert git("rev-parse", "HEAD").decode().strip() == expected
+        assert (checkout / ".git/pilot-pre-push-witness").read_bytes() == b"called\n"
+    assert (
+        git("rev-parse", "refs/heads/planning", repo=unrelated).decode().strip()
+        == expected
+    )
