@@ -41,3 +41,5 @@ The owner converted this story to an epic and accepts incomplete historical reco
 [Actual delivery implementation checkpoint](plan/2026-12-12-1141-actual-delivery-checkpoint.md) · [Draft PR #1162](https://github.com/kburson/aitm/pull/1162).
 
 [Cutover readiness after #1156 close](plan/2026-12-12-1141-cutover-readiness.md).
+
+[Four scoped native fault and recovery witnesses](plan/2026-12-12-1141-native-fault-witnesses.md).
