@@ -12,6 +12,7 @@ from pydantic import ConfigDict, Field, model_validator
 
 from aitm_core.activity import retained_activity
 from aitm_core.aggregation import delivery_evidence_paths
+from aitm_core.delivery.hosted_receipt import hosted_enrollment_paths
 from aitm_core.delivery.proofs import RecoveryDeliveryReference
 from aitm_core.delivery.record import delivery_proof_path, read_archive_delivery_proof
 from aitm_core.epic_metrics import build_report, report_path
@@ -1023,6 +1024,13 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
                 False,
             )
         disposition = _disposition(basis, mode, retro.advisory_unverified)
+        if (
+            disposition == "unverified"
+            and view.life.kind in {"story", "defect"}
+            and hosted_enrollment_paths(view)
+        ):
+            basis = CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+            disposition = None
         if disposition is None:
             assert basis.requirement is not None
             return (

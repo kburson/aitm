@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import PurePosixPath
 from uuid import uuid4
 
+from aitm_core.delivery.hosted_receipt import observe_hosted_validation
 from aitm_core.delivery.observe import (
     ArchiveObservation,
     DeliveryInputs,
@@ -194,6 +195,58 @@ def _retain(
     archive_reads: tuple[ReadExpectation, ...] | None = None,
     related_reads: tuple[ReadExpectation, ...] = (),
 ) -> OperationResult:
+    retained, _ = _retain_with_proof(
+        view, proof, current, archive_reads=archive_reads, related_reads=related_reads
+    )
+    return retained
+
+
+def _retain_with_proof(
+    view,
+    proof: VerifiedDeliveryProof,
+    current,
+    *,
+    archive_reads: tuple[ReadExpectation, ...] | None = None,
+    related_reads: tuple[ReadExpectation, ...] = (),
+) -> tuple[OperationResult, VerifiedDeliveryProof]:
+    native_proof = proof
+    try:
+        proof, hosted_reads = (
+            observe_hosted_validation(view, proof)
+            if proof.method != "archive"
+            else (proof, ())
+        )
+    except (GitCommandError, OSError, ValueError) as error:
+        return _result(view, LocalOutcome.UNAVAILABLE, str(error)), native_proof
+
+    def current_proof():
+        observed = current()
+        if observed != native_proof or not hosted_reads:
+            return observed
+        try:
+            enriched, pins = observe_hosted_validation(view, observed)
+        except (GitCommandError, OSError, ValueError):
+            return None
+        return enriched if pins == hosted_reads else None
+
+    retained = _retain_verified(
+        view,
+        proof,
+        current_proof,
+        archive_reads=archive_reads,
+        related_reads=(*related_reads, *hosted_reads),
+    )
+    return retained, proof
+
+
+def _retain_verified(
+    view,
+    proof: VerifiedDeliveryProof,
+    current,
+    *,
+    archive_reads: tuple[ReadExpectation, ...] | None,
+    related_reads: tuple[ReadExpectation, ...],
+) -> OperationResult:
     fact = _verified_fact(proof)
     authority = view.authority
     path = delivery_proof_path(view.story, proof.digest)
@@ -206,7 +259,7 @@ def _retain(
         for row in rows
         if (
             row.payload.receipt_digest == proof.digest
-            if archive_reads is None
+            if archive_reads is None and proof.hosted_validation is None
             else row.payload.attempt == proof.review.attempt
         )
     ]

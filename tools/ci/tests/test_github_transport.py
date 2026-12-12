@@ -73,6 +73,142 @@ def test_rest_binary_is_host_and_repository_bound(monkeypatch):
     assert TOKEN not in argv
 
 
+DISPATCH_NONCE = "ab" * 32
+DISPATCH_CANDIDATE = {"candidate_commit": "ab" * 20, "candidate_tree": "cd" * 20}
+DISPATCH_RECEIPT = {
+    "workflow_run_id": 48786783169,
+    "run_url": "https://api.github.com/repos/example/project/actions/runs/48786783169",
+    "html_url": "https://github.com/example/project/actions/runs/48786783169",
+}
+
+
+def test_delivery_dispatch_sends_typed_single_request():
+    runner = Runner(response(json.dumps(DISPATCH_RECEIPT).encode()))
+    assert (
+        transport(runner).dispatch_delivery_workflow(
+            419159241, "codex/candidate", DISPATCH_NONCE, **DISPATCH_CANDIDATE
+        )
+        == 48786783169
+    )
+    [(argv, body, credentials, _, _)] = runner.calls
+    assert argv == (
+        "/fixture/gh",
+        "api",
+        "--hostname",
+        "github.com",
+        "--include",
+        "--method",
+        "POST",
+        "--input",
+        "-",
+        "--",
+        "repos/example/project/actions/workflows/419159241/dispatches",
+    )
+    assert json.loads(body) == {
+        "ref": "codex/candidate",
+        "inputs": {"dispatch_value": DISPATCH_NONCE, **DISPATCH_CANDIDATE},
+        "return_run_details": True,
+    }
+    assert credentials["GH_TOKEN"] == TOKEN
+    assert TOKEN not in argv and DISPATCH_NONCE not in argv
+
+
+def test_delivery_dispatch_rejects_invalid_request():
+    runner = Runner()
+    client = transport(runner)
+    invalid_requests = [
+        (True, "trunk", DISPATCH_NONCE),
+        (0, "trunk", DISPATCH_NONCE),
+        (2**63, "trunk", DISPATCH_NONCE),
+        (419159241, "trunk\n", DISPATCH_NONCE),
+        (419159241, "-trunk", DISPATCH_NONCE),
+        (419159241, "branch//trunk", DISPATCH_NONCE),
+        (419159241, "branch/../trunk", DISPATCH_NONCE),
+        (419159241, "branch/.hidden", DISPATCH_NONCE),
+        (419159241, "branch.lock/trunk", DISPATCH_NONCE),
+        (419159241, "branch/", DISPATCH_NONCE),
+        (419159241, "a" * 256, DISPATCH_NONCE),
+        (419159241, "trunk", DISPATCH_NONCE.upper()),
+        (419159241, "trunk", DISPATCH_NONCE[:-1]),
+        (419159241, "trunk", DISPATCH_NONCE + "\n"),
+    ]
+    for request in invalid_requests:
+        with pytest.raises(GitHubTransportError) as raised:
+            client.dispatch_delivery_workflow(*request, **DISPATCH_CANDIDATE)
+        assert raised.value.kind == "configuration"
+    for field in DISPATCH_CANDIDATE:
+        for malformed in ("ab" * 19, "AB" * 20, "g" * 40):
+            with pytest.raises(GitHubTransportError) as raised:
+                client.dispatch_delivery_workflow(
+                    419159241,
+                    "trunk",
+                    DISPATCH_NONCE,
+                    **{**DISPATCH_CANDIDATE, field: malformed},
+                )
+            assert raised.value.kind == "configuration"
+    assert runner.calls == []
+
+
+def test_delivery_dispatch_refuses_unverified_receipt():
+    altered_details = (
+        {"workflow_run_id": True},
+        {"workflow_run_id": "48786783169"},
+        {"workflow_run_id": 48786783169.0},
+        {"workflow_run_id": 0},
+        {
+            "workflow_run_id": 9223372036854775808,
+            "run_url": "https://api.github.com/repos/example/project/actions/runs/9223372036854775808",
+            "html_url": "https://github.com/example/project/actions/runs/9223372036854775808",
+        },
+        {"run_url": "https://api.github.com/repos/example/project/actions/runs/51"},
+        {
+            "run_url": "https://api.github.com/repos/example/other/actions/runs/48786783169",
+        },
+        {
+            "run_url": "https://api.github.com.invalid/repos/example/project/actions/runs/48786783169",
+        },
+        {
+            "html_url": "https://github.com/example/project/actions/runs/48786783169?attempt=1",
+        },
+    )
+    invalid_responses = [
+        response(b"", status=204),
+        response(json.dumps(DISPATCH_RECEIPT).encode(), status=201),
+        response(b'{"message":"private provider response"}', status=422, returncode=1),
+        response(b"[]"),
+        response(b'{"workflow_run_id":1,"workflow_run_id":2}'),
+        response(b'{"workflow_run_id":48786783169}'),
+    ]
+    invalid_responses.extend(
+        response(json.dumps(DISPATCH_RECEIPT | details).encode())
+        for details in altered_details
+    )
+    for receipt in invalid_responses:
+        runner = Runner(receipt)
+        with pytest.raises(GitHubTransportError) as raised:
+            transport(runner).dispatch_delivery_workflow(
+                419159241, "trunk", DISPATCH_NONCE, **DISPATCH_CANDIDATE
+            )
+        assert raised.value.kind in {"invalid-response", "provider"}
+        assert "private provider response" not in str(raised.value)
+        assert len(runner.calls) == 1
+
+
+def test_delivery_dispatch_propagates_lost_acknowledgment_without_retry():
+    calls = []
+
+    def timeout(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise GitHubTransportError("timeout", "GitHub command timed out")
+
+    with pytest.raises(GitHubTransportError) as raised:
+        transport(timeout).dispatch_delivery_workflow(
+            419159241, "trunk", DISPATCH_NONCE, **DISPATCH_CANDIDATE
+        )
+    assert raised.value.kind == "timeout"
+    assert len(calls) == 1
+
+
 def test_rest_pages_keep_path_and_reduce_byte_budget():
     runner = Runner(
         response(

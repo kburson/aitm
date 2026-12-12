@@ -113,6 +113,7 @@ def retained_closeout(git_delivery, monkeypatch):
         binding=SimpleNamespace(anchor=SimpleNamespace(store_uuid="fixture-store")),
         repo=SimpleNamespace(
             ref="refs/heads/planning",
+            scoped_tree_path_names=lambda *_: (),
             read_blobs=lambda _, paths: dict.fromkeys(paths, proof.content),
         ),
         life=SimpleNamespace(kind="story", delivery_target=request.target),

@@ -1,0 +1,109 @@
+name: AITM Delivery Pilot
+run-name: 'AITM #1148 dispatch ${{ inputs.dispatch_value }}'
+
+on:
+  workflow_dispatch:
+    inputs:
+      dispatch_value:
+        description: One-time value for the enrolled delivery
+        type: string
+        required: true
+      candidate_commit:
+        description: Enrolled candidate commit
+        type: string
+        required: true
+      candidate_tree:
+        description: Enrolled candidate tree
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  pilot:
+    name: pilot
+    if: >-
+      github.repository == 'kburson/aitm' &&
+      github.repository_id == '1450406435' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Validate the dispatch inputs
+        env:
+          DISPATCH_VALUE: ${{ inputs.dispatch_value }}
+          CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}
+          CANDIDATE_TREE: ${{ inputs.candidate_tree }}
+        shell: bash
+        run: |
+          [[ "$DISPATCH_VALUE" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$CANDIDATE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CANDIDATE_TREE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
+          [[ "$GITHUB_REF" == refs/heads/* ]]
+          [[ "$GITHUB_SHA" == "$CANDIDATE_COMMIT" ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate the exact checkout and write the result
+        env:
+          DISPATCH_VALUE: ${{ inputs.dispatch_value }}
+          CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}
+          CANDIDATE_TREE: ${{ inputs.candidate_tree }}
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+        shell: bash
+        run: |
+          checked_commit="$(git rev-parse --verify HEAD)"
+          checked_tree="$(git rev-parse --verify 'HEAD^{tree}')"
+          [[ "$checked_commit" == "$CANDIDATE_COMMIT" ]]
+          [[ "$checked_tree" == "$CANDIDATE_TREE" ]]
+          git fsck --full --no-dangling
+          git -c core.fsmonitor=false diff --no-ext-diff --no-textconv --quiet HEAD --
+
+          /usr/bin/python3 -I - "$checked_commit" "$checked_tree" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          result = {
+              "schema": "aitm.delivery-pilot-result/v1",
+              "dispatch_value": os.environ["DISPATCH_VALUE"],
+              "run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "candidate": sys.argv[1],
+              "tree": sys.argv[2],
+              "validation": "success",
+          }
+          destination = Path(os.environ["RUNNER_TEMP"]) / "delivery-pilot"
+          destination.mkdir()
+          (destination / "pilot-result.json").write_bytes(
+              json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
+          )
+          PY
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        id: attest
+        with:
+          subject-path: ${{ runner.temp }}/delivery-pilot/pilot-result.json
+          push-to-registry: false
+          create-storage-record: false
+      - name: Collect the Sigstore bundle
+        env:
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+        shell: bash
+        run: |
+          test -f "$BUNDLE_PATH"
+          test ! -L "$BUNDLE_PATH"
+          cp -- "$BUNDLE_PATH" "$RUNNER_TEMP/delivery-pilot/attestation.sigstore.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aitm-delivery-pilot-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/delivery-pilot/
+          if-no-files-found: error
+          overwrite: false

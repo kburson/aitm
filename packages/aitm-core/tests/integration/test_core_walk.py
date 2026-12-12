@@ -907,3 +907,35 @@ def test_default_publication_pending(tmp_path, policy_inputs, monkeypatch):
         loads(git(walk.root, "cat-file", "blob", request_ref))["operation_id"]
         == original
     )
+
+
+def test_local_code_bootstraps_with_verified_shared_planning(
+    tmp_path, policy_inputs, monkeypatch
+):
+    _isolated_git(monkeypatch)
+    root = tmp_path / "code"
+    bare = tmp_path / "planning.git"
+    _root(root)
+    git(tmp_path, "init", "-q", "--bare", str(bare))
+    git(root, "remote", "add", "pilot-planning", str(bare))
+    arguments = (
+        "init",
+        "--local",
+        "--default-branch",
+        "trunk",
+        "--planning-remote",
+        "pilot-planning",
+        *policy_inputs,
+    )
+    proposed, code = cli(root, *arguments)
+    assert (proposed["publication"], code) == ("pending", 4)
+    git(root, "add", ".aitm.toml", "aitm-workflow.toml", ".gitignore")
+    git(root, "commit", "-qm", "Install local code policy with shared planning")
+    for _ in range(2):
+        installed, code = cli(root, *arguments)
+        assert (installed["publication"], code) == ("verified", 0), installed
+    installation, _ = _active_installation(Repository(root, PLANNING))
+    selected = preflight_policy(installation)
+    assert installation.code_remote is None
+    assert selected.views.shared.status == "verified"
+    assert selected.views.shared.valid_tip == git(bare, "rev-parse", PLANNING)

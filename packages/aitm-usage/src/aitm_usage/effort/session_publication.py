@@ -338,6 +338,10 @@ class GitReceiptPublisher:
             == 0
         )
 
+    def has_exact_parent(self, revision: str, parent: str) -> bool:
+        raw = self._read_report("rev-list", "--parents", "-n", "1", revision)
+        return raw.split() == [revision.encode(), parent.encode()]
+
     def recent_path_commits(self, tip: str, path: str) -> list[str]:
         return (
             self._read_report(
@@ -378,12 +382,12 @@ class GitReceiptPublisher:
         )
 
     def stage_delivery(
-        self, index: Path, tip: str, path: str, bundle: bytes
+        self, index: Path, tip: str, files: Mapping[str, bytes]
     ) -> _StagedReceiptCommit:
         return self._stage(
             index,
             tip,
-            {path: bundle},
+            files,
             "Publish managed delivery capture",
             self._read_report,
         )

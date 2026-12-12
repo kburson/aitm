@@ -296,19 +296,22 @@ def test_reconcile_preserves_historical_evidence_and_waits_for_verified_publicat
     def retain(selected, observed, read):
         assert case == "publication pending" and selected is view
         assert observed == proof and read() == proof
-        return SimpleNamespace(
-            command=CommandResult(
-                operation_id="observed",
-                local=LocalOutcome.COMPLETED,
-                publication=PublicationOutcome.PENDING,
+        return (
+            SimpleNamespace(
+                command=CommandResult(
+                    operation_id="observed",
+                    local=LocalOutcome.COMPLETED,
+                    publication=PublicationOutcome.PENDING,
+                ),
+                reason=None,
             ),
-            reason=None,
+            observed,
         )
 
     monkeypatch.setattr(reconcile, "observed_proof", observe)
     monkeypatch.setattr(reconcile, "_fenced", lambda *_: False)
     monkeypatch.setattr(reconcile, "_effective", effective)
-    monkeypatch.setattr(reconcile, "_retain", retain)
+    monkeypatch.setattr(reconcile, "_retain_with_proof", retain)
     result = reconcile.reconcile_delivery(authority, intent)
     assert result.status == status and reason in result.reason
     if status == "historical" or case == "publication pending":

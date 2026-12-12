@@ -864,9 +864,9 @@ def verify_controls(github, pull, tree, reviewed_tree):
     return policy, controls, base_identity, expected_selection
 
 
-def read_evidence_archive(data):
+def read_evidence_archive(data, *, subject_name="candidate.json"):
     require(0 < len(data) <= MAX_ARCHIVE, "evidence archive exceeds size limit")
-    names = {"candidate.json", "attestation.sigstore.json"}
+    names = {subject_name, "attestation.sigstore.json"}
     try:
         with zipfile.ZipFile(BytesIO(data)) as archive:
             members = archive.infolist()
@@ -891,7 +891,7 @@ def read_evidence_archive(data):
                 content[member.orig_filename] = raw
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, OSError):
         raise Hold("invalid evidence archive") from None
-    return content["candidate.json"], content["attestation.sigstore.json"]
+    return content[subject_name], content["attestation.sigstore.json"]
 
 
 def attempt_archive(github, pull, selected, expected_selection=None):
@@ -955,40 +955,64 @@ def verify_certificate(github, pull, selected, started, subject, bundle, attesto
     invocation = (
         f"{github.url}/actions/runs/{selected['id']}/attempts/{selected['run_attempt']}"
     )
-    workflow_uri = f"{github.url}/{WORKFLOW}@{pull.merge_ref}"
     claim = AttestationClaim(
         github.repo, WORKFLOW, ISSUER, PREDICATE, pull.merge_ref, pull.merge
     )
-    results = attestor.verify(subject, bundle, claim)
+    return invocation, verify_attestation_result(
+        attestor.verify(subject, bundle, claim),
+        subject,
+        started,
+        claim,
+        repository_id=pull.repository_id,
+        invocation=invocation,
+        trigger="pull_request",
+    )
+
+
+def verify_attestation_result(
+    results,
+    subject,
+    started,
+    claim,
+    *,
+    repository_id,
+    invocation,
+    trigger,
+    subject_name="candidate.json",
+):
+    """Validate common signed workflow, invocation and subject bindings."""
     require(
         isinstance(results, list) and len(results) == 1,
         "expected exactly one verified signature",
     )
     verified = results[0]["verificationResult"]
+    repository_uri = f"https://github.com/{claim.repository}"
+    workflow_uri = f"{repository_uri}/{claim.workflow}@{claim.ref}"
     claims = {
-        "issuer": ISSUER,
-        "sourceRepositoryIdentifier": str(pull.repository_id),
-        "sourceRepositoryURI": github.url,
-        "sourceRepositoryDigest": pull.merge,
-        "sourceRepositoryRef": pull.merge_ref,
+        "issuer": claim.issuer,
+        "sourceRepositoryIdentifier": str(repository_id),
+        "sourceRepositoryURI": repository_uri,
+        "sourceRepositoryDigest": claim.digest,
+        "sourceRepositoryRef": claim.ref,
         "sourceRepositoryVisibilityAtSigning": "public",
         "buildSignerURI": workflow_uri,
-        "buildSignerDigest": pull.merge,
+        "buildSignerDigest": claim.digest,
         "buildConfigURI": workflow_uri,
-        "buildConfigDigest": pull.merge,
-        "buildTrigger": "pull_request",
+        "buildConfigDigest": claim.digest,
+        "buildTrigger": trigger,
         "runInvocationURI": invocation,
         "runnerEnvironment": "github-hosted",
     }
     cert = verified["signature"]["certificate"]
+    require(isinstance(cert, dict), "missing or malformed verified certificate")
     for key, expected in claims.items():
         require(cert.get(key) == expected, f"verified certificate {key} disagrees")
     digest_sha = sha256(subject).hexdigest()
     statement = verified["statement"]
     require(
-        statement["predicateType"] == PREDICATE
+        statement["predicateType"] == claim.predicate
         and statement["subject"]
-        == [{"name": "candidate.json", "digest": {"sha256": digest_sha}}],
+        == [{"name": subject_name, "digest": {"sha256": digest_sha}}],
         "verified statement does not name the exact signed candidate subject",
     )
     times = verified["verifiedTimestamps"]
@@ -998,7 +1022,7 @@ def verify_certificate(github, pull, selected, started, subject, bundle, attesto
         and all(timestamp(item["timestamp"]) >= started for item in times),
         "verified transparency or timestamp evidence missing or predates attempt",
     )
-    return invocation, digest_sha
+    return digest_sha
 
 
 def _narrowed_selection(report, policy):
