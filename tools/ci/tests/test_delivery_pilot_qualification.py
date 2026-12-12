@@ -36,7 +36,12 @@ def native(event, sequence, **fields):
 @pytest.fixture
 def sealed(tmp_path):
     def make(
-        *, pickup_source="pickup", successor="first:2", gate=True, alternate=False
+        *,
+        pickup_source="pickup",
+        successor="first:2",
+        gate=True,
+        alternate=False,
+        overlap=False,
     ):
         clock = iter(
             (
@@ -50,7 +55,9 @@ def sealed(tmp_path):
                 7100,
                 7200,
                 7300,
+                *((7500, 7600) if overlap else ()),
                 7900,
+                *((8100, 8200) if overlap else ()),
                 10000,
                 12000,
             )
@@ -105,6 +112,17 @@ def sealed(tmp_path):
         else:
             for _ in range(4):
                 next(clock)
+        if overlap:
+            dispatch_gate(
+                recorder,
+                SCOPE,
+                "second-pause",
+                successor,
+                "block",
+                lambda: True,
+                request="second-user",
+                source="second-user-gate",
+            )
         append(
             "hosted-start",
             "work-start",
@@ -113,6 +131,18 @@ def sealed(tmp_path):
             role="ci",
             source="dispatch",
         )
+        if overlap:
+            dispatch_gate(
+                recorder,
+                SCOPE,
+                "second-resume",
+                successor,
+                "decision",
+                lambda: True,
+                request="second-user",
+                disposition="reply",
+                source="second-user-answer",
+            )
         append(
             "hosted-end",
             "work-end",
@@ -477,3 +507,11 @@ def test_alternate_producer_seal_cannot_qualify_registered_cycle(sealed):
         qualify.publish_qualified_pilot(
             basis, SCOPE, alternate_bundle, RegisteredLedger(), observe, "a" * 40
         )
+
+
+def test_rejects_a_second_user_pause_overlapping_hosted_observation(sealed):
+    from delivery_pilot_qualification import reconcile_capture
+
+    bundle, producer = sealed(overlap=True)
+    with pytest.raises(CaptureFault, match="pause must finish"):
+        reconcile_capture(source(), SCOPE, bundle, producer.checkpoint(SCOPE))

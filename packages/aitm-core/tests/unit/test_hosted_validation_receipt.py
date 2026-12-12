@@ -10,8 +10,12 @@ from aitm_core.delivery.hosted_dispatch import DispatchRecord
 from aitm_core.delivery.proofs import RevisionMapping, VerifiedDeliveryProof
 from aitm_core.delivery.record import _verified_fact, read_delivery_proof
 from aitm_core.models.attempts import SourceSnapshot
+from tests.support.planning_repository import DiscardRepository
 from tests.unit.test_c39 import archive as archive
 from tests.unit.test_c39 import git_delivery as git_delivery
+from tests.unit.test_close_evidence_authority import (
+    retained_closeout as retained_closeout,
+)
 from tests.unit.test_managed_delivery_authority import delivery_claim as delivery_claim
 
 
@@ -361,3 +365,186 @@ def test_native_delivery_retention_pins_hosted_dependencies_and_rechecks_observe
     result, proof = record._retain_with_proof(view, native_proof, lambda: native_proof)
     assert result.command.local == ("refused" if changed else "completed")
     assert proof.hosted_validation.receipt == observed
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        None,
+        "missing hosted binding",
+        "missing native record",
+        "missing native blob bytes",
+        "symbolic native record",
+        "wrong native operation",
+        "unregistered native write",
+        "wrong original journal",
+        "changed original enrollment",
+        "missing original sent claim",
+    ],
+)
+def test_hosted_close_requires_the_exact_registered_native_write(
+    tmp_path, monkeypatch, retained_closeout, sent_record, provider_metadata, defect
+):
+    from aitm_core import evidence
+    from aitm_core.delivery import hosted_receipt
+    from aitm_core.delivery.record import delivery_proof_path
+    from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
+    from aitm_core.models.operations import (
+        AuthorityOrigin,
+        ReadExpectation,
+        WriteAuthorization,
+        story_event_path,
+    )
+    from aitm_core.store.git_backend import _Record, _record_path
+
+    view, _, _, plain = retained_closeout
+    (row,) = view.evidence.facts["core.delivery.verified"]
+    row.envelope.operation_id = "native-delivery"
+    row.envelope.raw_record = b"verified delivery event bytes"
+    receipt = hosted_receipt.HostedValidationReceipt(
+        sent=sent_record,
+        evidence=hosted_receipt.HostedRunEvidence.model_validate(provider_metadata),
+    )
+    proof = (
+        plain
+        if defect == "missing hosted binding"
+        else plain.with_hosted_validation(receipt)
+    )
+    row.payload = _verified_fact(proof)
+
+    journal_path = story_event_path(view.story)
+    proof_path = delivery_proof_path(view.story, proof.digest)
+    operation_path = _record_path(row.envelope.operation_id)
+    inputs = {
+        "hosted-enrollment.json": b"verified enrolled scope",
+        "hosted-dispatch.json": b"verified sent claim",
+    }
+    reads = tuple(
+        ReadExpectation(path=path, digest=sha256(raw).hexdigest())
+        for path, raw in inputs.items()
+    )
+    # The finalizer consumes independent enrollment/claim adjudication. Supply its
+    # positive result and vary only what the native write actually consumed.
+    monkeypatch.setattr(hosted_receipt, "_read_sent", lambda _: (sent_record, reads))
+    original = dict(inputs)
+    if defect == "changed original enrollment":
+        original["hosted-enrollment.json"] = b"another enrollment"
+    if defect == "missing original sent claim":
+        original.pop("hosted-dispatch.json")
+    repo = DiscardRepository(tmp_path, {journal_path: view.raw, **original})
+    repo.ref = view.repo.ref
+    base = repo.tip()
+    record = _Record(
+        request_digest="0" * 64,
+        base=base.revision,
+        command=CommandResult(
+            operation_id=(
+                "independent-write"
+                if defect == "wrong native operation"
+                else row.envelope.operation_id
+            ),
+            local=LocalOutcome.COMPLETED,
+            publication=PublicationOutcome.VERIFIED,
+        ),
+        reason=None,
+        guards=(),
+        preflight=None,
+        authorization=WriteAuthorization(
+            allowed=True,
+            origin=(
+                AuthorityOrigin.FIXTURE
+                if defect == "unregistered native write"
+                else AuthorityOrigin.REGISTERED
+            ),
+        ),
+    )
+    native_writes = {
+        journal_path: view.raw + row.envelope.raw_record + b"\n",
+        proof_path: proof.content,
+        operation_path: record.model_dump_json().encode(),
+    }
+    if defect == "wrong original journal":
+        native_writes[journal_path] = (
+            b"another event\n" + row.envelope.raw_record + b"\n"
+        )
+    if defect == "missing native record":
+        native_writes.pop(operation_path)
+    if defect == "symbolic native record":
+        has_regular_blob = repo.has_regular_blob
+        monkeypatch.setattr(
+            repo,
+            "has_regular_blob",
+            lambda tree, path: path != operation_path and has_regular_blob(tree, path),
+        )
+    native_origin = repo.create_commit(base, native_writes, row.envelope.operation_id)
+    view.repo = repo
+    view.snapshot = repo.create_commit(native_origin, inputs, "later-planning")
+    if defect == "missing native blob bytes":
+        read_blobs = repo.read_blobs
+
+        def missing_record_bytes(tree, paths):
+            found = read_blobs(tree, paths)
+            if tree == view.snapshot.tree and operation_path in found:
+                found[operation_path] = None
+            return found
+
+        monkeypatch.setattr(repo, "read_blobs", missing_record_bytes)
+    basis = evidence.inspect_close_evidence(view)
+
+    if defect is not None:
+        assert basis == evidence.CloseEvidence(
+            requirement=evidence.EvidenceRequirement.DELIVERY
+        )
+    else:
+        assert basis.proof == proof
+        assert f"hosted-validation:{receipt.digest}" in basis.proof_refs
+        assert {pin.path: pin.digest for pin in basis.reads} == {
+            **{pin.path: pin.digest for pin in reads},
+            operation_path: sha256(native_writes[operation_path]).hexdigest(),
+            proof_path: proof.digest,
+            evidence.capsule_path(view.story, proof.review.review_id): sha256(
+                b"capsule"
+            ).hexdigest(),
+        }
+
+
+@pytest.mark.parametrize("enrolled", [False, True])
+def test_recovery_closeout_cannot_substitute_for_enrolled_hosted_validation(
+    monkeypatch, retained_closeout, sent_record, enrolled
+):
+    from aitm_core import evidence
+    from aitm_core.delivery import hosted_receipt, recovery
+
+    view, _, _, proof = retained_closeout
+    recovered = recovery.RecoveryDeliveryView(
+        authority=None,
+        policy=view.policy,
+        snapshot=view.snapshot,
+        binding=view.binding,
+        state=view.state,
+        life=view.life,
+        attempt=view.attempt,
+        evidence=view.evidence,
+        raw=view.raw,
+        capsules=view.capsules,
+        publication=None,
+        checked=None,
+        holder=None,
+        recovery=None,
+        reads=(),
+    )
+    previously_verified = evidence.CloseEvidence(proof=proof)
+    monkeypatch.setattr(
+        recovery, "inspect_recovery_close_evidence", lambda _: previously_verified
+    )
+    monkeypatch.setattr(
+        hosted_receipt,
+        "_read_sent",
+        lambda _: (sent_record, ()) if enrolled else None,
+    )
+    expected = (
+        evidence.CloseEvidence(requirement=evidence.EvidenceRequirement.DELIVERY)
+        if enrolled
+        else previously_verified
+    )
+    assert evidence.inspect_close_evidence(recovered) == expected

@@ -281,18 +281,14 @@ def reconcile_capture(
         "Managed Done is not held by the native hosted assignment.",
     )
     hosted, tools = _managed_work(rows, dispatch, receipt)
-    by_identity = {row["id"]: row for row in rows}
+    hosted_start = next(row["sequence"] for row in rows if row["id"] == hosted[0])
+    user_boundaries = {"block", "block-observed", "decision", "decision-observed"}
     _require(
         all(
-            by_identity[resume]["sequence"] < by_identity[hosted[0]]["sequence"]
-            for _, resume in pauses
-        )
-        and all(
-            row["kind"] != "block"
-            or row["sequence"] < by_identity[hosted[0]]["sequence"]
+            row["kind"] not in user_boundaries or row["sequence"] < hosted_start
             for row in rows
         ),
-        "The controlled user pause must finish before the hosted observation starts.",
+        "Every controlled user pause must finish before the hosted observation starts.",
     )
     return {
         "bundle_sha256": sha256(bundle).hexdigest(),

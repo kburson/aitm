@@ -291,3 +291,43 @@ def test_hosted_enrollment_paths_only_select_the_active_native_cycle(scope):
     assert scoped_hosted_enrollment_paths(*args, 1) == (initial.path,)
     assert scoped_hosted_enrollment_paths(*args, 54) == (reopened.path,)
     assert scoped_hosted_enrollment_paths(*args, 99) == ()
+
+
+def test_dispatch_refuses_enrollment_from_prior_native_cycle(scope, monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from aitm_core.delivery import dispatch_planning
+    from aitm_core.delivery.hosted_enrollment import HostedEnrollment
+
+    coordinates = set(HostedEnrollment.model_fields) - {
+        "planning_commit",
+        "cycle_first_sequence",
+    }
+    prior = HostedEnrollment(
+        **scope.model_dump(include=coordinates), planning_commit="d" * 40
+    )
+    install = NS(store=NS(store_uuid=scope.store))
+    authority = NS(workspace=NS(installation=install))
+    view = NS(
+        publication="verified",
+        story=scope.story,
+        policy=NS(
+            source=NS(digest=scope.policy), workflow=NS(digest=scope.core_workflow)
+        ),
+        attempt=NS(started=NS(attempt=scope.attempt)),
+        binding=NS(
+            branch=scope.ref, generation=scope.generation, identity=scope.assignment
+        ),
+        repo=NS(read_blobs=lambda *_: {prior.path: prior.content}),
+        snapshot=NS(tree="current"),
+        raw=b"",
+    )
+    monkeypatch.setattr(dispatch_planning, "_load", lambda _: view)
+    monkeypatch.setattr(dispatch_planning, "cycle_first_sequence", lambda _: 52)
+    monkeypatch.setattr(
+        dispatch_planning,
+        "verify_enrollment_origin",
+        lambda *_: pytest.fail("Historical enrollment reached the provider gate"),
+    )
+    with pytest.raises(DispatchHold, match="disagrees with the dispatch scope"):
+        dispatch_planning.NativeDispatchPlanning(authority, scope).read(scope.operation)

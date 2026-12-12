@@ -18,7 +18,9 @@ from aitm_core.delivery.hosted_enrollment import (
     HostedEnrollment,
     verify_enrollment_origin,
 )
+from aitm_core.delivery.source_inventory import cycle_first_sequence
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
+from aitm_core.models.events import validate_envelope
 from aitm_core.models.operations import (
     AuthorityOrigin,
     BlobWrite,
@@ -72,7 +74,12 @@ class NativeDispatchPlanning:
         if raw is None:
             raise DispatchHold("No prospective native hosted enrollment is published.")
         enrollment = HostedEnrollment.model_validate_json(raw)
-        if enrollment.content != raw or not enrollment.matches(scope):
+        rows = (validate_envelope(line) for line in view.raw.splitlines(keepends=True))
+        if (
+            enrollment.content != raw
+            or not enrollment.matches(scope)
+            or enrollment.cycle_first_sequence != cycle_first_sequence(rows)
+        ):
             raise DispatchHold(
                 "Published hosted enrollment disagrees with the dispatch scope."
             )
