@@ -1,0 +1,107 @@
+{
+  "schema": "aitm.c52-reference-qualification/v1",
+  "head": "05f63ff9a2a79e27bf2d8f00f1933d744fc73427",
+  "tree": "4e54f4087dfb83ca5732d7ecf60ef2edeaed9e6a",
+  "base": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+  "target": "codex/491-integration",
+  "planning_pin": "21eb5342f1902a6024c8c8f8e642b526654647e3",
+  "host": {
+    "chip": "Apple M1 Max",
+    "macos": "26.6.2",
+    "python": "3.13.9"
+  },
+  "native_admission": {
+    "hold": [],
+    "infrastructure": [],
+    "queue": []
+  },
+  "transition": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 2725.79,
+        "evaluation_ms": 26.893,
+        "commit_ms": 491.589791
+      },
+      {
+        "wall_ms": 2545.661666,
+        "evaluation_ms": 21.924625,
+        "commit_ms": 445.1435
+      },
+      {
+        "wall_ms": 2508.179167,
+        "evaluation_ms": 21.304459,
+        "commit_ms": 480.479417
+      },
+      {
+        "wall_ms": 2545.442041,
+        "evaluation_ms": 24.750084,
+        "commit_ms": 451.320083
+      },
+      {
+        "wall_ms": 2415.012791,
+        "evaluation_ms": 22.28775,
+        "commit_ms": 435.07625
+      }
+    ],
+    "load_before": [
+      11.7529296875,
+      11.76513671875,
+      12.13427734375
+    ],
+    "load_after": [
+      13.767578125,
+      12.1630859375,
+      12.2666015625
+    ]
+  },
+  "warm_reads": {
+    "index_rebuild_ms": {
+      "backlog": 487.653709,
+      "development": 482.167625
+    },
+    "samples_ms": {
+      "show": [
+        440.552459,
+        435.101917,
+        448.935125,
+        453.399958,
+        457.663292
+      ],
+      "list": [
+        446.627833,
+        440.78425,
+        443.793042,
+        441.470334,
+        429.066708
+      ],
+      "explain": [
+        1369.702542,
+        1134.138625,
+        1078.506333,
+        1229.981667,
+        1069.053417
+      ]
+    }
+  },
+  "guarded_unit": {
+    "unit_count": 4260,
+    "unit_setup_ms": 6909.806417,
+    "unit_wall_ms": [
+      7675.005167,
+      7088.684667,
+      7768.595125,
+      7985.728541,
+      7776.318708
+    ]
+  },
+  "receipt_sha256": {
+    "full-evidence/test_complete_guarded_unit_bud0/unit-0.json": "ad14e3f01b18e7a5ddc2be23d465f17e1eb541968feb2ef3c8e34edd2d31748e",
+    "full-evidence/test_complete_guarded_unit_bud0/unit-1.json": "25253ad8958008053498a5ef2fdb1cf9f867740e87db29e4a7ee4ddf96905073",
+    "full-evidence/test_complete_guarded_unit_bud0/unit-2.json": "977007bdc810e6be8ec9f156a26e5b1777ab395aaff1b73d3a357b30135473e5",
+    "full-evidence/test_complete_guarded_unit_bud0/unit-3.json": "81ab012167435844dc63edd099db5f3dc8ff1871540ec8c9aa1fde194915eb9e",
+    "full-evidence/test_complete_guarded_unit_bud0/unit-4.json": "91fca41baaf2f03050960389aff958b2c2db44ae543ca74d17c0068f8ba000b2",
+    "full-evidence/test_complete_guarded_unit_bud0/unit-setup.json": "c8b30a73867681ab89139c293f51caea3faa4eb40378b1fbfa76a29a6d567248"
+  },
+  "qualified": true
+}
