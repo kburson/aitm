@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 71
 title: "[Core C69] Read-only release checker and dual-platform workflow"
 kind: "story"
-state: plan
+state: develop
 issue: "https://github.com/kburson/aitm/issues/71"
 parent: 491
 children: []
 blocking: [72]
 blocked-by: [70, 1158]
 created: "2026-11-09T08:04:31Z"
-updated: "2026-12-12T23:36:29Z"
+updated: "2026-12-12T23:40:36Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -114,3 +114,5 @@ Exact sibling source admission includes [#1158](../../011/1158/story.md) with #6
 [Verified sibling intake](plan/2026-12-12-71-verified-intake.json) binds #68, #1158, #69 and #70 to their exact integration deliveries. The receipt anchors #71 planning for the read-only release checker and composed source landing.
 
 Planning started on the exact #70 landing. [Design](design/2026-12-12-71-core-release-checker-design.md) · [Implementation plan](plan/2026-12-12-71-core-release-checker-plan.md).
+
+Dev admitted after [independent Design and Plan acceptance](plan/reviews/2026-12-12-71-revised-review.md) and [native admission](plan/2026-12-12-71-native-admission.json).
