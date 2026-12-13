@@ -496,3 +496,80 @@ def test_git_path_without_utf8_identity_cannot_be_treated_as_planning_data(
     assert report.outcome == LocalOutcome.INTEGRITY_ERROR
     assert report.tip == candidate.revision
     assert "invalid start byte" in report.reason
+
+
+@pytest.mark.parametrize(
+    "count,group_sizes", [(1, (1,)), (32, (16, 16)), (33, (16, 16, 1))]
+)
+def test_native_history_consumes_ordered_batches(
+    history, monkeypatch, count, group_sizes
+):
+    repo, anchor = history
+    last = repo.root
+    commits = []
+    for step in range(count):
+        last = repo.create_commit(last, {README: str(step).encode()}, "update")
+        commits.append(last.revision)
+    groups = []
+
+    def read_group(revisions):
+        groups.append(revisions)
+        return tuple(
+            (repo.commits[revision], (repo.parents[revision],))
+            for revision in revisions
+        )
+
+    monkeypatch.setattr(repo, "read_history_commits", read_group, raising=False)
+    assert (
+        validate_history(anchor, last.revision, repository=repo).outcome
+        == LocalOutcome.COMPLETED
+    )
+    assert tuple(map(len, groups)) == group_sizes
+    assert [revision for group in groups for revision in group] == commits
+
+
+@pytest.mark.parametrize("first_error", ["parent", "content"])
+def test_failed_batch_preserves_single_read_error_order(
+    history, monkeypatch, first_error
+):
+    from aitm_core.store.objects import GitCommandError
+
+    repo, anchor = history
+    writes = (
+        {"outside.txt": b"invalid"} if first_error == "content" else {README: b"ok"}
+    )
+    first = repo.create_commit(repo.root, writes, "first")
+    later = repo.create_commit(first, {README: b"later"}, "later")
+    git = repo._git
+
+    def read_group(revisions):
+        assert revisions == (first.revision, later.revision)
+        return None
+
+    def native(command, *args):
+        if (command, args) == ("cat-file", ("commit", later.revision)):
+            raise GitCommandError("cat-file", b"unreadable later commit")
+        if first_error == "parent" and (command, args) == (
+            "cat-file",
+            ("commit", first.revision),
+        ):
+            return b"parent unexpected\n\n"
+        return git(command, *args)
+
+    monkeypatch.setattr(repo, "read_history_commits", read_group, raising=False)
+    monkeypatch.setattr(repo, "_git", native)
+    report = validate_history(anchor, later.revision, repository=repo)
+    if first_error == "parent":
+        assert report == ValidationReport(
+            LocalOutcome.INTEGRITY_ERROR,
+            later.revision,
+            "planning-history-must-be-linear",
+            repo.root.revision,
+            first.revision,
+        )
+    else:
+        assert report == ValidationReport(
+            LocalOutcome.UNAVAILABLE,
+            later.revision,
+            "git cat-file failed: unreadable later commit",
+        )

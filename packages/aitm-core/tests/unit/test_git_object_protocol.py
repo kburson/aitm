@@ -643,3 +643,63 @@ def test_staging_mismatch_stops_before_building_a_commit(
         ValueError, match="staged Git tree differs from the approved writes"
     ):
         repository.create_commit(base, {path: b"approved"}, "approved")
+
+
+@pytest.mark.parametrize("width", [40, 64])
+def test_read_history_commits_keeps_pinned_tree_and_physical_parents(
+    monkeypatch, width
+):
+    repository = repository_at(
+        monkeypatch, format_=b"sha1" if width == 40 else b"sha256"
+    )
+    tree, tip, parent = (part * width for part in "abc")
+    payload = (
+        f"tree {tree}\nparent {parent}\ngpgsig stub\n parent ignored\n\n"
+        "parent ignored in the message\n"
+    ).encode()
+
+    def git(_repository, *args, data):
+        assert args == ("--no-lazy-fetch", "cat-file", "--batch-command")
+        assert data == f"contents {tip}\ninfo {tip}^{{tree}}\n".encode()
+        return (
+            f"{tip} commit {len(payload)}\n".encode()
+            + payload
+            + b"\n"
+            + f"{tree} tree 0\n".encode()
+        )
+
+    monkeypatch.setattr(Repository, "_git", git)
+    assert repository.read_history_commits((tip,)) == (
+        (Snapshot(repository.identity, tip, tree), (parent,)),
+    )
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "wrong-type", "wrong-id", "truncated", "extra", "unsupported"]
+)
+def test_read_history_commits_defers_unusable_batches_to_individual_reads(
+    repository, monkeypatch, fault
+):
+    payload = f"tree {TREE}\nparent {PARENT}\n\n".encode()
+    commit = f"{TIP} commit {len(payload)}\n".encode() + payload + b"\n"
+    tree = f"{TREE} tree 0\n".encode()
+    second = "d" * 40
+
+    def git(_repository, *args, data):
+        if fault == "unsupported":
+            raise GitCommandError("cat-file", b"unrecognized option")
+        broken = {
+            "missing": f"{second} missing\n".encode(),
+            "wrong-type": f"{second} blob 0\n\n".encode(),
+            "wrong-id": commit + tree,
+            "truncated": f"{second} commit {len(payload)}\n".encode() + payload[:5],
+            "extra": f"{second} commit {len(payload)}\n".encode()
+            + payload
+            + b"\n"
+            + tree
+            + b"extra",
+        }
+        return commit + tree + broken[fault]
+
+    monkeypatch.setattr(Repository, "_git", git)
+    assert repository.read_history_commits((TIP, second)) is None

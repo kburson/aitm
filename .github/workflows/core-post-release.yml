@@ -1,0 +1,175 @@
+name: Verify published Core
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Independently approved Core version
+        required: true
+        type: string
+      source:
+        description: Full approved source commit
+        required: true
+        type: string
+      wheel_sha256:
+        description: Independently approved wheel SHA-256
+        required: true
+        type: string
+      receipt_run:
+        description: Successful publisher run containing the observed receipt
+        required: true
+        type: string
+      receipt_attempt:
+        description: Exact successful receipt-producing attempt
+        required: true
+        type: string
+      artifact_id:
+        description: Numeric Actions artifact ID for that receipt
+        required: true
+        type: string
+      receipt_sha256:
+        description: SHA-256 of the raw observed-release.json bytes
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  PYTHON_VERSION: '3.13.9'
+  UV_VERSION: '0.10.6'
+  PYTHONPATH: packages/aitm-core
+  VERSION: ${{ inputs.version }}
+  SOURCE: ${{ inputs.source }}
+  WHEEL_SHA256: ${{ inputs.wheel_sha256 }}
+  RECEIPT_RUN: ${{ inputs.receipt_run }}
+  RECEIPT_ATTEMPT: ${{ inputs.receipt_attempt }}
+  ARTIFACT_ID: ${{ inputs.artifact_id }}
+  RECEIPT_SHA256: ${{ inputs.receipt_sha256 }}
+
+jobs:
+  fixtures:
+    name: Core release checker fixtures
+    if: >-
+      github.event_name == 'pull_request' && github.repository == 'kburson/aitm' &&
+      github.repository_id == '1450406435' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Verify the checker with disposable evidence
+        run: >-
+          uv run --locked --python "$PYTHON_VERSION" --package aitm-core python -m pytest -q
+          packages/aitm-core/tests/packaging/test_release_checker.py
+
+  host:
+    name: Core released wheel (${{ matrix.host }})
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/trunk' &&
+      github.repository == 'kburson/aitm' && github.repository_id == '1450406435'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.host == 'darwin' && 65 || 35 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: linux
+            runner: ubuntu-24.04
+          - host: darwin
+            runner: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Install the Ubuntu Bubblewrap package
+        if: matrix.host == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bubblewrap apparmor-profiles
+          if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] &&
+             [[ $(< /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
+            sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+          fi
+      - name: Prepare the locked observer and independent request
+        shell: bash
+        run: |
+          uv sync --locked --no-dev --no-install-workspace --python "$PYTHON_VERSION" --package aitm-core
+          .venv/bin/python -m tests.packaging.release_checker request --output "$RUNNER_TEMP/request.json"
+      - name: Authenticate and stage the exact published release
+        id: stage
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stage_sha=$(.venv/bin/python -m tests.packaging.release_checker stage             --request "$RUNNER_TEMP/request.json" --controller "$GITHUB_SHA"             --directory "$RUNNER_TEMP/verified")
+          echo "sha256=$stage_sha" >> "$GITHUB_OUTPUT"
+      - name: Qualify the staged wheel without release credentials
+        shell: bash
+        env:
+          STAGING_SHA256: ${{ steps.stage.outputs.sha256 }}
+        run: |
+          .venv/bin/python -m tests.packaging.release_checker install             --request "$RUNNER_TEMP/request.json" --controller "$GITHUB_SHA"             --staging-sha256 "$STAGING_SHA256" --directory "$RUNNER_TEMP/verified"             --output "$RUNNER_TEMP/report.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-published-${{ matrix.host }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          overwrite: true
+
+  aggregate:
+    name: Core hosted published-wheel qualification
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/trunk' &&
+      github.repository == 'kburson/aitm' && github.repository_id == '1450406435'
+    needs: host
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: core-published-*
+          path: ${{ runner.temp }}/reports
+      - name: Verify both receipts describe the same approved release
+        shell: bash
+        run: |
+          uv sync --locked --no-dev --no-install-workspace --python "$PYTHON_VERSION" --package aitm-core
+          .venv/bin/python -m tests.packaging.release_checker request --output "$RUNNER_TEMP/request.json"
+          .venv/bin/python -m tests.packaging.release_checker matrix --root "$RUNNER_TEMP/reports"             --controller "$GITHUB_SHA" --request "$RUNNER_TEMP/request.json" --output "$RUNNER_TEMP/hosted.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-published-hosted
+          path: ${{ runner.temp }}/hosted.json
+          if-no-files-found: error
+          overwrite: true
