@@ -272,6 +272,7 @@ def _publisher_attempt(provider, request, run, attempt, *, receipt_producer):
     _require(
         job["run_id"] == run
         and job["run_attempt"] == attempt
+        and job["head_sha"] == observed["head_sha"]
         and job["status"] == "completed",
         "publisher job does not belong to exact attempt",
     )

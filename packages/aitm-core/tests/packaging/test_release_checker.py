@@ -23,6 +23,7 @@ from tests.packaging.release_checker import (
 SOURCE = "a" * 40
 TREE = "b" * 40
 CONTROLLER = "c" * 40
+PUBLISHING_CONTROLLER = "d" * 40
 WHEEL = "aitm_core-0.1.0-py3-none-any.whl"
 
 
@@ -68,7 +69,7 @@ class Provider:
                 "event": "workflow_dispatch",
                 "display_title": f"Core publish 0.1.0 {SOURCE} {manifest['wheel_sha256']}",
                 "head_branch": "trunk",
-                "head_sha": CONTROLLER,
+                "head_sha": PUBLISHING_CONTROLLER if run == 91 else CONTROLLER,
                 "status": "completed",
                 "conclusion": conclusion,
                 "repository": {"id": REPOSITORY_ID},
@@ -82,6 +83,7 @@ class Provider:
                     "name": "Publish verified Core release",
                     "run_id": run,
                     "run_attempt": 1,
+                    "head_sha": self.attempts[run]["head_sha"],
                     "status": "completed",
                     "steps": [
                         {
@@ -212,7 +214,7 @@ def test_exact_published_replay_from_failure(published, tmp_path):
     result = qualify_published(request, provider, tmp_path / "stage", TREE, CONTROLLER)
     assert result["release_id"] == 17
     assert result["publishing_run"] == run_url(91)
-    assert result["publisher_controller"] == CONTROLLER
+    assert result["publisher_controller"] == PUBLISHING_CONTROLLER
     assert result["receipt_controller"] == CONTROLLER
     assert result["request"]["artifact_id"] == 110
     assert (tmp_path / "stage" / WHEEL).read_bytes() == provider.blobs[WHEEL]
@@ -259,6 +261,17 @@ def test_refuses_incomplete_evidence(published, tmp_path, fault):
     with pytest.raises(CheckHeld):
         qualify_published(request, provider, tmp_path / "stage", TREE, CONTROLLER)
     assert not (tmp_path / "stage" / WHEEL).exists()
+
+
+@pytest.mark.parametrize("run", [91, 92])
+def test_publisher_job_binds_individual_attempt_controller(published, tmp_path, run):
+    request, provider = published
+    provider.jobs[run][0]["head_sha"] = SOURCE
+    with pytest.raises(
+        CheckHeld, match="publisher job does not belong to exact attempt"
+    ):
+        qualify_published(request, provider, tmp_path / "stage", TREE, CONTROLLER)
+    assert not (tmp_path / "stage").exists()
 
 
 def test_receipt_rejects_duplicate_fields(published):
