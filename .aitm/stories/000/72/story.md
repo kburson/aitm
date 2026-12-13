@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 72
 title: "[Core C60] Qualify the exact Core wheel privately"
 kind: "story"
-state: plan
+state: develop
 issue: "https://github.com/kburson/aitm/issues/72"
 parent: 491
 children: []
 blocking: [228, 229, 522, 523, 524, 525]
 blocked-by: [70, 71]
 created: "2026-11-09T08:04:35Z"
-updated: "2026-12-13T02:06:00Z"
+updated: "2026-12-13T02:34:23Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
