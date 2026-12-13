@@ -1,0 +1,309 @@
+{
+  "baseline": [
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 999,
+        "hold": 1
+      },
+      "failures": [
+        {
+          "trial": 77,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        }
+      ]
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 999,
+        "hold": 1
+      },
+      "failures": [
+        {
+          "trial": 794,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        }
+      ]
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 997,
+        "hold": 3
+      },
+      "failures": [
+        {
+          "trial": 837,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        },
+        {
+          "trial": 981,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        },
+        {
+          "trial": 989,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        }
+      ]
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 999,
+        "hold": 1
+      },
+      "failures": [
+        {
+          "trial": 932,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        }
+      ]
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 998,
+        "hold": 2
+      },
+      "failures": [
+        {
+          "trial": 889,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        },
+        {
+          "trial": 990,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        }
+      ]
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 999,
+        "hold": 1
+      },
+      "failures": [
+        {
+          "trial": 327,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        }
+      ]
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 999,
+        "hold": 1
+      },
+      "failures": [
+        {
+          "trial": 957,
+          "name": "dispatch.sqlite3-journal",
+          "regular": true,
+          "owner": true,
+          "mode": "0o600",
+          "links": 0,
+          "exists_after": false
+        }
+      ]
+    }
+  ],
+  "standalone": {
+    "python": "3.13.9",
+    "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "sqlite": "3.50.4",
+    "counts": {
+      "pass": 1000
+    },
+    "failures": []
+  },
+  "sqlite_only": {
+    "(True, True, '0o600', 1)": 203698,
+    "(True, True, '0o600', 0)": 1545
+  },
+  "prototype": [
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 2,
+        "gone": 2,
+        "present": 0
+      }
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 0,
+        "gone": 0,
+        "present": 0
+      }
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 0,
+        "gone": 0,
+        "present": 0
+      }
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 3,
+        "gone": 3,
+        "present": 0
+      }
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 0,
+        "gone": 0,
+        "present": 0
+      }
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 0,
+        "gone": 0,
+        "present": 0
+      }
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 1,
+        "gone": 1,
+        "present": 0
+      }
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": [],
+      "observations": {
+        "rechecks": 2,
+        "gone": 2,
+        "present": 0
+      }
+    }
+  ],
+  "shared_process_test": "500 shared-ledger rounds passed, rechecks 0",
+  "deterministic_cases_passed": 13
+}
