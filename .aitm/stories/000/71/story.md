@@ -125,3 +125,5 @@ The exact leaf passed [trusted ordinary CI](plan/2026-12-12-71-leaf-trusted-ci.j
 The [first exact source review](plan/reviews/2026-12-12-71-initial-leaf-source-review.md) found missing controller binding at each publisher job. Two regression cases reproduced the problem. Both pass on the [replacement leaf candidate](plan/2026-12-12-71-leaf-repaired-candidate.json), which is back in Test for a fresh hosted run and source re-grade.
 
 The replacement leaf passed [independent exact source re-grade](plan/reviews/2026-12-12-71-exact-leaf-source-review.md) and [trusted ordinary CI](plan/2026-12-12-71-repaired-trusted-ci.json). The Linux and macOS installed-wheel lane remains the merge gate.
+
+[Leaf PR #1164 landed](plan/2026-12-12-71-leaf-landing.json) with its exact accepted review and hosted evidence. Draft [trunk PR #1140](https://github.com/kburson/aitm/pull/1140) now contains the reviewed siblings, the #71 leaf, and the exact current trunk composition. [Composed candidate receipt](plan/2026-12-12-71-exact-trunk-candidate.json).

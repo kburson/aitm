@@ -1,0 +1,55 @@
+{
+  "leaf_merge": "2dba2e81a4b526bf5eb62d8b69f4fe094d56a6bb",
+  "pr": {
+    "baseRefName": "trunk",
+    "baseRefOid": "01f8f64744228f70f4b14fe2d872a49bca5ee989",
+    "headRefOid": "c86d59059a158cc305ea1dd219081f467f53cea0",
+    "isDraft": true,
+    "potentialMergeCommit": {
+      "oid": "1f179978b6d8d6a29b536b6dd9b0e8b5580392d6"
+    },
+    "state": "OPEN",
+    "url": "https://github.com/kburson/aitm/pull/1140"
+  },
+  "resolved_conflicts": {
+    "packages/aitm-core/README.md": "df5a2d2d79dce9d424862d9b06e5c78a68e3051e3dbfa7fcc7b00dd79214b9f8",
+    "tools/ci/external_call_policy.json": "e00a52bc47466fd7f0c9f5a4b19a73f806cb25116f8fbb76c1cec7d93a064782"
+  },
+  "run_ids": {
+    "candidate": 49048197655,
+    "checker_fixtures": 49048197749,
+    "core_ci": 49048197654,
+    "coverage": 49048197609,
+    "trusted_ci": 49048197593
+  },
+  "sibling_receipts": {
+    "1158": {
+      "merged": "be6beb0c0a575b564c2c2222d5db0a53441e42d0",
+      "pr": "https://github.com/kburson/aitm/pull/1160",
+      "tree": "bab8dae9c2187976eedf4895b8062f93f288e7f0"
+    },
+    "68": {
+      "merged": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+      "pr": "https://github.com/kburson/aitm/pull/1154",
+      "tree": "5d8eed837a98ddbc79b8f8d8d80d1fa858cb8dd4"
+    },
+    "69": {
+      "merged": "55a0428a4c10cdd35fbaf622e08435a40f6d82ae",
+      "pr": "https://github.com/kburson/aitm/pull/1155",
+      "tree": "c8e67116fdd09f8562cb8c18f05065a0983a86d2"
+    },
+    "70": {
+      "merged": "44049dbdcb5fd81f2b26cd190c4c6afeadcbe190",
+      "pr": "https://github.com/kburson/aitm/pull/1163",
+      "tree": "ebb7c65b92b0a06eb9b2ec4e1b73522a6fa962ad"
+    }
+  },
+  "tested": {
+    "parents": [
+      "01f8f64744228f70f4b14fe2d872a49bca5ee989",
+      "c86d59059a158cc305ea1dd219081f467f53cea0"
+    ],
+    "sha": "1f179978b6d8d6a29b536b6dd9b0e8b5580392d6",
+    "tree": "dd806e33ff4ecf0d81ee6c017eadf8b9ca87165f"
+  }
+}
