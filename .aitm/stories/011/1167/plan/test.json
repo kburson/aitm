@@ -1,0 +1,12 @@
+{
+  "base": "ee85d95963b0599bf625da9b9a78dfa5d17ab614",
+  "head": "b4cb2d913f995fe091ffbd279ab9abf00370a498",
+  "merge": "77f7da2d533127d9cbb012acf1eabf2f133c14c2",
+  "target": "trunk",
+  "url": "https://github.com/kburson/aitm/pull/1168",
+  "parents": [
+    "ee85d95963b0599bf625da9b9a78dfa5d17ab614",
+    "b4cb2d913f995fe091ffbd279ab9abf00370a498"
+  ],
+  "tree": "cbe26e49ebb00885066c53f9d8efaf3617bdb60d"
+}

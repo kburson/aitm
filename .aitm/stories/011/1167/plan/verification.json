@@ -1,0 +1,118 @@
+{
+  "observations": [
+    {
+      "rechecked": 2,
+      "pending": 0
+    },
+    {
+      "rechecked": 3,
+      "pending": 0
+    },
+    {
+      "rechecked": 0,
+      "pending": 0
+    },
+    {
+      "rechecked": 1,
+      "pending": 0
+    },
+    {
+      "rechecked": 1,
+      "pending": 0
+    },
+    {
+      "rechecked": 0,
+      "pending": 0
+    },
+    {
+      "rechecked": 1,
+      "pending": 0
+    },
+    {
+      "rechecked": 2,
+      "pending": 0
+    }
+  ],
+  "trials": [
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    },
+    {
+      "python": "3.13.9",
+      "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "sqlite": "3.50.4",
+      "counts": {
+        "pass": 1000
+      },
+      "failures": []
+    }
+  ],
+  "wheel_sha256": "d15be78c92f0d70936e3f408c417e619edbe8c578e44f0ac6812900e5d6f44e6",
+  "shared_process_rounds_passed": 500,
+  "interrupted_recovery": "passed",
+  "focused_red_failures": 16,
+  "focused_passed": 38,
+  "guarded_passed": 4338,
+  "ruff": "passed",
+  "external_call_guard": "passed"
+}
