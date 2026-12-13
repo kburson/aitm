@@ -1,0 +1,38 @@
+{
+  "conclusion": "success",
+  "headSha": "1cd252acaace6263338be261bdeccf97d999923b",
+  "jobs": [
+    {
+      "conclusion": "success",
+      "name": "quality",
+      "url": "https://github.com/kburson/aitm/actions/runs/49124159468/job/151111990368"
+    },
+    {
+      "conclusion": "success",
+      "name": "file-checks",
+      "url": "https://github.com/kburson/aitm/actions/runs/49124159468/job/151111990614"
+    },
+    {
+      "conclusion": "success",
+      "name": "python",
+      "url": "https://github.com/kburson/aitm/actions/runs/49124159468/job/151111990658"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "python-base",
+      "url": "https://github.com/kburson/aitm/actions/runs/49124159468/job/151111992130"
+    },
+    {
+      "conclusion": "success",
+      "name": "collect-evidence",
+      "url": "https://github.com/kburson/aitm/actions/runs/49124159468/job/151113308420"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "aitm-ci",
+      "url": "https://github.com/kburson/aitm/actions/runs/49124159468/job/151113348326"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/kburson/aitm/actions/runs/49124159468"
+}
