@@ -106,3 +106,30 @@ The 190 focused unit tests passed across test_git_adapter_contract.py, test_git_
 Use the standard Git entry point on every supported platform. Select the latest stable version once per release candidate and verify the effective version in each job. Keep arguments, stdin, environment, expected exits and parsing checks in isolated unit tests. Use integration tests for behavior that requires Git. Update the category inventory and verify the 8% cap when adding native cases. Preserve separate process diagnostics to investigate performance changes. Maintain a command ledger per scenario so an unexpected call fails even when its total stays below the review trigger.
 
 The three Apple launcher proposals [#874](https://github.com/kburson/aitm/issues/874), [#875](https://github.com/kburson/aitm/issues/875) and [#876](https://github.com/kburson/aitm/issues/876) were closed as Not Planned. Existing tests continue to exercise the standard interface.
+
+## Default Git API for future repair work
+
+Treat the inventory as a record of current usage. Future AITM repair code needs a general way to invoke the release-qualified Git CLI, including commands absent from this inventory. Core already implements that primitive in [GitRuntime.run_in_repository](https://github.com/kburson/aitm/blob/1cd252acaace6263338be261bdeccf97d999923b/packages/aitm-core/src/aitm_core/store/objects.py#L109). Adopt its calling convention as the default internal interface. Inject the runtime into repair services so tests can substitute a recording fake.
+
+```python
+result = runtime.run_in_repository(
+    root, "--literal-pathspecs", "log", "-n", "20", "--format=%H", revision, "--", path
+)
+```
+
+Pass a validated revision and a literal path argument. Git receives separate arguments and the repository root through -C. The runtime accepts optional stdin bytes, an alternate index and a protocol selection. It returns the exit code and raw stdout and stderr. The caller interprets expected outcomes for that command and handles launch errors separately. The runtime profile chooses the executable and environment. Keep a common invocation contract across hosts.
+
+Prefer existing domain methods for routine operations such as exact ref observation, private fetch and leased publication. Use the general method directly for new internal commands. Add a named operation when multiple callers need the same semantics or a repair requires state management. Keep command construction within trusted adapter or repair code. A user-facing repair action should accept structured inputs for its purpose.
+
+| Need | Existing support or future behavior to qualify |
+| --- | --- |
+| History and diagnosis | Core uses log, show, rev-list and reflog. Use bounded output and test literal paths and empty results. |
+| Fetch and push | Reuse GitRemoteAdapter for private refs, expected remote values, stale leases and reconciliation after an uncertain result. |
+| Cherry-pick | Apply selected commits in order. Test clean, empty and conflicting picks, continuation and abort. |
+| Merge | Existing merge-tree calculates a result without updating a checkout. A working-tree merge also needs explicit fast-forward policy, conflict handling and verification of resulting parents. |
+| Pull | Specify the remote, branch and integration policy. Prefer fetch followed by an explicit integration step when recovery needs a checkpoint. Qualify pull --ff-only for a direct fast-forward operation. |
+| Rebase | Pin the starting tip, upstream and destination. Exercise clean replay, conflict, continue and abort. Verify rewritten history before publication. |
+
+For checkout-changing repairs, record the starting branch, tip and working state, use an isolated repair worktree where feasible, and recognize any operation already in progress. After an interruption, inspect Git state before retrying. Verify the intended result or restoration of the starting state on abort. A conflict can leave a resumable operation. A failed process alone cannot establish rollback.
+
+For each new use, record the command, why it is needed, expected calls per attempt and side effects. Unit-test argv and response handling with a fake. Exercise real Git against disposable repositories for new external behavior, including failure and recovery. Count direct invocations and separately capture work performed by compound commands such as pull. These are design requirements for future repairs. The existing runtime can launch the commands today. End-to-end repair support requires the corresponding behavior tests.
