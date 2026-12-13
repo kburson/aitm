@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="31339.681" timestamp="2026-12-12T20:15:11.968008-06:00"><testcase classname="tests.performance.c50_release_benchmark" name="test_c50_release_benchmark" time="31338.071" /></testsuite>
