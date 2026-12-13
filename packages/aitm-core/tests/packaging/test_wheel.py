@@ -111,7 +111,7 @@ def test_manifest_cannot_omit_required_platform_lane(tmp_path):
 
 def test_manifest_cannot_duplicate_or_escape_selected_tests(tmp_path):
     manifest = json.loads((PACKAGE / "tests/packaging/suite_manifest.json").read_text())
-    manifest["native"].append("../outside/test_other.py")
+    manifest["installed_cli"].append("../outside/test_other.py")
     bad_manifest = tmp_path / "manifest.json"
     bad_manifest.write_text(json.dumps(manifest))
     with pytest.raises(QualificationError, match="invalid test selector"):
@@ -265,8 +265,9 @@ def test_parallel_native_workers_execute_the_complete_inventory(tmp_path):
 
 def _matrix_reports(root, profiles):
     for host, profile in zip(("linux", "darwin"), profiles, strict=True):
-        suites = {"guarded_contracts", "transition", "performance", "installed_cli"}
-        suites |= {host, "smoke"} | ({"native"} if profile == "full" else set())
+        suites = {"installed_cli", host, "smoke"}
+        if profile == "full":
+            suites |= {"guarded_contracts", "transition", "performance"}
         report = {
             "source": "a" * 40,
             "wheel_sha256": "b" * 64,
@@ -296,7 +297,7 @@ def test_matrix_refuses_mixed_or_unexpected_profiles(tmp_path):
         verify_matrix_reports(tmp_path, "a" * 40, "full")
 
 
-def test_full_profile_requires_native_suite(tmp_path):
+def test_full_profile_requires_performance_suites(tmp_path):
     _matrix_reports(tmp_path, ("pr", "pr"))
     for host in ("linux", "darwin"):
         path = tmp_path / f"core-wheel-report-{host}/report.json"

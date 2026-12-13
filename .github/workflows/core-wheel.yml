@@ -1,9 +1,10 @@
 name: Core installed wheel
 
-# Builds one Core wheel and runs the C5 installed-suite manifest against it on
-# Linux and macOS. Pull requests call the fast "pr" profile, which fits the
-# 10-minute CI budget. The "full" profile adds the heavy native integration
-# scenarios (17 min on Linux, ~45 min on macOS) and runs nightly and on demand.
+# Builds one Core wheel and checks that the CLI installs and every command is
+# reachable from the installed entry point, on Linux and macOS. Pull requests
+# call the "pr" profile, which fits the 10-minute CI budget. The "full" profile
+# adds the installed performance budgets and runs nightly and on demand.
+# Integration scenarios run from source in Core CI's test shards, not here.
 
 on:
   workflow_call:

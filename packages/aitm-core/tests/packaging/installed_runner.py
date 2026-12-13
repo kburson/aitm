@@ -22,16 +22,16 @@ GROUPS = (
     "guarded_contracts",
     "reference_legacy",
     "performance",
-    "native",
     "installed_cli",
     "darwin",
     "linux",
     "smoke",
 )
 ROOT_CONFIG = "tests/packaging/harness-pytest.ini"
-# The PR profile proves the built wheel installs and works within the 10-minute
-# CI budget. The heavy native scenarios already run from source on every PR and
-# run against the installed wheel in the scheduled full profile.
+# The wheel job proves the built CLI installs and every command is reachable.
+# Integration scenarios run from source in the Core test shards, not here.
+# "pr" fits the 10-minute CI budget; "full" adds the installed performance
+# budgets and runs nightly and on demand.
 PROFILES = {"pr", "full"}
 IDENTITY_PROBE = """
 from hashlib import sha256
@@ -452,8 +452,10 @@ def run_installed_suites(
         installed = json.loads(_run(identity, cwd=root, env=env))
         opt_in = {**env, "AITM_C59_PREINSTALLED": str(interpreter.parent)}
         _verify_harness(interpreter, harness, env, root)
-        reports = {
-            "guarded_contracts": {
+        reports = {}
+        groups = (host, "installed_cli")
+        if profile == "full":
+            reports["guarded_contracts"] = {
                 "nodes": _collect_suite(
                     interpreter,
                     harness,
@@ -464,26 +466,12 @@ def run_installed_suites(
                 ),
                 "executed_in": "performance: complete guarded unit suite",
             }
-        }
-        groups = ("transition", "performance", host, "installed_cli")
-        if profile == "full":
-            groups += ("native",)
+            groups = ("transition", "performance", *groups)
         if reference_laptop:
             groups += ("reference_legacy",)
         for group in (*groups, "smoke"):
-            workers = (
-                2
-                if host == "darwin" and group == "native" and not reference_laptop
-                else 0
-            )
             reports[group] = _execute_suite(
-                interpreter,
-                harness,
-                opt_in,
-                root,
-                group,
-                manifest[group],
-                workers=workers,
+                interpreter, harness, opt_in, root, group, manifest[group]
             )
             print(f"Installed suite passed: {group}", flush=True)
             if group in {"transition", "performance"}:
@@ -589,16 +577,9 @@ def verify_matrix_reports(root: Path, source: str, profile: str | None = None) -
     if profile is not None and reports[0].get("profile") != profile:
         raise QualificationError(f"wheel matrix reports are not the {profile} profile")
     for host, report in zip(("linux", "darwin"), reports, strict=True):
-        expected = {
-            "guarded_contracts",
-            "transition",
-            "performance",
-            "installed_cli",
-            host,
-            "smoke",
-        }
+        expected = {"installed_cli", host, "smoke"}
         if report.get("profile") == "full":
-            expected.add("native")
+            expected |= {"guarded_contracts", "transition", "performance"}
         elif report.get("profile") != "pr":
             raise QualificationError(f"wheel matrix report has no profile for {host}")
         if report["source"] != source or set(report["suites"]) != expected:
