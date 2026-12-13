@@ -119,7 +119,7 @@ result = runtime.run_in_repository(
 
 Pass a validated revision and a literal path argument. Git receives separate arguments and the repository root through -C. The runtime accepts optional stdin bytes, an alternate index and a protocol selection. It returns the exit code and raw stdout and stderr. The caller interprets expected outcomes for that command and handles launch errors separately. The runtime profile chooses the executable and environment. Keep a common invocation contract across hosts.
 
-Prefer existing domain methods for routine operations such as exact ref observation, private fetch and leased publication. Use the general method directly for new internal commands. Add a named operation when multiple callers need the same semantics or a repair requires state management. Keep command construction within trusted adapter or repair code. A user-facing repair action should accept structured inputs for its purpose.
+Prefer existing domain methods for routine operations such as exact ref observation, private fetch and leased publication. Route agent requests through the authorization boundary below before using the general method. Add a named operation when multiple callers need the same semantics or a repair requires state management. Keep command construction within trusted adapter or repair code. A user-facing repair action should accept structured inputs for its purpose.
 
 | Need | Existing support or future behavior to qualify |
 | --- | --- |
@@ -132,4 +132,42 @@ Prefer existing domain methods for routine operations such as exact ref observat
 
 For checkout-changing repairs, record the starting branch, tip and working state, use an isolated repair worktree where feasible, and recognize any operation already in progress. After an interruption, inspect Git state before retrying. Verify the intended result or restoration of the starting state on abort. A conflict can leave a resumable operation. A failed process alone cannot establish rollback.
 
-For each new use, record the command, why it is needed, expected calls per attempt and side effects. Unit-test argv and response handling with a fake. Exercise real Git against disposable repositories for new external behavior, including failure and recovery. Count direct invocations and separately capture work performed by compound commands such as pull. These are design requirements for future repairs. The existing runtime can launch the commands today. End-to-end repair support requires the corresponding behavior tests.
+When adopting a repair as a standard toolkit operation, document the command, purpose, expected calls per attempt and side effects. Field use can precede that work. Unit-test argv and response handling with a fake. Exercise real Git against disposable repositories for new external behavior, including failure and recovery. Count direct invocations and separately capture work performed by compound commands such as pull. These are design requirements for future repairs. The existing runtime can launch the commands today. End-to-end repair support requires the corresponding behavior tests.
+
+## Field repairs in a working project
+
+**Requirement.** A running agent must be able to request any locally available Git operation, including one unknown when AITM shipped. An authorized repair must be possible on the installed version in the active session without vendor intervention, package publication or agent restart. Command counts and catalog membership are evidence for maintenance. They never decide repair eligibility.
+
+**Proposed authority model.** The runtime knows how to launch Git. A separate policy decision determines which effects the agent can cause. The project owner defines standing repair permissions and who can authorize exceptions locally. The requesting agent supplies a reason and evidence. It cannot grant itself an exception by writing a convincing explanation.
+
+| Request | Decision |
+| --- | --- |
+| Ordinary workflow action | Apply the configured state, ownership and evidence requirements to the proposed effect, regardless of which command produces it. |
+| Local diagnosis within existing permission | Run immediately when the effective operation is read-only and stays within authorized data access. |
+| Local repair covered by standing policy | Validate evidence and scope, then execute under that policy. No per-command owner interaction is required. |
+| Unfamiliar operation with uncertain effects | Allow a trial in a disposable independent copy with restricted access to the original repository, external resources and credentials. Inspect its effects before authorizing changes to the active project. |
+| Repair requiring a wider local mutation | Present the exact scope and recovery plan to the locally designated authority. Permit a bounded action or sequence in the same session. Recheck protected effects before applying. |
+| Workflow transition, approval, publication or change to enforcement authority | Require the applicable workflow decision. A repair grant cannot manufacture evidence, grant ownership, weaken its own rules or confer remote publication rights. |
+
+### Validating purpose
+
+1. Capture the observed failure, affected project and worktree, current story and holder when available, relevant refs and local changes, and the intended outcome. Verify the symptom against local observations. A broken planning store may require an independently configured project authority.
+2. Bind the request to the proposed Git arguments, inputs, intended writes, permitted resources, recovery point and measurable success condition. Include effects on shared Git metadata, other worktrees, hooks and nested programs. Prefer an isolated trial if effects cannot be determined. A linked worktree shares repository state.
+3. Match the request to standing policy or obtain independent local authorization. Bind a narrow, expiring grant to the agent, repository, starting state and approved operation. Keep a multi-step repair resumable within that scope. Reject replay, drift or expansion. Preserve read-only diagnosis while a decision is pending.
+4. Preserve uncommitted, staged and untracked work before mutation. Coordinate writers, recheck the expected state, and record intent outside the affected writable state. When an interruption occurs, inspect the actual result before repeating any step.
+5. Compare resulting changes with approved scope and success criteria. Revalidate the planning history, worktree binding and relevant workflow guards. Invalidate evidence tied to a changed candidate. Resume at the last valid workflow state. If verification fails, retain the recovery point and reconcile without overwriting concurrent work.
+6. Record the redacted request, evidence, authority, observed changes and outcome. Keep this record locally available when the package registry or planning store is unavailable.
+
+### Enforcement boundary
+
+The current [hook guard](https://github.com/kburson/aitm/blob/1cd252acaace6263338be261bdeccf97d999923b/packages/aitm-core/src/aitm_core/setup/hooks.py#L185) checks planning commits and pushes. The [existing repair planner](https://github.com/kburson/aitm/blob/1cd252acaace6263338be261bdeccf97d999923b/packages/aitm-core/src/aitm_core/store/repair.py#L112) provides a precedent for checking an observed failure and exact starting tip. Neither provides general field authorization.
+
+An agent with unrestricted shell and filesystem write access to the same protected state can act outside an adapter. Enforced mode therefore needs a trusted executor controlling protected writes across Git, shell, editor and other tool access. Keep policy, grants and authoritative evidence outside the agent's write authority. Where the host cannot provide this separation, describe the controls as advisory. Enforce remote publication rules at the remote boundary as well.
+
+### Acceptance examples
+
+- A previously uncatalogued Git command repairs a disposable copy offline. An authorized change reaches the active project in the same session. Exercise this with the installed package and no source edits.
+- A mistaken or fabricated purpose, another agent's grant, a changed tip and a request that exceeds its approved scope each fail before protected mutation.
+- A repair to a working branch preserves unrelated staged and untracked changes. Changed candidate evidence becomes stale. The agent still needs normal review and delivery gates.
+- A damaged planning store can invoke local recovery under independent authority. An interrupted repair resumes or reconciles exactly once and retains its audit record.
+- Check equivalent effects through multiple execution paths. Verify that protected writes require the same authority, including when the requested Git operation triggers other programs.
