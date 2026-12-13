@@ -1,0 +1,103 @@
+{
+  "harness_sha256": "205a362e41586452f8be0ad570d4051ea9f71862d7ed494ffafec49ab4924213",
+  "installed": {
+    "launcher_sha256": "da9a5525f88b07fd4a00273c23be9d149c7dc782ec8d0bf141c0beda6d2cac92",
+    "matched_product_files": 245,
+    "record_sha256": "73c0cee54d44c0b276a76c73cdfc5943838c99390965a28da2409c4db7144244",
+    "version": "0.1.0"
+  },
+  "machine": "arm64",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "python": "3.13.9",
+  "reference_laptop": false,
+  "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+  "source": "1f179978b6d8d6a29b536b6dd9b0e8b5580392d6",
+  "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+  "suites": {
+    "darwin": {
+      "nodes": [
+        "tests/integration/test_c36.py::test_macos_containment"
+      ],
+      "stdout": ".\n1 passed in 0.43s\n",
+      "workers": 0
+    },
+    "guarded_contracts": {
+      "executed_in": "performance: complete guarded unit suite",
+      "nodes": [
+        "tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+        "tests/unit/test_c63.py::test_committed_extension_policy_controls_command_and_provider_effects"
+      ]
+    },
+    "native": {
+      "nodes": [
+        "tests/integration/test_core_walk.py::test_complete_cli_walk[default]",
+        "tests/integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+        "tests/integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+        "tests/integration/test_core_walk.py::test_default_publication_pending",
+        "tests/integration/test_core_walk.py::test_local_code_bootstraps_with_verified_shared_planning",
+        "tests/integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+        "tests/integration/test_c61.py::test_evidence_only_rerun[shared-stopped]",
+        "tests/integration/test_cli_surface.py::test_cli_surface",
+        "tests/integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+        "tests/integration/test_lifecycle_recovery.py::test_provisional_attempt",
+        "tests/integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+        "tests/integration/test_shared_store.py::test_disjoint_sync_replays_after_stale_lease",
+        "tests/integration/test_shared_store.py::test_conflicting_inputs",
+        "tests/integration/test_shared_store.py::test_publication_recovery",
+        "tests/integration/test_execution_races.py::test_expansion_completion_fence",
+        "tests/integration/test_execution_races.py::test_shared_stop_no_test_launch",
+        "tests/integration/test_execution_races.py::test_trip_before_sync_and_pass",
+        "tests/integration/test_execution_races.py::test_reservation_and_review_rebuild",
+        "tests/integration/test_delivery_races.py::test_local_delivery_admission",
+        "tests/integration/test_delivery_races.py::test_delivery_crash_reconcile",
+        "tests/integration/test_delivery_races.py::test_delivery_checkout_race",
+        "tests/integration/test_v0_cutover.py::test_full_corpus_inventory",
+        "tests/integration/test_v0_cutover.py::test_cutover_fresh_clone",
+        "tests/integration/test_v0_cutover.py::test_migrated_kinds",
+        "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[missing]",
+        "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[unknown]",
+        "tests/integration/test_v0_cutover.py::test_unresolved_kind_cannot_mutate_the_fixture[contradictory]",
+        "tests/integration/test_review_import.py::test_cutover_review_binding_replays_portable_bytes_from_pinned_git",
+        "tests/integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+        "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[incomplete]",
+        "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[blocked]",
+        "tests/integration/test_review_import.py::test_review_import_does_not_promote_unqualified_attempt[unsubmitted]",
+        "tests/integration/test_review_import.py::test_hosted_native_review_binds_exact_originals_and_rejects_blocked_or_unsubmitted",
+        "tests/integration/test_deliverable_verification.py::test_real_check_runs_under_current_branchless_spike_binding",
+        "tests/integration/test_preflight_consumers.py::test_reconcile_with_real_preflight",
+        "tests/integration/test_preflight_consumers.py::test_provisional_attempt_with_real_preflight",
+        "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[local-build]",
+        "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[shared-build]",
+        "tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[compete-lost-ack]"
+      ],
+      "stdout": "bringing up nodes...\nbringing up nodes...\n\n.......................................\n39 passed in 2319.44s (0:38:39)\n",
+      "workers": 2
+    },
+    "performance": {
+      "nodes": [
+        "tests/performance/c52_performance_budgets.py::test_installed_read_regression",
+        "tests/performance/c52_performance_budgets.py::test_complete_guarded_unit_budget",
+        "tests/performance/c52_performance_budgets.py::test_workers_preserve_unit_guards",
+        "tests/performance/c52_performance_budgets.py::test_installed_distribution_and_test_only_xdist"
+      ],
+      "stdout": "{\"read_budgets\": {\"index_rebuild_ms\": {\"backlog\": 574.658625, \"development\": 599.052959}, \"samples_ms\": {\"show\": [548.226375, 657.651125, 511.7745, 493.251084, 490.895459], \"list\": [624.773292, 590.270916, 613.947333, 502.672208, 515.250167], \"explain\": [1388.43875, 1448.127917, 1442.209292, 1388.562125, 1600.448209]}}}\n.{\"unit_count\": 4312, \"unit_setup_ms\": null, \"unit_wall_ms\": [41059.694]}\n..{\"version\": \"0.1.0\", \"record_sha256\": \"73c0cee54d44c0b276a76c73cdfc5943838c99390965a28da2409c4db7144244\", \"launcher_sha256\": \"da9a5525f88b07fd4a00273c23be9d149c7dc782ec8d0bf141c0beda6d2cac92\"}\n.\n4 passed in 151.04s (0:02:31)\n",
+      "workers": 0
+    },
+    "smoke": {
+      "nodes": [
+        "tests/integration/test_c01.py::test_installed_entrypoint",
+        "tests/integration/test_c01.py::test_installed_extension_declaration"
+      ],
+      "stdout": "..\n2 passed in 0.51s\n",
+      "workers": 0
+    },
+    "transition": {
+      "nodes": [
+        "tests/performance/c52_performance_budgets.py::test_local_transition_budget"
+      ],
+      "stdout": "{\"git\": \"git version 2.56.1\", \"local_transition\": [{\"wall_ms\": 3627.497833, \"evaluation_ms\": 28.637416, \"commit_ms\": 561.102}], \"load_before\": [48.6728515625, 38.4873046875, 17.09521484375], \"load_after\": [45.01513671875, 37.89794921875, 17.01220703125]}\n.\n1 passed in 20.59s\n",
+      "workers": 0
+    }
+  },
+  "wheel_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df"
+}

@@ -1,0 +1,135 @@
+{
+  "candidate": {
+    "assets": {
+      "aitm_core-0.1.0-py3-none-any.whl": {
+        "sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df",
+        "size": 762234
+      },
+      "requirements.txt": {
+        "sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+        "size": 14039
+      }
+    },
+    "operation": "b155b17ac09c6d85b2deb2f8e0f4075a611cefc7bb1bf21d4dc2d0ecb907adde",
+    "repository": "kburson/aitm",
+    "schema": "aitm.core-release/v1",
+    "source": "ad86ece8ca4d7158a35603cf4da48c64007eaecb",
+    "tag": "core-v0.1.0",
+    "tree": "dd806e33ff4ecf0d81ee6c017eadf8b9ca87165f",
+    "version": "0.1.0",
+    "wheel_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df"
+  },
+  "candidate_run": 49052214053,
+  "attempt": 1,
+  "artifact_id": 16649827959,
+  "archive_sha256": "85ed13acc5ef5e827242e7d34b5f7d3d02259ea3da7b1b1f458908b32693623a",
+  "manifest_sha256": "0f957fd5a25dd47f65d45d4729e81bd1b7a749a5e80d21c02a996bbc023eda24",
+  "composed_tree_run": 49048197654,
+  "reports": {
+    "linux": {
+      "harness_sha256": "205a362e41586452f8be0ad570d4051ea9f71862d7ed494ffafec49ab4924213",
+      "machine": "x86_64",
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "python": "3.13.9",
+      "reference_laptop": false,
+      "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+      "source": "1f179978b6d8d6a29b536b6dd9b0e8b5580392d6",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "wheel_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df",
+      "groups": [
+        "guarded_contracts",
+        "linux",
+        "native",
+        "performance",
+        "smoke",
+        "transition"
+      ],
+      "report_sha256": "f17e035b7dcbc9d332f6c26956e0849aa6d14b839684e4641b062d58ba415d6b",
+      "artifact_id": 16649135889,
+      "archive_sha256": "e596378ad7ff2c55ce84dc975eb134f70904492fb56e255e48f58b9adf208909",
+      "counts": {
+        "transition": 1,
+        "guarded_contracts": 2,
+        "performance": 4,
+        "native": 39,
+        "smoke": 2,
+        "linux": 1
+      },
+      "result": "pass"
+    },
+    "darwin": {
+      "harness_sha256": "205a362e41586452f8be0ad570d4051ea9f71862d7ed494ffafec49ab4924213",
+      "machine": "arm64",
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "python": "3.13.9",
+      "reference_laptop": false,
+      "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+      "source": "1f179978b6d8d6a29b536b6dd9b0e8b5580392d6",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "wheel_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df",
+      "groups": [
+        "darwin",
+        "guarded_contracts",
+        "native",
+        "performance",
+        "smoke",
+        "transition"
+      ],
+      "report_sha256": "5057b82f5368729a651a5a79d7429e494f19262672a40a2325c1a9afe9679e34",
+      "artifact_id": 16649882167,
+      "archive_sha256": "7def95fc3ae5f6be8c2cde0c5c5ff80eed2e749e3c1d88e5be0939582090c5a9",
+      "counts": {
+        "transition": 1,
+        "guarded_contracts": 2,
+        "performance": 4,
+        "native": 39,
+        "smoke": 2,
+        "darwin": 1
+      },
+      "result": "pass"
+    },
+    "reference": {
+      "harness_sha256": "205a362e41586452f8be0ad570d4051ea9f71862d7ed494ffafec49ab4924213",
+      "machine": "arm64",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "python": "3.13.9",
+      "reference_laptop": true,
+      "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+      "source": "ad86ece8ca4d7158a35603cf4da48c64007eaecb",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "wheel_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df",
+      "groups": [
+        "darwin",
+        "guarded_contracts",
+        "native",
+        "performance",
+        "reference_legacy",
+        "smoke",
+        "transition"
+      ],
+      "report_sha256": "87aec8f9fb5bbfd46bfa12ab5450fe7e3e9eaf0d9e3611d9c51d93a06fefba2a",
+      "counts": {
+        "transition": 1,
+        "guarded_contracts": 2,
+        "performance": 4,
+        "native": 39,
+        "smoke": 2,
+        "darwin": 1,
+        "reference_legacy": 2
+      },
+      "result": "pass"
+    }
+  },
+  "checker_fixtures_passed": 24,
+  "packaging_passed": 63,
+  "installed_matrix_passed_separately": true,
+  "ruff": "passed",
+  "status": "private installed suites passed, publication deferred",
+  "first_attempt": {
+    "result": "failed",
+    "log_sha256": "1c4ae67b7d72e38de527de07d95b0fc94eafbd7bf060b6b35a84a6f2771099fc",
+    "explain_median_ms": 2404.15975,
+    "unit_issue": "Concurrent preparations encountered a journal rejected by private storage checks. Unresolved intermittent risk.",
+    "correction": "Restored ordinary PATH Git for reference reads. No test or product changes. Full rerun passed."
+  }
+}
