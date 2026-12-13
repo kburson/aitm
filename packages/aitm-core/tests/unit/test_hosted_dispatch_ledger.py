@@ -331,3 +331,64 @@ def test_dispatch_refuses_enrollment_from_prior_native_cycle(scope, monkeypatch)
     )
     with pytest.raises(DispatchHold, match="disagrees with the dispatch scope"):
         dispatch_planning.NativeDispatchPlanning(authority, scope).read(scope.operation)
+
+
+@pytest.mark.parametrize("producer", [False, True], ids=["dispatch", "capture"])
+@pytest.mark.parametrize(
+    ("suffix", "observations", "hold"),
+    [
+        ("-journal", ("zero", FileNotFoundError), False),
+        ("-journal", ("zero", "valid"), False),
+        ("-journal", ("zero", "zero"), True),
+        ("-journal", ("zero", "linked"), True),
+        ("-journal", ("zero", "symlink"), True),
+        ("-journal", ("zero", "foreign"), True),
+        ("-journal", ("zero", "public"), True),
+        ("-journal", ("zero", PermissionError), True),
+        ("-journal", ("unsafe_zero",), True),
+        ("-journal", ("linked",), True),
+        ("-wal", ("zero",), True),
+        ("-shm", ("zero",), True),
+        ("", ("zero",), True),
+    ],
+)
+def test_only_disappearing_rollback_journal_gets_one_recheck(
+    tmp_path, scope, monkeypatch, producer, suffix, observations, hold
+):
+    import os
+    import stat
+    from pathlib import Path
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    ledger = DispatchLedger(tmp_path)
+    capture = ledger.producer_database(scope.operation, create=True)
+    database = capture if producer else capture.with_name("dispatch.sqlite3")
+    target = database.with_name(database.name + suffix)
+    real_lstat = Path.lstat
+
+    def file(links=1, mode=stat.S_IFREG | 0o600, owner=os.getuid()):
+        return SimpleNamespace(st_nlink=links, st_mode=mode, st_uid=owner)
+
+    states = {
+        "valid": file(),
+        "zero": file(0),
+        "linked": file(2),
+        "symlink": file(mode=stat.S_IFLNK | 0o600),
+        "foreign": file(owner=os.getuid() + 1),
+        "public": file(mode=stat.S_IFREG | 0o644),
+        "unsafe_zero": file(0, stat.S_IFREG | 0o644),
+    }
+    inspect = Mock(side_effect=[states.get(item, item) for item in observations])
+
+    def lstat(path):
+        return inspect() if path == target else real_lstat(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "lstat", lstat)
+        if hold:
+            with pytest.raises(DispatchHold):
+                ledger.producer_database(scope.operation)
+        else:
+            assert ledger.producer_database(scope.operation) == capture
+    assert inspect.call_count == len(observations)
