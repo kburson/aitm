@@ -195,12 +195,14 @@ def _markers(manifest, publishing_run=None):
     )
 
 
-def _observe(provider, manifest, expected, release_id=None):
+def _observe(provider, manifest, expected, release_id=None, *, release_reader=None):
     tag, source = manifest["tag"], manifest["source"]
     commit = provider.tag(tag)
     if commit is not None and commit != source:
         raise Hold("GitHub tag points to another source")
-    release = provider.find(tag)
+    release = (
+        provider.find(tag) if release_reader is None else release_reader(release_id)
+    )
     if release is None:
         if release_id is not None:
             raise Hold("previously observed release is now missing")
@@ -329,14 +331,11 @@ def reconcile(manifest, directory, provider, publishing_run):
     }
 
 
-class GitHubRelease:
-    """Fixed-repository adapter for authenticated release reads and checked writes."""
+class GitHubReleaseReader:
+    """Authenticated read-only adapter for exact release state."""
 
-    def __init__(self, transport, token):
-        if not re.fullmatch(r"[A-Za-z0-9_]+", token):
-            raise Hold("invalid workflow release credential")
+    def __init__(self, transport):
         self._transport = transport
-        self._token = token
         repository = self._read("")
         if (
             repository.get("id") != REPOSITORY_ID
@@ -405,6 +404,19 @@ class GitHubRelease:
 
     def assets(self, release_id):
         return self._list(f"releases/{_id(release_id)}/assets?per_page=100")
+
+    def release(self, release_id):
+        return self._read(f"releases/{_id(release_id)}")
+
+
+class GitHubRelease(GitHubReleaseReader):
+    """Publish approved assets through the fixed repository."""
+
+    def __init__(self, transport, token):
+        if not re.fullmatch(r"[A-Za-z0-9_]+", token):
+            raise Hold("invalid workflow release credential")
+        super().__init__(transport)
+        self._token = token
 
     def _write(self, method, endpoint, payload):
         response, _ = self._transport._request(
