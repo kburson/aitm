@@ -11,3 +11,9 @@ Use one shared sidecar check for the dispatch and capture-producer databases. Pe
 3. Deliver through a PR to trunk at ee85d95963b0599bf625da9b9a78dfa5d17ab614. Require current native admission, authenticated CI, trusted verification, independent source review, expected-head merge and verified delivery. Record sign-off and costs on planning. This does not change the already qualified Core wheel.
 
 Estimate 2 agent-hours, size S.
+
+## Acceptance details
+
+Build a fresh wheel privately and install it in a separate disposable environment for focused verification. The earlier #72 wheel remains pinned, with the known intermittent failure. Do not replace it or represent this change as a new fully qualified release. Full private version promotion and general distribution remain outside this fix. Hosted wheel checks still apply.
+
+Require zero holds in eight independent drivers of 1,000 fresh ledgers each on the reference Mac. Count real zero-link observations and immediate second reads using a passive lstat observer that never changes results. Require evidence that the path fired. If no opportunity occurs, retain the inconclusive sample and investigate before accepting. This bounded policy can still hold when a second observation is invalid. Use deterministic metadata tests for both paths in Linux and macOS CI, including DispatchHold on unexpected errors. The natural race evidence is macOS-only. Require four-process shared-ledger compatibility, original commitment recovery, interrupted transaction rollback and integrity_check.
