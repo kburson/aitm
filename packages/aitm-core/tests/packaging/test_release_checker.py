@@ -389,6 +389,15 @@ def test_reports_reject_same_bytes_from_other_receipt(published, tmp_path):
 
     first, second = for_host("linux"), for_host("darwin")
     assert validate_matrix([first, second])["status"] == "hosted-qualified"
+    for report in (first, second):
+        suites = report["installed"]["suites"]
+        suites["installed_cli"] = suites.pop("native")
+        report["installed"]["profile"] = "full"
+    assert validate_matrix([first, second])["status"] == "hosted-qualified"
+    second["installed"]["profile"] = "pr"
+    with pytest.raises(CheckHeld, match="not full"):
+        validate_matrix([first, second])
+    first, second = for_host("linux"), for_host("darwin")
     second["verified"]["request"]["artifact_id"] += 1
     with pytest.raises(CheckHeld, match="different release"):
         validate_matrix([first, second])
