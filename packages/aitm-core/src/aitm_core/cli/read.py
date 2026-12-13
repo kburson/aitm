@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from aitm_core.context import ContextPacket, discuss
 from aitm_core.events import UnavailableReducer
+from aitm_core.ext.directives import DirectiveView
 from aitm_core.index.build import IndexView, index_snapshot
 from aitm_core.index.query import Query, query
 from aitm_core.index.schema import IndexRow
@@ -49,6 +50,9 @@ class ExplainEvidence(BaseModel):
     pending_actions: tuple[str, ...]
     next_command: tuple[str, ...]
     required_inputs: tuple[str, ...]
+    directives: tuple[DirectiveView, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
 
 class ReadEvidence(BaseModel):

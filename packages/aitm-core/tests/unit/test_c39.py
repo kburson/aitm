@@ -283,7 +283,7 @@ def active_delivery(git_delivery, monkeypatch):
             clock_mode="review-stopped",
         ),
         life=SimpleNamespace(
-            graduation=SimpleNamespace(delivery_target=request.target),
+            delivery_target=request.target,
             workflow_state=SimpleNamespace(
                 state_id=record.HOSTED_DELIVERY.review, revision=revision
             ),
@@ -337,7 +337,7 @@ def test_review_for_delivery_requires_current_pins_and_exact_activation(
     if case == "non-current review":
         view.attempt.clock_mode = "active"
     elif case == "different target":
-        view.life.graduation.delivery_target = request.target.model_copy(
+        view.life.delivery_target = request.target.model_copy(
             update={
                 "ref": "refs/heads/unreviewed",
             }

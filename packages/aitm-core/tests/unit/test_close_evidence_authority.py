@@ -26,6 +26,7 @@ def retained_closeout(git_delivery, monkeypatch):
         policy_digest=review.policy_digest,
         activation_capture=review.activation_capture,
         candidate_admission=None,
+        local_candidate_admission=None,
         source=source,
         proof_refs=review.proof_refs,
     )
@@ -112,16 +113,19 @@ def retained_closeout(git_delivery, monkeypatch):
         binding=SimpleNamespace(anchor=SimpleNamespace(store_uuid="fixture-store")),
         repo=SimpleNamespace(
             ref="refs/heads/planning",
+            scoped_tree_path_names=lambda *_: (),
             read_blobs=lambda _, paths: dict.fromkeys(paths, proof.content),
         ),
-        life=SimpleNamespace(
-            graduation=SimpleNamespace(delivery_target=request.target)
-        ),
+        life=SimpleNamespace(kind="story", delivery_target=request.target),
     )
     monkeypatch.setattr(evidence, "expansion_child", lambda *_: None)
     predecessor = SimpleNamespace(
         envelope=SimpleNamespace(id="required-entry"),
-        payload=SimpleNamespace(candidate_admission=None, source_commits=None),
+        payload=SimpleNamespace(
+            candidate_admission=None,
+            source_commits=None,
+            local_candidate_admission=None,
+        ),
     )
     monkeypatch.setattr(evidence, "prior_review_entry", lambda *_: predecessor)
     monkeypatch.setattr(
@@ -191,7 +195,7 @@ def test_closeout_reports_specific_missing_evidence_before_accepting_delivery(
     elif case == "old delivery event":
         view.evidence.facts["core.delivery.verified"][0].envelope.sequence = 1
     else:
-        view.life.graduation.delivery_target = proof.target.model_copy(
+        view.life.delivery_target = proof.target.model_copy(
             update={"ref": "refs/heads/different"}
         )
     result = evidence.inspect_close_evidence(view)
@@ -245,7 +249,8 @@ def test_reconcile_closeout_refreshes_evidence_only_when_activation_settles(
     )
     view = SimpleNamespace(
         life=SimpleNamespace(
-            workflow_state=SimpleNamespace(state_id=evidence.HOSTED_DELIVERY.review)
+            kind="story",
+            workflow_state=SimpleNamespace(state_id=evidence.HOSTED_DELIVERY.review),
         )
     )
     views = [view, object()]

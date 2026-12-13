@@ -15,7 +15,8 @@ from aitm_core.models.attempts import (
     ExecutionRecorded,
     SourceSnapshot,
 )
-from aitm_core.models.evidence import CandidateAdmissionEvidence
+from aitm_core.models.config import DeliveryTarget
+from aitm_core.models.evidence import CandidateAdmissionEvidence, ComposedSourceReceipt
 from aitm_core.models.source_review import CodeReviewSource
 from aitm_core.verification.guards import _current_managed_capture
 
@@ -61,6 +62,38 @@ def test_exact_review_candidate_matches(admitted, source, candidate):
     guard = SimpleNamespace(candidate_admission=admitted, source_commits=None)
     assert candidate_admission_matches(
         guard, source, attempt="attempt-1", generation=1, candidate=candidate
+    )
+
+
+def test_composed_review_candidate_binds_the_observed_upstream(source, candidate):
+    base = SourceSnapshot(commit=source.base, tree="1" * 40)
+    composed = ComposedSourceReceipt(
+        story=42,
+        attempt="attempt-1",
+        generation=1,
+        binding="current",
+        attempt_source=base,
+        branch="refs/heads/integration",
+        incarnation="integration-v1",
+        upstream=DeliveryTarget(repository=source.repository, ref=source.scope),
+        upstream_incarnation=None,
+        provisioned_base=base.commit,
+        upstream_source=base,
+        candidate=candidate.source,
+        deliveries=("1" * 64,),
+        bootstrap=None,
+        refresh=None,
+    )
+    guard = SimpleNamespace(
+        candidate_admission=None, source_commits=None, composed_source=composed
+    )
+
+    assert candidate_admission_matches(
+        guard, source, attempt="attempt-1", generation=1, candidate=candidate
+    )
+    stale = source.model_copy(update={"base": "f" * 40})
+    assert not candidate_admission_matches(
+        guard, stale, attempt="attempt-1", generation=1, candidate=candidate
     )
 
 

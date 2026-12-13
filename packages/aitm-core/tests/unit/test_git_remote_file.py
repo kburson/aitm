@@ -295,3 +295,98 @@ def test_candidate_fetch_refuses_a_non_private_destination(tmp_path):
     pin = ExactRemoteRef("fixture-remote", PLANNING, "a" * 40)
     with pytest.raises(ValueError, match="private refresh candidate ref"):
         transport.fetch_candidate(pin, PLANNING)
+
+
+@pytest.mark.parametrize(
+    ("observation", "symbolic_code", "outcome"),
+    [
+        ("exact", None, "revision"),
+        ("symbolic", None, "symbolic"),
+        ("child", 1, "missing"),
+        ("empty", 1, "missing"),
+        ("empty", 0, "symbolic"),
+        ("empty", 128, "native error"),
+        ("ambiguous", None, "native error"),
+        ("unrelated", None, "native error"),
+        ("invalid-oid", None, "native error"),
+    ],
+)
+def test_literal_direct_ref_requires_a_single_exact_enumerated_row(
+    observation, symbolic_code, outcome, tmp_path
+):
+    from unittest.mock import Mock
+
+    from aitm_core.store import remote
+    from aitm_core.store.git_backend import ValidationRejected
+    from aitm_core.store.objects import GitCommandError
+
+    name = "refs/heads/résultats"
+    oid = "a" * 40
+
+    def row(ref, revision=oid, symbolic=""):
+        return f"{ref}\0{revision}\0{symbolic}\n".encode("utf-8")
+
+    exact = row(name)
+    reply = {
+        "exact": exact,
+        "symbolic": row(name, symbolic="refs/heads/source"),
+        "child": row(f"{name}/child"),
+        "empty": b"",
+        "ambiguous": exact * 2,
+        "unrelated": row(f"{name}-other"),
+        "invalid-oid": row(name, "abc"),
+    }[observation]
+    repository = Mock()
+    checkout = GitRemoteAdapter.for_literal_checkout(
+        tmp_path, PLANNING, oid_length=40, profile=GitRuntimeProfile()
+    ).repository
+    repository._oid.side_effect = checkout._oid
+    commands = []
+
+    def selected_git(command, *args):
+        commands.append(command)
+        assert args[-1] == name
+        if command == "for-each-ref":
+            return CompletedProcess(command, 0, reply, b"")
+        assert command == "symbolic-ref" and symbolic_code is not None
+        return CompletedProcess(command, symbolic_code, b"", b"native failure")
+
+    repository._run.side_effect = selected_git
+    match outcome:
+        case "native error":
+            with pytest.raises(GitCommandError):
+                remote.read_enumerated_direct_ref(repository, name)
+        case "symbolic":
+            with pytest.raises(ValidationRejected, match="must be direct"):
+                remote.read_enumerated_direct_ref(repository, name)
+        case "missing":
+            assert remote.read_enumerated_direct_ref(repository, name) is None
+        case "revision":
+            assert remote.read_enumerated_direct_ref(repository, name) == oid
+    assert commands == (
+        ["for-each-ref", "symbolic-ref"]
+        if symbolic_code is not None
+        else ["for-each-ref"]
+    )
+
+
+def test_fetched_candidate_keeps_its_existing_native_resolution_fallback():
+    from unittest.mock import Mock
+
+    from aitm_core.store import remote
+
+    candidate = "refs/aitm/candidates/fixture"
+    revision = "a" * 40
+    repository = Mock()
+    repository._oid.return_value = revision
+    repository._run.side_effect = [
+        CompletedProcess("for-each-ref", 0, b"", b""),
+        CompletedProcess("symbolic-ref", 1, b"", b""),
+        CompletedProcess("rev-parse", 0, revision.encode(), b""),
+    ]
+    assert remote._read_fetched_candidate(repository, candidate) == revision
+    assert [call.args[0] for call in repository._run.call_args_list] == [
+        "for-each-ref",
+        "symbolic-ref",
+        "rev-parse",
+    ]

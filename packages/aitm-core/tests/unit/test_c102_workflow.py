@@ -12,6 +12,7 @@ from aitm_core.relationships import EventContext, read_graph
 from aitm_core.reviews.source import ReviewCapsule, capsule_path
 from aitm_core.rules.expansion import _reservation
 from aitm_core.rules.trips import current_attempt
+from aitm_core.services import ServicePorts
 from tests.integration.test_c28 import PROFILE
 from tests.integration.test_c42 import append_fixture, publish_fixture
 from tests.support.c41 import delivery_boundary as delivery_boundary
@@ -126,12 +127,13 @@ def test_installed_rework_restarts_effective_clock_and_retains_review_history(de
     )
     assert old.clock_mode == "review-stopped"
     assert before.domains["evidence"].effective_reviews
-    held = handle(("demote",), coordinates)
+    held = handle(("demote",), coordinates, ports=ServicePorts())
     assert held.local == LocalOutcome.REFUSED
     assert state().prior_log_digest == before.prior_log_digest
     result = handle(
         ("demote",),
         (*coordinates, "--reason", "The review proof is stale."),
+        ports=ServicePorts(),
     )
     assert (result.local, result.publication) == (
         LocalOutcome.COMPLETED,
@@ -156,6 +158,10 @@ def test_installed_rework_restarts_effective_clock_and_retains_review_history(de
     assert evidence.reviews == before.domains["evidence"].reviews
     assert len(evidence.facts["core.review.invalidated"]) == 1
     assert resumed.domains["lifecycle"].transitions[-1].attempt == old.started.attempt
-    replay = handle(("demote",), (*coordinates, "--reason", "Duplicate rework"))
+    replay = handle(
+        ("demote",),
+        (*coordinates, "--reason", "Duplicate rework"),
+        ports=ServicePorts(),
+    )
     assert replay.local == LocalOutcome.REFUSED
     assert state().prior_log_digest == resumed.prior_log_digest

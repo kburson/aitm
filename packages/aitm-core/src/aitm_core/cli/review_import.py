@@ -2,7 +2,9 @@
 
 import argparse
 import re
+from dataclasses import replace
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -26,6 +28,12 @@ from aitm_core.reviews.native import validate_bundle
 from aitm_core.reviews.policy import ReviewPolicy
 from aitm_core.reviews.portable import reconstruct_bundle
 from aitm_core.reviews.turns import LevelRecord, ReviewConflict, ReviewContext
+from aitm_core.rules.provisional_plan import (
+    PlanAcceptance,
+    PlanReview,
+    ProvisionalPlanIntake,
+    plan_path,
+)
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
@@ -96,7 +104,7 @@ def _setup(arguments: argparse.Namespace, identity: str):
     ):
         observed_publication = PublicationOutcome.VERIFIED
 
-    def publish(operation, expected):
+    def publish(operation, expected, *, provisional=None):
         def authorize(candidate, change):
             return WriteAuthorization(
                 allowed=candidate == owner and operation.change == change,
@@ -107,7 +115,20 @@ def _setup(arguments: argparse.Namespace, identity: str):
             installation,
             operation,
             expected,
-            ports=ServicePorts(write_authorization=authorize),
+            ports=ServicePorts(
+                write_authorization=authorize,
+                provisional_plan=ProvisionalPlanIntake(
+                    workspace,
+                    prepared,
+                    snapshot,
+                    owner,
+                    operation,
+                    arguments.doc,
+                    review=provisional,
+                )
+                if provisional is not None and plan_path(arguments.doc)
+                else None,
+            ),
         )
 
     return (
@@ -156,22 +177,29 @@ def _import(arguments: argparse.Namespace, identity: str) -> CommandResult:
         selected, _ = _review_policy(arguments)
         bundle = validate_bundle(arguments.folder, selected)
         eligible = bundle.assurance in policy.documents.assurances
-    result = import_review(
-        ReviewImport(
-            context=context,
-            workspace=workspace,
-            story=arguments.story,
-            path=arguments.doc,
-            binding_id=arguments.binding,
-            generation=arguments.generation,
-            session=arguments.session,
-            record_id=arguments.record,
-            project_authored=eligible,
-            observed_publication=observed_publication,
-        ),
-        bundle,
-        expected,
-    ).command
+    request = ReviewImport(
+        context=context,
+        workspace=workspace,
+        story=arguments.story,
+        path=arguments.doc,
+        binding_id=arguments.binding,
+        generation=arguments.generation,
+        session=arguments.session,
+        record_id=arguments.record,
+        project_authored=eligible,
+        observed_publication=observed_publication,
+    )
+    if eligible:
+        request = replace(
+            request,
+            context=replace(
+                context,
+                publish=partial(
+                    context.publish, provisional=PlanReview(request, bundle, expected)
+                ),
+            ),
+        )
+    result = import_review(request, bundle, expected).command
     if not eligible and result.local == LocalOutcome.COMPLETED:
         return result.model_copy(
             update={
@@ -251,6 +279,16 @@ def _accept(role, arguments: argparse.Namespace, identity: str) -> CommandResult
             proof_paths.extend(paths)
         from aitm_core.decomposition import installed_plan_entry_applicability
 
+        if role == "plan":
+            context = replace(
+                context,
+                publish=partial(
+                    context.publish,
+                    provisional=PlanAcceptance(
+                        tuple(records), raw_mapping, arguments.legacy_session_namespace
+                    ),
+                ),
+            )
         result = accept_document(
             role,
             tuple(records),

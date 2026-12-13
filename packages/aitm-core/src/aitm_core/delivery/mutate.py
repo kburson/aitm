@@ -1,5 +1,6 @@
 """Admit exactly one local target mutation on a current review-stopped attempt."""
 
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -55,6 +56,7 @@ def _validate_expected(view, intent: DeliveryIntent) -> None:
             previous_target=intent.previous_target,
             merge_base=intent.merge_base,
             method=intent.method,
+            application=intent.application,
         )
         proposal = DeliveryObservation(
             target=intent.target,
@@ -64,7 +66,13 @@ def _validate_expected(view, intent: DeliveryIntent) -> None:
             authority="proposal",
             proof_refs=("proposal-only",),
         )
-        checked = verify_integration(view.repo, inputs, proposal)
+        checked = (
+            verify_integration(view.repo, inputs, proposal)
+            if intent.application is None
+            else verify_integration(
+                view.repo, inputs, proposal, authority="managed-git"
+            )
+        )
         if checked.proof is None or checked.proof.result != intent.result:
             raise ValueError(
                 checked.reason
@@ -100,7 +108,13 @@ def _validate_expected(view, intent: DeliveryIntent) -> None:
         raise ValueError("The registered approval or deterministic result changed.")
 
 
-def _admit(view, claim: DeliveryClaim):
+def _admit(
+    view,
+    claim: DeliveryClaim,
+    *,
+    related_reads: tuple[ReadExpectation, ...] = (),
+    qualified: Callable[[], bool] | None = None,
+):
     intent = claim.intent
     review_path = capsule_path(view.story, intent.review.review_id)
     input_bytes = view.capsules[intent.review.review_id][0]
@@ -110,9 +124,10 @@ def _admit(view, claim: DeliveryClaim):
         ),
         ReadExpectation(path=review_path, digest=sha256(input_bytes).hexdigest()),
         ReadExpectation(path=intent.manifest_path, digest=None),
+        *related_reads,
     )
     context = EventContext(
-        intent.operation,
+        claim.operation,
         view.authority.owner,
         datetime.now(UTC).isoformat(),
         intent.review.policy_digest,
@@ -124,7 +139,7 @@ def _admit(view, claim: DeliveryClaim):
         [("core.delivery.admitted", claim_fact(claim), "admitted")],
     )
     operation = Operation(
-        operation_id=intent.operation,
+        operation_id=claim.operation,
         owner=view.authority.owner,
         policy_digest=intent.review.policy_digest,
         category=OperationCategory.NORMAL,
@@ -144,7 +159,8 @@ def _admit(view, claim: DeliveryClaim):
     def authorize(owner, change):
         return WriteAuthorization(
             allowed=(owner, change) == (operation.owner, operation.change)
-            and view.authority.require() == view.binding,
+            and view.authority.require() == view.binding
+            and (qualified is None or qualified()),
             origin=AuthorityOrigin.REGISTERED,
         )
 
@@ -256,7 +272,7 @@ def execute_delivery(
                     "refused", "First delivery requires an open review-stopped attempt."
                 )
             installation = authority.workspace.installation
-            if installation.code_remote is not None:
+            if installation.code_remote is not None or intent.application is not None:
                 return ManagedDeliveryResult(
                     "pending",
                     "Hosted target effects require a registered hosted adapter.",

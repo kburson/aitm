@@ -2,7 +2,7 @@
 
 from itertools import pairwise
 from tomllib import TOMLDecodeError, loads
-from typing import Annotated, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
@@ -11,6 +11,12 @@ from aitm_core.ext.api import Identifier, Name
 from aitm_core.models.config import Name as Nonblank
 from aitm_core.models.config import Oid
 from aitm_core.models.events import DIGEST
+
+if TYPE_CHECKING:
+    from aitm_core.machine.obligations import DeliveryContract
+
+RECOVERY_CHECKPOINT_GUARD = "core.recovery.terminal-checkpoint-current"
+
 
 type ContractID = Annotated[
     str, Field(pattern=r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+/v[1-9][0-9]*$")
@@ -69,6 +75,9 @@ class LifecycleDestinations(_ProfileRecord):
     non_delivery: Name
     reopen_design: Name
     reopen_plan: Name
+    reopen_evidence: Name | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class RecoveryDestinations(_ProfileRecord):
@@ -113,6 +122,36 @@ class WorkflowProfile(_ProfileRecord):
             *(edge for edge in self.edges if (edge.source, edge.target) not in pairs),
         )
 
+    def evidence_reopen_edge(self, contract: "DeliveryContract") -> WorkflowEdge | None:
+        """Return the narrowly configured evidence recovery edge."""
+        if self.lifecycle.reopen_evidence != contract.review:
+            return None
+        target = next(
+            (state for state in self.states if state.id == contract.review), None
+        )
+        if (
+            target is None
+            or target.on_enter != (contract.candidate_guard,)
+            or target.action
+        ):
+            return None
+        return next(
+            (
+                edge
+                for edge in self.edges
+                if (edge.source, edge.target, edge.kind, edge.operation, edge.guards)
+                == (
+                    self.lifecycle.terminal,
+                    contract.review,
+                    "reopen",
+                    contract.reopen,
+                    (RECOVERY_CHECKPOINT_GUARD,),
+                )
+                and not edge.prepare
+            ),
+            None,
+        )
+
     @model_validator(mode="after")
     def check_graph(self) -> Self:
         ids = {state.id for state in self.states}
@@ -154,7 +193,11 @@ class WorkflowProfile(_ProfileRecord):
             if edge.kind == "reopen" and (
                 edge.source != terminal
                 or edge.target
-                not in (self.lifecycle.reopen_design, self.lifecycle.reopen_plan)
+                not in (
+                    self.lifecycle.reopen_design,
+                    self.lifecycle.reopen_plan,
+                    self.lifecycle.reopen_evidence,
+                )
             ):
                 raise ValueError(
                     "a reopen edge must use a declared terminal recovery route"

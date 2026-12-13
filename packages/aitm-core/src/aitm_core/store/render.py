@@ -28,7 +28,14 @@ class ViewState:
             )
 
 
-def render(state: ViewState, authored: Blobs, schema: DocumentSchema) -> Blobs:
+def render(
+    state: ViewState,
+    authored: Blobs,
+    schema: DocumentSchema,
+    *,
+    retained_paths: tuple[str, ...] = (),
+    legacy_prose: tuple[str, bytes] | None = None,
+) -> Blobs:
     """Refresh authored metadata and regenerate the view from folded facts."""
     lifecycle = state.story.domains.get("lifecycle")
     if not isinstance(lifecycle, LifecycleState):
@@ -51,7 +58,7 @@ def render(state: ViewState, authored: Blobs, schema: DocumentSchema) -> Blobs:
         if path != view_path
     }
     description = lifecycle.description
-    body = b""
+    title, body = legacy_prose or (f"Story {lifecycle.story_id}", b"")
     if description is not None:
         raw = blobs.get(description_file)
         if (
@@ -62,6 +69,7 @@ def render(state: ViewState, authored: Blobs, schema: DocumentSchema) -> Blobs:
                 "authored description disagrees with the folded description"
             )
         body = _parse(raw).body
+        title = description.title
 
     details = {
         "State history": [
@@ -88,9 +96,6 @@ def render(state: ViewState, authored: Blobs, schema: DocumentSchema) -> Blobs:
             fact.payload.model_dump(mode="json", by_alias=True) for fact in facts
         ]
 
-    title = (
-        description.title if description is not None else f"Story {lifecycle.story_id}"
-    )
     issue = lifecycle.graduation.issue
     relations = lifecycle.relationships
     estimate = next(
@@ -115,11 +120,13 @@ def render(state: ViewState, authored: Blobs, schema: DocumentSchema) -> Blobs:
         "blocking": relations.blocking,
         "estimate": estimate.model_dump(mode="json") if estimate is not None else None,
         "origin": lifecycle.graduation.source_id,
-        "files": [
+        "files": sorted(
             path.removeprefix(directory)
-            for path, raw in blobs.items()
-            if path.startswith(directory) and raw is not None
-        ],
+            for path in (
+                set(retained_paths) | {p for p, v in blobs.items() if v is not None}
+            )
+            if path.startswith(directory)
+        ),
         "expansions": details["Expansions"],
         "trips": details["Trips"],
     }

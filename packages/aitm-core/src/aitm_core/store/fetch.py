@@ -260,6 +260,25 @@ def _admit_code(installation: Installation, cached: _Code, fetched: _Fetched) ->
     return _Code(candidate, Freshness.FRESH)
 
 
+def require_migration_frontier(
+    installation: Installation, baseline: str, observed: str
+) -> None:
+    """Require an exact legacy or validated cutover observation above retained trust."""
+    state = _ContinuityStore(RefreshPolicy(installation))
+    journal = state.read()
+    if journal.pending is not None:
+        raise ValueError("The published continuity journal needs reconciliation.")
+    anchor = state.anchor(journal.accepted, state.writer())
+    if state._ancestry(anchor.checkpoint, observed) is not True:
+        raise ValueError(
+            "The observed planning tip does not extend published continuity."
+        )
+    if state._ancestry(baseline, observed) is not True:
+        raise ValueError(
+            "The observed planning tip does not extend the approved legacy tip."
+        )
+
+
 class _ContinuityStore:
     def __init__(self, policy: RefreshPolicy):
         self.policy = policy

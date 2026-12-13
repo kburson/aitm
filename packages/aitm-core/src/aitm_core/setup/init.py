@@ -733,7 +733,8 @@ def resume_init(
     observed = refresh(installation, trusted_checkpoint=proposal.initial_tip)
     shared = observed.shared
     if (
-        observed.code_freshness != Freshness.FRESH
+        observed.code_freshness
+        != (Freshness.LOCAL_ONLY if request.code_remote is None else Freshness.FRESH)
         or shared is None
         or shared.status != ContinuityStatus.VERIFIED
     ):
@@ -815,7 +816,7 @@ def adopt_committed(
         repo = installation.repository
         target = repo.ref
         policy = _load_policy(installation, revision, ref)
-        if request.code_remote is None:
+        if installation.store.planning_remote is None and request.code_remote is None:
             tip = _direct_ref(repo, target)
             if tip is None:
                 if staged_replacement is not None:
@@ -841,7 +842,8 @@ def adopt_committed(
     observed = refresh(installation)
     shared = observed.shared
     if (
-        observed.code_freshness != Freshness.FRESH
+        observed.code_freshness
+        != (Freshness.LOCAL_ONLY if request.code_remote is None else Freshness.FRESH)
         or shared is None
         or shared.status != ContinuityStatus.VERIFIED
     ):

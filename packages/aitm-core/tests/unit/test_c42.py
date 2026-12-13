@@ -224,7 +224,7 @@ def test_signoff_retries_only_conflicts_without_a_recovery_receipt(monkeypatch):
     conflict = NS(
         command=CommandResult(operation_id="scope", local=LocalOutcome.CONFLICT)
     )
-    selected = Mock(return_value=conflict)
+    selected = Mock(return_value=(conflict, True))
     monkeypatch.setattr(signoff, "_sign", selected)
     monkeypatch.setattr(signoff, "_identity", Mock(return_value="scope"))
     load = Mock(side_effect=[object(), object(), object()])
@@ -279,11 +279,11 @@ def test_closeout_preserves_retrospective_and_checks_for_replay_conflict(monkeyp
     )
     view = NS(
         story=16,
-        life=NS(workflow_state=NS(terminal=False)),
+        life=NS(workflow_state=NS(terminal=False), kind="story"),
         attempt=NS(closed=False, clock_mode="review-stopped", executions={}),
         state=NS(domains={}),
         snapshot=NS(tree="snapshot"),
-        repo=Mock(),
+        repo=Mock(scoped_tree_path_names=Mock(return_value=())),
         policy=NS(
             config=NS(enforcement=NS(mode="advisory")), source=NS(digest="a" * 64)
         ),

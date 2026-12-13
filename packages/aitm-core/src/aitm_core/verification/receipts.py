@@ -109,6 +109,7 @@ def qualified_capture_bytes(
             execution.action_key,
             execution.executor,
             execution.candidate,
+            execution.recovery_authority_id,
             execution.admission_commit,
             execution.proof,
         )
@@ -120,6 +121,7 @@ def qualified_capture_bytes(
             request.action_key,
             request.executor,
             candidate,
+            request.recovery_authority_id,
             receipt.admission_commit,
             receipt.proof,
         )
@@ -134,6 +136,8 @@ def qualified_capture_bytes(
         or manifest.authority_store != execution.authority_store
         or (manifest.story, manifest.attempt, manifest.generation, manifest.binding)
         != (story, request.attempt, request.generation, request.binding)
+        or (manifest.recovery.authority if manifest.recovery is not None else None)
+        != request.recovery_authority_id
         or manifest.source != receipt.source
         or manifest.policy_digest != policy
     ):

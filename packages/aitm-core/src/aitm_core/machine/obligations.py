@@ -12,6 +12,7 @@ from aitm_core.ext.api import (
 )
 from aitm_core.ext.registry import Registry, RegistryStatus
 from aitm_core.machine.profile import (
+    RECOVERY_CHECKPOINT_GUARD,
     LifecycleDestinations,
     RecoveryDestinations,
     WorkflowEdge,
@@ -140,7 +141,8 @@ def _check_predecessors(
     """Compute which facts can be established on every incoming route for each kind."""
 
     states = {state.id: state for state in profile.states}
-    transitions = profile.transitions
+    evidence_edge = profile.evidence_reopen_edge(contract)
+    transitions = tuple(edge for edge in profile.transitions if edge != evidence_edge)
     initial = next(iter(states))
     entries = {
         initial,
@@ -283,6 +285,29 @@ def _check_contract(
         return [
             ProfileProblem("contract", profile.id, "delivery states are out of order")
         ]
+
+    evidence_edge = profile.evidence_reopen_edge(contract)
+    if profile.lifecycle.reopen_evidence is not None and evidence_edge is None:
+        problems.append(
+            ProfileProblem(
+                "evidence-reopen",
+                profile.id,
+                "exact terminal evidence recovery edge required",
+            )
+        )
+    if any(
+        RECOVERY_CHECKPOINT_GUARD in (*state.on_enter, *state.on_exit, *state.action)
+        for state in profile.states
+    ) or any(
+        RECOVERY_CHECKPOINT_GUARD in (*edge.guards, *edge.prepare)
+        for edge in profile.transitions
+        if edge != evidence_edge
+    ):
+        problems.append(
+            ProfileProblem(
+                "evidence-reopen-placement", profile.id, RECOVERY_CHECKPOINT_GUARD
+            )
+        )
 
     before_dev = set(ordered[: ordered.index(dev)])
     for purpose, destination in {

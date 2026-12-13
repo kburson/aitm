@@ -44,12 +44,19 @@ class ExactRemoteRef:
     revision: str
 
 
-def read_direct_ref(repository: Repository | _LiteralCheckout, name: str) -> str | None:
+def read_direct_ref(
+    repository: Repository | _LiteralCheckout,
+    name: str,
+    *,
+    check_symbolic_only: bool = False,
+) -> str | None:
     symbolic = repository._run("symbolic-ref", "-q", name)
     if symbolic.returncode == 0:
         raise ValidationRejected(f"refresh ref must be direct: {name}")
     if symbolic.returncode != 1:
         raise GitCommandError("symbolic-ref", symbolic.stderr)
+    if check_symbolic_only:
+        return None
     result = repository._run("rev-parse", "--verify", "--quiet", name)
     if result.returncode == 1:
         return None
@@ -59,7 +66,10 @@ def read_direct_ref(repository: Repository | _LiteralCheckout, name: str) -> str
 
 
 def _read_fetched_candidate(
-    repository: Repository | _LiteralCheckout, name: str
+    repository: Repository | _LiteralCheckout,
+    name: str,
+    *,
+    enumerated_only: bool = False,
 ) -> str | None:
     result = repository._run(
         "for-each-ref",
@@ -72,7 +82,7 @@ def _read_fetched_candidate(
         raise GitCommandError("for-each-ref", result.stderr)
     if not result.stdout:
         # A dangling symbolic ref may be omitted by enumeration.
-        return read_direct_ref(repository, name)
+        return read_direct_ref(repository, name, check_symbolic_only=enumerated_only)
     try:
         record = result.stdout.removesuffix(b"\n")
         if not result.stdout.endswith(b"\n") or b"\n" in record:
@@ -83,15 +93,20 @@ def _read_fetched_candidate(
         raise GitCommandError(
             "for-each-ref", b"invalid exact ref observation"
         ) from error
-    expected = name.encode("ascii")
+    expected = name.encode("utf-8")
     if ref == expected:
         if symbolic:
             raise ValidationRejected(f"refresh ref must be direct: {name}")
         return revision
     if ref.startswith(expected + b"/"):
         # A pattern can match a child when the exact ref does not exist.
-        return read_direct_ref(repository, name)
+        return read_direct_ref(repository, name, check_symbolic_only=enumerated_only)
     raise GitCommandError("for-each-ref", b"invalid exact ref observation")
+
+
+def read_enumerated_direct_ref(repository: Repository, name: str) -> str | None:
+    """Accept a direct ref only from one native name, object and symref row."""
+    return _read_fetched_candidate(repository, name, enumerated_only=True)
 
 
 def _literal_route(endpoint: str | Path) -> tuple[tuple[str, ...], str]:

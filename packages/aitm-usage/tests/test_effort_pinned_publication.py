@@ -451,6 +451,8 @@ def test_report_push_uses_named_origin_with_exact_expected_tip():
     push = (
         "push",
         "--porcelain",
+        "--no-follow-tags",
+        "--no-recurse-submodules",
         f"--force-with-lease=refs/heads/planning:{tip}",
         "origin",
         f"{revision}:refs/heads/planning",

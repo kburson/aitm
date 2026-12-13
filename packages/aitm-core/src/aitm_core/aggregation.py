@@ -164,7 +164,7 @@ def _delivery_reads(child: Child, blobs: Blobs) -> tuple[ReadExpectation, ...] |
         if (
             proof is not None
             and proof.review.story == child.life.story_id
-            and proof.target == child.life.graduation.delivery_target
+            and proof.target == child.life.delivery_target
             and (proof.method == "archive") == (child.life.kind == "spike")
         ):
             delivered.append(ReadExpectation(path=path, digest=proof.digest))
@@ -286,8 +286,8 @@ def aggregate_children(call: GuardCall) -> GuardDecision:
         nominated = children[owner].life
         if (
             nominated.kind not in {"story", "defect"}
-            or nominated.graduation.delivery_target != scope.upstream
-            or call.story.graduation.delivery_target not in (None, scope.upstream)
+            or nominated.delivery_target != scope.upstream
+            or call.story.delivery_target not in (None, scope.upstream)
         ):
             return GuardDecision(
                 "blocked", "aggregate-integration-target-mismatch", owner

@@ -50,7 +50,7 @@ def test_lifecycle_implementation_guard_rechecks_exact_ref_then_checked_tree(
         attempt="fixture-attempt",
     )
     workspace = SimpleNamespace(repo=repo, lock=nullcontext, require=lambda *_: binding)
-    installation = SimpleNamespace(store=object())
+    installation = SimpleNamespace(store=object(), code_remote="origin")
     policy = SimpleNamespace(
         source=SimpleNamespace(digest="d" * 64),
         config=SimpleNamespace(
@@ -67,7 +67,7 @@ def test_lifecycle_implementation_guard_rechecks_exact_ref_then_checked_tree(
         lifecycle,
         "preflight_policy",
         lambda *_args, **_kwargs: SimpleNamespace(
-            outcome=LocalOutcome.COMPLETED, policy=policy
+            outcome=LocalOutcome.COMPLETED, policy=policy, views=None
         ),
     )
     for method in ("backend", "load_profile", "load_extensions"):

@@ -6,7 +6,12 @@ from typing import Literal
 from uuid import uuid4
 
 from aitm_core.activity import ActivityEvidence
-from aitm_core.execution.admission import Admission, AdmissionService, ExecutionRequest
+from aitm_core.execution.admission import (
+    Admission,
+    AdmissionService,
+    ExecutionRequest,
+    check_candidate,
+)
 from aitm_core.models.attempts import ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
@@ -220,7 +225,7 @@ def _record_result(service, admission, outcome, *, allow_effective):
             or latest.phase != "started"
         ):
             return ExecutionResult(command, observed)
-        service._check_candidate(request, view.attempt)
+        check_candidate(service, request, view)
         unchanged = service.installation.repository.tip() == view.snapshot
         return ExecutionResult(command, observed, unchanged)
     except (ValueError, OSError, GitCommandError):
@@ -280,7 +285,7 @@ def dispatch(
                     ),
                     latest,
                 )
-            service._check_candidate(request, view.attempt)
+            check_candidate(service, request, view)
             started = latest.model_copy(
                 update={
                     "phase": "started",
@@ -301,7 +306,7 @@ def dispatch(
                     raise BindingConflict(
                         "Authority moved after the single-use launch claim."
                     )
-                service._check_candidate(request, view.attempt)
+                check_candidate(service, request, view)
                 try:
                     wait = executor.launch(request)
                 except Exception:

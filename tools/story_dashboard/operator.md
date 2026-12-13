@@ -1,4 +1,12 @@
-# Capture timing and verify a board update
+# Prepare a verified delivery snapshot
+
+On an installed native repository, run the snapshot command below from the code root with Core and Usage available, add `--native-delivery`, and set `PYTHONPATH="$PWD:$PWD/tools/ci"`. The planning commit must match the installed verified shared planning tip. The source adapter independently reads the original Close, managed producer checkpoint and provider receipt. For an enrolled leaf, the operator can run `python tools/ci/delivery_actual_source.py ISSUE` from the enrolled repository with the same source paths and environment. Read the [delivery contract](delivery-contract.md) for the availability and wire format.
+
+Run `python -m tools.story_dashboard.board_delivery --snapshot SNAPSHOT --board BOARD_EXPORT --output MANIFEST` to build the read-only Project 24 preimage and proposal. Archive the manifest before applying paired updates. A safely identified completed row with unknown or partial delivery proposes a blank Actual. Production writes require verified recorder fault recovery and independent readback.
+
+## Legacy effort capture
+
+The following records the historical effort workflow and its prior board pilot.
 
 Use this manual workflow while the local dashboard reads evidence from planning. The recorder publishes scoped observations. The board operator projects the value from an independently rebuilt snapshot.
 
@@ -26,23 +34,6 @@ Use this manual workflow while the local dashboard reads evidence from planning.
    ```
 
    Match the result to `snapshot_sha256` in `validation.json`. Check the story ID, timing coverage, evidence-through UTC and the receipt digest on its Actual measure. Check the contribution appears once. Confirm the reported owner wait separately. Compare estimates only against complete evidence for the same phase and agent scope.
-
-## Project Actual to AITM-PY
-
-Resolve the AITM-PY project and item by repository and issue number. Verify the numeric Actual and Cost fields and the text Actual coverage field. Record their IDs, existing values, the planning pin, snapshot digest and applicable evidence-through. Confirm the story is still the intended board target and that its planning evidence has not changed since the snapshot. Hold the write if it is stale, if fields are missing, or if the projected Actual is Unknown.
-
-Divide the snapshot's `timing.actual.milliseconds` by 3,600,000 using decimal arithmetic and round once to four decimal hours, with ties rounded to even. Derive the coverage label from that same measure and include its evidence cutoff when known. Use these readback pairs in sequence.
-
-| Checkpoint | Actual | Actual coverage |
-| --- | --- | --- |
-| Before the write | Original value | Original label |
-| Before changing Actual | Original value | Pending verification |
-| After changing Actual | Target value | Pending verification |
-| Final | Target value | Target label |
-
-Write and read back the interim label first. Write Actual and read back the numeric value and interim label. Only then write the final coverage label. Read both fields back again. After an interruption or ambiguous response, verify the same snapshot and validation digest binding, target item and field IDs, and freshness of the target story evidence. Reread the item and continue from the exact matching checkpoint. Hold on any conflicting pair and reconcile the evidence before changing fields. Preserve the original pair when the target cannot be established.
-
-Read Cost independently. A populated Cost requires a verified monitor export and complete pricing coverage for the exact report selector and target scope. An empty, unpriced Cost stays blank. Tool duration contributes to Actual within the qualified turn. A usage receipt supplies any measured cost.
 
 ## Verified pilot
 

@@ -39,8 +39,8 @@ def handle(_route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult
     try:
         options = parser.parse_args(arguments)
         repo = Repository(Path.cwd(), "refs/heads/aitm-bootstrap-probe")
-        if options.local and (options.code_remote or options.planning_remote):
-            raise ValueError("--local cannot select a remote.")
+        if options.local and options.code_remote:
+            raise ValueError("--local cannot select a code remote.")
         descriptor = state_directory(repo) / "installation.json"
         saved = None
         if descriptor.exists():

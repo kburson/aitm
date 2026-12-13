@@ -13,6 +13,7 @@ from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 if TYPE_CHECKING:
     from aitm_core.config import PolicySnapshot
+    from aitm_core.delivery.hosted_receipt import HostedValidationObserver
     from aitm_core.delivery.intent import MutationAuthority
     from aitm_core.delivery.observe import RemoteObserver
     from aitm_core.delivery.transforms import ApprovalObserver
@@ -20,9 +21,16 @@ if TYPE_CHECKING:
     from aitm_core.machine.actions import ActionAdapter
     from aitm_core.machine.guards import GuardCall, GuardDecision
     from aitm_core.machine.kinds import AggregateEvidence
+    from aitm_core.machine.preparation import PreparationPort
+    from aitm_core.managed.composed_source import ComposedSourcePort
+    from aitm_core.managed.lifecycle_runtime import ManagedLifecycleRuntime
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.providers.githost import BranchProtectionProvider
+    from aitm_core.rules.provisional_implementation import (
+        ProvisionalImplementationIntake,
+    )
+    from aitm_core.rules.provisional_plan import ProvisionalPlanIntake
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
     from aitm_core.store.fetch import RefreshedViews
     from aitm_core.store.gate import Gate
@@ -56,9 +64,11 @@ ServicePortName = Literal[
     "kind_requirements",
     "planning_capacity",
     "implementation_binding",
+    "transition_preparation",
     "aggregate_evidence",
     "story_exit_guards",
     "candidate_verification",
+    "composed_source_observation",
     "ordinary_delivery_observation",
     "delivery_mutation_authority",
     "transformation_approval",
@@ -103,14 +113,20 @@ class ServicePorts:
     kind_requirements: object | None = None
     planning_capacity: object | None = None
     implementation_binding: object | None = None
+    transition_preparation: PreparationPort | None = None
     aggregate_evidence: AggregateEvidence | None = installed_aggregate_evidence
     story_exit_guards: object | None = None
     extension_declarations: tuple[Extension, ...] | None = None
     entity_sync: object | None = None
     candidate_verification: CandidateVerification | None = None
+    composed_source_observation: ComposedSourcePort | None = None
     ordinary_delivery_observation: RemoteObserver | None = None
+    hosted_validation_observation: HostedValidationObserver | None = None
     delivery_mutation_authority: MutationAuthority | None = None
     transformation_approval: ApprovalObserver | None = None
+    provisional_plan: ProvisionalPlanIntake | None = None
+    provisional_implementation: ProvisionalImplementationIntake | None = None
+    managed_lifecycle: ManagedLifecycleRuntime | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
@@ -123,7 +139,12 @@ class ServicePorts:
         return implementation
 
     def workflow_guard_ports(
-        self, source, *, ordinary_source=None, managed_capture=None
+        self,
+        source,
+        *,
+        ordinary_source=None,
+        composed_source=None,
+        managed_capture=None,
     ):
         """Compose the installed kind policy with any qualified provider ports."""
         from aitm_core.machine.kinds import KIND_EXIT_RULES, evaluate_kind_guard
@@ -147,7 +168,11 @@ class ServicePorts:
                 call.identifier == "core.dev.review-candidate-current"
                 and self.candidate_verification is not None
             ):
-                if ordinary_source is None and managed_capture is None:
+                if (
+                    ordinary_source is None
+                    and composed_source is None
+                    and managed_capture is None
+                ):
                     return self.candidate_verification(call)
                 return self.candidate_verification(
                     call,
@@ -155,6 +180,11 @@ class ServicePorts:
                         None
                         if ordinary_source is None
                         else lambda basis: ordinary_source(call, basis)
+                    ),
+                    composed_source=(
+                        None
+                        if composed_source is None
+                        else lambda basis: composed_source(call, basis)
                     ),
                     managed_capture=managed_capture,
                 )
@@ -174,15 +204,21 @@ def backend(
     ports: ServicePorts | None = None,
     categories: OperationCategories | None = None,
     code_pin: tuple[str, str] | None = None,
+    reuse_native_prefix: bool = False,
 ) -> GitBackend:
     """Compose the Git backend with the mandatory anchored planning validator."""
     from aitm_core.store.gate import RefIdentity, RefMutationKind, ref_gate
     from aitm_core.store.git_backend import GitBackend
-    from aitm_core.store.validation import ValidationReport, validate_history
+    from aitm_core.store.objects import Repository
+    from aitm_core.store.validation import (
+        ValidationReport,
+        native_transaction_validation,
+        validate_history,
+    )
 
     services = ports if ports is not None else ServicePorts()
 
-    def check(tip: str) -> ValidationReport:
+    def pin_failure(tip: str) -> ValidationReport | None:
         if code_pin is not None:
             ref, revision = code_pin
             symbolic = repository._run("symbolic-ref", "-q", ref)
@@ -197,7 +233,10 @@ def backend(
                     tip,
                     "code-policy pin changed before mutation",
                 )
-        return validate_history(
+        return None
+
+    def check(tip: str) -> ValidationReport:
+        return pin_failure(tip) or validate_history(
             anchor,
             tip,
             repository=repository,
@@ -208,6 +247,23 @@ def backend(
         )
 
     def gate(repo: Repository, target: str) -> AbstractContextManager[Gate]:
+        if (
+            reuse_native_prefix
+            and code_pin is not None
+            and code_pin[0] == anchor.code_default_ref
+            and services.forward_repair_verifier == "default"
+            and type(repo) is Repository
+            and repo is repository
+            and target == anchor.planning_ref
+        ):
+            return ref_gate(
+                repo,
+                RefIdentity(target),
+                RefMutationKind.PLANNING,
+                planning_transition=native_transaction_validation(
+                    anchor, repo, pin_failure
+                ),
+            )
         return ref_gate(
             repo,
             RefIdentity(target),
@@ -303,13 +359,21 @@ def preflight_policy(
     trusted_checkpoint: str | None = None,
 ) -> PolicyPreflight:
     """Resolve only the admitted policy and distinguish permission from freshness."""
+    views = refresh(
+        anchor, cached=cached, ports=ports, trusted_checkpoint=trusted_checkpoint
+    )
+    return preflight_policy_observation(anchor, views)
+
+
+def preflight_policy_observation(
+    anchor: Installation,
+    views: RefreshedViews,
+) -> PolicyPreflight:
+    """Evaluate an already-observed view without refreshing or changing refs."""
     from aitm_core.config import PolicyUnavailable
     from aitm_core.store.continuity import ContinuityStatus
     from aitm_core.store.fetch import Freshness
 
-    views = refresh(
-        anchor, cached=cached, ports=ports, trusted_checkpoint=trusted_checkpoint
-    )
     shared = views.shared
     pending = views.code_freshness == Freshness.STALE or (
         shared is not None and shared.status != ContinuityStatus.LOCAL_ONLY
@@ -432,16 +496,40 @@ def prepare_mutation(
     return result
 
 
-def installed_attempt_observation(repository, context, profile, mode, ports, at):
+def installed_attempt_observation(
+    repository,
+    context,
+    profile,
+    mode,
+    ports,
+    at,
+    *,
+    installation=None,
+    checked=None,
+):
     """Resolve qualified observations and pinned attempt facts for C31."""
     from aitm_core.activity import ActivityEvidence, retained_activity
-    from aitm_core.machine.delivery_fence import admit_after_delivery_observation
+    from aitm_core.machine.delivery_fence import (
+        admit_after_delivery_observation,
+        installed_local_phase,
+    )
     from aitm_core.models.operations import PreflightOutcome, PreflightResult
     from aitm_core.relationships import read_graph
     from aitm_core.rules.trips import TripResult, facts, preflight_attempt
 
     graph = read_graph(repository, context.snapshot)
-    delivery = admit_after_delivery_observation(graph.states, context.operation)
+    phase = (
+        installed_local_phase(installation, checked, profile, context, graph.states)
+        if installation is not None and checked is not None
+        else None
+    )
+    delivery = (
+        admit_after_delivery_observation(graph.states, context.operation)
+        if phase is None
+        else admit_after_delivery_observation(
+            graph.states, context.operation, phase=phase
+        )
+    )
     if delivery.outcome in (PreflightOutcome.BLOCKED, PreflightOutcome.UNAVAILABLE):
         return TripResult(delivery), graph
     fence = ports.post_delivery_fence
@@ -481,6 +569,25 @@ def installed_attempt_observation(repository, context, profile, mode, ports, at)
     )
     if retained:
         observations = (*retained, *(observations or ()))
+    if ports.provisional_implementation is not None:
+        return preflight_attempt(
+            context,
+            graph,
+            observations,
+            at,
+            mode,
+            provisional_plan=ports.provisional_plan,
+            provisional_implementation=ports.provisional_implementation,
+        ), graph
+    if ports.provisional_plan is not None:
+        return preflight_attempt(
+            context,
+            graph,
+            observations,
+            at,
+            mode,
+            provisional_plan=ports.provisional_plan,
+        ), graph
     return preflight_attempt(context, graph, observations, at, mode), graph
 
 
@@ -495,6 +602,12 @@ def _trip_categories(operation, categories):
     ):
         return {**(categories or {}), key: STOP_CATEGORIES[key]}
     return categories
+
+
+def _local_phase_inputs(operation, anchor, prepared):
+    if any(guard.local_delivery_phase is not None for guard in operation.guards):
+        return {"installation": anchor, "checked": prepared}
+    return {}
 
 
 def _compose_attempt_policy(anchor, prepared, ports):
@@ -516,6 +629,7 @@ def _compose_attempt_policy(anchor, prepared, ports):
             policy_snapshot.config.enforcement.mode,
             ports,
             datetime.now(UTC),
+            **_local_phase_inputs(context.operation, anchor, prepared),
         )
         return result.preflight
 
@@ -553,6 +667,7 @@ def bound_attempt_check(context, ports):
         policy_snapshot.config.enforcement.mode,
         ports,
         datetime.now(UTC),
+        **_local_phase_inputs(context.operation, anchor, prepared),
     )
     if finding.cause is not None:
         stopped = _stop_before_dispatch(
@@ -614,9 +729,33 @@ def _stop_before_dispatch(anchor, operation, expected, prepared, ports):
     now = datetime.now(UTC)
     context = OperationContext(operation, expected, attempts)
     finding, graph = installed_attempt_observation(
-        anchor.repository, context, profile, mode, ports, now
+        anchor.repository,
+        context,
+        profile,
+        mode,
+        ports,
+        now,
+        **_local_phase_inputs(context.operation, anchor, prepared),
     )
     if finding.cause is None:
+        if _local_phase_inputs(
+            operation, anchor, prepared
+        ) and finding.preflight.outcome in (
+            PreflightOutcome.BLOCKED,
+            PreflightOutcome.UNAVAILABLE,
+        ):
+            return OperationResult(
+                CommandResult(
+                    operation_id=operation.operation_id,
+                    local=LocalOutcome.CONFLICT,
+                    publication=prepared.publication,
+                    evidence=(
+                        finding.preflight.reason or "local-delivery-phase-changed",
+                    ),
+                ),
+                expected,
+                finding.preflight.reason,
+            )
         return None
     stop = record_trip(
         context, finding, graph, profile, mode, now, repository=anchor.repository
@@ -731,7 +870,26 @@ def mutate(
         ports=ports,
         categories=categories,
         code_pin=(ref, admitted.observed_commit),
+        reuse_native_prefix=True,
     )
+    if isinstance(operation, Operation) and any(
+        guard.local_delivery_phase is not None for guard in operation.guards
+    ):
+        from aitm_core.machine.delivery_fence import installed_local_phase
+        from aitm_core.machine.profile import load_profile
+
+        profile = load_profile(prepared.policy)
+
+        def qualify_phase(context, states):
+            if (
+                context.snapshot != expected
+                or context.operation != operation
+                or context.operation.request_digest != operation.request_digest
+            ):
+                return None
+            return installed_local_phase(anchor, prepared, profile, context, states)
+
+        target._installed_delivery_phase = qualify_phase
     return CommandService(anchor, target, ports, categories).execute(
         operation, expected, prepared
     )

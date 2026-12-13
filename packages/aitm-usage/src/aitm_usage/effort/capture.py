@@ -210,8 +210,11 @@ def _checked_observation(
 class NativeProcessCapture:
     """Own the direct child, bounded pipe reads and reaping."""
 
-    def __init__(self, environment: dict[str, str] | None = None) -> None:
+    def __init__(
+        self, environment: dict[str, str] | None = None, *, discard_output: bool = False
+    ) -> None:
         self._environment = environment
+        self._discard_output = discard_output
 
     async def run(
         self, command: HarnessCommand, limits: CaptureLimits
@@ -224,11 +227,14 @@ class NativeProcessCapture:
         }
         loop = asyncio.get_running_loop()
         pipes = _BoundedPipes(limits)
+        output = subprocess.DEVNULL if self._discard_output else subprocess.PIPE
         try:
             transport, _ = await loop.subprocess_exec(
                 lambda: pipes,
                 *command.argv,
                 stdin=subprocess.DEVNULL,
+                stdout=output,
+                stderr=output,
                 cwd=command.cwd,
                 env=env,
             )

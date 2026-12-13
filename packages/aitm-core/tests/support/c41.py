@@ -52,7 +52,16 @@ class DeliveryRepository(DiscardRepository):
     def __init__(self, directory, racer, *, profile=PROFILE):
         super().__init__(directory, {})
         self.racer = racer
-        self.code = self._commit(self.code, {WORKFLOW: profile}, "Delivery policy")
+        self.code = self._commit(
+            self.code,
+            {
+                WORKFLOW: profile,
+                ".aitm.toml": self.trees[self.code.tree][".aitm.toml"].replace(
+                    b'githost = "none"', b'githost = "github"'
+                ),
+            },
+            "Delivery policy",
+        )
         self.base = self.code
         self.reviewed = self._commit(
             self.base, {"feature.md": b"reviewed bytes\n"}, "Reviewed changes"

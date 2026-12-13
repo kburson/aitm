@@ -20,9 +20,11 @@ from aitm_core.models.attempts import (
     BindingPurpose,
     ClockChanged,
     ClockMode,
+    DeliverableRebound,
     ExecutionRecorded,
     ImplementationRebound,
     RecoveryBinding,
+    RecoveryGeneration,
 )
 from aitm_core.models.events import EventEnvelope
 
@@ -30,6 +32,7 @@ _SCHEMAS: dict[str, type[AttemptBoundary]] = {
     "core.attempt.started": AttemptStarted,
     "core.attempt.reconciled": AttemptReconciled,
     "core.attempt.implementation-rebound": ImplementationRebound,
+    "core.attempt.deliverable-rebound": DeliverableRebound,
     "core.attempt.closed": AttemptClosed,
     "core.attempt.reopened": AttemptReopened,
     "core.attempt.clock.changed": ClockChanged,
@@ -160,7 +163,9 @@ def _reopen(record: AttemptRecord, fact: AttemptReopened) -> AttemptRecord:
     return record.model_copy(update={"recovery": authority, "recovery_bound": False})
 
 
-def _bind_recovery(record: AttemptRecord, fact: RecoveryBinding) -> AttemptRecord:
+def _bind_recovery(
+    record: AttemptRecord, fact: RecoveryBinding, event: EventEnvelope
+) -> AttemptRecord:
     authority = record.recovery
     if (
         authority is None
@@ -177,10 +182,38 @@ def _bind_recovery(record: AttemptRecord, fact: RecoveryBinding) -> AttemptRecor
         )
     if fact.needs_verification and "managed-verification" not in authority.allowed:
         raise AttemptIntegrityError("recovery scope excludes managed verification")
+    lineage = record.evidence_generations
+    if authority.origin is not None or fact.consumption is not None:
+        if (
+            authority.origin is None
+            or fact.consumption is None
+            or fact.generation != record.generation + 1
+            or record.binding != authority.origin.binding
+            or record.clocks[-1].generation != record.generation
+            or fact.needs_verification != (fact.consumption.mode == "rerun")
+            or (
+                fact.consumption.mode == "restore-stopped"
+                and not fact.consumption.proof_refs
+            )
+        ):
+            raise AttemptIntegrityError(
+                "The typed evidence holder disagrees with its closed generation."
+            )
+        lineage += (
+            RecoveryGeneration(
+                generation=fact.generation,
+                binding=fact.binding,
+                prior_generation=record.generation,
+                prior_binding=record.binding,
+                ended_at=record.clocks[-1].observed_at,
+                bound_at=datetime.fromisoformat(event.ts),
+            ),
+        )
     return record.model_copy(
         update={
             "generation": fact.generation,
             "binding": fact.binding,
+            "evidence_generations": lineage,
             "recovery_bound": True,
             "closed": False,
             "recovery_generations": {
@@ -188,6 +221,35 @@ def _bind_recovery(record: AttemptRecord, fact: RecoveryBinding) -> AttemptRecor
                 fact.generation: authority,
             },
         }
+    )
+
+
+def _qualified_recovery_execution(record, fact, authority) -> bool:
+    from aitm_core.models.verification import MANAGED_EXECUTOR, RECOVERY_ACTION
+
+    if (
+        fact.recovery_authority_id != authority.authority_id
+        or "managed-verification" not in authority.allowed
+    ):
+        return False
+    if authority.origin is None:
+        return fact.action_key == "managed-verification"
+    lineage = tuple(
+        row for row in record.evidence_generations if row.generation == fact.generation
+    )
+    return (
+        len(lineage) == 1
+        and fact.action_key == RECOVERY_ACTION
+        and fact.executor == MANAGED_EXECUTOR
+        and fact.candidate is not None
+        and fact.candidate.source == authority.origin.work
+        and fact.candidate.capture_manifest is not None
+        and (
+            fact.phase not in {"prepared", "admitted", "started"}
+            or record.recovery_bound
+            and record.recovery == authority
+            and record.binding == lineage[0].binding
+        )
     )
 
 
@@ -214,11 +276,7 @@ def _record_execution(record: AttemptRecord, fact: ExecutionRecorded) -> Attempt
     if authority is None:
         if fact.recovery_authority_id is not None:
             raise AttemptIntegrityError("execution has no retained recovery authority")
-    elif (
-        fact.recovery_authority_id != authority.authority_id
-        or fact.action_key != "managed-verification"
-        or "managed-verification" not in authority.allowed
-    ):
+    elif not _qualified_recovery_execution(record, fact, authority):
         raise AttemptIntegrityError("execution exceeds its retained recovery scope")
     if fact.source != record.source:
         raise AttemptIntegrityError(
@@ -261,19 +319,27 @@ def _record_execution(record: AttemptRecord, fact: ExecutionRecorded) -> Attempt
     )
 
 
-def _rebound(record: AttemptRecord, fact: ImplementationRebound) -> AttemptRecord:
+def _rebound(
+    record: AttemptRecord, fact: ImplementationRebound | DeliverableRebound
+) -> AttemptRecord:
+    deliverable = isinstance(fact, DeliverableRebound)
+    initial = (
+        record.initial_deliverable_event
+        if deliverable
+        else record.initial_implementation_event
+    )
+    history = (
+        record.deliverable_rebounds if deliverable else record.implementation_rebounds
+    )
     if (
         record.closed
         or record.clock_mode != "active"
-        or record.initial_implementation_event is None
+        or initial is None
         or (record.generation, record.binding, record.source)
         != (fact.prior_generation, fact.prior_binding, fact.source)
         or fact.generation != record.generation + 1
         or (record.clocks and fact.observed_at < record.clocks[-1].observed_at)
-        or (
-            record.implementation_rebounds
-            and fact.observed_at < record.implementation_rebounds[-1].observed_at
-        )
+        or (history and fact.observed_at < history[-1].observed_at)
     ):
         raise AttemptIntegrityError(
             "Implementation recovery lacks an exact active predecessor."
@@ -282,15 +348,20 @@ def _rebound(record: AttemptRecord, fact: ImplementationRebound) -> AttemptRecor
         update={
             "generation": fact.generation,
             "binding": fact.binding,
-            "implementation_rebounds": (*record.implementation_rebounds, fact),
+            ("deliverable_rebounds" if deliverable else "implementation_rebounds"): (
+                *history,
+                fact,
+            ),
         }
     )
 
 
-def _update(record: AttemptRecord, fact: AttemptBoundary) -> AttemptRecord:
+def _update(
+    record: AttemptRecord, fact: AttemptBoundary, event: EventEnvelope
+) -> AttemptRecord:
     if isinstance(fact, RecoveryBinding):
-        return _bind_recovery(record, fact)
-    if isinstance(fact, ImplementationRebound):
+        return _bind_recovery(record, fact, event)
+    if isinstance(fact, (ImplementationRebound, DeliverableRebound)):
         return _rebound(record, fact)
     if isinstance(fact, ExecutionRecorded):
         return _record_execution(record, fact)
@@ -315,11 +386,32 @@ def _update(record: AttemptRecord, fact: AttemptBoundary) -> AttemptRecord:
                 }
             )
         case AttemptReopened():
+            origin = fact.authority.origin
+            if origin is not None and (
+                origin.story != event.story
+                or origin.session != event.actor.session
+                or origin.policy_digest != event.policy_digest
+            ):
+                raise AttemptIntegrityError(
+                    "Typed reopen disagrees with its retained authority."
+                )
             return _reopen(record, fact)
         case ClockChanged():
             if fact.from_mode != record.clock_mode or fact.from_mode == fact.to_mode:
                 raise AttemptIntegrityError(
                     "clock prior mode disagrees with retained mode"
+                )
+            if (
+                record.evidence_generations
+                and record.evidence_generations[-1].generation == fact.generation
+                and fact.from_mode == "terminal-closed"
+                and (
+                    fact.used_millis != record.used_millis
+                    or fact.observed_at != record.evidence_generations[-1].bound_at
+                )
+            ):
+                raise AttemptIntegrityError(
+                    "Evidence recovery changes previously used time."
                 )
             if fact.used_millis < record.used_millis:
                 raise AttemptIntegrityError("clock change cannot lower retained usage")
@@ -372,10 +464,14 @@ def fold_attempt(state: StoryState, event: EventEnvelope) -> StoryState:
             fact.plan_generation is None or fact.source is None or fact.binding is None
         ):
             raise AttemptIntegrityError("attempt start lacks plan and binding evidence")
-        from aitm_core.reducers.evidence import initial_implementation_event
+        from aitm_core.reducers.evidence import (
+            initial_deliverable_event,
+            initial_implementation_event,
+        )
 
         updated = AttemptRecord(
             initial_implementation_event=initial_implementation_event(state, fact),
+            initial_deliverable_event=initial_deliverable_event(state, fact),
             started=fact,
             generation=fact.generation,
             binding=fact.binding,
@@ -386,11 +482,15 @@ def fold_attempt(state: StoryState, event: EventEnvelope) -> StoryState:
             raise AttemptIntegrityError(
                 "attempt fact lacks its current or recoverable attempt"
             )
-        if isinstance(fact, ImplementationRebound):
-            from aitm_core.reducers.evidence import check_implementation_predecessor
+        if isinstance(fact, (ImplementationRebound, DeliverableRebound)):
+            from aitm_core.reducers.evidence import check_holder_predecessor
 
-            check_implementation_predecessor(state, previous, fact, event)
-        updated = _update(previous, fact)
+            check_holder_predecessor(state, previous, fact, event)
+        if isinstance(fact, AttemptReconciled) and fact.adoption is not None:
+            from aitm_core.reducers.evidence import check_implementation_adoption
+
+            check_implementation_adoption(state, previous, fact, event)
+        updated = _update(previous, fact, event)
     projection = AttemptState(
         story_id=event.story,
         current_attempt=fact.attempt,

@@ -162,3 +162,52 @@ def test_complete_claim_rechecks_exact_ref_after_publication_then_exposes_lease(
     assert history.complete_claim(workspace, claim) is claim.binding
     assert reads == ["shared-tip"]
     assert access == [("observe", claim.binding), ("persist", claim.binding)]
+
+
+@pytest.mark.parametrize(
+    ("case", "reason"),
+    [
+        ("foreign authority", "belongs to another authority"),
+        ("missing local receipt", "missing from planning"),
+        ("missing shared receipt", "missing from shared planning"),
+        ("superseded committed holder", "handoff is no longer current"),
+    ],
+)
+def test_deliverable_claim_readback_cannot_republish_or_activate_stale_receipt(
+    case, reason, staged_claim, monkeypatch
+):
+    from aitm_core.models.attempts import BindingPurpose
+    from aitm_core.store import deliverable_binding
+
+    workspace, claim, _, publisher = staged_claim
+    claim.binding.purpose = BindingPurpose.DELIVERABLE
+    claim.binding.anchor = workspace.installation.store
+    workspace.installation.store.store_uuid = "fixture-store"
+    workspace.repo.ref = "refs/heads/records"
+
+    def observe_source(installation, source, *, checked):
+        assert installation is workspace.installation
+        return source
+
+    monkeypatch.setattr(
+        deliverable_binding, "observe_deliverable_source", observe_source
+    )
+    monkeypatch.setattr(
+        history,
+        "mutate",
+        lambda *_args, **_kwargs: pytest.fail("readback mutated planning"),
+    )
+    if case == "foreign authority":
+        claim.binding.anchor = object()
+    elif case == "missing local receipt":
+        publisher.record = lambda *_: None
+    elif case == "missing shared receipt":
+        workspace.installation.store.planning_remote = "fixture-remote"
+    else:
+        monkeypatch.setattr(
+            history, "qualify_deliverable_holder", lambda *_args, **_kwargs: False
+        )
+    with pytest.raises(AuthorityUnavailable, match=reason):
+        history.complete_claim(
+            workspace, claim, activate=case == "superseded committed holder"
+        )

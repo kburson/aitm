@@ -81,6 +81,14 @@ class Registry:
             )
         return Resolution(RegistryStatus.ENABLED, factory)
 
+    def directive_declaration(self, identifier: str) -> DirectiveRegistration | None:
+        """Read declaration metadata without granting enablement or loading effects."""
+        found = self._capabilities.get(identifier)
+        if found is None:
+            return None
+        _, registration = found
+        return registration if isinstance(registration, DirectiveRegistration) else None
+
     def resolve(
         self,
         identifier: str,

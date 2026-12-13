@@ -1457,3 +1457,30 @@ def test_repair_evidence_requires_exact_git_object_identifiers():
     for read in (client.git_commit, client.git_tree_entries, client.git_blob):
         with pytest.raises(Hold, match="invalid Git object"):
             read(sha[:-1])
+
+
+def test_hosted_timing_reads_both_endpoints_and_holds_on_disagreement(client):
+    from verify_pr import observe_hosted_job_intervals
+
+    receipt = client.check()
+    with pytest.raises(Hold, match="incomplete hosted timing"):
+        observe_hosted_job_intervals(client, receipt)
+
+    for job in client.documents[JOBS][0]["jobs"]:
+        finished = "2026-11-10T13:15:00Z"
+        job["completed_at"] = finished
+        client.documents[f"check-runs/{job['id']}"]["completed_at"] = finished
+
+    result = observe_hosted_job_intervals(client, receipt)
+    by_name = {row["name"]: row for row in result}
+    assert set(by_name) == set(receipt["jobs"])
+    python = by_name["python"]
+    job_id = receipt["jobs"]["python"]
+    assert python["job"] == job_id
+    assert python["jobs_endpoint"] == JOBS
+    assert python["check_endpoint"] == f"check-runs/{job_id}"
+    assert python["jobs_record_sha256"] != python["check_record_sha256"]
+
+    client.documents[f"check-runs/{job_id}"]["completed_at"] = "2026-07-01T00:00:00Z"
+    with pytest.raises(Hold, match="timing disagrees"):
+        observe_hosted_job_intervals(client, receipt)

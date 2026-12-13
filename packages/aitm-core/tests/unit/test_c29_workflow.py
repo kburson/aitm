@@ -78,7 +78,7 @@ def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
         *options,
         "--reason",
         "Duplicate scope",
-        "--replacement",
+        "--of",
         "17",
     )
     assert disposed["local"] == "completed" and disposed["publication"] == "verified", (

@@ -202,7 +202,7 @@ class SharedStoreFixture:
     @classmethod
     @contextmanager
     def create(
-        cls, root: Path, failure_evidence: Path
+        cls, root: Path, failure_evidence: Path, *, with_planning_root: bool = False
     ) -> Iterator["SharedStoreFixture"]:
         journal = _Journal()
         barriers: dict[str, Barrier] = {}
@@ -218,7 +218,12 @@ class SharedStoreFixture:
                     writer = StoreGitFacts(left)
                     reader = StoreGitFacts(right)
                     seed = {".aitm/README.md": b"aitm-planning-root: v1\n"}
-                    initial = writer.seed(None, seed, "Fixture genesis")
+                    root_commit = (
+                        writer.seed(None, {}, "aitm-planning-root: v1")
+                        if with_planning_root
+                        else None
+                    )
+                    initial = writer.seed(root_commit, seed, "Fixture genesis")
                     reader.commits = writer.commits
                     reader.trees = writer.trees
                     reader.parents = writer.parents
@@ -231,7 +236,7 @@ class SharedStoreFixture:
                         clone.ref = clone.head = PLANNING
                         clone.refs[PLANNING] = initial.revision
                         clone.checkouts[clone.root] = PLANNING
-                        clone.available = {initial.revision}
+                        clone.available = set(clone._lineage(initial.revision))
                         clone.routes["origin"] = endpoint
                         clone.remotes[endpoint] = remote_refs
                         path = clone.root / ".aitm/README.md"

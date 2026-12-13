@@ -250,6 +250,19 @@ def evaluate_operation(
     ports: ServicePorts,
     categories: OperationCategories,
 ) -> OperationEvaluation:
+    """Evaluate a generic operation without an installed delivery-phase exception."""
+    return _evaluate_operation(op, snapshot, blobs, ports=ports, categories=categories)
+
+
+def _evaluate_operation(
+    op: Operation,
+    snapshot: Snapshot,
+    blobs: Blobs,
+    *,
+    ports: ServicePorts,
+    categories: OperationCategories,
+    installed_phase=None,
+) -> OperationEvaluation:
     """Evaluate against pinned blobs and prepare one atomic store update."""
     category = categories.get(
         (op.intent.kind, op.intent.version), OperationCategory.NORMAL
@@ -295,7 +308,19 @@ def evaluate_operation(
     try:
         states = _read_story_states(blobs)
         context = OperationContext(op, snapshot, _current_attempts(states))
-        delivery = admit_after_delivery_observation(states, op)
+        phase = (
+            installed_phase(context, states) if installed_phase is not None else None
+        )
+        if installed_phase is not None and (
+            phase is None or phase.outcome != PreflightOutcome.PASSED
+        ):
+            return OperationEvaluation(
+                LocalOutcome.CONFLICT,
+                phase.reason if phase is not None else "local-delivery-phase-changed",
+                phase,
+                authorization,
+            )
+        delivery = admit_after_delivery_observation(states, op, phase=phase)
     except UnavailableReducer as error:
         return OperationEvaluation(LocalOutcome.UNAVAILABLE, str(error))
     except ValueError as error:

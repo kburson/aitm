@@ -27,7 +27,7 @@ def qualified_lifecycle(monkeypatch):
         commit_tree_oid=lambda _: source.tree,
     )
     workspace = SimpleNamespace(repo=repo, lock=nullcontext, require=lambda *_: lease)
-    installation = SimpleNamespace(store=object())
+    installation = SimpleNamespace(store=object(), code_remote="origin")
     digest = "a" * 64
     selected_policy = SimpleNamespace(
         revision="current-policy",
@@ -46,6 +46,7 @@ def qualified_lifecycle(monkeypatch):
         views=SimpleNamespace(planning=SimpleNamespace(observed_commit="planning-tip")),
     )
     profile = SimpleNamespace(
+        contract="legacy-test-fixture",
         source=SimpleNamespace(digest=digest),
         recovery=SimpleNamespace(design_rework="design"),
     )
@@ -197,3 +198,352 @@ def test_design_rework_routes_through_specialized_planning_operation(
         lifecycle.handle(("demote",), (*args, "--target", "design"), ports=ports)
         == selected
     )
+
+
+@pytest.mark.parametrize("route", ["promote", "demote"])
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        (("--target", "plan"), "plan"),
+        (("--to", "plan"), "plan"),
+        (("--t", "plan"), "plan"),
+        (("--t=plan",), "plan"),
+        (("--target", "plan", "--to", "build"), "build"),
+        (("--to", "build", "--t=plan"), "plan"),
+        ((), None),
+    ],
+)
+def test_transition_target_spellings_share_one_argument(
+    monkeypatch, route, options, expected
+):
+    def capture(selected, args, identity, _ports):
+        assert selected == (route,)
+        assert (args.story, args.binding, args.generation, args.session) == (
+            42,
+            "holder",
+            3,
+            "author",
+        )
+        assert (args.target, args.reason) == (expected, "preserve reason")
+        return CommandResult(operation_id=identity, local=LocalOutcome.COMPLETED)
+
+    monkeypatch.setattr(lifecycle, "_run", capture)
+    result = lifecycle.handle(
+        (route,),
+        (
+            "42",
+            "--binding",
+            "holder",
+            "--generation",
+            "3",
+            "--session",
+            "author",
+            "--reason",
+            "preserve reason",
+            *options,
+        ),
+    )
+    assert result.local == LocalOutcome.COMPLETED
+
+
+@pytest.mark.parametrize(
+    ("route", "args", "diagnostic"),
+    [
+        (
+            "promote",
+            ("42", "--generation", "3", "--session", "author", "--to", "plan"),
+            "--binding",
+        ),
+        (
+            "split",
+            (
+                "42",
+                "--binding",
+                "holder",
+                "--generation",
+                "3",
+                "--session",
+                "author",
+                "--reason",
+                "split",
+                "--scope-file",
+                "scope.md",
+                "--to",
+                "plan",
+            ),
+            "unrecognized arguments: --to plan",
+        ),
+    ],
+)
+def test_transition_target_alias_preserves_parser_boundaries(
+    monkeypatch, route, args, diagnostic
+):
+    monkeypatch.setattr(
+        lifecycle, "_run", lambda *args: pytest.fail("unexpected handler dispatch")
+    )
+    result = lifecycle.handle((route,), args)
+    assert result.local == LocalOutcome.INTEGRITY_ERROR
+    assert any(diagnostic in line for line in result.evidence)
+
+
+@pytest.mark.parametrize(
+    ("route", "options", "expected"),
+    [
+        ("duplicate", ("--replacement", "2"), 2),
+        ("duplicate", ("--of", "2"), 2),
+        ("duplicate", ("--replacement", "2", "--of", "3"), 3),
+        ("duplicate", ("--of", "3", "--replacement", "2"), 2),
+        ("supersede", ("--replacement", "2"), 2),
+    ],
+)
+def test_disposition_replacement_spellings_share_one_integer_argument(
+    monkeypatch, route, options, expected
+):
+    def capture(selected, args, identity, _ports):
+        assert selected == (route,)
+        assert (args.story, args.binding, args.generation, args.session) == (
+            42,
+            "holder",
+            3,
+            "author",
+        )
+        assert type(args.replacement) is int and args.replacement == expected
+        assert args.reason == "preserve reason"
+        return CommandResult(operation_id=identity, local=LocalOutcome.COMPLETED)
+
+    monkeypatch.setattr(lifecycle, "_run", capture)
+    result = lifecycle.handle(
+        (route,),
+        (
+            "42",
+            "--binding",
+            "holder",
+            "--generation",
+            "3",
+            "--session",
+            "author",
+            "--reason",
+            "preserve reason",
+            *options,
+        ),
+    )
+    assert result.local == LocalOutcome.COMPLETED
+
+
+@pytest.mark.parametrize(
+    ("route", "options", "diagnostic"),
+    [
+        ("duplicate", (), "the following arguments are required: --replacement"),
+        ("duplicate", ("--of", "invalid"), "invalid int value"),
+        (
+            "supersede",
+            ("--replacement", "2", "--of", "3"),
+            "unrecognized arguments: --of 3",
+        ),
+    ],
+)
+def test_duplicate_alias_preserves_replacement_validation(
+    monkeypatch, route, options, diagnostic
+):
+    monkeypatch.setattr(
+        lifecycle, "_run", lambda *args: pytest.fail("unexpected handler dispatch")
+    )
+    result = lifecycle.handle(
+        (route,),
+        (
+            "42",
+            "--binding",
+            "holder",
+            "--generation",
+            "3",
+            "--session",
+            "author",
+            "--reason",
+            "preserve reason",
+            *options,
+        ),
+    )
+    assert result.local == LocalOutcome.INTEGRITY_ERROR
+    assert any(diagnostic in line for line in result.evidence)
+
+
+@pytest.mark.parametrize(
+    ("source_state", "expected"),
+    [
+        ("missing provider", "composed-source-provider-unavailable"),
+        ("capture unavailable", "candidate-source-unavailable"),
+        ("changed source", "candidate-source-stale"),
+        ("exact source", "fixture-qualified"),
+    ],
+)
+def test_composed_review_dispatch_requires_current_source_and_provider(
+    qualified_lifecycle, source_state, expected, monkeypatch
+):
+    workspace, lease, _prepared, args = qualified_lifecycle
+    lease.purpose = BindingPurpose.IMPLEMENTATION
+    basis = SimpleNamespace(candidate=SimpleNamespace(source=lease.source))
+    call, composed = object(), object()
+    provider_calls = []
+    evaluated = []
+    callbacks = {}
+
+    def source(_installation, current, _policy):
+        assert current is lease
+        if source_state == "capture unavailable":
+            raise lifecycle.CaptureUnavailable("The worktree capture vanished.")
+        if source_state == "changed source":
+            return SourceSnapshot(commit="3" * 40, tree="4" * 40)
+        return lease.source
+
+    def provider(observed):
+        provider_calls.append(observed)
+        return composed
+
+    def evaluate(observed, repo, current, captured, *, composed, store):
+        evaluated.append((observed, repo, current, captured, composed))
+        return lifecycle.GuardDecision("passed", "fixture-qualified")
+
+    def wire(_ports, captured, **supplied):
+        assert captured == lease.source
+        callbacks.update(supplied)
+        return None, None
+
+    def transition(_request):
+        decision = callbacks["composed_source"](call, basis)
+        assert decision.code == expected
+        if source_state == "changed source":
+            assert decision.status == "blocked"
+        elif source_state == "exact source":
+            assert decision.status == "passed"
+        else:
+            assert decision.status == "unavailable"
+        return SimpleNamespace(
+            command=CommandResult(operation_id="observed", local=LocalOutcome.COMPLETED)
+        )
+
+    ports = replace(
+        ServicePorts(),
+        composed_source_observation=None
+        if source_state == "missing provider"
+        else provider,
+    )
+    monkeypatch.setattr(lifecycle, "_source", source)
+    monkeypatch.setattr(lifecycle, "evaluate_source_exit", evaluate)
+    monkeypatch.setattr(ServicePorts, "workflow_guard_ports", wire)
+    monkeypatch.setattr(lifecycle, "transition", transition)
+
+    assert (
+        lifecycle.handle(("promote",), args, ports=ports).local
+        == LocalOutcome.COMPLETED
+    )
+    assert provider_calls == ([] if source_state == "missing provider" else [call])
+    assert evaluated == (
+        [(call, workspace.repo, lease, lease.source, composed)]
+        if source_state == "exact source"
+        else []
+    )
+
+
+@pytest.mark.parametrize(
+    ("authority_store", "authority_ref"),
+    [
+        ("other-store", "refs/heads/planning"),
+        ("planning-store", "refs/heads/other"),
+    ],
+)
+def test_managed_capture_callback_rejects_foreign_store_or_ref(
+    qualified_lifecycle, authority_store, authority_ref, monkeypatch
+):
+    workspace, lease, _prepared, args = qualified_lifecycle
+    lease.purpose = BindingPurpose.IMPLEMENTATION
+    lease.anchor = SimpleNamespace(store_uuid="planning-store")
+    workspace.repo.ref = "refs/heads/planning"
+    execution = SimpleNamespace(
+        authority_store=authority_store, authority_ref=authority_ref
+    )
+    callbacks = {}
+
+    def wire(_ports, _source, **supplied):
+        callbacks.update(supplied)
+        return None, None
+
+    def transition(_request):
+        assert callbacks["managed_capture"](execution) is False
+        return SimpleNamespace(
+            command=CommandResult(operation_id="observed", local=LocalOutcome.COMPLETED)
+        )
+
+    monkeypatch.setattr(
+        lifecycle,
+        "read_retained_capture",
+        lambda *_args, **_kwargs: pytest.fail(
+            "A foreign capture reached retained evidence"
+        ),
+    )
+    monkeypatch.setattr(ServicePorts, "workflow_guard_ports", wire)
+    monkeypatch.setattr(lifecycle, "transition", transition)
+    assert lifecycle.handle(("promote",), args).local == LocalOutcome.COMPLETED
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        None,
+        "wrong contract",
+        "wrong source",
+        "wrong target",
+        "wrong operation",
+        "missing prepare",
+    ],
+)
+def test_attested_managed_pickup_requires_the_committed_preparation_edge(
+    qualified_lifecycle, defect, monkeypatch
+):
+    workspace, lease, prepared, args = qualified_lifecycle
+    lease.purpose = BindingPurpose.IMPLEMENTATION
+    installation, _revision = lifecycle._active_installation(workspace.repo)
+    profile = lifecycle.load_profile(prepared.policy)
+    profile.contract = lifecycle.HOSTED_DELIVERY.id
+    profile.lifecycle = SimpleNamespace(reopen_plan="plan")
+    edge = SimpleNamespace(
+        source="plan",
+        target=lifecycle.HOSTED_DELIVERY.implementation,
+        operation=lifecycle.HOSTED_DELIVERY.start,
+        prepare=(lifecycle.BINDING_PREPARATION.id,),
+    )
+    profile.ordinary_edges = (edge,)
+    if defect == "wrong contract":
+        profile.contract = "unrelated"
+    elif defect == "wrong source":
+        edge.source = "design"
+    elif defect == "wrong target":
+        edge.target = "review"
+    elif defect == "wrong operation":
+        edge.operation = "unrelated"
+    elif defect == "missing prepare":
+        edge.prepare = ()
+    dispatched = []
+
+    def transition(request):
+        dispatched.append(request)
+        assert request.target == lifecycle.HOSTED_DELIVERY.implementation
+        return SimpleNamespace(
+            command=CommandResult(operation_id="recorded", local=LocalOutcome.COMPLETED)
+        )
+
+    monkeypatch.setattr(lifecycle, "transition", transition)
+    result = lifecycle.handle(
+        ("promote",),
+        (*args, "--target", lifecycle.HOSTED_DELIVERY.implementation),
+        installed=installation,
+        managed_pickup=True,
+    )
+    if defect is None:
+        assert result.local == LocalOutcome.COMPLETED
+        assert len(dispatched) == 1
+    else:
+        assert result.local == LocalOutcome.UNAVAILABLE
+        assert result.evidence == (
+            "The committed workflow lacks scoped managed pickup preparation.",
+        )
+        assert dispatched == []

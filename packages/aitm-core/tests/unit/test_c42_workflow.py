@@ -1,12 +1,13 @@
 """Exercise durable signoff through the installed routes with seeded Git facts."""
 
+from functools import partial
 from hashlib import sha256
 from json import dumps, loads
 
 import pytest
 
 from aitm_core import signoff as closeout
-from aitm_core.cli import lifecycle
+from aitm_core.cli import evidence, lifecycle
 from aitm_core.cli.evidence import handle
 from aitm_core.cli.lifecycle import handle as transition
 from aitm_core.delivery.record import delivery_proof_path, read_delivery_proof
@@ -64,8 +65,13 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     root = repo.root
     replay_commands.register(repo)
     cli = replay_commands.cli
+    monkeypatch.setattr(evidence, "handle", partial(handle, ports=ServicePorts()))
     genesis = repo.genesis.revision
-    settings = settings_at(genesis).replace("enabled = []", 'enabled = ["fixture"]')
+    settings = (
+        settings_at(genesis)
+        .replace("enabled = []", 'enabled = ["fixture"]')
+        .replace('githost = "none"', 'githost = "github"')
+    )
     configured_profile = PROFILE.replace(
         b'id = "closed"\nlabel = "Close"\n',
         b'id = "closed"\nlabel = "Close"\n'

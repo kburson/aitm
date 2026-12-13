@@ -4,15 +4,16 @@ from collections.abc import Iterable, Mapping
 from hashlib import sha256
 from json import dumps
 from pathlib import PurePosixPath
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from aitm_core.models.events import DIGEST, validate_envelope
 from aitm_core.models.evidence import ReviewRecorded
 from aitm_core.models.operations import Operation, story_event_path
 from aitm_core.models.source_review import (
     CodeReviewSource,
+    DeliverableReviewQualification,
     ReviewObservation,
     SourceFinding,
     SourceReviewRecord,
@@ -34,12 +35,45 @@ class ReviewCapsule(BaseModel):
 
     record: Annotated[bytes, Field(min_length=1)]
     files: dict[str, bytes]
-    source_bytes: Annotated[bytes, Field(min_length=1)]
+    source_bytes: bytes
     identities: IdentityMapping
-    execution_id: Annotated[str, Field(min_length=1)]
-    execution_proof: Annotated[str, Field(min_length=1)]
+    execution_id: Annotated[str, Field(min_length=1)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    execution_proof: Annotated[str, Field(min_length=1)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     policy_digest: DIGEST
     observation: ReviewObservation | None = None
+    deliverable: DeliverableReviewQualification | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    author_events: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
+    @model_validator(mode="after")
+    def exact_qualification(self) -> Self:
+        if self.deliverable is None:
+            if (
+                not self.source_bytes
+                or not self.execution_id
+                or not self.execution_proof
+                or self.author_events
+            ):
+                raise ValueError(
+                    "A code review capsule requires its execution and capture."
+                )
+        elif (
+            self.execution_id is not None
+            or self.execution_proof is not None
+            or not self.author_events
+            or len(set(self.author_events)) != len(self.author_events)
+            or not all(self.author_events)
+            or self.deliverable.policy_digest != self.policy_digest
+        ):
+            raise ValueError("The deliverable capsule has incompatible proof.")
+        return self
 
     @property
     def content(self) -> bytes:
@@ -56,7 +90,20 @@ def capsule_path(story: int, review_id: str) -> str:
     return f"{root}/evidence/source-review/{key}.json"
 
 
-def read_capsule(blob: bytes | None, fact: ReviewRecorded) -> ReviewCapsule:
+def deliverable_proof_refs(
+    story: int, review_id: str, proof: DeliverableReviewQualification
+) -> tuple[str, ...]:
+    return (
+        capsule_path(story, review_id),
+        f"registration:{proof.registration_event_id}",
+        f"validation:{proof.validation_event_id}",
+        proof.validation_receipt.path,
+    )
+
+
+def read_capsule(
+    blob: bytes | None, fact: ReviewRecorded, *, story: int | None = None
+) -> ReviewCapsule:
     if blob is None or fact.capsule_digest != sha256(blob).hexdigest():
         raise SourceReviewRefusal("Retained review capsule is missing or changed.")
     capsule = ReviewCapsule.model_validate_json(blob)
@@ -68,9 +115,35 @@ def read_capsule(blob: bytes | None, fact: ReviewRecorded) -> ReviewCapsule:
         fact.verdict,
     ):
         raise SourceReviewRefusal("Retained review capsule disagrees with its event.")
+    if story is not None and record.story != story:
+        raise SourceReviewRefusal("The retained review belongs to a different story.")
     source = record.source
+    if fact.deliverable is not None:
+        proof = fact.deliverable
+        references = (*record.responses, *((record.proof,) if record.proof else ()))
+        expected = {item.path: item.digest for item in references}
+        if (
+            proof != capsule.deliverable
+            or fact.source != proof.research_snapshot
+            or source != proof.source
+            or sha256(capsule.source_bytes).hexdigest() != proof.source.digest
+            or fact.proof_refs
+            != deliverable_proof_refs(record.story, record.record_id, proof)
+            or capsule.content != blob
+            or len(expected) != len(references)
+            or {
+                path: sha256(content).hexdigest()
+                for path, content in capsule.files.items()
+            }
+            != expected
+        ):
+            raise SourceReviewRefusal(
+                "The retained deliverable capsule disagrees with its evidence."
+            )
+        return capsule
     if (
-        not isinstance(source, CodeReviewSource)
+        capsule.deliverable is not None
+        or not isinstance(source, CodeReviewSource)
         or (source.head, source.tree, source.input_manifest)
         != (
             fact.source.commit,
@@ -126,7 +199,7 @@ def qualified_review_intake(operation: Operation) -> bool:
         if event.type != "core.review.recorded":
             return False
         fact = ReviewRecorded.model_validate_json(dumps(event.data))
-        capsule = read_capsule(write.content, fact)
+        capsule = read_capsule(write.content, fact, story=event.story)
         record = SourceReviewRecord.model_validate_json(capsule.record)
         reads: Mapping[str, str | None] = {
             item.path: item.digest for item in operation.change.read_set
@@ -142,6 +215,17 @@ def qualified_review_intake(operation: Operation) -> bool:
             and reads[write.path] is None
             and reads.get(append.path) is not None
             and capsule.policy_digest == operation.policy_digest
+            and (
+                fact.deliverable is None
+                or (
+                    (fact.deliverable.binding, fact.deliverable.generation)
+                    == (operation.owner.binding, operation.owner.generation)
+                    and reads.get(fact.deliverable.source.path)
+                    == fact.deliverable.source.digest
+                    and reads.get(fact.deliverable.validation_receipt.path)
+                    == fact.deliverable.validation_receipt.digest
+                )
+            )
         )
     except ValueError:
         return False

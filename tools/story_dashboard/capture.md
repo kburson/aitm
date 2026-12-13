@@ -111,3 +111,15 @@ Record an evidenced passive wait as `blocked-wait` with both UTC bounds and `wai
 Use a retained #457 session-owned receipt digest as a source when it independently supports a turn's scope and time bounds. Use separate evidence for passive waits or release when those facts are absent from the session receipt. Record only bounded, evidenced active spans as `agent-turn` observations. Where a receipt gives a broad turn envelope and no activity classification, retain the missing classification explicitly.
 
 For clock-view cost, use the registered usage receipt with a report window covering the assignment envelope. Set `usage.cost_kind` to `verified-billed` with `verification.source_kind` of `billing-statement` or `invoice` only when the operator verifies story attribution and amount against that independent source. Bind the private source SHA-256 and hash the complete `usage` object including `cost_kind`. Use `estimated` with `usage-and-rates` when usage and pricing establish an estimate. Existing verified `api-equivalent` reports also qualify as estimates. A complete verified bill takes priority. Unresolved evidence remains Unknown in the clock view.
+
+## Epic closeout metrics
+
+The installed `aitm signoff` command closes an epic from Review using its current planning binding and verified aggregate delivery. It publishes `retro/Epic-aggregate-metrics.md` with the authored retrospective and close receipt in one planning operation. The receipt pins the report digest. Include direct observations with their own issue, including the epic’s own coordination. Closeout follows child links and excludes nested aggregate reports from the sums.
+
+The cost table uses the latest dated direct `*-agent-cost.md` snapshot for each issue or its normalized turn receipts when no snapshot is available. The timing table uses close outcomes and registered timing receipts. Review runtime, observed idle, and the epic’s Planning-to-close elapsed are distinct measures. Missing evidence leaves partial amounts or Unknown.
+
+### Estimate recorded token usage
+
+Publish the existing `aitm-effort story-report-build` output with the story’s effort evidence. Epic closeout uses committed `attachments/effort/reports/<report-id>.json` artifacts directly. No new rate card or token receipt format is required for closeout. The Usage producer applies the pinned API rate basis at the request or turn boundary where that provider’s pricing rules can be verified.
+
+The rollup groups estimated subtotals by provider and model, shows the priced and recorded turn counts, and links the report that pins the rate evidence. It selects the latest revision of a repeated turn and excludes conflicting attribution or counts. Missing prices, unresolved turns, and gaps in captured usage remain visible. These estimates are useful for calibration. Billed cost stays Unknown until independent billing can be attributed to the same scope.

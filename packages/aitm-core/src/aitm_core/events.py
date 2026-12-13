@@ -142,16 +142,23 @@ def _core_domains():
 
 def core_reducers() -> ReducerRegistry:
     """Compose the owning reducers and validate each operation before replay."""
-    from aitm_core.reducers.evidence import fold_session_started, validate_core_batch
+    from aitm_core.reducers.evidence import (
+        fold_session_started,
+        fold_spike_rebound,
+        fold_spike_registration,
+        fold_spike_review_entry,
+        validate_core_batch,
+    )
 
     registry = ReducerRegistry(batch_validator=validate_core_batch)
     for schemas, reducer in _core_domains():
         for event_type in schemas:
-            owning_reducer = (
-                fold_session_started
-                if event_type == "core.session.started"
-                else reducer
-            )
+            owning_reducer = {
+                "core.session.started": fold_session_started,
+                "core.state.changed": fold_spike_review_entry,
+                "core.deliverable.added": fold_spike_registration,
+                "core.attempt.deliverable-rebound": fold_spike_rebound,
+            }.get(event_type, reducer)
             registry.register(event_type, owning_reducer)
     return registry
 

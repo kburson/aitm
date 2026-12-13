@@ -7,7 +7,7 @@ from uuid import uuid4
 from aitm_core.delivery.intent import DeliveryIntent
 from aitm_core.delivery.mutate import execute_delivery
 from aitm_core.delivery.reconcile import reconcile_delivery
-from aitm_core.delivery.record import record_delivery
+from aitm_core.delivery.record import record_archive, record_delivery
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable
 from aitm_core.services import ServicePorts, UnavailablePort
@@ -27,7 +27,7 @@ def handle(
     parser.add_argument("--story", required=True, type=int)
     parser.add_argument("--review")
     parser.add_argument("--merge-base")
-    parser.add_argument("--method", choices=("fast-forward", "merge"))
+    parser.add_argument("--method", choices=("fast-forward", "merge", "archive"))
     managed = parser.add_mutually_exclusive_group()
     managed.add_argument("--managed-intent", type=Path)
     managed.add_argument("--reconcile-intent", type=Path)
@@ -36,6 +36,13 @@ def handle(
     parser.add_argument("--session", required=True)
     try:
         args = parser.parse_args(arguments)
+        intent_path = args.managed_intent or args.reconcile_intent
+        if args.method == "archive" and (
+            not args.review or args.merge_base is not None or intent_path is not None
+        ):
+            raise ValueError(
+                "Archive observation requires a review and no Git integration flags."
+            )
         installation, _ = _active_installation(
             Repository(Path.cwd(), "refs/heads/aitm-delivery-probe")
         )
@@ -47,7 +54,8 @@ def handle(
             args.session,
             ports or ServicePorts(),
         )
-        intent_path = args.managed_intent or args.reconcile_intent
+        if args.method == "archive":
+            return record_archive(authority, args.review).command
         if intent_path is None:
             if not all((args.review, args.merge_base, args.method)):
                 raise ValueError(

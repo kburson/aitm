@@ -311,3 +311,58 @@ def test_ready_request_requires_positive_out_of_draft_readback():
     assert checked(intent, draft=False).status == "verified"
     with pytest.raises(ValidationError):
         checked(intent, draft=True)
+
+
+def test_ordered_route_requires_explicit_opt_in_on_the_same_provider_registration():
+    from unittest.mock import Mock
+
+    from aitm_core.models.attempts import SourceSnapshot
+    from aitm_core.models.config import DeliveryTarget
+    from aitm_core.providers.managed import (
+        ManagedPrCoordinates,
+        OrderedManagedGitHostProvider,
+        OrderedScope,
+        PushManagedSource,
+        resolve_ordered_managed,
+    )
+
+    scope = OrderedScope(
+        provider=PROVIDER,
+        capability_version=1,
+        operation_id="ordered-action",
+        story=234,
+        role="working",
+        incarnation="round-1",
+        source=DeliveryTarget(repository=REPOSITORY, ref=SOURCE_REF.ref.name),
+        expected=ManagedPrCoordinates(
+            source=SourceSnapshot(commit=SOURCE, tree="d" * 40),
+            target=DeliveryTarget(repository=REPOSITORY, ref=TARGET_REF.ref.name),
+            target_base=BASE,
+            pull_request=PR,
+            draft=True,
+        ),
+        proof_refs=("local capture",),
+    )
+    ordered = PushManagedSource(
+        scope=scope, result=SourceSnapshot(commit=LANDING, tree="e" * 40)
+    )
+    legacy = request("observe")
+    factory = Mock(return_value=Mock(spec=OrderedManagedGitHostProvider))
+    common = dict(factory=factory, capabilities=((ManagedOperation.OBSERVE, 1),))
+    legacy_registration = ManagedProviderRegistration(**common)
+    assert "ordered_capabilities" not in legacy_registration.model_dump()
+    policy, registry = context(registration=legacy_registration)
+    assert resolve_ordered_managed(policy, registry, ordered) is None
+    factory.assert_not_called()
+    assert (
+        resolve_managed(policy, registry, legacy, qualification(legacy)).status
+        == "available"
+    )
+
+    port = ManagedProviderRegistration(**common, ordered_capabilities=(("push", 1),))
+    policy, registry = context(registration=port, fenced=True)
+    assert resolve_ordered_managed(policy, registry, ordered) is None
+    factory.assert_not_called()
+    policy, registry = context(registration=port)
+    assert resolve_ordered_managed(policy, registry, ordered) is factory.return_value
+    factory.assert_called_once_with()

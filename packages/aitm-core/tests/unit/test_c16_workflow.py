@@ -327,7 +327,7 @@ def set_attempt_boundary(repository, binding, *, start):
     assert store.compare_and_swap(current.revision, before.revision)
 
 
-def test_binding_generation(binding_worktrees, policy_inputs, tmp_path, monkeypatch):
+def test_binding_generation(binding_worktrees, policy_inputs, tmp_path):
     repo, add_worktree, cli, repository = binding_worktrees
     root = repo.root
     proposal = cli(
@@ -546,33 +546,11 @@ def test_binding_generation(binding_worktrees, policy_inputs, tmp_path, monkeypa
             retired["identity"],
             retired["generation"],
         )
-    monkeypatch.chdir(other)
-    result = bind.handle(
-        ("bind",),
-        (
-            "16",
-            "--evidence",
-            "--session",
-            "evidence-session",
-            "--attempt",
-            authority.attempt,
-            "--commit",
-            code,
-            "--tree",
-            tree,
-            "--authority",
-            authority.authority_id,
-            "--capability",
-            "managed-verification",
-            "--recover",
-            retired["identity"],
-            "--generation",
-            str(retired["generation"]),
-        ),
-        authority_lookup=request.authority.lookup,
+    # This legacy fixture exercises the lower-level typed recovery contract.
+    legacy_binding, _ = workspace.recover_binding(
+        request, retired["identity"], retired["generation"]
     )
-    assert result.local == "completed", result.evidence
-    effective = json.loads(result.evidence[0])
+    effective = legacy_binding.model_dump(mode="json")
     assert effective["generation"] == retired["generation"] + 1
     assert effective["paths"] == []
     assert effective["branch"] is None

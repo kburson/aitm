@@ -23,10 +23,12 @@ from aitm_core.models.lifecycle import (
     Relationships,
     Signoff,
     StateChange,
+    TargetBackfilled,
 )
 
 _SCHEMAS: dict[str, type[LifecycleFact]] = {
     "core.story.graduated": Graduation,
+    "core.delivery.target-backfilled": TargetBackfilled,
     "core.kind.changed": KindSplit,
     "core.design.invalidated": DesignInvalidated,
     "core.plan-entry.reconciled": PlanEntryReconciled,
@@ -163,6 +165,15 @@ def _update(
     state: LifecycleState, fact: LifecycleFact, event: EventEnvelope
 ) -> LifecycleState:
     match fact:
+        case TargetBackfilled():
+            if (
+                state.delivery_target is not None
+                or state.workflow_state.terminal
+                or fact.source.repository != fact.target.repository
+                or fact.source.ref == fact.target.ref
+            ):
+                raise LifecycleIntegrityError("invalid delivery target backfill")
+            return state.model_copy(update={"target_backfill": fact})
         case KindSplit():
             return _split(state, fact)
         case DesignInvalidated():

@@ -2,9 +2,11 @@
 
 import json
 import re
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
+from itertools import batched
 from pathlib import PurePosixPath
 from typing import Literal, Protocol
 
@@ -14,9 +16,11 @@ from aitm_core.events import UnavailableReducer, core_reducers, fold
 from aitm_core.models.common import CommandResult, LocalOutcome, StoreAnchor
 from aitm_core.models.operations import WriteAuthorization, repository_path, story_scope
 from aitm_core.store.backend import Snapshot
-from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
 
 _ROOT_MARKER = b"aitm-planning-root: v1"
+MIGRATION_RECEIPT_PATH = ".aitm/migration-receipt.json"
+MIGRATION_ARCHIVE = ".aitm/migration/legacy-input/"
 _ALLOWED_DATA = frozenset(
     {
         ".csv",
@@ -40,7 +44,17 @@ _MONTH = re.compile(r"[0-9]{4}-(?:0[1-9]|1[0-2])")
 _SCHEMA = re.compile(r"aitm\.[a-z0-9.-]+/v1")
 _EXTENSION_DIRECTORY = re.compile(r"[a-z][a-z0-9-]*")
 CORE_ROOT_NAMES = frozenset(
-    {"README.md", "store.json", "operations", "repairs", "ideas", "drafts", "identity"}
+    {
+        "README.md",
+        "store.json",
+        "migration-receipt.json",
+        "operations",
+        "repairs",
+        "ideas",
+        "drafts",
+        "identity",
+        "managed",
+    }
 )
 CORE_STORY_NAMES = frozenset(
     {
@@ -59,11 +73,14 @@ CORE_STORY_NAMES = frozenset(
 
 
 class PlanningPath(StrEnum):
+    MIGRATION_SOURCE = "migration-source"
     DATA = "data"
     EXTENSION_DATA = "extension-data"
     STORE = "store"
+    MIGRATION_RECEIPT = "migration-receipt"
     OPERATION = "operation"
     IDENTITY = "identity"
+    MANAGED = "managed"
     REPAIR = "repair"
     EVENTS = "events"
 
@@ -111,6 +128,12 @@ def classify_planning_path(path: str) -> PlanningPath:
         return PlanningPath.DATA
     if parts == (".aitm", "store.json"):
         return PlanningPath.STORE
+    if path == MIGRATION_RECEIPT_PATH:
+        return PlanningPath.MIGRATION_RECEIPT
+    if path.startswith(MIGRATION_ARCHIVE) and re.fullmatch(
+        r"index\.json|[0-9a-f]{64}\.txt", path.removeprefix(MIGRATION_ARCHIVE)
+    ):
+        return PlanningPath.MIGRATION_SOURCE
     if len(parts) == 3 and suffix == ".json":
         if parts[1] == "operations":
             return PlanningPath.OPERATION
@@ -126,6 +149,13 @@ def classify_planning_path(path: str) -> PlanningPath:
         )
     ):
         return PlanningPath.IDENTITY
+    if (
+        len(parts) == 4
+        and parts[1] == "managed"
+        and re.fullmatch(r"[0-9a-f]{64}", parts[2])
+        and re.fullmatch(r"(?:owner|revision-[1-9][0-9]*)\.json", parts[3])
+    ):
+        return PlanningPath.MANAGED
     if story_scope(path) is not None:
         tail = parts[4:]
         if tail == ("events.jsonl",):
@@ -207,7 +237,11 @@ def _check_tree(
     candidate: Snapshot,
     old: dict[str, _Entry],
     new: dict[str, _Entry],
+    *,
+    cutover: bool = False,
 ) -> None:
+    if cutover and MIGRATION_RECEIPT_PATH not in new:
+        raise ValueError("migration cutover requires its receipt")
     typed = {}
     extension_changes = set()
     extension_authorizations = set()
@@ -220,6 +254,9 @@ def _check_tree(
         if old.get(path) != entry:
             if role is PlanningPath.EXTENSION_DATA:
                 extension_changes.add(path)
+            elif role is PlanningPath.MIGRATION_SOURCE:
+                if not cutover:
+                    raise ValueError(f"migration source is immutable: {path}")
             elif role is not PlanningPath.DATA:
                 typed[path] = role
 
@@ -230,7 +267,14 @@ def _check_tree(
         role = classify_planning_path(path)
         if role is PlanningPath.EXTENSION_DATA:
             extension_changes.add(path)
-        if role in {PlanningPath.OPERATION, PlanningPath.REPAIR, PlanningPath.IDENTITY}:
+        if role in {
+            PlanningPath.OPERATION,
+            PlanningPath.REPAIR,
+            PlanningPath.IDENTITY,
+            PlanningPath.MANAGED,
+            PlanningPath.MIGRATION_RECEIPT,
+            PlanningPath.MIGRATION_SOURCE,
+        }:
             raise ValueError(f"retained planning record changed: {path}")
         if role == PlanningPath.EVENTS:
             if path not in new:
@@ -254,6 +298,13 @@ def _check_tree(
                 raise ValueError(f"event stream belongs to a different story: {path}")
             continue
         row = _typed_json(content, path)
+        if role == PlanningPath.MIGRATION_RECEIPT:
+            if not cutover:
+                raise ValueError(
+                    "only the verified migration cutover can create its receipt"
+                )
+            if row.get("schema") != "aitm.migration-receipt/v1":
+                raise ValueError(f"unsupported migration receipt schema: {path}")
         if role == PlanningPath.IDENTITY:
             if path.endswith("/graduated.json"):
                 from aitm_core.graduation import validate_graduated_record
@@ -281,6 +332,19 @@ def _check_tree(
                 from aitm_core.providers.identity import validate_identity_record
 
                 validate_identity_record(path, content)
+        if role == PlanningPath.MANAGED:
+            from aitm_core.managed.incarnations import validate_managed_record
+
+            validate_managed_record(
+                path,
+                content,
+                lambda name: (
+                    repository.read_blobs(before.tree, (name,))[name]
+                    if name in old
+                    else None
+                ),
+                lambda name: repository.read_blobs(candidate.tree, (name,))[name],
+            )
         if role == PlanningPath.STORE:
             if (
                 row.get("schema") != "aitm.store/v1"
@@ -340,11 +404,33 @@ def _check_tree(
         )
 
 
+@dataclass(frozen=True, slots=True)
+class _NativePrefix:
+    tip: Snapshot
+    entries: dict[str, _Entry]
+    history: list[list[str]]
+    code: str
+
+
+def _proved_candidate(repository: Repository, candidate: Snapshot) -> bool:
+    try:
+        return (
+            repository.has_complete_history_objects(candidate.revision)
+            and repository.read_tree(candidate.revision) == candidate
+        )
+    except (GitCommandError, OSError, UnknownTree):
+        return False
+
+
 def _walk(
     anchor: StoreAnchor,
     tip: str,
     repository: Repository,
     forward_repair_verifier: ForwardRepairVerifier | None,
+    *,
+    accept_prefix: Callable[[_NativePrefix], None] | None = None,
+    prefix: _NativePrefix | None = None,
+    candidate: Snapshot | None = None,
 ) -> ValidationReport:
     if anchor.planning_ref != repository.ref or not anchor.code_default_ref.startswith(
         "refs/"
@@ -364,6 +450,24 @@ def _walk(
 
     history = repository.history_with_parents(revision)
     if (
+        prefix is not None
+        and candidate is not None
+        and code == prefix.code
+        and len(history) == len(prefix.history) + 1
+        and history[:-1] == prefix.history
+        and history[-1] == [revision, prefix.tip.revision]
+        and _proved_candidate(repository, candidate)
+    ):
+        return _walk_v1(
+            anchor,
+            revision,
+            repository,
+            prefix.tip,
+            prefix.entries,
+            history[-1:],
+            forward_repair_verifier,
+        )
+    if (
         not history
         or history[0] != [anchor_root]
         or repository.commit_header_parents(anchor_root)
@@ -373,24 +477,165 @@ def _walk(
         )
     root = repository.read_tree(anchor_root)
     if _entries(repository, root):
-        return ValidationReport(
-            LocalOutcome.INTEGRITY_ERROR, revision, "nonempty-planning-root"
-        )
-    message = repository.read_commit_message(root.revision)
-    if _ROOT_MARKER not in message.splitlines():
-        return ValidationReport(
-            LocalOutcome.INTEGRITY_ERROR, revision, "planning-root-marker-missing"
-        )
+        native_error = "nonempty-planning-root"
+    elif _ROOT_MARKER not in repository.read_commit_message(root.revision).splitlines():
+        native_error = "planning-root-marker-missing"
+    else:
 
-    previous = valid = root
-    last_tree: dict[str, _Entry] = {}
-    valid_tree: dict[str, _Entry] = {}
+        def accept(tip: Snapshot, entries: dict[str, _Entry]) -> None:
+            if accept_prefix is not None:
+                accept_prefix(_NativePrefix(tip, entries, history, code))
+
+        return _walk_v1(
+            anchor,
+            revision,
+            repository,
+            root,
+            {},
+            history[1:],
+            forward_repair_verifier,
+            accept_prefix=accept if accept_prefix is not None else None,
+        )
+    return _walk_legacy(
+        anchor,
+        revision,
+        code,
+        repository,
+        history,
+        native_error,
+        forward_repair_verifier,
+    )
+
+
+def _exact_parent(
+    repository: Repository, commit: str, parents: list[str], expected: str
+) -> bool:
+    return parents == [expected] and repository.commit_header_parents(commit) == (
+        expected,
+    )
+
+
+def _walk_legacy(
+    anchor: StoreAnchor,
+    revision: str,
+    code: str,
+    repository: Repository,
+    history: list[list[str]],
+    native_error: str,
+    forward_repair_verifier: ForwardRepairVerifier | None,
+) -> ValidationReport:
+    from aitm_core.migration.apply import (
+        configured_legacy_root,
+        validate_cutover_snapshot,
+    )
+
+    legacy = configured_legacy_root(repository, anchor, code)
+    if legacy is None:
+        return ValidationReport(LocalOutcome.INTEGRITY_ERROR, revision, native_error)
+
+    approved_tip = repository._oid(legacy.approved_tip)
+    approved = repository.history_with_parents(approved_tip)
+    if (
+        not approved
+        or approved[0] != [anchor.root_commit]
+        or approved[0] != [legacy.root_commit]
+        or approved[-1][0] != approved_tip
+    ):
+        return ValidationReport(
+            LocalOutcome.INTEGRITY_ERROR,
+            revision,
+            "legacy-planning-root-or-tip-mismatch",
+        )
+    for previous, (commit, *parents) in zip(approved, approved[1:], strict=False):
+        if not _exact_parent(repository, commit, parents, previous[0]):
+            return ValidationReport(
+                LocalOutcome.INTEGRITY_ERROR,
+                revision,
+                "legacy-planning-history-must-be-linear",
+                first_invalid=commit,
+            )
+    for observed, expected in zip(history, approved, strict=False):
+        if observed != expected:
+            return ValidationReport(
+                LocalOutcome.INTEGRITY_ERROR,
+                revision,
+                "legacy-planning-prefix-mismatch",
+                first_invalid=observed[0],
+            )
+    if len(history) <= len(approved):
+        return ValidationReport(
+            LocalOutcome.UNAVAILABLE, revision, "legacy-planning-cutover-required"
+        )
+    (commit, *parents), *following = history[len(approved) :]
+    if not _exact_parent(repository, commit, parents, approved_tip):
+        return ValidationReport(
+            LocalOutcome.INTEGRITY_ERROR,
+            revision,
+            "migration-cutover-must-follow-approved-tip",
+            first_invalid=commit,
+        )
+    try:
+        before = repository.read_tree(approved_tip)
+        candidate = repository.read_tree(commit)
+        tree = _entries(repository, candidate)
+        _check_tree(repository, anchor, before, candidate, {}, tree, cutover=True)
+        validate_cutover_snapshot(repository, anchor, code, approved_tip, candidate)
+    except ValueError as error:
+        return ValidationReport(
+            LocalOutcome.INTEGRITY_ERROR, revision, str(error), first_invalid=commit
+        )
+    return _walk_v1(
+        anchor,
+        revision,
+        repository,
+        candidate,
+        tree,
+        following,
+        forward_repair_verifier,
+    )
+
+
+def _history_observations(
+    repository: Repository, history: list[list[str]]
+) -> Iterator[tuple[list[str], tuple[Snapshot, tuple[str, ...]] | None]]:
+    read_group = getattr(repository, "read_history_commits", None)
+    if read_group is None:
+        yield from ((row, None) for row in history)
+        return
+    for group in batched(history, 16):
+        observations = read_group(tuple(row[0] for row in group))
+        if observations is None:
+            yield from ((row, None) for row in group)
+        else:
+            yield from zip(group, observations, strict=True)
+
+
+def _walk_v1(
+    anchor: StoreAnchor,
+    revision: str,
+    repository: Repository,
+    initial: Snapshot,
+    entries: dict[str, _Entry],
+    history: list[list[str]],
+    forward_repair_verifier: ForwardRepairVerifier | None,
+    *,
+    accept_prefix: Callable[[Snapshot, dict[str, _Entry]], None] | None = None,
+) -> ValidationReport:
+    previous = valid = initial
+    last_tree = valid_tree = entries
     first_invalid = reason = None
     repair_refused = False
-    for commit, *parents in history[1:]:
-        if parents != [previous.revision] or repository.commit_header_parents(
-            commit
-        ) != (previous.revision,):
+    repaired = False
+    for (commit, *parents), observed in _history_observations(repository, history):
+        if parents == [previous.revision]:
+            raw_parents = (
+                observed[1]
+                if observed is not None
+                else repository.commit_header_parents(commit)
+            )
+        else:
+            raw_parents = ()
+        if raw_parents != (previous.revision,):
             return ValidationReport(
                 LocalOutcome.INTEGRITY_ERROR,
                 revision,
@@ -398,7 +643,9 @@ def _walk(
                 valid.revision,
                 commit,
             )
-        candidate = repository.read_tree(commit)
+        candidate = (
+            observed[0] if observed is not None else repository.read_tree(commit)
+        )
         tree = _entries(repository, candidate)
         added_repair = any(
             path.startswith(".aitm/repairs/") and last_tree.get(path) != entry
@@ -429,6 +676,7 @@ def _walk(
                     first_invalid = reason = None
                     repair_refused = False
                     valid, valid_tree = candidate, tree
+                    repaired = True
         else:
             try:
                 if added_repair:
@@ -450,6 +698,8 @@ def _walk(
             valid.revision,
             first_invalid,
         )
+    if accept_prefix is not None and not repaired:
+        accept_prefix(valid, valid_tree)
     return ValidationReport(
         LocalOutcome.COMPLETED, revision, valid_prefix=valid.revision
     )
@@ -465,13 +715,69 @@ def validate_history(
     | None = "default",
 ) -> ValidationReport:
     """Read and validate without moving refs, checking out trees or editing the index."""
+    return _validate_history(anchor, tip, repository, forward_repair_verifier)
+
+
+def _validate_history(
+    anchor: StoreAnchor,
+    tip: str,
+    repository: Repository,
+    verifier: ForwardRepairVerifier | Literal["default"] | None,
+    *,
+    accept_prefix: Callable[[_NativePrefix], None] | None = None,
+    prefix: _NativePrefix | None = None,
+    candidate: Snapshot | None = None,
+) -> ValidationReport:
     try:
-        if forward_repair_verifier == "default":
+        if verifier == "default":
             from aitm_core.store.repair import repair_verifier
 
-            forward_repair_verifier = repair_verifier(repository)
-        return _walk(anchor, tip, repository, forward_repair_verifier)
+            verifier = repair_verifier(repository)
+        return _walk(
+            anchor,
+            tip,
+            repository,
+            verifier,
+            accept_prefix=accept_prefix,
+            prefix=prefix,
+            candidate=candidate,
+        )
     except (GitCommandError, OSError, UnavailableReducer) as error:
         return ValidationReport(LocalOutcome.UNAVAILABLE, tip, str(error))
     except ValueError as error:
         return ValidationReport(LocalOutcome.INTEGRITY_ERROR, tip, str(error))
+
+
+def native_transaction_validation(
+    anchor: StoreAnchor,
+    repository: Repository,
+    pin_failure: Callable[[str], ValidationReport | None],
+) -> Callable[[Snapshot, Snapshot | None], ValidationReport]:
+    """Lend a validated native prefix to one candidate inside the same ref gate."""
+    prefix: _NativePrefix | None = None
+
+    def accept(proof: _NativePrefix) -> None:
+        nonlocal prefix
+        prefix = proof
+
+    def check(before: Snapshot, candidate: Snapshot | None) -> ValidationReport:
+        nonlocal prefix
+        proven, prefix = prefix, None
+        target = before if candidate is None else candidate
+        conflict = pin_failure(target.revision)
+        if conflict is not None:
+            return conflict
+        if candidate is None:
+            return _validate_history(
+                anchor, before.revision, repository, "default", accept_prefix=accept
+            )
+        return _validate_history(
+            anchor,
+            candidate.revision,
+            repository,
+            "default",
+            prefix=proven if proven is not None and proven.tip == before else None,
+            candidate=candidate,
+        )
+
+    return check
