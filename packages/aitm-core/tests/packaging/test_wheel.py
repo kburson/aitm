@@ -24,6 +24,7 @@ from tests.packaging.installed_runner import (
     qualify_wheel,
     read_artifact,
     stage_harness,
+    verify_matrix_reports,
 )
 
 
@@ -262,6 +263,64 @@ def test_parallel_native_workers_execute_the_complete_inventory(tmp_path):
     assert report["workers"] == 2
 
 
+def _matrix_reports(root, profiles):
+    for host, profile in zip(("linux", "darwin"), profiles, strict=True):
+        suites = {"guarded_contracts", "transition", "performance", "installed_cli"}
+        suites |= {host, "smoke"} | ({"native"} if profile == "full" else set())
+        report = {
+            "source": "a" * 40,
+            "wheel_sha256": "b" * 64,
+            "requirements_sha256": "c" * 64,
+            "suite_manifest_sha256": "d" * 64,
+            "harness_sha256": "e" * 64,
+            "profile": profile,
+            "suites": dict.fromkeys(suites, {}),
+        }
+        folder = root / f"core-wheel-report-{host}"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "report.json").write_text(json.dumps(report))
+
+
+@pytest.mark.parametrize("profile", ["pr", "full"])
+def test_matrix_accepts_each_complete_profile(tmp_path, profile):
+    _matrix_reports(tmp_path, (profile, profile))
+    verify_matrix_reports(tmp_path, "a" * 40, profile)
+
+
+def test_matrix_refuses_mixed_or_unexpected_profiles(tmp_path):
+    _matrix_reports(tmp_path, ("pr", "full"))
+    with pytest.raises(QualificationError, match="disagree"):
+        verify_matrix_reports(tmp_path, "a" * 40)
+    _matrix_reports(tmp_path, ("pr", "pr"))
+    with pytest.raises(QualificationError, match="not the full profile"):
+        verify_matrix_reports(tmp_path, "a" * 40, "full")
+
+
+def test_full_profile_requires_native_suite(tmp_path):
+    _matrix_reports(tmp_path, ("pr", "pr"))
+    for host in ("linux", "darwin"):
+        path = tmp_path / f"core-wheel-report-{host}/report.json"
+        report = json.loads(path.read_text())
+        report["profile"] = "full"
+        path.write_text(json.dumps(report))
+    with pytest.raises(QualificationError, match="incomplete for linux"):
+        verify_matrix_reports(tmp_path, "a" * 40, "full")
+
+
+def test_unknown_profile_is_refused_before_install(tmp_path):
+    artifact = tmp_path / "aitm_core-0.1.0-py3-none-any.whl"
+    artifact.write_bytes(b"wheel fixture")
+    request = WheelArtifact(
+        artifact,
+        sha256(artifact.read_bytes()).hexdigest(),
+        "a" * 40,
+        tmp_path / "requirements.txt",
+    )
+    with pytest.raises(QualificationError, match="unknown qualification profile"):
+        qualify_wheel(request, sys.platform, profile="quick")
+    assert not request.requirements.exists()
+
+
 def test_installed_matrix():
     manifest = os.environ.get("AITM_C59_ARTIFACT_MANIFEST")
     if manifest is None:
@@ -276,6 +335,7 @@ def test_installed_matrix():
         request,
         sys.platform,
         reference_laptop=os.getenv("AITM_C52_REFERENCE_LAPTOP") == "1",
+        profile=os.getenv("AITM_C59_PROFILE", "full"),
     )
     output = os.environ.get("AITM_C59_REPORT")
     assert output, "exact wheel report destination is required"
