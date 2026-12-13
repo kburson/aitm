@@ -12,7 +12,7 @@ counts = {"rechecks": 0, "gone": 0, "present": 0}
 def recheck(path):
     info = original(path)
     if (
-        path.name == "dispatch.sqlite3-journal"
+        path.name.endswith("-journal")
         and info.st_nlink == 0
         and stat.S_ISREG(info.st_mode)
         and info.st_uid == os.getuid()

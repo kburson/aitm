@@ -305,5 +305,11 @@
     }
   ],
   "shared_process_test": "500 shared-ledger rounds passed, rechecks 0",
-  "deterministic_cases_passed": 13
+  "deterministic_cases_passed": 13,
+  "filesystem": "APFS (df -T apfs /private/tmp)",
+  "journal_mode": "delete",
+  "additional_recovery_checks": [
+    "Interrupted transaction rolled back, original claim recovered, integrity OK",
+    "Both ledger and producer loops handled simulated zero links then absence"
+  ]
 }
