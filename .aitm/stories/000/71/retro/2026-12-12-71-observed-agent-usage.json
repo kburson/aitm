@@ -1,0 +1,64 @@
+{
+  "author_partial_snapshot": {
+    "cached_input_tokens": 71112320,
+    "new_input_tokens": 135819,
+    "observed_through": "2026-12-13T01:39:34.900Z",
+    "output_tokens": 81765,
+    "started_at": "2026-12-12T23:34:51.326Z",
+    "verified_billed_usd": null
+  },
+  "reviewers": {
+    "Composed trunk source review": [
+      {
+        "cached_input_tokens": 1099776,
+        "completed_at": "2026-12-13T01:10:41.484Z",
+        "new_input_tokens": 63837,
+        "observed_through": "2026-12-13T01:10:41.274Z",
+        "output_tokens": 9123,
+        "started_at": "2026-12-13T01:07:04.967Z",
+        "verified_billed_usd": null
+      }
+    ],
+    "Design and plan review": [
+      {
+        "cached_input_tokens": 701440,
+        "completed_at": "2026-12-12T23:38:54.476Z",
+        "new_input_tokens": 58558,
+        "observed_through": "2026-12-12T23:38:54.388Z",
+        "output_tokens": 5539,
+        "started_at": "2026-12-12T23:36:46.273Z",
+        "verified_billed_usd": null
+      },
+      {
+        "cached_input_tokens": 582016,
+        "completed_at": "2026-12-12T23:40:22.729Z",
+        "new_input_tokens": 17893,
+        "observed_through": "2026-12-12T23:40:22.719Z",
+        "output_tokens": 2624,
+        "started_at": "2026-12-12T23:39:21.711Z",
+        "verified_billed_usd": null
+      }
+    ],
+    "Leaf source review": [
+      {
+        "cached_input_tokens": 1313280,
+        "completed_at": "2026-12-13T00:06:13.736Z",
+        "new_input_tokens": 57032,
+        "observed_through": "2026-12-13T00:06:13.729Z",
+        "output_tokens": 8177,
+        "started_at": "2026-12-13T00:02:58.800Z",
+        "verified_billed_usd": null
+      },
+      {
+        "cached_input_tokens": 411520,
+        "completed_at": "2026-12-13T00:21:16.227Z",
+        "new_input_tokens": 4100,
+        "observed_through": "2026-12-13T00:21:16.223Z",
+        "output_tokens": 2360,
+        "started_at": "2026-12-13T00:20:20.973Z",
+        "verified_billed_usd": null
+      }
+    ]
+  },
+  "story": 71
+}

@@ -1,0 +1,12 @@
+{
+  "candidate_artifact_id": 16649827959,
+  "expected_wheel_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df",
+  "read_only_run": "https://github.com/kburson/aitm/actions/runs/49052214053",
+  "source": "ad86ece8ca4d7158a35603cf4da48c64007eaecb",
+  "source_delivery": "../../71/retro/2026-12-12-71-composed-delivery.json",
+  "source_story": 71,
+  "status": "awaiting exact release authority",
+  "story": 72,
+  "tree": "dd806e33ff4ecf0d81ee6c017eadf8b9ca87165f",
+  "version": "0.1.0"
+}

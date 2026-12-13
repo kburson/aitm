@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 71
 title: "[Core C69] Read-only release checker and dual-platform workflow"
 kind: "story"
-state: test
+state: done
 linked-pr: "https://github.com/kburson/aitm/pull/1164"
 issue: "https://github.com/kburson/aitm/issues/71"
 parent: 491
@@ -11,7 +11,7 @@ children: []
 blocking: [72]
 blocked-by: [70, 1158]
 created: "2026-11-09T08:04:31Z"
-updated: "2026-12-13T00:06:38.570Z"
+updated: "2026-12-13T01:39:49.390Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -129,3 +129,5 @@ The replacement leaf passed [independent exact source re-grade](plan/reviews/202
 [Leaf PR #1164 landed](plan/2026-12-12-71-leaf-landing.json) with its exact accepted review and hosted evidence. Draft [trunk PR #1140](https://github.com/kburson/aitm/pull/1140) now contains the reviewed siblings, the #71 leaf, and the exact current trunk composition. [Composed candidate receipt](plan/2026-12-12-71-exact-trunk-candidate.json).
 
 The composed candidate passed [independent exact-source review](plan/reviews/2026-12-12-71-exact-trunk-source-review.md), [trusted ordinary CI](plan/2026-12-12-71-trunk-trusted-ci.json), and the [protected integration and coverage gate](https://github.com/kburson/aitm/actions/runs/49048197609). The exact installed-wheel matrix remains the final CI gate for #1140.
+
+[Exact composed trunk delivery and #72 handoff](retro/2026-12-12-71-composed-delivery.md). The original leaf PR and final trunk PR are both recorded.

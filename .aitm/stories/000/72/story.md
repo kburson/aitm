@@ -110,3 +110,5 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Approved EP22 performance amendment
 
 Qualification uses the same full guarded suite manifest on every host. The 10-second gate is measured on the owner-approved eight-worker laptop fixture. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)
+
+[Exact landed candidate intake](plan/2026-12-12-72-exact-source-intake.json) records the version, source and wheel SHA-256 verified using the read-only workflow. A separate release authorization is required.
