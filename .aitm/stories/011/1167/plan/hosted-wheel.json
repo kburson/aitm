@@ -1,0 +1,16 @@
+[
+  {
+    "source": "77f7da2d533127d9cbb012acf1eabf2f133c14c2",
+    "wheel_sha256": "d15be78c92f0d70936e3f408c417e619edbe8c578e44f0ac6812900e5d6f44e6",
+    "harness_sha256": "ddee2ff644fcfc9b5c83fa4e987b93e548ce67194193d390f7d07681a1fc364e",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.13.9"
+  },
+  {
+    "source": "77f7da2d533127d9cbb012acf1eabf2f133c14c2",
+    "wheel_sha256": "d15be78c92f0d70936e3f408c417e619edbe8c578e44f0ac6812900e5d6f44e6",
+    "harness_sha256": "ddee2ff644fcfc9b5c83fa4e987b93e548ce67194193d390f7d07681a1fc364e",
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "python": "3.13.9"
+  }
+]
