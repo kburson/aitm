@@ -123,3 +123,5 @@ Test checkpoint for the draft leaf PR. [Exact leaf candidate](plan/2026-12-12-71
 The exact leaf passed [trusted ordinary CI](plan/2026-12-12-71-leaf-trusted-ci.json). The local [trunk composition preview](plan/2026-12-12-71-trunk-composition-preview.json) preserves both README and external-call policy changes and passes local fixture and guard checks. The hosted installed-wheel matrix and final source reviews govern delivery.
 
 The [first exact source review](plan/reviews/2026-12-12-71-initial-leaf-source-review.md) found missing controller binding at each publisher job. Two regression cases reproduced the problem. Both pass on the [replacement leaf candidate](plan/2026-12-12-71-leaf-repaired-candidate.json), which is back in Test for a fresh hosted run and source re-grade.
+
+The replacement leaf passed [independent exact source re-grade](plan/reviews/2026-12-12-71-exact-leaf-source-review.md) and [trusted ordinary CI](plan/2026-12-12-71-repaired-trusted-ci.json). The Linux and macOS installed-wheel lane remains the merge gate.
