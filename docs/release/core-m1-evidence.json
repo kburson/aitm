@@ -1,0 +1,112 @@
+{
+  "schema": "aitm.core-private-qualification/v1",
+  "publication": "deferred",
+  "version": "0.1.0",
+  "source": "ad86ece8ca4d7158a35603cf4da48c64007eaecb",
+  "tree": "dd806e33ff4ecf0d81ee6c017eadf8b9ca87165f",
+  "wheel_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df",
+  "requirements_sha256": "0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd",
+  "candidate_run": "https://github.com/kburson/aitm/actions/runs/49052214053/attempts/1",
+  "hosted_run": "https://github.com/kburson/aitm/actions/runs/49048197654/attempts/1",
+  "reports": {
+    "linux": {
+      "result": "pass",
+      "source": "1f179978b6d8d6a29b536b6dd9b0e8b5580392d6",
+      "counts": {
+        "transition": 1,
+        "guarded_contracts": 2,
+        "performance": 4,
+        "native": 39,
+        "smoke": 2,
+        "linux": 1
+      },
+      "report_sha256": "f17e035b7dcbc9d332f6c26956e0849aa6d14b839684e4641b062d58ba415d6b",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "harness_sha256": "205a362e41586452f8be0ad570d4051ea9f71862d7ed494ffafec49ab4924213"
+    },
+    "darwin": {
+      "result": "pass",
+      "source": "1f179978b6d8d6a29b536b6dd9b0e8b5580392d6",
+      "counts": {
+        "transition": 1,
+        "guarded_contracts": 2,
+        "performance": 4,
+        "native": 39,
+        "smoke": 2,
+        "darwin": 1
+      },
+      "report_sha256": "5057b82f5368729a651a5a79d7429e494f19262672a40a2325c1a9afe9679e34",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "harness_sha256": "205a362e41586452f8be0ad570d4051ea9f71862d7ed494ffafec49ab4924213"
+    },
+    "reference": {
+      "result": "pass",
+      "source": "ad86ece8ca4d7158a35603cf4da48c64007eaecb",
+      "counts": {
+        "transition": 1,
+        "guarded_contracts": 2,
+        "performance": 4,
+        "native": 39,
+        "smoke": 2,
+        "darwin": 1,
+        "reference_legacy": 2
+      },
+      "report_sha256": "87aec8f9fb5bbfd46bfa12ab5450fe7e3e9eaf0d9e3611d9c51d93a06fefba2a",
+      "suite_manifest_sha256": "b8725803b9cffa4529e7bbed03ce8e774ff92923ae7446e2c114df8e45ada759",
+      "harness_sha256": "205a362e41586452f8be0ad570d4051ea9f71862d7ed494ffafec49ab4924213"
+    }
+  },
+  "first_attempt": {
+    "result": "failed",
+    "log_sha256": "1c4ae67b7d72e38de527de07d95b0fc94eafbd7bf060b6b35a84a6f2771099fc",
+    "explain_median_ms": 2404.15975,
+    "unit_issue": "Concurrent preparations encountered a journal rejected by private storage checks. Unresolved intermittent risk.",
+    "correction": "Restored ordinary PATH Git for reference reads. No test or product changes. Full rerun passed."
+  },
+  "benchmark": {
+    "result": "pass",
+    "unique_operations": 400,
+    "elapsed_seconds": 31338.000756124035,
+    "retained_body_sha256": {
+      "16": "475f00b979650222f06eba27868816d2196797056cb1f09194c012f20ee2fbf6",
+      "17": "dfca33f4c3483b68909ecbd638297e7da93ea1739b41e54a73386304c72380c3",
+      "18": "9dc0af47a19cc0402d7887e8af17b52fa64aa2a315a8c8f6fa05fc680a34516b",
+      "19": "30f54919a248aa061de58d1407b8f5e008d1c00384354adf84d5201bd59beab1",
+      "20": "c7f93a8c9c59728d765a08b37c7433c589d26a58d537ddb33d31df7fb1e7ffdf",
+      "21": "223a8f636d1b43e2257e06a574911eb0b28fd4a4220b912d9e65cf870044e823",
+      "22": "9bbc013c2396db6705ef08419c57bcbe8f4dadd67b794d95b60e8df9274ac1b8",
+      "23": "9d7b8ab8fec03128bbdd182d00fedb449473cffcff3c868853c417ea92b79ebd"
+    },
+    "shared_tip": "504ef14366ed622cdb9dba42e91d20d0f3a9338d"
+  },
+  "evidence": {
+    "benchmark-origin.json": {
+      "url": "https://github.com/kburson/aitm/blob/348747d5416a3b47746837b46d1027ab8244cf14/.aitm/stories/000/72/retro/private/benchmark-origin.json",
+      "sha256": "a660a18f75a47a18fc56b8f5a10d081f63983946abb9c290e9faad47409cd45a"
+    },
+    "c50-junit.xml": {
+      "url": "https://github.com/kburson/aitm/blob/348747d5416a3b47746837b46d1027ab8244cf14/.aitm/stories/000/72/retro/private/c50-junit.xml",
+      "sha256": "a32dcc8da4365caf1814f951d58f4913cd2b06a80340a229543d872c31dfe9c0"
+    },
+    "c50-release-result.json": {
+      "url": "https://github.com/kburson/aitm/blob/348747d5416a3b47746837b46d1027ab8244cf14/.aitm/stories/000/72/retro/private/c50-release-result.json",
+      "sha256": "c79e2f54b6aaa2d46f1e3865d0ab74748c5e665c04692bc3306847a3314a9ff8"
+    },
+    "darwin.json": {
+      "url": "https://github.com/kburson/aitm/blob/348747d5416a3b47746837b46d1027ab8244cf14/.aitm/stories/000/72/retro/private/darwin.json",
+      "sha256": "5057b82f5368729a651a5a79d7429e494f19262672a40a2325c1a9afe9679e34"
+    },
+    "linux.json": {
+      "url": "https://github.com/kburson/aitm/blob/348747d5416a3b47746837b46d1027ab8244cf14/.aitm/stories/000/72/retro/private/linux.json",
+      "sha256": "f17e035b7dcbc9d332f6c26956e0849aa6d14b839684e4641b062d58ba415d6b"
+    },
+    "qualification.json": {
+      "url": "https://github.com/kburson/aitm/blob/348747d5416a3b47746837b46d1027ab8244cf14/.aitm/stories/000/72/retro/private/qualification.json",
+      "sha256": "0f39ffe528902b265fbfcbb4bc339443a4574ddc2bbd0b631c76926fee676fe7"
+    },
+    "reference.json": {
+      "url": "https://github.com/kburson/aitm/blob/348747d5416a3b47746837b46d1027ab8244cf14/.aitm/stories/000/72/retro/private/reference.json",
+      "sha256": "87aec8f9fb5bbfd46bfa12ab5450fe7e3e9eaf0d9e3611d9c51d93a06fefba2a"
+    }
+  }
+}
