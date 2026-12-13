@@ -127,3 +127,5 @@ The [first exact source review](plan/reviews/2026-12-12-71-initial-leaf-source-r
 The replacement leaf passed [independent exact source re-grade](plan/reviews/2026-12-12-71-exact-leaf-source-review.md) and [trusted ordinary CI](plan/2026-12-12-71-repaired-trusted-ci.json). The Linux and macOS installed-wheel lane remains the merge gate.
 
 [Leaf PR #1164 landed](plan/2026-12-12-71-leaf-landing.json) with its exact accepted review and hosted evidence. Draft [trunk PR #1140](https://github.com/kburson/aitm/pull/1140) now contains the reviewed siblings, the #71 leaf, and the exact current trunk composition. [Composed candidate receipt](plan/2026-12-12-71-exact-trunk-candidate.json).
+
+The composed candidate passed [independent exact-source review](plan/reviews/2026-12-12-71-exact-trunk-source-review.md), [trusted ordinary CI](plan/2026-12-12-71-trunk-trusted-ci.json), and the [protected integration and coverage gate](https://github.com/kburson/aitm/actions/runs/49048197609). The exact installed-wheel matrix remains the final CI gate for #1140.
