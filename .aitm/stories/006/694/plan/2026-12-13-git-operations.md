@@ -1,0 +1,108 @@
+# Git operations and adapter test budgets
+
+December 13, 2026 · [Trunk source](https://github.com/kburson/aitm/tree/1cd252acaace6263338be261bdeccf97d999923b) · [Release policy](../../../../ideas/2026-12/20261213-1657-release-git.md)
+
+## Decision proposed
+
+Budget each named adapter scenario by its expected direct Git calls. Document the command sequence, inputs, purpose, bounds and expected result. Use 15 as an inclusive review trigger for a new fixed scenario if a common number is useful. A change from five to six calls warrants explanation even below 15. For variable work, assert the formula at several input sizes. Reserve 20 for a demonstrated case. Neither number is a universal ceiling.
+
+Count one invocation of Git by AITM as one operation. Count a batch once and record its item count. Record retries per attempt and for the whole operation. Attribute fixture setup, a test driver's own calls, Git helpers, OS launchers and nested AITM hooks separately. A child AITM process can issue its own direct calls. Capture those at its adapter boundary. Track process counts, bytes and elapsed time separately to catch real costs.
+
+The existing rule is **fewer than 10 process starts per witness**, including descendants. The [approved roster](../retro/delivery.md) used 66 Linux, 25 macOS and 9 Windows starts. Raising the individual ceiling to 15 or 20 would admit all rows in the [older expanded roster](hosted-darwin-matched-matrix.md), yet its total would still be 161 against 100. The historical 100 is tied to that particular selection of hosts, fixtures and Git versions. Rebaseline any new release roster before enforcing a total. Preserve zero Git for isolated workflow tests. This analysis proposes no change to live gates.
+
+## What the current tests actually launch
+
+On macOS I used a temporary Python audit hook on subprocess.Popen in each pytest parent, recording Git argv by test. The two Core remote pairs share fixtures. Counts below include parent setup inside the scenario. They exclude children launched by Git and calls in separate Python interpreters. I ran the four Core integration modules listed below, the two Usage nodes, the TIA adapter module, the trusted CI node and the dashboard adapter module. All 15 tests passed including two additional TIA cases. The last column is historical OS-level evidence from the expanded roster, on a different revision. It illustrates the cost of measuring different things.
+
+| Witness and purpose | Direct commands in order, with repeated calls grouped | Parent launches | Historical Linux / macOS starts |
+| --- | --- | ---: | ---: |
+| G01 pinned object lookup | check-ref-format, rev-parse discovery, symbolic-ref, rev-parse commit, rev-parse tree, cat-file --batch | 6 | 6 / 6 |
+| G02 linked worktree and atomic refs | check-ref-format, rev-parse discovery, worktree list, update-ref --stdin twice | 5 | 5 / 5 |
+| G03 observe and fetch privately | check-ref-format, rev-parse, remote get-url, ls-remote, fetch, for-each-ref | 6 | 9 / 9 |
+| G04 patch acceptance and refusal | apply twice with patch bytes on stdin | 2 | 2 / 2 |
+| G05 pinned Usage inputs | rev-parse, ls-tree file, cat-file blob, ls-tree missing path, ls-tree link | 5 | 5 / 10 |
+| G06 leased Usage publication | config for route settings, push with lease | 2 | 7 / 9 |
+| G07 test impact analysis | --version, rev-parse format and root, cat-file --batch twice for commit and tree, cat-file --batch-check, cat-file --batch for content, diff-tree | 7 | 7 / 14 |
+| G08 dashboard | config names, rev-parse objects directory, ls-tree, cat-file blob, rev-parse checkout type | 5 | 5 / 5 |
+| G09 trusted CI | rev-parse HEAD and tree separately, ls-tree, cat-file blob, rev-parse root, ls-files | 6 | 6 / 12 |
+| G11 Core publication and stale readback | push twice, upload-pack for local winner readback | 3 | 9 / 9 |
+| R02 hook chain | test driver invokes push --dry-run. Trace2 also reports receive-pack and hook-side check-ref-format plus two rev-parse calls | 1 driver | 5 / 5 |
+
+Test locations under [Core integration](https://github.com/kburson/aitm/tree/1cd252acaace6263338be261bdeccf97d999923b/packages/aitm-core/tests/integration) are test_c08_git_adapter.py, test_git_remote_adapter.py, test_c24.py and test_c12.py. Usage tests are test_native_pinned_git_reads_exact_bytes and test_native_receipt_git_leased_file_push. Tooling uses test_tia_git_adapter.py, test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime and NativeDashboardGitTests. The original [witness roster](witness-roster.md) documents older fixtures. Windows NTFS is a separate installed-product test.
+
+## Why a global ceiling fails
+
+I called Repository.create_commit on a disposable repository using the shell Git 2.42.1, with a prepared empty parent and distinct regular files. I counted only the method call and independently read back every result. Repository construction, root setup, later ref publication and independent readback are outside this measurement.
+
+| Files written | 1 | 5 | 9 | 10 | 14 | 15 | 20 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct calls measured | 7 | 11 | 15 | 16 | 20 | 21 | 26 |
+
+The method loads the parent index once, writes one blob per non-deletion, batches index updates, writes the tree, checks changed paths, checks all resulting bytes in one batch and creates the commit. That is **6 + non-deleted writes** for a nonempty request. Deletions need no hash-object. Fixed-author migration substitutes a commit hash-object for commit-tree. The empty request skips batch readback. Ref compare-and-swap adds one separate update-ref. Usage receipt staging has **4 + files** from source inspection, before fetch, comparison, publication, reconciliation or cleanup. AITM can cross 20 with valid inputs. A budget per test could also be evaded by splitting a workflow into smaller tests.
+
+## Command inventory
+
+These are direct command families in the tracked Core, Usage, dashboard, board, CI and release paths at the cited revision. Each row assumes the standard git executable. Arguments illustrate material variants. The inventory excludes arbitrary user hooks, third-party actions, Git's internal child commands and commands used only to construct test fixtures. Setup prints add and commit instructions for users. AITM's programmatic commits use plumbing. GitHub API and gh calls are separate interfaces.
+
+Sources include [Core store](https://github.com/kburson/aitm/tree/1cd252acaace6263338be261bdeccf97d999923b/packages/aitm-core/src/aitm_core/store), [delivery trees](https://github.com/kburson/aitm/blob/1cd252acaace6263338be261bdeccf97d999923b/packages/aitm-core/src/aitm_core/delivery/trees.py), [Usage effort](https://github.com/kburson/aitm/tree/1cd252acaace6263338be261bdeccf97d999923b/packages/aitm-usage/src/aitm_usage/effort), [tools](https://github.com/kburson/aitm/tree/1cd252acaace6263338be261bdeccf97d999923b/tools) and [workflows](https://github.com/kburson/aitm/tree/1cd252acaace6263338be261bdeccf97d999923b/.github/workflows).
+
+| Invocation | Why the caller needs it and what the adapter should verify |
+| --- | --- |
+| `--version` | Identify the runtime used for TIA and observation. Compare the actual runtime with the selected release version. |
+| `--exec-path` | Discover helper directory for native process diagnostics. Keep this out of ordinary application selection. |
+| `rev-parse` | Discover root, common directory, hooks, objects, object format and shallow state. Resolve exact commits, trees and paths. Preserve embedded newlines in directory names. |
+| `config --null` | Inspect repository settings, origin and route rewrites. Distinguish absent settings from read failure. |
+| `check-ref-format` | Validate literal branch, remote and temporary ref names before use. |
+| `symbolic-ref -q` | Identify attached HEAD and reject indirect refs where direct ownership is required. |
+| `show-ref --verify --hash` | Obtain an exact named ref without prefix matching. |
+| `for-each-ref` | Enumerate scoped names and inspect a fetched candidate's name, kind and object ID. |
+| `worktree list --porcelain -z` | Identify linked checkouts and ownership before ref changes. |
+| `ls-files -z` | Read indexed, staged, flagged or untracked paths for capture, CI inventory and TIA. |
+| `ls-tree -z` | Inspect names, kind, mode, size and OID at a pinned tree. Verify missing paths and links. |
+| `cat-file` | Check existence, type and size. Read blobs, commits and batched objects with exact byte framing and missing results. |
+| `show` | Read a pinned release file, commit subject, message, parents or identity without checkout. |
+| `log` | Locate first-parent text changes, path origin and receipt predecessors. |
+| `reflog show` | Recover recent local ref movements and operation messages. |
+| `rev-list` | Walk parents, replay ranges, first-parent history and object availability. |
+| `merge-base` | Test ancestry, common history and ambiguous bases. Separate a negative result from execution failure. |
+| `diff-tree` | Compare pinned trees, preserve raw paths and validate the approved write set. |
+| `diff-index --cached` | Compare the staged index to its base for local test selection. |
+| `diff` | Read trusted raw changes and check checkout cleanliness in CI. |
+| `status --porcelain` | Detect tracked modifications in observers, release checks and isolated test checkouts. |
+| `init --bare --object-format` | Create a disposable delivery object store matching the source format. |
+| `mktree` | Create an empty root tree for initial planning history. |
+| `hash-object` | Write exact blob or deterministic commit bytes. Trusted CI also hashes a file without filters. |
+| `read-tree` | Seed a private index from a pinned parent. |
+| `update-index -z --index-info` | Apply additions, replacements and deletions in one byte-safe batch. |
+| `write-tree` | Materialize the private index and return its exact tree. |
+| `commit-tree` | Create a root or parented commit independently of the user's checkout. |
+| `update-ref` | Create, retain, delete or compare-and-swap refs. Exercise atomic --stdin transactions and stale refusal. |
+| `merge-tree --write-tree` | Calculate integration results in isolation and recognize conflicts. |
+| `pack-objects --stdout --revs` | Export selected revision data from a source repository. |
+| `index-pack --stdin` | Import the pack into a separate object store and verify object availability. |
+| `apply --whitespace=nowarn -- -` | Apply review patch bytes in the chosen workspace and surface rejection. |
+| `remote get-url` | Resolve fetch and push destinations, including multiple URLs and configured rewrites. |
+| `ls-remote` | Read an exact remote ref or default symbolic HEAD without changing local state. |
+| `fetch` | Bring a candidate into a private ref or refresh an explicit planning or CI ref. Test destination and side effects per caller. |
+| `push --porcelain --force-with-lease` | Publish only against the expected remote value. Verify winning, stale and uncertain outcomes. |
+| `upload-pack --stateless-rpc --strict` | Core directly requests a protocol-v2 ref advertisement for local file readback. Other transport helpers are descendants. |
+| `archive` | Export pinned source bytes for trusted CI and release builds. |
+| `clone` | Prepare the isolated category sweep checkout. |
+| `checkout --detach` | Select the sweep's exact revision in that disposable checkout. |
+| `fsck --full --no-dangling` | Check object integrity in the delivery pilot workflow. |
+
+## Adapter integration coverage to require with a budget change
+
+The 190 focused unit tests passed across test_git_adapter_contract.py, test_git_object_protocol.py, test_git_refs_contract.py and test_git_remote_file.py. They check exact arguments and error handling with fakes. The real tests above demonstrate selected paths. A passing G01–G11 roster alone cannot establish coverage of every command variant. Reuse existing native cases when they verify the same observable contract.
+
+| Priority | Existing evidence | Additional acceptance checks for a budget revision |
+| --- | --- | --- |
+| 1. Core writes | G01 reads, G02 transactions and the disposable write experiment | Add one parameterized Repository.create_commit integration case with one, nine, ten and fifteen files, a mixed deletion and a deletion-only request. Observe GitRuntime calls, verify 6 + writes for nonempty requests, bytes, parent, mode, deletion and untouched user index. Count publication separately and prove stale publication leaves the winner intact. |
+| 2. Usage receipts | G06 checks the leased push | Verify 4 + files during staging, route choice, private fetch cleanup, no-op retry and persisted bytes. Track failed and retried pushes independently. |
+| 3. Pinned and staged reads | G01, G05, G07, G08 and G09 | Extend existing fixtures where needed for staged and untracked paths, missing versus malformed objects, multiple batch requests and exact modes. Assert one batched read for many Core blobs. |
+| 4. History and integration | G02, G03, G11 and broader shared-store tests | Map exact variants for ancestry, shallow history, conflicting merge-tree, pack export/import and reflog recovery. Test only gaps against a disposable repository and verify resulting IDs, bytes and ref values. |
+| 5. CI commands | Existing checkout, pilot and release jobs | Confirm the selected release Git actually runs in each executing environment. In particular core_release.py uses /usr/bin/git. A PATH change alone cannot select its executable. Validate archive content, revision and clean checkout in their owning jobs. |
+
+Use the standard Git entry point on every supported platform. Select the latest stable version once per release candidate and verify the effective version in each job. Keep arguments, stdin, environment, expected exits and parsing checks in isolated unit tests. Use integration tests for behavior that requires Git. Update the category inventory and verify the 8% cap when adding native cases. Preserve separate process diagnostics to investigate performance changes. Maintain a command ledger per scenario so an unexpected call fails even when its total stays below the review trigger.
+
+The three Apple launcher proposals [#874](https://github.com/kburson/aitm/issues/874), [#875](https://github.com/kburson/aitm/issues/875) and [#876](https://github.com/kburson/aitm/issues/876) were closed as Not Planned. Existing tests continue to exercise the standard interface.
