@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from uuid import UUID
 
+from .delivery_cli import add_delivery_command, run_delivery_command
 from .export import read_legacy, render_export
 from .pinned_cli import PINNED_COMMANDS, add_pinned_commands, run_pinned_command
 from .pinned_report import ReportUnavailable
@@ -32,12 +33,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         if command == "report":
             options.add_argument("--json", action="store_true")
+    add_delivery_command(commands)
     add_session_commands(commands)
     add_pinned_commands(commands)
     args = parser.parse_args(argv)
     if args.database is None and args.command not in PINNED_COMMANDS:
         parser.error("--database is required for this command")
     try:
+        if args.command == "delivery":
+            return run_delivery_command(args)
         if args.command in PINNED_COMMANDS:
             return run_pinned_command(args)
         if args.command.startswith("session-"):

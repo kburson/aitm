@@ -269,7 +269,7 @@ def terminal_writer(monkeypatch):
         by=SigningAgent(kind="agent", harness="aitm-cli", session="owner"),
         advisory_unverified=True,
     )
-    repo = Mock()
+    repo = Mock(scoped_tree_path_names=Mock(return_value=()))
     repo.read_blobs.side_effect = lambda _, paths: dict.fromkeys(paths)
     lease = NS(identity=pin.binding, session="owner")
     authority = NS(

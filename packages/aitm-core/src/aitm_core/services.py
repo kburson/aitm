@@ -13,6 +13,7 @@ from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 if TYPE_CHECKING:
     from aitm_core.config import PolicySnapshot
+    from aitm_core.delivery.hosted_receipt import HostedValidationObserver
     from aitm_core.delivery.intent import MutationAuthority
     from aitm_core.delivery.observe import RemoteObserver
     from aitm_core.delivery.transforms import ApprovalObserver
@@ -120,6 +121,7 @@ class ServicePorts:
     candidate_verification: CandidateVerification | None = None
     composed_source_observation: ComposedSourcePort | None = None
     ordinary_delivery_observation: RemoteObserver | None = None
+    hosted_validation_observation: HostedValidationObserver | None = None
     delivery_mutation_authority: MutationAuthority | None = None
     transformation_approval: ApprovalObserver | None = None
     provisional_plan: ProvisionalPlanIntake | None = None

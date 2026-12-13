@@ -7,6 +7,7 @@ from json import dumps, loads
 from pathlib import Path
 from zipfile import ZipFile
 
+from aitm_core.cli.delivery_source import DeliverySourceResult
 from aitm_core.delivery.intent import DeliveryClaim
 from aitm_core.delivery.record import read_delivery_proof
 from aitm_core.documents import canonicalize
@@ -414,6 +415,26 @@ def test_installed_configured_hosted_rework_and_closeout(
         case, admitted, execution, first
     )
     refresh_and_signoff(case, approved, active, passed_capsule, final)
+
+    done = case.state()
+    response = invoke(
+        case.executable,
+        "--json",
+        "evidence",
+        "delivery-source",
+        str(STORY),
+        cwd=case.root,
+        env=case.env,
+    )
+    assert response.returncode == 0, response
+    readback = DeliverySourceResult.model_validate_json(response.stdout)
+    inventory = readback.inventory
+    assert inventory.lifecycle_state == "done"
+    assert inventory.commit == readback.terminal_publication_commit
+    assert inventory.missing == ("backlog", "ready")
+    assert inventory.external_qualification == "unverified"
+    assert inventory.terminal is not None
+    assert inventory.terminal.event == done.facts("core.state.changed")[-1]["id"]
 
 
 def pick_up_managed(case, installed):

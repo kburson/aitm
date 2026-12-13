@@ -75,6 +75,7 @@ def local_close(retained_closeout, monkeypatch):
     managed.execution_id = "1" * 64
     view.binding.branch = "refs/heads/author"
     view.policy.workflow.digest = "d" * 64
+    view.repo.scoped_tree_path_names = lambda *_: ()
     view.repo.has_regular_blob = Mock(return_value=True)
     view.repo.read_blobs = Mock(
         side_effect=lambda _, paths: dict.fromkeys(paths, proof.content)

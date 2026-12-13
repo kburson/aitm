@@ -10,7 +10,7 @@ from aitm_core.delivery.observe import (
     verify_integration,
 )
 from aitm_core.delivery.proofs import VerifiedDeliveryProof
-from aitm_core.delivery.record import _effective, _retain
+from aitm_core.delivery.record import _effective, _retain_with_proof
 from aitm_core.delivery.trees import commit_and_parents
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.models.evidence import DeliveryAdmitted
@@ -272,7 +272,7 @@ def _reconcile(
             else observed_proof(view.repo, claim)
         )
 
-    retained = _retain(view, proof, read)
+    retained, proof = _retain_with_proof(view, proof, read)
     if retained.command.local == LocalOutcome.COMPLETED and (
         view.publication != PublicationOutcome.VERIFIED
         or retained.command.publication == PublicationOutcome.VERIFIED

@@ -283,7 +283,7 @@ def test_closeout_preserves_retrospective_and_checks_for_replay_conflict(monkeyp
         attempt=NS(closed=False, clock_mode="review-stopped", executions={}),
         state=NS(domains={}),
         snapshot=NS(tree="snapshot"),
-        repo=Mock(),
+        repo=Mock(scoped_tree_path_names=Mock(return_value=())),
         policy=NS(
             config=NS(enforcement=NS(mode="advisory")), source=NS(digest="a" * 64)
         ),

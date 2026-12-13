@@ -6,6 +6,10 @@ from typing import Annotated, Literal, Self
 import rfc8785
 from pydantic import Field, model_validator
 
+from aitm_core.delivery.hosted_receipt import (
+    HostedValidationBinding,
+    HostedValidationReceipt,
+)
 from aitm_core.delivery.refresh import RefreshedDeliveryApplication, effective_source
 from aitm_core.models.attempts import (
     AttemptFact,
@@ -74,6 +78,9 @@ class VerifiedDeliveryProof(AttemptFact):
     application: RefreshedDeliveryApplication | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    hosted_validation: HostedValidationBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     proof_refs: ProofRefs
 
     @model_validator(mode="after")
@@ -86,6 +93,29 @@ class VerifiedDeliveryProof(AttemptFact):
             or self.method not in {"merge", "fast-forward"}
         ):
             raise ValueError("Recovery delivery requires ordinary Git observation.")
+        if self.hosted_validation is not None:
+            scope = self.hosted_validation.receipt.sent.claim.scope
+            if (
+                self.review.recovery is not None
+                or not isinstance(reviewed, CodeReviewSource)
+                or (
+                    scope.story,
+                    scope.attempt,
+                    scope.generation,
+                    scope.policy,
+                    scope.commit,
+                    scope.tree,
+                )
+                != (
+                    self.review.story,
+                    self.review.attempt,
+                    self.review.generation,
+                    self.review.policy_digest,
+                    reviewed.head,
+                    reviewed.tree,
+                )
+            ):
+                raise ValueError("Delivery disagrees with its hosted validation.")
         if self.method == "archive":
             if (
                 self.authority != "registered-archive"
@@ -126,6 +156,12 @@ class VerifiedDeliveryProof(AttemptFact):
                 "Merge requires the exact ordered target and source parents."
             )
         return self
+
+    def with_hosted_validation(self, receipt: HostedValidationReceipt) -> Self:
+        binding = HostedValidationBinding(digest=receipt.digest, receipt=receipt)
+        return type(self).model_validate(
+            self.model_dump(by_alias=True) | {"hosted_validation": binding}
+        )
 
     @property
     def content(self) -> bytes:

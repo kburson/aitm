@@ -28,7 +28,7 @@ from aitm_core.delivery.reconcile import (
     read_admitted_claim,
     read_claim,
 )
-from aitm_core.delivery.record import _effective, _retain
+from aitm_core.delivery.record import _effective, _retain_with_proof
 from aitm_core.models.attempts import (
     AttemptFact,
     ObjectId,
@@ -356,7 +356,7 @@ def reconcile_hosted_claim(
                 return ManagedDeliveryResult(
                     "historical", "The original hosted review changed.", proof
                 )
-            retained = _retain(
+            retained, proof = _retain_with_proof(
                 view,
                 proof,
                 read,

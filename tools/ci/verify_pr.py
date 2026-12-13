@@ -637,6 +637,104 @@ def verify_jobs(github, pull, selected, started, suite, required):
     return result, runner_labels
 
 
+def observe_hosted_job_intervals(github: EvidenceGitHub, receipt: dict) -> list[dict]:
+    """Read timing for an already verified candidate before closing its delivery."""
+
+    def utc(value):
+        instant = timestamp(value)
+        require(
+            instant.utcoffset() == timezone.utc.utcoffset(None),
+            "hosted evidence timestamp is not UTC",
+        )
+        return instant
+
+    def document_digest(document):
+        raw = json.dumps(
+            document, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        return sha256(raw.encode()).hexdigest()
+
+    try:
+        pull = live_pull(github, receipt["pr"], receipt["target"])
+        require(
+            receipt["status"] == "pass"
+            and receipt["repository"] == github.repo
+            and (
+                receipt["repository_id"],
+                receipt["base"],
+                receipt["head"],
+                receipt["tested"],
+            )
+            == (pull.repository_id, pull.base, pull.head, pull.merge),
+            "hosted timing receipt belongs to another candidate",
+        )
+        tree = commit(github, pull.merge)["tree"]["sha"]
+        require(tree == receipt["tree"], "hosted timing tree disagrees")
+        workflow = canonical_workflow(github)
+        require(
+            workflow == receipt["workflow_id"]
+            and regular_blob(tree_entries(github, tree), WORKFLOW)
+            == receipt["controls"]["workflow"],
+            "hosted timing workflow revision disagrees",
+        )
+        run, attempt = receipt["run_id"], receipt["run_attempt"]
+        selected = newest_run(github, pull, workflow)
+        require(
+            (selected["id"], selected["run_attempt"]) == (run, attempt),
+            "hosted timing run or attempt changed",
+        )
+        attempt_path, started, suite = read_attempt(github, pull, workflow, selected)
+        jobs = github.attempt_jobs(run, attempt, pull.repository_id)
+        require(
+            len(jobs) == len(receipt["jobs"])
+            and {job["name"]: job["id"] for job in jobs} == receipt["jobs"],
+            "hosted timing job inventory disagrees",
+        )
+        intervals = []
+        for job in sorted(jobs, key=lambda row: row["id"]):
+            number = job["id"]
+            require(positive(number), "hosted timing check ID is invalid")
+            check = github.check_run(number)
+            start, end = utc(job["started_at"]), utc(job["completed_at"])
+            require(
+                job["run_id"] == run
+                and job["run_attempt"] == attempt
+                and job["head_sha"] == check["head_sha"] == pull.head
+                and (check["id"], check["name"]) == (number, job["name"])
+                and check["check_suite"]["id"] == suite["id"]
+                and check["app"]["id"] == suite["app"]["id"]
+                and check["app"]["slug"] == "github-actions"
+                and successful(job)
+                and successful(check)
+                and started <= start <= end
+                and (start, end)
+                == (utc(check["started_at"]), utc(check["completed_at"])),
+                f"hosted job and check run timing disagrees for {job['name']}",
+            )
+            intervals.append(
+                {
+                    "job": number,
+                    "name": job["name"],
+                    "started_at": start.isoformat(),
+                    "completed_at": end.isoformat(),
+                    "jobs_endpoint": f"{attempt_path}/jobs?per_page=100",
+                    "check_endpoint": f"check-runs/{number}",
+                    "jobs_record_sha256": document_digest(job),
+                    "check_record_sha256": document_digest(check),
+                }
+            )
+        require(
+            live_pull(github, pull.number, receipt["target"]) == pull
+            and newest_run(github, pull, workflow) == selected,
+            "candidate or attempt changed while observing hosted timing",
+        )
+        return intervals
+    except Hold:
+        raise
+    except (KeyError, IndexError, TypeError, ValueError):
+        raise Hold("malformed or incomplete hosted timing evidence") from None
+
+
 def commit(github, sha):
     return github.git_commit(sha)
 
@@ -766,9 +864,9 @@ def verify_controls(github, pull, tree, reviewed_tree):
     return policy, controls, base_identity, expected_selection
 
 
-def read_evidence_archive(data):
+def read_evidence_archive(data, *, subject_name="candidate.json"):
     require(0 < len(data) <= MAX_ARCHIVE, "evidence archive exceeds size limit")
-    names = {"candidate.json", "attestation.sigstore.json"}
+    names = {subject_name, "attestation.sigstore.json"}
     try:
         with zipfile.ZipFile(BytesIO(data)) as archive:
             members = archive.infolist()
@@ -793,7 +891,7 @@ def read_evidence_archive(data):
                 content[member.orig_filename] = raw
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, OSError):
         raise Hold("invalid evidence archive") from None
-    return content["candidate.json"], content["attestation.sigstore.json"]
+    return content[subject_name], content["attestation.sigstore.json"]
 
 
 def attempt_archive(github, pull, selected, expected_selection=None):
@@ -857,40 +955,64 @@ def verify_certificate(github, pull, selected, started, subject, bundle, attesto
     invocation = (
         f"{github.url}/actions/runs/{selected['id']}/attempts/{selected['run_attempt']}"
     )
-    workflow_uri = f"{github.url}/{WORKFLOW}@{pull.merge_ref}"
     claim = AttestationClaim(
         github.repo, WORKFLOW, ISSUER, PREDICATE, pull.merge_ref, pull.merge
     )
-    results = attestor.verify(subject, bundle, claim)
+    return invocation, verify_attestation_result(
+        attestor.verify(subject, bundle, claim),
+        subject,
+        started,
+        claim,
+        repository_id=pull.repository_id,
+        invocation=invocation,
+        trigger="pull_request",
+    )
+
+
+def verify_attestation_result(
+    results,
+    subject,
+    started,
+    claim,
+    *,
+    repository_id,
+    invocation,
+    trigger,
+    subject_name="candidate.json",
+):
+    """Validate common signed workflow, invocation and subject bindings."""
     require(
         isinstance(results, list) and len(results) == 1,
         "expected exactly one verified signature",
     )
     verified = results[0]["verificationResult"]
+    repository_uri = f"https://github.com/{claim.repository}"
+    workflow_uri = f"{repository_uri}/{claim.workflow}@{claim.ref}"
     claims = {
-        "issuer": ISSUER,
-        "sourceRepositoryIdentifier": str(pull.repository_id),
-        "sourceRepositoryURI": github.url,
-        "sourceRepositoryDigest": pull.merge,
-        "sourceRepositoryRef": pull.merge_ref,
+        "issuer": claim.issuer,
+        "sourceRepositoryIdentifier": str(repository_id),
+        "sourceRepositoryURI": repository_uri,
+        "sourceRepositoryDigest": claim.digest,
+        "sourceRepositoryRef": claim.ref,
         "sourceRepositoryVisibilityAtSigning": "public",
         "buildSignerURI": workflow_uri,
-        "buildSignerDigest": pull.merge,
+        "buildSignerDigest": claim.digest,
         "buildConfigURI": workflow_uri,
-        "buildConfigDigest": pull.merge,
-        "buildTrigger": "pull_request",
+        "buildConfigDigest": claim.digest,
+        "buildTrigger": trigger,
         "runInvocationURI": invocation,
         "runnerEnvironment": "github-hosted",
     }
     cert = verified["signature"]["certificate"]
+    require(isinstance(cert, dict), "missing or malformed verified certificate")
     for key, expected in claims.items():
         require(cert.get(key) == expected, f"verified certificate {key} disagrees")
     digest_sha = sha256(subject).hexdigest()
     statement = verified["statement"]
     require(
-        statement["predicateType"] == PREDICATE
+        statement["predicateType"] == claim.predicate
         and statement["subject"]
-        == [{"name": "candidate.json", "digest": {"sha256": digest_sha}}],
+        == [{"name": subject_name, "digest": {"sha256": digest_sha}}],
         "verified statement does not name the exact signed candidate subject",
     )
     times = verified["verifiedTimestamps"]
@@ -900,7 +1022,7 @@ def verify_certificate(github, pull, selected, started, subject, bundle, attesto
         and all(timestamp(item["timestamp"]) >= started for item in times),
         "verified transparency or timestamp evidence missing or predates attempt",
     )
-    return invocation, digest_sha
+    return digest_sha
 
 
 def _narrowed_selection(report, policy):
@@ -1250,6 +1372,11 @@ def main(argv=None):
         "--reviewed-tree",
         help="exact independently reviewed tree with owner disposition",
     )
+    parser.add_argument(
+        "--hosted-job-timing",
+        action="store_true",
+        help="include independently read GitHub Actions and check-run intervals",
+    )
     args = parser.parse_args(argv)
     try:
         github = EvidenceGitHub(args.repo)
@@ -1262,6 +1389,10 @@ def main(argv=None):
             checkout,
             reviewed_tree=args.reviewed_tree,
         )
+        if args.hosted_job_timing:
+            receipt["hosted_job_intervals"] = observe_hosted_job_intervals(
+                github, receipt
+            )
     except Hold as exc:
         receipt = {
             "status": "hold",
