@@ -71,21 +71,36 @@ class DispatchLedger:
         self._database = self._directory / "dispatch.sqlite3"
 
     @staticmethod
-    def _owned(path: Path, *, directory: bool, mask: int) -> os.stat_result:
+    def _owned(
+        path: Path, *, directory: bool, mask: int, rollback_journal: bool = False
+    ) -> os.stat_result:
         info = path.lstat()
         correct_kind = (
             stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)
         )
-        if (
-            not correct_kind
-            or info.st_uid != os.getuid()
-            or info.st_mode & mask
-            or (not directory and info.st_nlink != 1)
-        ):
+        if not correct_kind or info.st_uid != os.getuid() or info.st_mode & mask:
             raise DispatchHold(
                 "Private hosted dispatch storage has unsafe ownership or permissions."
             )
+        if rollback_journal and info.st_nlink == 0:
+            # SQLite can unlink its journal during lstat. Revalidate the name
+            # once, with the normal single-link rule for any replacement.
+            return DispatchLedger._owned(path, directory=False, mask=mask)
+        if not directory and info.st_nlink != 1:
+            raise DispatchHold("Private hosted dispatch storage has unsafe link count.")
         return info
+
+    def _check_sidecars(self, database: Path) -> None:
+        for suffix in ("-journal", "-wal", "-shm"):
+            try:
+                self._owned(
+                    database.with_name(database.name + suffix),
+                    directory=False,
+                    mask=0o077,
+                    rollback_journal=suffix == "-journal",
+                )
+            except FileNotFoundError:
+                continue
 
     @contextmanager
     def _open(self, *, write: bool) -> Iterator[sqlite3.Connection]:
@@ -106,16 +121,7 @@ class DispatchLedger:
                 )
                 os.close(fd)
             self._owned(self._database, directory=False, mask=0o077)
-            # SQLite may use these well-known private sidecar paths.
-            for suffix in ("-journal", "-wal", "-shm"):
-                try:
-                    self._owned(
-                        self._database.with_name(self._database.name + suffix),
-                        directory=False,
-                        mask=0o077,
-                    )
-                except FileNotFoundError:
-                    continue
+            self._check_sidecars(self._database)
             mode = "rw" if write else "ro"
             with closing(
                 sqlite3.connect(f"{self._database.as_uri()}?mode={mode}", uri=True)
@@ -168,13 +174,7 @@ class DispatchLedger:
             current = self._owned(path, directory=False, mask=0o077)
             if registered != (str(current.st_dev), str(current.st_ino)):
                 raise DispatchHold("Registered delivery capture producer was replaced.")
-            for suffix in ("-journal", "-wal", "-shm"):
-                try:
-                    self._owned(
-                        path.with_name(path.name + suffix), directory=False, mask=0o077
-                    )
-                except FileNotFoundError:
-                    continue
+            self._check_sidecars(path)
         return path
 
     @staticmethod
