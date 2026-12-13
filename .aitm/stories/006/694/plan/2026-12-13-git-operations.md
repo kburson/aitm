@@ -136,27 +136,39 @@ When adopting a repair as a standard toolkit operation, document the command, pu
 
 ## Field repairs in a working project
 
-**Requirement.** A running agent must be able to request any locally available Git operation, including one unknown when AITM shipped. An authorized repair must be possible on the installed version in the active session without vendor intervention, package publication or agent restart. Command counts and catalog membership are evidence for maintenance. They never decide repair eligibility.
+**Requirement.** A running agent must be able to request any locally available Git operation, including one unknown when AITM shipped. An authorized repair must be possible on the installed version in the active session without vendor intervention, package publication or agent restart. An unrecognized invocation requires live user approval even when it appears read-only. Command counts never grant permission.
 
 **Proposed authority model.** The runtime knows how to launch Git. A separate policy decision determines which effects the agent can cause. The project owner defines standing repair permissions and who can authorize exceptions locally. The requesting agent supplies a reason and evidence. It cannot grant itself an exception by writing a convincing explanation.
 
 | Request | Decision |
 | --- | --- |
 | Ordinary workflow action | Apply the configured state, ownership and evidence requirements to the proposed effect, regardless of which command produces it. |
-| Local diagnosis within existing permission | Run immediately when the effective operation is read-only and stays within authorized data access. |
-| Local repair covered by standing policy | Validate evidence and scope, then execute under that policy. No per-command owner interaction is required. |
-| Unfamiliar operation with uncertain effects | Allow a trial in a disposable independent copy with restricted access to the original repository, external resources and credentials. Inspect its effects before authorizing changes to the active project. |
-| Repair requiring a wider local mutation | Present the exact scope and recovery plan to the locally designated authority. Permit a bounded action or sequence in the same session. Recheck protected effects before applying. |
+| Recognized local diagnosis within existing permission | Run immediately when the effective operation is read-only and stays within authorized data access. |
+| Recognized local repair covered by standing policy | Validate evidence and scope, then execute under that policy. No per-command owner interaction is required. |
+| Unrecognized invocation or any authorized-only command | Require live user approval of the exact invocation, including a trial in a disposable copy. Record the approval against the story before execution. |
+| A command whose effects overlap a protected workflow operation | Apply the same workflow prerequisites regardless of command spelling. Record any hold against the approval. |
 | Workflow transition, approval, publication or change to enforcement authority | Require the applicable workflow decision. A repair grant cannot manufacture evidence, grant ownership, weaken its own rules or confer remote publication rights. |
 
 ### Validating purpose
 
 1. Capture the observed failure, affected project and worktree, current story and holder when available, relevant refs and local changes, and the intended outcome. Verify the symptom against local observations. A broken planning store may require an independently configured project authority.
 2. Bind the request to the proposed Git arguments, inputs, intended writes, permitted resources, recovery point and measurable success condition. Include effects on shared Git metadata, other worktrees, hooks and nested programs. Prefer an isolated trial if effects cannot be determined. A linked worktree shares repository state.
-3. Match the request to standing policy or obtain independent local authorization. Bind a narrow, expiring grant to the agent, repository, starting state and approved operation. Keep a multi-step repair resumable within that scope. Reject replay, drift or expansion. Preserve read-only diagnosis while a decision is pending.
+3. For authorized-only commands, obtain independent live approval for each invocation. Reject replay, drift or expansion. A resumed repair requires fresh approval for each new authorized-only invocation.
 4. Preserve uncommitted, staged and untracked work before mutation. Coordinate writers, recheck the expected state, and record intent outside the affected writable state. When an interruption occurs, inspect the actual result before repeating any step.
 5. Compare resulting changes with approved scope and success criteria. Revalidate the planning history, worktree binding and relevant workflow guards. Invalidate evidence tied to a changed candidate. Resume at the last valid workflow state. If verification fails, retain the recovery point and reconcile without overwriting concurrent work.
 6. Record the redacted request, evidence, authority, observed changes and outcome. Keep this record locally available when the package registry or planning store is unavailable.
+
+### Story evidence for authorized-only Git commands
+
+Every command receiving live user authorization follows this protocol. Core must be able to answer who approved what, why, which command actually ran, and what happened. Include approvals that expire, are revoked, fail a guard or never reach execution.
+
+1. **Bind the story.** Resolve the project, repository, worktree, story ID, active attempt, agent and relevant starting state before requesting approval. Require an explicit story association if the active story is ambiguous. Show the user the exact Git invocation, scope, purpose and expected effects through a trusted interface.
+2. **Record approval immediately.** On live confirmation, durably append a story-linked approval receipt before issuing a single-use grant. Include a unique request ID, verified user identity, approval time, expiry, challenge ID, policy revision and the approved request digest. Retain the canonical request and a verifiable attestation from the trusted approval channel binding the user's decision to that digest. An agent-provided transcript or a digest alone cannot prove consent.
+3. **Verify at execution.** Core checks the attestation, story binding, current state, expiry and applicable workflow guards. Bind the digest to the selected executable, ordered argument vector, working directory, effective options, relevant environment and stdin digest. Compare the actual launch request with the approved request. Consume the grant atomically with recording dispatch intent. A mismatch or unmet guard produces a recorded refusal.
+4. **Record execution separately.** The trusted executor records the actual command digest, start time and launch evidence, then exit status or interruption, completion time, verified effects and resulting state. Link each receipt to the approval ID and digest. Distinguish failure to launch from an executed command that failed. After a crash, preserve an uncertain outcome until reconciled. Never infer execution from approval or retry automatically.
+5. **Expose the audit trail.** Append references and receipt digests to the story's events.jsonl and retain immutable evidence under attachments/git-authorizations/<request-id>/. Show an Authorized-only Git commands history with time, command, purpose, approving user, execution status and links to both proofs. Count confirmed launches once, including failed exits. Show unresolved attempts separately.
+
+The trusted local journal is the durable source for these receipts. If the planning store is damaged, queue evidence under the same project and story identity and reconcile it exactly once when restored. If durable recording is unavailable, hold execution. Keep signing authority, reusable credentials and live grants out of story files. Protect sensitive request details in restricted storage and publish only redacted views with verifiable references. The story must remain auditable after grant expiry.
 
 ### Enforcement boundary
 
@@ -171,3 +183,7 @@ An agent with unrestricted shell and filesystem write access to the same protect
 - A repair to a working branch preserves unrelated staged and untracked changes. Changed candidate evidence becomes stale. The agent still needs normal review and delivery gates.
 - A damaged planning store can invoke local recovery under independent authority. An interrupted repair resumes or reconciles exactly once and retains its audit record.
 - Check equivalent effects through multiple execution paths. Verify that protected writes require the same authority, including when the requested Git operation triggers other programs.
+- Approve a command and leave it unused. The story shows the approval immediately and zero launches. Expiry preserves the proof.
+- Verify a successful launch and a nonzero exit against their separate approvals. Reject modified arguments, a different story and concurrent reuse. Detect altered evidence.
+- Approve a command equivalent to a guarded mutation while a prerequisite is missing. Show the approval and guard refusal with zero launches.
+- Interrupt dispatch and restore a damaged planning store. Reconcile each receipt once, retain uncertainty where needed and verify the history after restart.
