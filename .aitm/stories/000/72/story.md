@@ -1,7 +1,7 @@
 ---
 schema: "aitm.story/v0"
 id: 72
-title: "[Core C60] Publish and qualify the exact released core"
+title: "[Core C60] Qualify the exact Core wheel privately"
 kind: "story"
 state: plan
 issue: "https://github.com/kburson/aitm/issues/72"
@@ -23,7 +23,7 @@ plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df01
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":491,"design_sources":[2],"scope_entry":"C60","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
 ---
 
-# [Core C60] Publish and qualify the exact released core
+# [Core C60] Qualify the exact Core wheel privately
 
 ## Accepted workflow reconciliation
 
@@ -112,3 +112,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 Qualification uses the same full guarded suite manifest on every host. The 10-second gate is measured on the owner-approved eight-worker laptop fixture. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)
 
 [Exact landed candidate intake](plan/2026-12-12-72-exact-source-intake.json) records the version, source and wheel SHA-256 verified using the read-only workflow. A separate release authorization is required.
+
+## Current private scope
+
+The owner selected private qualification on December 12 and deferred public distribution. The [amended design and plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/72/plan/2026-12-12-72-private-qualification.md) supersedes all earlier public release gates for #72 and #491. Ordinary source and planning delivery continue.

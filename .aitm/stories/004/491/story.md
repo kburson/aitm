@@ -64,3 +64,7 @@ Dev. The measured-gate amendment and the first-child JIT are independently revie
 ## Laptop timing remediation
 
 [#1158](../../011/1158/story.md) is the sixth child and precedes #69. #71 requires its exact delivery alongside #68, #69 and #70. The new leaf adds three estimated agent-hours to the 15.5-hour original decomposition.
+
+## Current private scope
+
+The owner selected private qualification on December 12 and deferred public distribution. The [amended design and plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/72/plan/2026-12-12-72-private-qualification.md) supersedes all earlier public release gates for #72 and #491. Ordinary source and planning delivery continue.
