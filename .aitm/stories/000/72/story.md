@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 72
 title: "[Core C60] Qualify the exact Core wheel privately"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1165"
 issue: "https://github.com/kburson/aitm/issues/72"
 parent: 491
 children: []
 blocking: [228, 229, 522, 523, 524, 525]
 blocked-by: [70, 71]
 created: "2026-11-09T08:04:35Z"
-updated: "2026-12-13T11:45:58Z"
+updated: "2026-12-13T11:51:49Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
@@ -116,3 +117,7 @@ Qualification uses the same full guarded suite manifest on every host. The 10-se
 ## Current private scope
 
 The owner selected private qualification on December 12 and deferred public distribution. The [amended design and plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/72/plan/2026-12-12-72-private-qualification.md) supersedes all earlier public release gates for #72 and #491. Ordinary source and planning delivery continue.
+
+## Private delivery complete
+
+[Sign-off and agent cost](retro/2026-12-13-72-delivery.md) · [Linked PR](https://github.com/kburson/aitm/pull/1165) · [Qualification PR](https://github.com/kburson/aitm/pull/1165)

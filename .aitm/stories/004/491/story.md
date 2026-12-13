@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 491
 title: "[Epic] Core — Core packaging and release qualification"
 kind: "epic"
-state: dev
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1140"
 issue: "https://github.com/kburson/aitm/issues/491"
 parent: 1
 children: [68, 69, 70, 71, 72, 1158]
 blocking: []
 blocked-by: [8, 23, 56, 58, 62, 66, 81, 505]
 created: "2026-11-27T04:48:57Z"
-updated: "2026-12-10T23:37:53Z"
+updated: "2026-12-13T11:51:49Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.5, "size": "Feature"}
@@ -68,3 +69,7 @@ Dev. The measured-gate amendment and the first-child JIT are independently revie
 ## Current private scope
 
 The owner selected private qualification on December 12 and deferred public distribution. The [amended design and plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/72/plan/2026-12-12-72-private-qualification.md) supersedes all earlier public release gates for #72 and #491. Ordinary source and planning delivery continue.
+
+## Private delivery complete
+
+[Sign-off and agent cost](retro/2026-12-13-491-delivery.md) · [Linked PR](https://github.com/kburson/aitm/pull/1140) · [Qualification PR](https://github.com/kburson/aitm/pull/1165)
