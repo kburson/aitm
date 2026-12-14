@@ -34,6 +34,7 @@ jobs:
       - name: Reproduce private Core and verify both pins
         working-directory: private-core
         run: |
+          uv python install 3.13.9
           uv build --offline --wheel --no-sources --out-dir "$RUNNER_TEMP" packages/aitm-core
           uv export --locked --package aitm-core --no-emit-workspace --no-header --no-annotate \
             --output-file "$RUNNER_TEMP/requirements.txt" >/dev/null
