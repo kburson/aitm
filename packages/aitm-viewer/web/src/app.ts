@@ -1,3 +1,4 @@
+import { flowPanel, pathPanel } from "./flow.js";
 import type { Snapshot, Story } from './model.js';
 import { ancestry, identity, selectStories } from './board.js';
 import { el, button, readable, section } from './dom.js';
@@ -60,7 +61,7 @@ function mount(snapshot: Snapshot) {
     related('Children', stories.filter(s => s.parent === story.id));
     related('Dependencies', stories.filter(s => story.dependencies.includes(s.id)));
     if (hierarchy.childElementCount === 1) hierarchy.append(el('p', 'No visible relationships.'));
-    dialog.replaceChildren(top, heading, hierarchy);
+    dialog.replaceChildren(top, heading, hierarchy, pathPanel(story));
     if (!dialog.open) dialog.showModal();
     close.focus();
     dialog.scrollTop = 0;
@@ -80,6 +81,7 @@ function mount(snapshot: Snapshot) {
         : 'No stories in this snapshot.', 'empty'));
       return;
     }
+    if (showFlow) { list.append(flowPanel(results)); return; }
     for (const state of states) {
       const rows = results.filter(s => state === s.state);
       if (!rows.length) continue;
