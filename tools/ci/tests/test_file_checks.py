@@ -869,3 +869,19 @@ def test_external_guard_candidate_cannot_supply_legacy_or_duplicate_keys():
         guard.read_policy('["adapters","runner"]')
     with pytest.raises(ValueError, match="arrays"):
         guard.read_policy('{"adapters":{},"runner":[]}')
+
+
+def test_viewer_lane_only_covers_its_own_inputs(checkout):
+    checkout.write("packages/aitm-viewer/web/src/board.ts", "export const id = 1;")
+    checkout.write("packages/aitm-viewer/web/tsconfig.json", "{}")
+    checkout.write(
+        "packages/aitm-viewer/web/package.json",
+        '{"devDependencies":{"typescript":"5"}}',
+    )
+    result = checkout.check()
+    assert result.returncode == 0
+    assert "viewer checks required" in result.stdout
+    checkout.write("packages/aitm-viewer/web/other.ts", "")
+    result = checkout.check()
+    assert result.returncode != 0
+    assert "other.ts" in result.stderr
