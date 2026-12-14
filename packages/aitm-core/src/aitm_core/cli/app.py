@@ -1,5 +1,6 @@
 """Install the CLI without importing unselected route modules."""
 
+import sys
 from collections.abc import Mapping
 from importlib import import_module
 from pathlib import Path
@@ -10,7 +11,7 @@ import typer
 from typer.core import TyperGroup
 from typer.main import get_command
 
-from .catalog import MANAGED_MODULE, ROUTES
+from .catalog import MANAGED_MODULE, ROUTES, read_routes
 
 if TYPE_CHECKING:
     from aitm_core.services import ServicePorts
@@ -191,7 +192,9 @@ def build_cli(
 
 def main() -> int:
     try:
-        build_cli()()
+        reads = read_routes(sys.argv[1:])
+        cli = build_cli(reads) if reads else build_cli()
+        cli()
     except SystemExit as error:
         if isinstance(error.code, int):
             return error.code

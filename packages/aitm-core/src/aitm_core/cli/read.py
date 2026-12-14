@@ -10,15 +10,17 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from aitm_core.context import ContextPacket, discuss
 from aitm_core.events import UnavailableReducer
-from aitm_core.ext.directives import DirectiveView
 from aitm_core.index.build import IndexView, index_snapshot
 from aitm_core.index.query import Query, query
 from aitm_core.index.schema import IndexRow
 from aitm_core.index.storage import SQLITE_INDEX, IndexStorage, IndexStorageError
 from aitm_core.models.common import CommandResult, LocalOutcome, StoreAnchor
+from aitm_core.models.directive import DirectiveView
 from aitm_core.services import load_installation, refresh
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
+
+from .read_repository import ReadRepository
 
 type Explain = Callable[[IndexRow, IndexView], tuple[str, ...]]
 
@@ -136,7 +138,12 @@ def _read(
     if story is not None and story < 1:
         raise ValueError("query requires a positive story ID")
     anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(options.anchor))
-    repository = Repository(options.repository, anchor.planning_ref)
+    factory = (
+        ReadRepository
+        if not options.refresh and action in {"show", "list", "explain"}
+        else Repository
+    )
+    repository = factory(options.repository, anchor.planning_ref)
     installation = load_installation(repository, anchor, options.installation)
     views = refresh(installation, cached=not options.refresh)
     revision = views.planning.observed_commit

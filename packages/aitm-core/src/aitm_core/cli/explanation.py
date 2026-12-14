@@ -7,9 +7,7 @@ from shlex import join
 
 from aitm_core.cli.read import ExplainEvidence, ExplainGuard
 from aitm_core.config import PolicyUnavailable, _committed_file
-from aitm_core.deliverables import evaluate_registration_guard
 from aitm_core.events import UnavailableReducer
-from aitm_core.evidence import local_delivery_guard
 from aitm_core.ext.directives import DirectiveSnapshot, DirectiveView, resolve_directive
 from aitm_core.ext.registry import RegistryStatus, load_extensions
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
@@ -19,13 +17,13 @@ from aitm_core.machine.local_pickup import (
 )
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
+from aitm_core.machine.slots import WORKFLOW_BUILTINS
 from aitm_core.machine.transitions import (
     TransitionExplanation,
     TransitionRequest,
     _read,
     explain,
 )
-from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.events import EventActor
@@ -48,6 +46,13 @@ from aitm_core.verification.local_candidate import (
     local_code,
     qualify_local_guard,
 )
+
+
+def evaluate_registration_guard(call, installation, binding, checked):
+    """Keep the guard injectable without loading deliverable machinery on every read."""
+    from aitm_core.deliverables import evaluate_registration_guard as evaluate
+
+    return evaluate(call, installation, binding, checked)
 
 
 def _command(story: int, details: TransitionExplanation, binding: Binding | None):
@@ -251,6 +256,8 @@ def explain_installed(
         if (
             signing or call.identifier == HOSTED_DELIVERY.delivered_guard
         ) and local_code(installation, selected, call.story.kind):
+            from aitm_core.evidence import local_delivery_guard
+
             return local_delivery_guard(
                 call, workspace, binding, checked, profile, signing=signing
             )
