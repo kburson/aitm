@@ -3,15 +3,15 @@ schema: "aitm.story/v0"
 id: 1146
 title: "[Core] Reduce installed Core read latency"
 kind: "story"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1146"
 parent: null
 children: []
 blocking: []
 blocked-by: [23, 55, 56, 59, 60, 61, 62, 65, 66, 67, 240, 691, 831, 1104]
 created: "2026-12-10T13:40:26Z"
-updated: "2026-12-14T19:58:30Z"
-last-branch: "planning"
+updated: "2026-12-14T21:42:06Z"
+last-branch: "codex/1146-installed-reads"
 estimate: {"agent-hours": 4, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/491/plan/2026-12-10-performance-replan-draft.md"
@@ -25,7 +25,9 @@ design-acceptance: {"mode": "owner-directed-manual-inheritance", "parent": 491, 
 
 Originating epic #491. This open follow-up has its own timing design and does not gate Core M1. Historic estimate four implementation agent-hours, P1/S.
 
-Reduce installed read latency while preserving the pinned tree, committed policy, full guard explanation, and failure semantics. The first 0.5 agent-hour checkpoint measures real installed invocations on the provisional one-story C49 fixture. Five consecutive complete results per route must take at most 135 ms. This 135 ms checkpoint is historical context for the optimization spike. Core M1 now uses #68’s measured limits.
+Reduce installed read latency while preserving the pinned tree, committed policy, full guard explanation, and failure semantics. The [measured acceptance plan](plan/2026-12-14-delivery.md) supersedes the 135 ms checkpoint. [Independent plan review](plan/2026-12-14-jit-review.md) passed. M1 gates remain unchanged.
+
+## Historical evidence
 
 [Historical optimization amendment](../../004/491/plan/2026-12-10-performance-replan-draft.md) · [Pickup draft](../../004/491/plan/2026-12-10-read-path-pickup-draft.md)
 
