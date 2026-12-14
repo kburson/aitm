@@ -10,7 +10,7 @@ children: []
 blocking: []
 blocked-by: [23, 55, 56, 59, 60, 61, 62, 65, 66, 67, 240, 691, 831, 1104]
 created: "2026-12-10T13:40:26Z"
-updated: "2026-12-10T13:41:13Z"
+updated: "2026-12-14T19:02:28Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "S"}
 priority: "P1"
@@ -36,3 +36,5 @@ The [owner-approved broader feasibility run](plan/2026-12-10-broader-feasibility
 The [standalone spike and delivery plan](plan/2026-12-10-standalone-delivery-plan.md) records the narrower warm-index path, remaining explanation startup work, and the exact checkpoint for resuming Develop. All disposable spike tests and prototypes were removed. Planning retains measurements and the implementation order.
 
 [Owner decision and Core M1 scope](../../004/491/plan/2026-12-10-approved-measured-read-gate.md)
+
+The [December 14 installed checkpoint](plan/2026-12-14-installed-checkpoint.md) improved median show, list and bound explain by 18.2%, 13.7% and 29.3%. Every sample still exceeded 135 ms. Retain Planning pending a new approach or an explicit change to the standalone acceptance target. [Raw observations](plan/2026-12-14-installed-checkpoint.json).

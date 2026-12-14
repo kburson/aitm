@@ -1,0 +1,407 @@
+{
+  "story": 1146,
+  "source": "ada55aa2f1f8e9b3a7afa0e5b45a637405e4ed21",
+  "tree": "ff9edee13c716b2bb66406ac76f5084241452d95",
+  "patch_sha256": "17ebf3ed42b6f55ea42761fbf208ac597259b58e5f65fca10e1d4e4bbb745f11",
+  "wheels": {
+    "base": "d15be78c92f0d70936e3f408c417e619edbe8c578e44f0ac6812900e5d6f44e6",
+    "dist": "403602ae152b9b34da4a32d1391b55fad86e70b2379217ebf26d21548451ae12"
+  },
+  "planning_trees": {
+    "backlog": "7f608faa90a02ee65d91c94d728683df1934b69d",
+    "development": "956fba6ad35cf8804f4ff2eb95bb51d93e26d5cf"
+  },
+  "wall_ms": {
+    "dispatch": {
+      "show": {
+        "control": [
+          429.98,
+          468.07,
+          473.61,
+          436.85,
+          452.32
+        ],
+        "trial": [
+          446.26,
+          442.11,
+          441.59,
+          432.96,
+          470.84
+        ]
+      },
+      "list": {
+        "control": [
+          437.89,
+          430.45,
+          433.0,
+          437.51,
+          452.93
+        ],
+        "trial": [
+          437.43,
+          446.11,
+          415.82,
+          439.99,
+          459.71
+        ]
+      },
+      "explain": {
+        "control": [
+          1363.58,
+          1320.92,
+          1255.39,
+          1308.53,
+          1279.6
+        ],
+        "trial": [
+          1338.31,
+          1234.91,
+          1298.37,
+          1210.0,
+          1232.42
+        ]
+      }
+    },
+    "imports": {
+      "show": {
+        "control": [
+          465.48,
+          456.21,
+          433.81,
+          462.34,
+          460.59
+        ],
+        "trial": [
+          380.45,
+          377.38,
+          400.91,
+          398.22,
+          424.78
+        ]
+      },
+      "list": {
+        "control": [
+          456.35,
+          444.25,
+          451.13,
+          456.21,
+          485.84
+        ],
+        "trial": [
+          402.52,
+          410.13,
+          417.04,
+          415.86,
+          424.5
+        ]
+      },
+      "explain": {
+        "control": [
+          1232.51,
+          1178.61,
+          1216.64,
+          1192.92,
+          1237.65
+        ],
+        "trial": [
+          1153.65,
+          1122.23,
+          1101.84,
+          1094.96,
+          1098.86
+        ]
+      }
+    },
+    "combined": {
+      "show": {
+        "control": [
+          464.11,
+          493.98,
+          452.2,
+          471.68,
+          470.43
+        ],
+        "trial": [
+          395.09,
+          392.79,
+          384.79,
+          369.06,
+          362.95
+        ]
+      },
+      "list": {
+        "control": [
+          451.91,
+          447.27,
+          494.71,
+          483.83,
+          458.09
+        ],
+        "trial": [
+          409.78,
+          376.04,
+          481.42,
+          395.48,
+          363.61
+        ]
+      },
+      "explain": {
+        "control": [
+          1270.52,
+          1231.23,
+          1144.22,
+          1493.4,
+          1228.09
+        ],
+        "trial": [
+          955.95,
+          783.07,
+          777.62,
+          870.08,
+          888.76
+        ]
+      }
+    }
+  },
+  "consecutive_explain": {
+    "backlog": {
+      "samples": {
+        "control": [
+          731.6,
+          728.95,
+          731.96,
+          677.11,
+          693.66
+        ],
+        "trial": [
+          505.66,
+          520.19,
+          509.02,
+          534.25,
+          553.27
+        ]
+      },
+      "source": "backlog",
+      "target": "design",
+      "guards": 1,
+      "transition": "completed"
+    },
+    "development": {
+      "samples": {
+        "control": [
+          1126.03,
+          1193.74,
+          1203.44,
+          1353.25,
+          1264.07
+        ],
+        "trial": [
+          832.13,
+          868.69,
+          867.43,
+          823.6,
+          779.21
+        ]
+      },
+      "source": "dev",
+      "target": "review",
+      "guards": 2,
+      "transition": "refused"
+    }
+  },
+  "phase_samples": {
+    "control_show": {
+      "site": 16.1,
+      ">main": 66.6,
+      ">build_cli": 66.6,
+      "<build_cli": 227.19,
+      ">_execute": 232.2,
+      ">handle": 394.41,
+      ">_read": 395.21,
+      ">refresh": 425.88,
+      "<refresh": 572.12,
+      ">query": 592.47,
+      "<query": 606.13,
+      "<_read": 606.19,
+      "<handle": 606.21,
+      ">_emit": 606.24,
+      "<main": 606.73,
+      "exit": 606.77,
+      "end": 647.62,
+      "_launch": {
+        "count": 22,
+        "inclusive_ms": 186.110086
+      },
+      "complete_model_class": {
+        "count": 271,
+        "inclusive_ms": 98.516748
+      }
+    },
+    "control_list": {
+      "site": 15.65,
+      ">main": 54.77,
+      ">build_cli": 54.78,
+      "<build_cli": 176.21,
+      ">_execute": 179.9,
+      ">handle": 315.03,
+      ">_read": 315.67,
+      ">refresh": 342.31,
+      "<refresh": 531.23,
+      ">query": 549.45,
+      "<query": 561.61,
+      "<_read": 561.67,
+      "<handle": 561.69,
+      ">_emit": 561.72,
+      "<main": 562.06,
+      "exit": 562.09,
+      "end": 602.36,
+      "_launch": {
+        "count": 22,
+        "inclusive_ms": 223.161876
+      },
+      "complete_model_class": {
+        "count": 271,
+        "inclusive_ms": 87.658961
+      }
+    },
+    "control_explain": {
+      "site": 13.94,
+      ">main": 50.63,
+      ">build_cli": 50.63,
+      "<build_cli": 170.49,
+      ">_execute": 175.09,
+      ">handle": 311.75,
+      ">_read": 312.6,
+      ">refresh": 354.38,
+      "<refresh": 514.12,
+      ">query": 531.18,
+      "<query": 542.43,
+      ">explain_installed": 691.18,
+      ">preflight_policy_observation": 691.19,
+      "<preflight_policy_observation": 798.52,
+      ">explain": 844.92,
+      ">_evaluate": 844.94,
+      "<_evaluate": 1395.08,
+      "<explain": 1395.14,
+      ">_current_directives": 1395.18,
+      "<_current_directives": 1418.46,
+      "<explain_installed": 1418.65,
+      "<_read": 1418.95,
+      "<handle": 1419.04,
+      ">_emit": 1419.13,
+      "<main": 1419.87,
+      "exit": 1419.95,
+      "end": 1480.63,
+      "_launch": {
+        "count": 92,
+        "inclusive_ms": 865.956503
+      },
+      "complete_model_class": {
+        "count": 366,
+        "inclusive_ms": 118.220292
+      }
+    },
+    "trial_show": {
+      "site": 13.55,
+      ">main": 48.85,
+      ">build_cli": 48.86,
+      "<build_cli": 49.15,
+      ">_execute": 108.27,
+      ">handle": 220.71,
+      ">_read": 221.41,
+      ">refresh": 246.2,
+      "<refresh": 377.31,
+      ">query": 399.87,
+      "<query": 402.91,
+      "<_read": 402.96,
+      "<handle": 402.99,
+      ">_emit": 403.01,
+      "<main": 403.27,
+      "exit": 403.32,
+      "end": 429.07,
+      "_launch": {
+        "count": 19,
+        "inclusive_ms": 152.81171
+      },
+      "complete_model_class": {
+        "count": 157,
+        "inclusive_ms": 49.376295
+      }
+    },
+    "trial_list": {
+      "site": 13.32,
+      ">main": 46.17,
+      ">build_cli": 46.18,
+      "<build_cli": 46.46,
+      ">_execute": 100.64,
+      ">handle": 216.72,
+      ">_read": 217.33,
+      ">refresh": 241.33,
+      "<refresh": 374.07,
+      ">query": 388.38,
+      "<query": 390.88,
+      "<_read": 390.93,
+      "<handle": 390.95,
+      ">_emit": 390.97,
+      "<main": 391.19,
+      "exit": 391.25,
+      "end": 416.59,
+      "_launch": {
+        "count": 19,
+        "inclusive_ms": 146.192874
+      },
+      "complete_model_class": {
+        "count": 157,
+        "inclusive_ms": 50.277214
+      }
+    },
+    "trial_explain": {
+      "site": 13.28,
+      ">main": 46.08,
+      ">build_cli": 46.08,
+      "<build_cli": 46.38,
+      ">_execute": 120.34,
+      ">handle": 248.14,
+      ">_read": 249.04,
+      ">refresh": 284.31,
+      "<refresh": 451.03,
+      ">query": 466.0,
+      "<query": 468.35,
+      ">explain_installed": 616.26,
+      ">preflight_policy_observation": 616.26,
+      "<preflight_policy_observation": 660.3,
+      ">explain": 713.89,
+      ">_evaluate": 713.9,
+      "<_evaluate": 989.99,
+      "<explain": 990.06,
+      ">_current_directives": 990.1,
+      "<_current_directives": 993.08,
+      "<explain_installed": 993.15,
+      "<_read": 993.26,
+      "<handle": 993.3,
+      ">_emit": 993.32,
+      "<main": 993.54,
+      "exit": 993.59,
+      "end": 1033.27,
+      "_launch": {
+        "count": 57,
+        "inclusive_ms": 516.778994
+      },
+      "complete_model_class": {
+        "count": 286,
+        "inclusive_ms": 92.935585
+      }
+    }
+  },
+  "fault_checks": [
+    "help 0 help",
+    "bad-id 3 integrity-error",
+    "absent 5 unavailable",
+    "refresh 0 completed",
+    "planning_ref 3 integrity-error",
+    "code_default_ref 3 integrity-error",
+    "symbolic 5 unavailable",
+    "corrupt 0",
+    "missing 0"
+  ]
+}
