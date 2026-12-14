@@ -111,6 +111,8 @@ The file lane checks tracked Markdown and YAML with markdownlint-cli2 and yamlli
 
 The required file-checks job runs ESLint with typescript-eslint, `tsc --noEmit`, and Vitest with an unrounded 90% V8 line floor for the viewer. TypeScript inputs outside its manifest, compiler configuration and direct src/*.ts modules remain held pending a required lane.
 
+The separate Private viewer workflow rebuilds private #72 on an ephemeral runner. Both the wheel and the runtime dependency export must match their SHA-256 pins. After verifying the installed package, it adds pytest 9.2.0 as test tooling with runtime constraints. This extra test harness is resolved separately from the hashed runtime. It runs a synthetic preview and Chrome checks. No viewer snapshots or packages are uploaded. See the [local procedure](../packages/aitm-viewer/README.md).
+
 The native macOS ACL and FSEvents checks can be run on demand from the package directory.
 
 ```sh

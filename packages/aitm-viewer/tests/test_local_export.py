@@ -132,3 +132,51 @@ def test_discuss_only_for_matching_packet():
     assert local.suggestion(packet, 1, C, C) is None
     packet.suggested_invocation += "PRIVATE"
     assert local.suggestion(packet, 1, C, T) is None
+
+
+def test_snapshot_repeats_then_restarts_on_new_pin(monkeypatch):
+    from pathlib import Path
+    from unittest.mock import Mock
+    from contextlib import nullcontext
+
+    repo = Mock()
+    repo.read_blobs.return_value = {story_event_path(1): None}
+    repo.read_tree.side_effect = lambda commit: SimpleNamespace(
+        revision=commit, tree=T if commit == C else "d" * 40
+    )
+    views = SimpleNamespace(
+        shared=None,
+        planning=SimpleNamespace(observed_commit=C),
+        code_freshness=local.Freshness.LOCAL_ONLY,
+    )
+    monkeypatch.setattr(local, "STATE_FILESYSTEM", Mock(read=Mock(return_value=b"{}")))
+    monkeypatch.setattr(local, "StoreAnchor", Mock())
+    monkeypatch.setattr(local, "Repository", Mock(return_value=repo))
+    monkeypatch.setattr(local, "load_installation", Mock())
+    monkeypatch.setattr(local, "refresh", Mock(return_value=views))
+    monkeypatch.setattr(local, "TemporaryDirectory", lambda: nullcontext("tmp"))
+    monkeypatch.setattr(
+        local,
+        "validate_history",
+        Mock(return_value=SimpleNamespace(outcome=local.LocalOutcome.COMPLETED)),
+    )
+    monkeypatch.setattr(
+        local,
+        "IndexView",
+        lambda pin, repo, path: SimpleNamespace(snapshot=pin, repository=repo),
+    )
+    monkeypatch.setattr(
+        local,
+        "query",
+        lambda view, query: source(row(1)).model_copy(
+            update=dict(commit=view.snapshot.revision, tree=view.snapshot.tree)
+        ),
+    )
+    monkeypatch.setattr(local, "discuss", Mock(side_effect=ValueError))
+    args = (Path("."), Path("anchor"), None, ["1=Public"])
+    first = local.snapshot(*args)
+    assert first["commit"] == C and first["tree"] == T
+    assert local.snapshot(*args) == first
+    views.planning.observed_commit = "c" * 40
+    assert local.snapshot(*args)["tree"] == "d" * 40
+    assert first["tree"] == T

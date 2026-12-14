@@ -53,3 +53,10 @@ test('unavailable input stays off the board',async ()=>{
   await setup({status:'unavailable'});
   expect(document.querySelector('#workspace').hidden).toBe(true);
 });
+
+test('orders every local workflow lane from backlog through done', async ()=>{
+  const states = 'backlog refine design ready-for-plan plan ready-for-dev dev test review done'.split(' ');
+  await setup({version:1,mode:'local',status:'ready',tree,commit:tree,freshness:'Cached',
+    stories:states.map((state,i)=>({...base,id:i+1,state})).reverse()});
+  expect(Array.from(document.querySelectorAll('.lane'),lane=>lane.dataset.state)).toEqual(states);
+});

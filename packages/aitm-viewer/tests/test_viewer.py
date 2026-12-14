@@ -119,6 +119,35 @@ def test_initial_event():
     assert events(raw + b"\n" + raw, 1, "dev") == []
     assert events(None, 1, "dev") == []
     assert events(b"invalid", 1, "dev") == []
+    dev = event["data"]["initial_state"]
+    review = dict(dev, state_id="review")
+    edge = dict(
+        id="next",
+        workflow_id="fixture",
+        revision="a" * 64,
+        source="dev",
+        target="review",
+        kind="normal",
+    )
+    change = dict(
+        event,
+        sequence=2,
+        ts="2026-09-10T02:00:00+00:00",
+        type="core.state.changed",
+        data={"from": dev, "to": review, "edge": edge, "mode": "enforce"},
+    )
+
+    def project_change():
+        return events(raw + b"\n" + json.dumps(change).encode(), 1, "review")
+
+    assert project_change()[-1] == dict(
+        at="2026-09-10T02:00:00Z", state="review", kind="normal"
+    )
+    change["ts"] = "2026-09-10T00:00:00+00:00"
+    assert project_change() == []
+    change["ts"] = event["ts"]
+    change["data"]["from"] = review
+    assert project_change() == []
 
 
 def test_demo_documents_are_scoped_to_the_approved_artifacts():
@@ -128,3 +157,33 @@ def test_demo_documents_are_scoped_to_the_approved_artifacts():
         "plan",
     }
     assert all(entry.get("document") != entry["summary"] for entry in evidence)
+
+
+def test_installed_core_route_requires_explicit_enablement(monkeypatch):
+    from types import SimpleNamespace as NS
+    from aitm_core.cli.app import build_cli
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.store.fetch import Freshness
+
+    extensions = NS(enabled=())
+    stage = NS(
+        outcome=LocalOutcome.COMPLETED,
+        policy=NS(config=NS(extensions=extensions)),
+        views=NS(code_freshness=Freshness.FRESH),
+    )
+    monkeypatch.setattr(
+        "aitm_core.setup.init._active_installation", lambda repo: (object(), None)
+    )
+    monkeypatch.setattr(
+        "aitm_core.services.preflight_policy", lambda installation: stage
+    )
+    served = []
+    monkeypatch.setattr(cli, "serve", lambda data, launch: served.append(data["mode"]))
+    runner = CliRunner()
+    app = build_cli()
+    assert runner.invoke(app, ["viewer", "--demo"]).exit_code != 0
+    assert not served
+    extensions.enabled = ("viewer",)
+    result = runner.invoke(app, ["viewer", "--demo"])
+    assert result.exit_code == 0, (result.output, result.exception)
+    assert served == ["demo"]

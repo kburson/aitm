@@ -32,7 +32,7 @@ function mount(snapshot: Snapshot) {
     if (parentIds.has(s.id) || (!s.parent && !s.held))
       scope.add(new Option(identity(s), String(s.id)));
   }
-  const order = ['backlog', 'ready', 'dev', 'develop', 'review', 'done', 'closed'];
+  const order = ['backlog', 'refine', 'design', 'ready-for-plan', 'plan', 'ready-for-dev', 'dev', 'test', 'review', 'done'];
   const states = [...new Set(stories.map(s => s.state))].sort((a, b) =>
     order.indexOf(a) - order.indexOf(b) || a.localeCompare(b));
   for (const state of states) lifecycle.add(new Option(readable(state), state));

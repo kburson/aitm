@@ -48,6 +48,12 @@ try {
     assert.equal(hash("manifest.json"),basename(folder));
     for(const name of ["index.html","preview.json"]) assert.equal(hash(name),manifest.files[name]);
     await page.goto(pathToFileURL(file).href);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const disclosure=page.locator("details:visible > summary").first();
+    const opened=()=>disclosure.evaluate(node=>node.parentElement.open);
+    const prior=await opened();
+    await disclosure.press("Enter");
+    assert.equal(await opened(),!prior);
     assert.ok((await page.locator("body").textContent()).includes(manifest.planning_sha));
     const obj=JSON.parse(readFileSync(join(folder,"preview.json")));
     assert.equal(obj.planning_sha,manifest.planning_sha);
