@@ -553,6 +553,11 @@ jobs:
             python tools/ci/file_checks.py --root . \
               --markdownlint tools/ci/file-lint/node_modules/.bin/markdownlint-cli2 \
               --yamllint tools/ci/file-lint/.venv/bin/yamllint
+      - name: Check product TypeScript and behavioral coverage
+        working-directory: packages/aitm-viewer/web
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
       - name: Qualify the locked linter executables
         shell: bash
         run: |

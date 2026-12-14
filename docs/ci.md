@@ -109,7 +109,9 @@ uv run --project packages/aitm-usage --locked --no-dev --python 3.13.9 \
 
 The file lane checks tracked Markdown and YAML with markdownlint-cli2 and yamllint. Markdown runs against a clean copy of the tracked inputs with the selected configuration. The file lane flags YAML's file-wide lint suppression. It parses tracked JSON strictly and checks the declared CI policy, rate card and activation receipt formats. The existing quality job also runs actionlint for Actions workflow semantics. JSON Lines and compressed evidence use separate formats.
 
-TypeScript reports **not applicable** because the repository has no product TypeScript package. The tooling manifest under `tools/ci/file-lint/` only installs the Markdown checker. The first tracked product TypeScript inputs surface a hold until the product has a working ESLint and typescript-eslint check, `tsc --noEmit`, and Vitest with meaningful behavioral tests and an unrounded 90% V8 line floor.
+The required file-checks job runs ESLint with typescript-eslint, `tsc --noEmit`, and Vitest with an unrounded 90% V8 line floor for the viewer. TypeScript inputs outside its manifest, compiler configuration and direct src/*.ts modules remain held pending a required lane.
+
+The separate Private viewer workflow rebuilds private #72 on an ephemeral runner. Both the wheel and the runtime dependency export must match their SHA-256 pins. After verifying the installed package, it adds pytest 9.2.0 as test tooling with runtime constraints. This extra test harness is resolved separately from the hashed runtime. It runs a synthetic preview and Chrome checks. No viewer snapshots or packages are uploaded. See the [local procedure](../packages/aitm-viewer/README.md).
 
 The native macOS ACL and FSEvents checks can be run on demand from the package directory.
 

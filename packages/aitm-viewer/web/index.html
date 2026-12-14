@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AITM · Story board</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#234c43"/>
+        <path d="M7 24V14l4-3v13zm7 0V9l4-3v18z" fill="#fff"/>
+        <path d="M21 24V12l4 3v9z" fill="#c4ef82"/>
+      </svg>
+      AITM <span>Viewer</span>
+    </div>
+    <span class="tag" id="mode">Read only</span>
+  </header>
+  <main>
+    <p id="loading" role="status">Opening snapshot…</p>
+    <div id="workspace" hidden>
+      <div class="bar">
+        <h1>Story board</h1>
+        <div class="switch" role="group" aria-label="View">
+          <button id="board" aria-pressed="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h2v12H2zM7 2h2v7H7zM12 2h2v10h-2z"/></svg>
+            Board
+          </button>
+          <button id="flow" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 14V9l5-4 4 2 5-5v3l-5 5-4-2-5 4zm3 0 3-3 3 2 5-5v6z"/></svg>
+            Flow
+          </button>
+        </div>
+      </div>
+      <details id="source"><summary></summary></details>
+      <div id="filters">
+        <label>Search stories<input id="search" type="search" placeholder="Title or #ID" autocomplete="off"></label>
+        <label>Project or epic<select id="scope"><option value="">All projects</option></select></label>
+        <label>Lifecycle<select id="state"><option value="">All states</option></select></label>
+        <label>Coverage<select id="coverage"><option value="">Any metric</option></select></label>
+        <button id="clear">Clear filters</button>
+      </div>
+      <p id="count" role="status"></p>
+      <div id="board-list"></div>
+    </div>
+  </main>
+  <dialog aria-labelledby="story-name"></dialog>
+</body>
+</html>

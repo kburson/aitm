@@ -241,9 +241,18 @@ def check_files(inputs: FileCheckInputs, linters: FileLinters) -> list[str]:
         except (OSError, ValueError, RecursionError) as exc:
             failures.append(f"{path}: {exc}")
 
-    if typescript:
-        candidates = ", ".join(str(path) for path in typescript)
+    viewer = Path("packages/aitm-viewer/web")
+    outside = [
+        path
+        for path in typescript
+        if path not in (viewer / "package.json", viewer / "tsconfig.json")
+        and not (path.parent == viewer / "src" and path.suffix == ".ts")
+    ]
+    if outside:
+        candidates = ", ".join(str(path) for path in outside)
         failures.append(f"TypeScript: detected {candidates}; required lane is inactive")
+    elif typescript:
+        print("TypeScript: viewer checks required in file-checks")
     else:
         print("TypeScript: not applicable (no tracked product TypeScript detected)")
 

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>$title · AITM preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#16323c;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:clamp(16px,4vw,52px)}
+nav,header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{font-size:.83rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700;border-bottom:2px solid #164c53;padding-bottom:12px}
+h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.18;letter-spacing:-.035em;margin:28px 0 8px}
+h2{font-size:1.15rem;margin:30px 0 12px}h3{font-size:1rem;margin:0}a,summary{color:#006256}
+a:focus-visible,summary:focus-visible{outline:3px solid #105abe;outline-offset:4px}
+.facts,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr));gap:14px}
+.facts{margin:24px 0 12px;border-left:4px solid #377e78;padding-left:16px}
+dt,small,footer{font-size:.83rem;color:#49616a}dd,code{font: .86rem/1.6 ui-monospace,monospace;margin:3px 0;overflow-wrap:anywhere}
+article{background:white;border:1px solid #d5dfde;border-radius:10px;padding:18px;min-width:0;display:flex;flex-direction:column}
+strong{display:block;margin:18px 0 4px;font-size:1.32rem;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+span{padding:3px 8px;border-radius:6px;background:#eef1f3;color:#425660;font-size:.78rem;font-weight:600}
+.partial,#stale{background:#fff0ce;color:#76400b}.complete{background:#daf3e9;color:#095945}
+details{margin-top:auto;padding-top:18px;font-size:.91rem}summary{cursor:pointer;border-top:1px solid #e4eceb;padding-top:10px}
+#stale{padding:12px 18px;border-left:4px solid #b9732c}footer{margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<nav>AITM / Metric preview <b>Private · $visibility</b></nav>
+<p id="stale" role="status" hidden>Stale publication · Built more than $hours hours ago.</p>
+<noscript>Check the build time against the $hours hour freshness window.</noscript>
+<h1>$title</h1>
+<a href="$link" rel="noreferrer">Issue #139</a> · $state
+<dl class="facts">
+<div><dt>Built at</dt><dd id="built">$built</dd></div>
+<div><dt>Data cutoff</dt><dd>$cutoff</dd></div>
+<div><dt>Timing through</dt><dd>$timing</dd></div>
+<div><dt>Usage through</dt><dd>$usage</dd></div>
+</dl>
+Planning commit <code>$pin</code>
+<h2>Inclusive metrics</h2>
+<section class="cards" aria-label="Inclusive metrics">$summary</section>
+<h2>Scope and timing details</h2>
+<section class="cards" aria-label="Scope and timing details">$details</section>
+<footer>All times are UTC. Evidence times show the latest admitted observation. Verification is recorded separately for each metric.</footer>
+</main>
+<script>
+const built = Date.parse(document.getElementById("built").textContent);
+const stale = document.getElementById("stale");
+function updateAge(){stale.hidden = Date.now() - built <= $hours * 3600000;}
+updateAge();
+setInterval(updateAge, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+name: Private viewer
+on:
+  pull_request:
+    branches: [trunk]
+  push:
+    branches: [trunk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  viewer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ad86ece8ca4d7158a35603cf4da48c64007eaecb
+          path: private-core
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.2'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: '3.13.9'
+          version: '0.10.6'
+          enable-cache: false
+      - name: Reproduce private Core and verify both pins
+        working-directory: private-core
+        run: |
+          uv python install 3.13.9
+          uv build --offline --wheel --no-sources --out-dir "$RUNNER_TEMP" packages/aitm-core
+          uv export --locked --package aitm-core --no-emit-workspace --no-header --no-annotate \
+            --output-file "$RUNNER_TEMP/requirements.txt" >/dev/null
+          cd "$RUNNER_TEMP"
+          echo '83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df  aitm_core-0.1.0-py3-none-any.whl' | sha256sum -c -
+          echo '0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd  requirements.txt' | sha256sum -c -
+          uv venv --python 3.13.9 venv
+          uv pip install --python venv/bin/python --require-hashes -r requirements.txt
+          uv pip install --python venv/bin/python --no-deps aitm_core-*.whl
+      - name: Verify type contract and deterministic assets
+        working-directory: packages/aitm-viewer/web
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" generate.py > "$RUNNER_TEMP/generated.ts"
+          cmp src/core.generated.ts "$RUNNER_TEMP/generated.ts"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          cp -R ../src/aitm_viewer/static "$RUNNER_TEMP/static"
+          npm run build
+          diff -r "$RUNNER_TEMP/static" ../src/aitm_viewer/static
+          npm test
+      - name: Exercise installed wheel and synthetic preview on the runner
+        run: |
+          export VIEWER_PYTHON="$RUNNER_TEMP/venv/bin/python"
+          uv build --offline --wheel --no-sources --out-dir "$RUNNER_TEMP" packages/aitm-viewer
+          uv pip install --python "$VIEWER_PYTHON" --no-deps "$RUNNER_TEMP"/aitm_viewer-*.whl
+          uv pip check --python "$VIEWER_PYTHON"
+          uv pip install --python "$VIEWER_PYTHON" -c "$RUNNER_TEMP/requirements.txt" pytest==9.2.0
+          "$VIEWER_PYTHON" -m pytest -q packages/aitm-viewer/tests tools/story_dashboard/tests/test_preview*.py
+          file=$("$VIEWER_PYTHON" -m tools.story_dashboard.preview --planning-repo "$PWD" \
+            --planning-sha "$GITHUB_SHA" --builder-sha "$GITHUB_SHA" --visibility synthetic \
+            --as-of 2026-11-12T00:17:40Z --built-at 2026-11-13T00:00:00Z --reader historical \
+            --freshness-hours 24 --output "$RUNNER_TEMP/pilot")
+          CHROME_PATH="$(command -v google-chrome)" node packages/aitm-viewer/web/smoke.mjs "$file"
