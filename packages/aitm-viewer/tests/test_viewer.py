@@ -119,3 +119,12 @@ def test_initial_event():
     assert events(raw + b"\n" + raw, 1, "dev") == []
     assert events(None, 1, "dev") == []
     assert events(b"invalid", 1, "dev") == []
+
+
+def test_demo_documents_are_scoped_to_the_approved_artifacts():
+    evidence = demo()["stories"][0]["evidence"]
+    assert {entry["kind"] for entry in evidence if entry.get("document")} == {
+        "design",
+        "plan",
+    }
+    assert all(entry.get("document") != entry["summary"] for entry in evidence)

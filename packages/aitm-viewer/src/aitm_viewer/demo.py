@@ -10,6 +10,22 @@ SUMMARIES = {
     "retrospective": "Replay caught the duplicate tide reading before publication.",
     "confidence": "Moderate. The offshore station still needs a storm trial.",
 }
+DOCUMENTS = {
+    "design": (
+        "A station samples tide height once an hour. It records the UTC hour, "
+        "station code and height in centimeters before attempting transmission. "
+        "The station retains each sample until the archive acknowledges it. "
+        "The archive uses station and hour as a unique key. A repeated sample "
+        "with a different height goes to the field team for review."
+    ),
+    "plan": (
+        "Install one station at the pier and one at the inlet. Collect 24 hourly "
+        "samples at each station. Disconnect the inlet for three hours and restore "
+        "its link. Confirm that the archive contains 48 distinct readings and "
+        "matches both station logs. If any sample differs, pause the rollout and "
+        "repeat the pilot after recalibration."
+    ),
+}
 ROWS = (
     (101, "Coastal observations", None, "backlog dev"),
     (102, "Synchronize tide readings", 101, "backlog dev review dev review done"),
@@ -89,6 +105,9 @@ def demo() -> dict:
             if i == 101
             else []
         )
+        for item in evidence:
+            if item["kind"] in DOCUMENTS:
+                item["document"] = DOCUMENTS[item["kind"]]
         command = f"codex 'Discuss AITM story {i} using the exported packet from planning tree {TREE}.'"
         stories.append(
             dict(
