@@ -1,3 +1,4 @@
+import { metricsPanel } from "./metrics.js";
 import { discussPanel } from "./discuss.js";
 import { flowPanel, pathPanel } from "./flow.js";
 import type { Snapshot, Story } from './model.js';
@@ -62,7 +63,7 @@ function mount(snapshot: Snapshot) {
     related('Children', stories.filter(s => s.parent === story.id));
     related('Dependencies', stories.filter(s => story.dependencies.includes(s.id)));
     if (hierarchy.childElementCount === 1) hierarchy.append(el('p', 'No visible relationships.'));
-    dialog.replaceChildren(top, heading, hierarchy, pathPanel(story), discussPanel(story, tree));
+    dialog.replaceChildren(top, heading, hierarchy, metricsPanel(story), pathPanel(story), discussPanel(story, tree));
     if (!dialog.open) dialog.showModal();
     close.focus();
     dialog.scrollTop = 0;
