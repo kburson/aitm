@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 229
 title: "[Core] Qualify native story and epic Actual"
 kind: "story"
-state: "plan"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1165"
 issue: "https://github.com/kburson/aitm/issues/229"
 parent: 2
 children: []
 blocking: [523]
 blocked-by: [23, 28, 34, 36, 72]
 created: "2026-11-11T14:37:28Z"
-updated: "2026-12-14T03:12:34Z"
+updated: "2026-12-14T03:53:52Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.75, "size": "S", "scope": "post-release qualification"}
 priority: "P1"
@@ -36,9 +37,9 @@ This carries forward C03 from the owner-approved #181 scope transfer to #2. The 
 
 ## Acceptance criteria
 
-- [ ] Qualify direct and inclusive Actual from scoped native agent turns, including tool execution within the turn once. Deduplicate overlapping observations of one actor, sum parallel actors, and report elapsed, working wall time, owner wait and coverage separately. Exclude idle and unattended execution from Actual.
-- [ ] Exercise draft and story scope switches, phase/attempt attribution, review handoffs, owner requests and responses, partial telemetry, parallel agents and direct epic work. Keep all-phase timing independent of the implementation clock. Use applicable provider/host timing proof.
-- [ ] Reproduce the #227 fixtures and a pinned native report with a fresh reader. Qualify each claimed host and keep unsupported evidence Partial or Unknown. Schedule after Core release.
+- [x] Qualify direct and inclusive Actual from scoped native agent turns, including tool execution within the turn once. Deduplicate overlapping observations of one actor, sum parallel actors, and report elapsed, working wall time, owner wait and coverage separately. Exclude idle and unattended execution from Actual.
+- [x] Exercise draft and story scope switches, phase/attempt attribution, review handoffs, owner requests and responses, partial telemetry, parallel agents and direct epic work. Keep all-phase timing independent of the implementation clock. Use applicable provider/host timing proof.
+- [x] Reproduce the #227 fixtures and a pinned native report with a fresh reader. Qualify each claimed host and keep unsupported evidence Partial or Unknown. Private qualification approved for this story.
 
 ## Evidence and prerequisites
 
@@ -52,3 +53,7 @@ This carries forward C03 from the owner-approved #181 scope transfer to #2. The 
 ## December 13 readiness review
 
 Planning. [Private qualification results, outstanding acceptance checks and #247 handoff](../../000/2/plan/2026-12-13-readiness/README.md). Public distribution remains deferred.
+
+## Private qualification complete
+
+[Sign-off, scope and Agent Cost](retro/2026-12-13-private-qualification.md) · [Linked PR #1165](https://github.com/kburson/aitm/pull/1165). This decision supersedes earlier scheduling holds for this issue. Public distribution remains deferred.

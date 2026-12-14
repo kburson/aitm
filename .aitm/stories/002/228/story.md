@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 228
 title: "[Core] Qualify legacy dashboard timing replay"
 kind: "story"
-state: "plan"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1165"
 issue: "https://github.com/kburson/aitm/issues/228"
 parent: 2
 children: []
 blocking: []
 blocked-by: [23, 53, 54, 55, 56, 72]
 created: "2026-11-11T14:37:22Z"
-updated: "2026-12-14T03:12:34Z"
+updated: "2026-12-14T03:53:41Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.75, "size": "S", "scope": "post-release qualification"}
 priority: "P1"
@@ -36,9 +37,9 @@ This carries forward C02 from the owner-approved #181 scope transfer to #2. The 
 
 ## Acceptance criteria
 
-- [ ] Replay the frozen #181 and #111 timing evidence through the supported Core adoption and pinned reader on a disposable clone. Preserve stable identity, source digests, scoped qualified intervals, historical totals and Partial or Unknown coverage. Timing can qualify with usage absent.
-- [ ] Exercise identical replay, proven splits, reattribution and interrupted publication. Hold conflicts and incomplete publication. Verify fresh-clone/index equality and preserve previous published views.
-- [ ] Production adoption requires the applicable released Core and an authorized cutover. This follow-up consumes the existing adoption contracts and is scheduled after Core release.
+- [x] Replay the frozen #181 and #111 timing evidence through the supported Core adoption and pinned reader on a disposable clone. Preserve stable identity, source digests, scoped qualified intervals, historical totals and Partial or Unknown coverage. Timing can qualify with usage absent.
+- [x] Exercise identical replay, proven splits, reattribution and interrupted publication. Hold conflicts and incomplete publication. Verify fresh-clone/index equality and preserve previous published views.
+- [x] Production adoption requires the applicable released Core and an authorized cutover. Private qualification approved for this story.
 
 ## Evidence and prerequisites
 
@@ -52,3 +53,7 @@ This carries forward C02 from the owner-approved #181 scope transfer to #2. The 
 ## December 13 readiness review
 
 Planning. [Private qualification results, outstanding acceptance checks and #247 handoff](../../000/2/plan/2026-12-13-readiness/README.md). Public distribution remains deferred.
+
+## Private qualification complete
+
+[Sign-off, scope and Agent Cost](retro/2026-12-13-private-qualification.md) · [Linked PR #1165](https://github.com/kburson/aitm/pull/1165). This decision supersedes earlier scheduling holds for this issue. Public distribution remains deferred.
