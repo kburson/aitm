@@ -39,3 +39,5 @@ Use #423 pinned fixtures. Verify obligation selection identity and safe full fal
 ## Delivery record
 
 [Checklist](plan/delivery-checklist.md)
+
+[Linked PR #1173](https://github.com/kburson/aitm/pull/1173) · [Delivery and Agent Cost](retro/delivery.md)

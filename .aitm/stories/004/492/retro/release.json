@@ -1,0 +1,20 @@
+{
+  "land": {
+    "parents": [
+      "02c04f94a9739fb74776f48fa1b3de48e08f30dc",
+      "979e2f4ace760a355fff89dbdff94b6c66c71dd9"
+    ],
+    "sha": "ada55aa2f1f8e9b3a7afa0e5b45a637405e4ed21",
+    "timestamp": "2026-12-14T14:39:27Z",
+    "tree": "ff9edee13c716b2bb66406ac76f5084241452d95"
+  },
+  "candidate": "979e2f4ace760a355fff89dbdff94b6c66c71dd9",
+  "version": "0.1.0",
+  "python": "3.13.9",
+  "core": "0.1.0",
+  "core_sha256": "83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df",
+  "sha256": "d646b2c4d6f9acc730a789d6bfd1878971e3a402bc4a37593d52876e2148cb54",
+  "ci": 49294149154,
+  "verified": "2026-12-14T14:31:40.062329+00:00",
+  "private": true
+}

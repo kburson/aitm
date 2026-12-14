@@ -41,3 +41,5 @@ Install the exact wheel in an empty environment, replay advisory fixtures and in
 ## Delivery record
 
 [Checklist](plan/delivery-checklist.md)
+
+[Linked PR #1173](https://github.com/kburson/aitm/pull/1173) · [Delivery and Agent Cost](retro/delivery.md)

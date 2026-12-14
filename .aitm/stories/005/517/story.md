@@ -39,3 +39,5 @@ Consume Core C95's typed selection contract using a compatible fixture. Prove en
 ## Delivery record
 
 [Checklist](plan/delivery-checklist.md)
+
+[Linked PR #1173](https://github.com/kburson/aitm/pull/1173) · [Delivery and Agent Cost](retro/delivery.md)

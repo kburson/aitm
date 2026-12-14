@@ -39,3 +39,5 @@ Extract the selector from AITM-specific paths and pytest assumptions. Exercise t
 ## Delivery record
 
 [Checklist](plan/delivery-checklist.md)
+
+[Linked PR #1173](https://github.com/kburson/aitm/pull/1173) · [Delivery and Agent Cost](retro/delivery.md)

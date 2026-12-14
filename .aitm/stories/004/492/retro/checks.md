@@ -37,3 +37,7 @@ Base 02c04f94a9739fb74776f48fa1b3de48e08f30dc and head 979e2f4ace760a355fff89dbd
 - [aitm-ci](https://github.com/kburson/aitm/actions/runs/49294149154/job/151671194317) SUCCESS 2026-12-14T13:15:29Z
 - [Core Python](https://github.com/kburson/aitm/actions/runs/49294149205/job/151681494423) SUCCESS 2026-12-14T13:24:05Z
 - [Core wheel qualification](https://github.com/kburson/aitm/actions/runs/49294149205/job/151723462620) SUCCESS 2026-12-14T14:30:38Z
+
+## Landing
+
+Ordinary merge [ada55aa2](https://github.com/kburson/aitm/commit/ada55aa2f1f8e9b3a7afa0e5b45a637405e4ed21) at 2026-12-14T14:39:27Z. Remote ancestry, both ordered parents and exact reviewed tree verified. The [private publication receipt](release.json) binds the independent wheel, base Core, candidate, merge and tree. The local release digest and installed version were read back. The [trunk TIA run](https://github.com/kburson/aitm/actions/runs/49311573967) reproduced the same SHA256. No native sweep selector is modified.

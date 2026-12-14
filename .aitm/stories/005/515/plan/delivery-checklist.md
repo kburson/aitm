@@ -14,3 +14,5 @@ fa1585df8556e9a884a8cedf0d700f7520c9eef5 [#516] Resolve bounded impact and repla
 ## Review on December 14
 
 [Composed checks](../../../004/492/retro/checks.md) and [independent verdicts](../../../004/492/retro/reviews.md). No native PR approval required. Review is off-platform.
+
+Delivered to trunk at ada55aa2f1f8e9b3a7afa0e5b45a637405e4ed21. [Sign-off](../retro/delivery.md) · [Aggregate evidence](../../../004/492/retro).
