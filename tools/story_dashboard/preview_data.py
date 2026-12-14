@@ -4,13 +4,12 @@ import hashlib
 import json
 import re
 import subprocess
-import sys
-import tempfile
 from datetime import datetime
 from pathlib import Path
 
 from .evidence import STATES, _Git
-from .snapshot import REPOSITORY, SCHEMA, VALIDATION_SCHEMA, _canonical, _git_env
+from .preview_io import run_reader
+from .snapshot import REPOSITORY, SCHEMA, VALIDATION_SCHEMA, _canonical
 
 BEFORE = "5aa53d3c9a1dfb2c49a91cac45aadb37a1d5088d"
 AFTER = "374ca84f9707e95e30a81f6bb5a24ad226dfdcd5"
@@ -408,22 +407,6 @@ def _read_verification(git, pin):
     return raw
 
 
-# Both pinned revisions expose the same in-memory reader interface. Strip the
-# current directory, Python environment, site packages and checkout bytecode.
-_RUN_READER = """
-import hashlib, sys
-from datetime import datetime
-from pathlib import Path
-sys.path.insert(0, str(Path.cwd()))
-from dashboard.snapshot import _build, _canonical, read_tree
-tree=read_tree(Path(sys.argv[1]),sys.argv[2],datetime.fromisoformat(sys.argv[3]))
-snapshot,report=_build(tree,None)
-payload=_canonical(snapshot)
-report["snapshot_sha256"]=hashlib.sha256(payload).hexdigest()
-sys.stdout.buffer.write(payload+_canonical(report))
-"""
-
-
 def _reader_bytes(source, revision, repo, pin):
     modules = ["attribution", "evidence", "snapshot", "timing", "usage"]
     if revision == CURRENT:
@@ -440,31 +423,7 @@ def _reader_bytes(source, revision, repo, pin):
         _sha(b"".join(hashlib.sha256(raw).digest() for raw in files.values()))
         == _SOURCE_HASH[revision]
     )
-    with tempfile.TemporaryDirectory() as directory:
-        package = Path(directory) / "dashboard"
-        package.mkdir()
-        (package / "__init__.py").touch()
-        for name, raw in files.items():
-            (package / f"{name}.py").write_bytes(raw)
-        result = subprocess.run(
-            [
-                sys.executable,
-                "-I",
-                "-S",
-                "-B",
-                "-c",
-                _RUN_READER,
-                str(repo.resolve()),
-                pin,
-                CUTOFF,
-            ],
-            cwd=directory,
-            env=_git_env(),
-            capture_output=True,
-            check=True,
-        )
-    snapshot, validation = result.stdout.split(b"\n", 1)
-    return snapshot + b"\n", validation
+    return run_reader(files, repo, pin, CUTOFF)
 
 
 def rebuild_preview(

@@ -72,3 +72,78 @@ The historical view includes #111's 2.5 h estimate, 36m 26.725s of partial legac
 Open **Timing and evidence** to see the **Story clock** for a story with assignment receipts. Clock time includes the intervals during which an agent was assigned, including blocked time. First start to last release includes time between assignments. Verified delivery elapsed has its own endpoint. Engaged wall time counts parallel work once, and engaged agent-hours add each agent's effort. Idle covers intervals when every occupying agent had an evidenced wait. Unclassified time accounts for coverage gaps within measured windows. Expand the assignment and wait timeline to read the observed pickup, resume, and release boundaries and the waits that overlapped another agent's work.
 
 New `estimate --hours` records use clock hours by default. Use `--basis effort` for a new effort estimate. In a manual planning story record, use `estimate: {"hours": 4}` for a clock estimate. Historical `agent_hours` and `agent-hours` keep their effort basis. The dashboard shows under or over estimate when the estimate and complete actual evidence share a basis and scope. The clock cost view prefers a complete independently verified bill and identifies estimates as such. Timing and cost coverage are shown independently. See the [receipt guide](capture.md) for capture and source evidence.
+
+## Private M6 offline preview
+
+Use this separate preview only for private local review and CI qualification.
+Keep the output local. No hosting, uploads, shared links or scheduled refresh
+are approved. The ordinary `make dashboard` path is unchanged.
+
+Run from a clean source checkout with Python 3.13+, POSIX directory locking
+and full Git history. The complete clone must contain the pinned dashboard
+reader commits and the planning history. The command reads local Git objects
+without fetching. Set `planning` to another complete planning clone if needed.
+
+```sh
+planning="$PWD"
+out="$(mktemp -d)"
+builder="$(git rev-parse HEAD)"
+before=5aa53d3c9a1dfb2c49a91cac45aadb37a1d5088d
+after=374ca84f9707e95e30a81f6bb5a24ad226dfdcd5
+record=622c47c78f28ae93aa7a0f166d4702de1787ef38
+
+build_preview() {
+  python3.13 -m tools.story_dashboard.preview \
+    --planning-repo "$planning" --builder-sha "$builder" \
+    --as-of 2026-11-12T00:17:40Z --built-at 2026-11-13T00:00:00Z \
+    --freshness-hours 24 --output "$out" "$@"
+}
+build_preview --visibility synthetic --planning-sha "$before"
+build_preview --visibility local-review --reader historical --planning-sha "$before"
+page="$(build_preview --visibility local-review --reader historical \
+  --planning-sha "$after" --verification-pin "$record")"
+printf '%s\n' "$page"
+```
+
+Open the printed `index.html` directly, even when offline. The historical
+example deliberately uses a fixed build time so it will show a stale warning.
+Use Tab and Enter to inspect each evidence section. Check that the browser's
+planning commit equals the exact requested commit and the manifest's
+`planning_sha`. File hashes are separate. Verify the directory identity,
+both files and the selected pointer using the same shell variables.
+
+```sh
+python3.13 - "$page" "$after" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+
+directory = Path(sys.argv[1]).parent
+manifest = (directory / "manifest.json").read_bytes()
+assert hashlib.sha256(manifest).hexdigest() == directory.name
+assert json.loads((directory.parent / "current.json").read_bytes())["bundle"] == directory.name
+report = json.loads(manifest)
+assert report["planning_sha"] == sys.argv[2]
+assert set(report["files"]) == {"index.html", "preview.json"}
+for name, digest in report["files"].items():
+    assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
+print("Verified", report["planning_sha"])
+PY
+```
+
+The two approved historical pins show only #139. The earlier pin has no work
+receipt. The later pin counts the turn and nested tool once for 1,208 ms.
+Only Actual and working wall have retained verification, both at
+`2026-11-12T00:17:47.654Z`. Wait and Cost stay unknown. For a separate
+comparison use `--reader current` without `--verification-pin`. This selects
+the reviewed source baseline recorded in the preview, with its own hashes.
+Synthetic controls use generated data and cannot accept a verification pin.
+
+Each channel directory binds visibility, repository, project, reader, report
+and rate basis. Historical replays cannot move a current-reader pointer.
+The publisher locks the channel and verifies the previous bundle before
+advancing `current.json`. Exact replays are safe. A different publication
+at the same commit requires a later cutoff. New commits must descend from
+the previous pin and retain or advance its cutoff. Use a fresh external
+output root to start a separate replay or change fixed inputs. Preserve
+earlier directories for readback if an interrupted run leaves an unreferenced
+bundle.
