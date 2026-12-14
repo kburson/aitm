@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 228
 title: "[Core] Qualify legacy dashboard timing replay"
 kind: "story"
-state: ready-for-plan
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/228"
 parent: 2
 children: []
 blocking: []
 blocked-by: [23, 53, 54, 55, 56, 72]
 created: "2026-11-11T14:37:22Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-14T03:12:34Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.75, "size": "S", "scope": "post-release qualification"}
 priority: "P1"
@@ -48,3 +48,7 @@ This carries forward C02 from the owner-approved #181 scope transfer to #2. The 
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **3.75 agent-hours**. Design accepted for this manual workflow through issue #2 with scope entry **#228**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md). Admission to Planning waits for #72 and the remaining upstream prerequisites.
+
+## December 13 readiness review
+
+Planning. [Private qualification results, outstanding acceptance checks and #247 handoff](../../000/2/plan/2026-12-13-readiness/README.md). Public distribution remains deferred.

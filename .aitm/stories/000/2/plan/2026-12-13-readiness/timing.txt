@@ -1,0 +1,19 @@
+181 2 legacy direct ms 13754 Core receipt ms None
+186 1 legacy direct ms 4087308 Core receipt ms None
+187 1 legacy direct ms 1880699 Core receipt ms None
+188 5 legacy direct ms 1494000 Core receipt ms None
+189 4 legacy direct ms 602000 Core receipt ms None
+190 3 legacy direct ms 776000 Core receipt ms None
+191 4 legacy direct ms 294901 Core receipt ms None
+192 4 legacy direct ms 1160677 Core receipt ms None
+193 3 legacy direct ms 296372 Core receipt ms None
+coverage {'partial': 56}
+additive 3600000
+in_turn_tool 3660000
+missing_usage 900000
+owner_wait 3600000
+parallel 11700000
+unauthenticated_provider None
+.aitm/stories/004/461/attachments/effort/reports/0feeb1478d08640faee709e4fff72b4e60d5cf39191eba36a9ca99baa0f0c40e.json 5aa9e19e38a94db902f0ff7f8ffee9b277230c49a7560ffa6a836cfdbed81649
+461 5aa9e19e38a94db902f0ff7f8ffee9b277230c49a7560ffa6a836cfdbed81649 engagement Unknown
+508 7261da06698a38626bdbca709f257e6a0538f46fbb2a43247575bf685e8c7c02 1 0:02:50.818000

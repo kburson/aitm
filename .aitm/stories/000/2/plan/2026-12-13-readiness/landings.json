@@ -1,0 +1,186 @@
+[
+  {
+    "epic": 470,
+    "title": "[Epic] Core — Core records and reducers",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 529,
+    "merge": "8aa608cc1e64ed5986c5b6a8371df5a4c5b3f3e6"
+  },
+  {
+    "epic": 471,
+    "title": "[Epic] Core — Legacy rule and policy qualification",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 536,
+    "merge": "44ca79c17f80a657d6278cfd82cb988e8a19820a"
+  },
+  {
+    "epic": 472,
+    "title": "[Epic] Core — Trusted Git story store",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 541,
+    "merge": "ddaa65b225e54f91a9279fb59976ae6d45ced9df"
+  },
+  {
+    "epic": 473,
+    "title": "[Epic] Core — Extension contracts and owned ingress",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 549,
+    "merge": "92de6dce1bf3f094004b133a793f8036875b2004"
+  },
+  {
+    "epic": 474,
+    "title": "[Epic] Core — Store readback and publication recovery",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 555,
+    "merge": "2f5a1f7bf5d33b54cc24dd376d9ee1f377568699"
+  },
+  {
+    "epic": 475,
+    "title": "[Epic] Core — Installation and worktree binding",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 560,
+    "merge": "f0d3591c4afab97eebaa22649810b29461b66537"
+  },
+  {
+    "epic": 476,
+    "title": "[Epic] Core — Intake, numbering and graduation",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 567,
+    "merge": "8a62c860a8662156de26329d07baf09c92bd9ea9"
+  },
+  {
+    "epic": 477,
+    "title": "[Epic] Core — Design and plan review evidence",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 573,
+    "merge": "d50ae9b2bc2731aa8e31aff8d6754c80db1f6f35"
+  },
+  {
+    "epic": 478,
+    "title": "[Epic] Core — Planning and pickup evidence",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 579,
+    "merge": "4ad5d16a49c1af8f5a812c60bc27098f8c7ce445"
+  },
+  {
+    "epic": 479,
+    "title": "[Epic] Core — Configured state transitions",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 584,
+    "merge": "57beba9316a3ea18f505c87b9ad2b1800b9f4896"
+  },
+  {
+    "epic": 480,
+    "title": "[Epic] Core — Attempt control and verification preparation",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 589,
+    "merge": "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92"
+  },
+  {
+    "epic": 481,
+    "title": "[Epic] Core — Managed local verification",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 600,
+    "merge": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7"
+  },
+  {
+    "epic": 482,
+    "title": "[Epic] Core — Source review, delivery and sign-off evidence",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 605,
+    "merge": "510d3e5655fd41c9247fb21a25de3da9bb78036a"
+  },
+  {
+    "epic": 483,
+    "title": "[Epic] Core — Durable actions and installed extension composition",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 616,
+    "merge": "a506d168498595d62bb7cc8ca36ad869e87065cd"
+  },
+  {
+    "epic": 484,
+    "title": "[Epic] Core — Installed lifecycle guards and recovery",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 624,
+    "merge": "47f2bdaff020029e0e04a8e8a3857cb93b738c44"
+  },
+  {
+    "epic": 485,
+    "title": "[Epic] Core — Managed branch and draft resources",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1064,
+    "merge": "f414ab0c161264f94d5d5b42c3f935895b6c3019"
+  },
+  {
+    "epic": 486,
+    "title": "[Epic] Core — Legacy adoption and workflow cutover",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1073,
+    "merge": "b7058949efc3e86d39dc04e6e6c84a03e70aa444"
+  },
+  {
+    "epic": 487,
+    "title": "[Epic] Core — Installed local lifecycle and evidence",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1080,
+    "merge": "7cb7245ede1121a5812dc7869338ad5e8f3274a8"
+  },
+  {
+    "epic": 488,
+    "title": "[Epic] Core — Concurrency and recovery qualification",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1123,
+    "merge": "a3ac6c8a9e201c5f19146722065cc395f891429f"
+  },
+  {
+    "epic": 489,
+    "title": "[Epic] Core — Governed PR delivery decisions",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1128,
+    "merge": "c150d8fec1fb40462ec78d5decb7485e1597e87f"
+  },
+  {
+    "epic": 490,
+    "title": "[Epic] Core — Installed hosted delivery composition",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1133,
+    "merge": "e7fd060643959d3f86a1784ee579731e20e9ddfd"
+  },
+  {
+    "epic": 491,
+    "title": "[Epic] Core — Core packaging and release qualification",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1140,
+    "merge": "ad86ece8ca4d7158a35603cf4da48c64007eaecb"
+  },
+  {
+    "epic": 491,
+    "title": "[Epic] Core — Core packaging and release qualification",
+    "project": "Done",
+    "resolution": "COMPLETED",
+    "pr": 1165,
+    "merge": "ee85d95963b0599bf625da9b9a78dfa5d17ab614"
+  }
+]

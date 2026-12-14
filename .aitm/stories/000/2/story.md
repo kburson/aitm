@@ -3,14 +3,14 @@ schema: aitm.story/v0
 id: 2
 title: "[Epic] aitm-core: story store, state machine, CLI, extension API"
 kind: epic
-state: ready-for-plan
+state: "plan"
 issue: https://github.com/kburson/aitm/issues/2
 parent: 1
 children: [228, 229]
 blocking: [247]
 blocked-by: [456]
 created: 2026-11-08T19:24:20Z
-updated: "2026-11-27T14:41:12.161Z"
+updated: "2026-12-14T03:12:34Z"
 last-branch: planning
 last-worktree: /Users/kpburson/projects/aitm-workspace/planning
 estimate: {"agent-hours": 4, "size": "S", "scope": "direct coordination"}
@@ -147,3 +147,7 @@ Planning and reconciliation evidence is recorded in [the planning effort receipt
 ## Dependency rank correction
 
 Project #24 rank **230**. Current status **Ready for Planning**. See the [product dependency map](../../000/1/plan/2026-11-27-product-rank-scale.md) for the verified prerequisites.
+
+## December 13 readiness review
+
+Planning. [Private qualification results, outstanding acceptance checks and #247 handoff](plan/2026-12-13-readiness/README.md). Public distribution remains deferred.
