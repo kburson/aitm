@@ -14,3 +14,11 @@ test('Cost needs its own basis and preserves the exact decimal', () => {
   assert.equal(value(cost), '0.1200 USD');
   assert.equal(value({...cost, basis:'other'}), 'Unknown');
 });
+
+import { previewMetrics } from '../../src/aitm_viewer/static/metrics.js';
+test('rejects incompatible preview versions and mismatched metric keys', () => {
+  const fixture = {schema:'aitm.m6-preview/v1', timing_through_utc:null,
+    usage_through_utc:null, stories:[{metrics:{}}]};
+  assert.throws(() => previewMetrics({...fixture, schema:'v2'}), /version/);
+  assert.throws(() => previewMetrics(fixture), /metric/);
+});

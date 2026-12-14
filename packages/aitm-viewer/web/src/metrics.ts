@@ -47,3 +47,37 @@ export function metricsPanel(story: Story) {
   }
   return panel;
 }
+
+// Compatibility with verified offline bundles only. Never join on a live story ID.
+type Preview = {
+  schema: string;
+  timing_through_utc: string | null;
+  usage_through_utc: string | null;
+  stories: Pick<Story, 'metrics'>[];
+};
+
+export function previewMetrics(input: Preview) {
+  if (input.schema !== 'aitm.m6-preview/v1') throw Error('Unsupported preview version');
+  const utc = (v: unknown) => v === null || (typeof v === 'string' &&
+    v.endsWith('Z') && Number.isFinite(Date.parse(v)));
+  const {timing_through_utc, usage_through_utc} = input;
+  if (!utc(timing_through_utc) || !utc(usage_through_utc)) throw Error('Invalid watermark');
+  const keys = [...timing, ...cost];
+  const stories = input.stories.map(({metrics}) => {
+    if (Object.keys(metrics).length !== keys.length) throw Error('Unexpected metrics');
+    for (const name of keys) {
+      const m = metrics[name];
+      if (!m || m.unit !== (cost.includes(name) ? 'USD' : 'ms') ||
+          !['complete','partial','unknown'].includes(m.coverage) ||
+          !Array.isArray(m.reasons) || !m.reasons.every(r => typeof r === 'string' && r.length) ||
+          (m.coverage !== 'complete' && !m.reasons.length) ||
+          (m.coverage === 'complete' && m.value === null) ||
+          (m.value !== null && value(m) === 'Unknown') ||
+          (m.basis !== null && !(m.unit === 'USD' && m.basis === 'API-equivalent USD')) ||
+          typeof m.pending !== 'boolean' || !utc(m.evidence_through_utc) || !utc(m.last_verified_at_utc))
+        throw Error('Incompatible metric');
+    }
+    return {metrics: structuredClone(metrics)};
+  });
+  return {timing_through_utc, usage_through_utc, stories};
+}
