@@ -1,0 +1,115 @@
+"""Approved fictional records. No access to local files or real project metadata."""
+
+COMMIT = "ac12" * 10
+TREE = "ef34" * 10
+SUMMARIES = {
+    "design": "Each coastal station buffers hourly readings while offline.",
+    "plan": "Pilot two stations before adding the estuary network.",
+    "bump": "One buoy reported local time after a battery swap.",
+    "lesson": "Check the clock against UTC at each reconnect.",
+    "retrospective": "Replay caught the duplicate tide reading before publication.",
+    "confidence": "Moderate. The offshore station still needs a storm trial.",
+}
+ROWS = (
+    (101, "Coastal observations", None, "backlog dev"),
+    (102, "Synchronize tide readings", 101, "backlog dev review dev review done"),
+    (103, "Calibrate sensors", 101, "backlog dev"),
+    (104, "Annotate field notes", 101, "backlog dev review"),
+    (105, "Review station placement", 101, "backlog"),
+    (106, "Estuary pilot", None, "backlog"),
+    (107, "Map channel depths", 106, "backlog dev review done"),
+    (108, "Compare salinity samples", 106, "backlog dev"),
+    (109, "Reconcile drift logs", None, "review"),
+    (110, "Check spare batteries", 106, "backlog"),
+)
+
+
+def metric(value, partial=False):
+    money = isinstance(value, str)
+    return dict(
+        value=value,
+        unit="USD" if money else "ms",
+        coverage="partial" if partial else "complete",
+        reasons=["Incomplete usage coverage" if money else "Incomplete observation"]
+        if partial
+        else [],
+        basis="API-equivalent USD" if money else None,
+        pending=False,
+        evidence_through_utc="2026-10-08T08:00:00Z"
+        if money
+        else "2026-10-09T07:00:00Z",
+        last_verified_at_utc=None if partial else "2026-10-09T10:00:00Z",
+    )
+
+
+def demo() -> dict:
+    stories = []
+    for i, title, parent, path in ROWS:
+        held = i == 109
+        visits = []
+        for n, state in enumerate(path.split()):
+            kind = "initial" if not n else "normal"
+            if state == "done":
+                kind = "terminal"
+            elif state == "dev" and n > 1:
+                kind = "rework"
+            visits.append(
+                dict(at=f"2026-10-0{n + 1}T10:00:00Z", state=state, kind=kind)
+            )
+        metrics = {}
+        if i == 101:
+            metrics = dict(
+                actual=metric(12600000),
+                direct_actual=metric(1800000),
+                descendant_actual=metric(10800000),
+                owner_wait=metric(900000),
+                working_wall=metric(9200000),
+                all_phase_age=metric(345600000),
+                direct_cost=metric("0.2400"),
+                inclusive_cost=metric("2.3400"),
+            )
+        elif i == 102:
+            metrics = dict(
+                actual=metric(3600000),
+                direct_actual=metric(3600000),
+                owner_wait=metric(0),
+                all_phase_elapsed=metric(432000000),
+                working_wall=metric(3000000),
+                direct_cost=metric("0.6800"),
+            )
+        elif i == 103:
+            metrics = dict(
+                actual=metric(2100000, True), direct_cost=metric("0.1200", True)
+            )
+        evidence = (
+            [
+                dict(kind=k, summary=v, commit=COMMIT, url=None)
+                for k, v in SUMMARIES.items()
+            ]
+            if i == 101
+            else []
+        )
+        command = f"codex 'Discuss AITM story {i} using the exported packet from planning tree {TREE}.'"
+        stories.append(
+            dict(
+                id=i,
+                title=title,
+                parent=parent,
+                held=held,
+                state=visits[-1]["state"],
+                dependencies=[102] if i == 103 else [],
+                events=[] if held else visits,
+                metrics=metrics,
+                evidence=evidence,
+                discuss=None if held else command,
+            )
+        )
+    return dict(
+        version=1,
+        status="ready",
+        mode="demo",
+        commit=COMMIT,
+        tree=TREE,
+        freshness="Fictional data · 9 Oct 2026",
+        stories=stories,
+    )

@@ -163,8 +163,12 @@ def read(view: IndexView, views, scope: dict[int, str]) -> dict:
         matches_shared_tip=None,
     )
     data = project(record, pin.revision, pin.tree, scope)
+    from .history import events
+
+    blobs = view.repository.read_blobs(pin.tree, [story_event_path(i) for i in scope])
     for story in data["stories"]:
         i = story["id"]
+        story["events"] = events(blobs[story_event_path(i)], i, story["state"])
         try:
             story["discuss"] = suggestion(discuss(i, view), i, pin.revision, pin.tree)
         except (ValueError, OSError):
