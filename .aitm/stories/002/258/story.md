@@ -5,12 +5,12 @@ title: "[M6 V10] Qualify real-data GitHub Pages hosting and issue links"
 kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/258"
-parent: 247
+parent: 1171
 children: []
 blocking: [257, 259, 260]
 blocked-by: [256]
 created: "2026-11-12T00:33:02Z"
-updated: "2026-11-12T00:35:22Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -35,3 +35,7 @@ Delivered M2 hosted issue-link contract, authorized GitHub Pages audience/route 
 - [ ] Qualify on the approved scope; verify restricted or public policy as applicable and keep the local viewer available.
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
+
+## Deferred scope
+
+[Parent #1171](../../011/1171/story.md) supersedes the original parent. Keep private builds. No deployment or public distribution is authorized. #260 is the last, optional decision.

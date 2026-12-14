@@ -5,12 +5,12 @@ title: "[M6 V13] Qualify M6 release and publish the viewer tutorial"
 kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/260"
-parent: 247
+parent: 1171
 children: []
 blocking: []
 blocked-by: [258, 257, 259]
 created: "2026-11-12T00:33:04Z"
-updated: "2026-11-12T00:35:22Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -35,3 +35,7 @@ Applicable supported hosted and local scope, exact released package dependencies
 - [ ] Retain exact reviewed source, distribution digest, release identity and aggregate verification. Keep the milestone's eventual completion with its owner.
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
+
+## Deferred scope
+
+[Parent #1171](../../011/1171/story.md) supersedes the original parent. Keep private builds. No deployment or public distribution is authorized. #260 is the last, optional decision.

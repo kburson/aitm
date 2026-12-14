@@ -6,11 +6,11 @@ kind: epic
 state: refine
 issue: https://github.com/kburson/aitm/issues/1
 parent: null
-children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524]
+children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 1171]
 blocking: []
 blocked-by: []
 created: 2026-11-08T19:24:00Z
-updated: "2026-11-27T06:29:41.968Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: planning
 last-worktree: /Users/kpburson/projects/aitm-workspace/planning
 estimate: { agent-hours: null, size: null }
@@ -94,3 +94,5 @@ The dependency direction is M7 to M8. M7 publishes the corpus under a neutral co
 ## Core kickoff — 2026-11-27
 
 Core delivery starts with #2 and the ranked Core slices. [Reviewed Core kickoff](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+The owner split [private M6](../../002/247/plan/2026-12-13-local/README.md) and [deferred hosting, parity and optional release](../../011/1171/story.md). Public distribution requires a separate decision last.

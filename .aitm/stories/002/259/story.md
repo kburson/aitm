@@ -5,12 +5,12 @@ title: "[M6 V12] Qualify priced Cost replay and board-to-view parity"
 kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/259"
-parent: 247
+parent: 1171
 children: []
 blocking: [260]
 blocked-by: [230, 252, 258]
 created: "2026-11-12T00:33:03Z"
-updated: "2026-11-26T15:06:19.931Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -35,3 +35,7 @@ Native prerequisites are #252, #258 and live Core Cost receiver qualification #2
 - [ ] Retain real-data authorized readback and provenance without raw provider evidence in the hosted bundle.
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
+
+## Deferred scope
+
+[Parent #1171](../../011/1171/story.md) supersedes the original parent. Keep private builds. No deployment or public distribution is authorized. #260 is the last, optional decision.

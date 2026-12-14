@@ -5,12 +5,12 @@ title: "[M6 V11] Qualify timing replay and board-to-view parity"
 kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/257"
-parent: 247
+parent: 1171
 children: []
 blocking: [260]
 blocked-by: [252, 258]
 created: "2026-11-12T00:33:01Z"
-updated: "2026-11-12T00:35:22Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -35,3 +35,7 @@ Supported timing scope from #229 (native) or #228 (legacy), plus M2 field/readba
 - [ ] Prove stable pinned replay and document differences attributable to scope or watermark.
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
+
+## Deferred scope
+
+[Parent #1171](../../011/1171/story.md) supersedes the original parent. Keep private builds. No deployment or public distribution is authorized. #260 is the last, optional decision.

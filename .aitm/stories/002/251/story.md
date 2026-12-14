@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 251
 title: "[M6 V04] Show story progress, hierarchy and detail"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/251"
 parent: 247
 children: []
 blocking: [252, 253, 254, 255]
 blocked-by: [250]
 created: "2026-11-12T00:32:57Z"
-updated: "2026-11-12T00:35:22Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -35,3 +35,7 @@ Released Core story and hierarchy export through V03.
 - [ ] Prove linked story identity, no leakage through excluded descendants, readable details, accessible keyboard navigation and no state changes from the viewer.
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
+
+## Private pickup
+
+[Accepted local and CI plan](../247/plan/2026-12-13-local/README.md). Use private #72. No deployment. V09 verifies synthetic CI and local recovery only.

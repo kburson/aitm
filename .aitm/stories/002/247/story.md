@@ -3,16 +3,16 @@ schema: "aitm.story/v0"
 id: 247
 title: "[Epic] M6 Viewer"
 kind: "epic"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/247"
 parent: 1
-children: [249, 248, 250, 251, 252, 253, 254, 255, 256, 258, 257, 259, 260]
+children: [249, 248, 250, 251, 252, 253, 254, 255, 256]
 blocking: []
 blocked-by: [2]
 created: "2026-11-12T00:31:36Z"
-updated: "2026-11-27T14:41:12.161Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
-estimate: {"agent-hours": 43.5, "size": "Feature", "scope": "accepted backlog decomposition"}
+estimate: {"agent-hours": 35.5, "scope": "private M6 JIT"}
 priority: "P2"
 origin: ".aitm/drafts/2026-11/20261108-1310-viewer"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": ["attachments/2026-11-11-1-hosted-dashboard-coverage-design.md"], "plan": ["plan/2026-11-11-247-m6-viewer-decomposition.md"], "attachments": ["attachments/2026-11-11-1-hosted-dashboard-coverage-design.md", "attachments/2026-11-11-1-m6-read-only-preview-plan-review.md", "attachments/2026-11-11-1-m6-read-only-preview-plan.md", "attachments/2026-11-11-1-m6-read-only-preview-refinement.md", "attachments/2026-11-11-139-m6-timing-pilot-readback.json", "attachments/2026-11-11-139-m6-timing-pilot.md"]}
@@ -55,3 +55,7 @@ All items are in Backlog. Each needs its own reviewed and accepted JIT implement
 ## Dependency rank correction
 
 Project #24 rank **270**. Current status **Backlog**. See the [product dependency map](../../000/1/plan/2026-11-27-product-rank-scale.md) for the verified prerequisites.
+
+## Owner-approved local scope
+
+[Local runtime and CI](plan/2026-12-13-local/README.md) supersede the original public gates. [Deferred #1171](../../011/1171/story.md) owns V10–13. Public release stays optional and last.

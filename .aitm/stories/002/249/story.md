@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 249
 title: "[M6 V01] Build the pinned read-only preview data"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/249"
 parent: 247
 children: []
 blocking: [248]
 blocked-by: []
 created: "2026-11-12T00:32:55Z"
-updated: "2026-11-12T00:35:22Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -35,3 +35,7 @@ Formal M6 after M1 release #72. An early bootstrap requires separately recorded 
 - [ ] Trust only pinned operator verification blobs bound to the exact metric, scope and digest. Reproduce the single #139 1,208 ms contribution and exact Actual and working wall verification timestamps. Preserve each source value, coverage, reason and evidence-through time, and leave last verified null without matching verification. Report #209 only in the input audit. Reject forged, transplanted or future evidence.
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
+
+## Private pickup
+
+[Accepted local and CI plan](../247/plan/2026-12-13-local/README.md). Use private #72. No deployment. V09 verifies synthetic CI and local recovery only.

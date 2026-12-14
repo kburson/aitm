@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 253
 title: "[M6 V06] Show workflow flow history"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/253"
 parent: 247
 children: []
 blocking: [256]
 blocked-by: [251]
 created: "2026-11-12T00:32:58Z"
-updated: "2026-11-12T00:35:22Z"
+updated: "2026-12-14T04:13:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -35,3 +35,7 @@ Released workflow and event export with pinned source scope.
 - [ ] Prove deterministic ordering, open and completed paths, multiple attempts, empty results and missing history.
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
+
+## Private pickup
+
+[Accepted local and CI plan](../247/plan/2026-12-13-local/README.md). Use private #72. No deployment. V09 verifies synthetic CI and local recovery only.
