@@ -1,6 +1,6 @@
-import test from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
-import { ancestry, selectStories } from '../../src/aitm_viewer/static/board.js';
+import { ancestry, selectStories } from '../src/board.js';
 
 const item = (id, parent = null, held = false) => ({
   id, parent, title: 'Story ' + id, state: id === 3 ? 'done' : 'ready',

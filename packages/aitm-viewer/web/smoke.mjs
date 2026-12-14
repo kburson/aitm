@@ -31,7 +31,7 @@ try {
   await page.locator("#board-list button").first().press("Enter");
   await page.locator("dialog[open]").waitFor();
   assert.match(await page.locator("dialog").textContent(),/Partial/);
-  assert.match(await page.locator("dialog code").first().textContent(),/Discuss AITM story 101/);
+  assert.match(await page.locator("dialog code").filter({hasText:"Discuss AITM story"}).textContent(),/Discuss AITM story 101/);
   await page.keyboard.press("Escape");
   await page.locator("#clear").click();
   await page.locator("#flow").click();

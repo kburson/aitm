@@ -1,6 +1,6 @@
-import test from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
-import { suggestion } from '../../src/aitm_viewer/static/discuss.js';
+import { suggestion } from '../src/discuss.js';
 
 const tree = '1'.repeat(40);
 const discuss = "codex 'Discuss AITM story 4 using the exported packet from planning tree " + tree + ".'";

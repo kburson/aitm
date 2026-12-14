@@ -1,6 +1,6 @@
-import test from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
-import { approved, documentText } from '../../src/aitm_viewer/static/evidence.js';
+import { approved, documentText } from '../src/evidence.js';
 
 const doc = {kind:'design', summary:'Observed', url:null, commit:'a'.repeat(40)};
 test('accepts pinned summaries only and rejects unapproved references', () => {

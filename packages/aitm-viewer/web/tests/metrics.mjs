@@ -1,6 +1,6 @@
-import test from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
-import { value } from '../../src/aitm_viewer/static/metrics.js';
+import { value } from '../src/metrics.js';
 
 const time = {coverage:'complete', value:0, unit:'ms', basis:null};
 test('preserves explicit zero and pinned pilot milliseconds, hiding unsupported numbers', () => {
@@ -15,7 +15,7 @@ test('Cost needs its own basis and preserves the exact decimal', () => {
   assert.equal(value({...cost, basis:'other'}), 'Unknown');
 });
 
-import { previewMetrics } from '../../src/aitm_viewer/static/metrics.js';
+import { previewMetrics } from '../src/metrics.js';
 test('rejects incompatible preview versions and mismatched metric keys', () => {
   const fixture = {schema:'aitm.m6-preview/v1', timing_through_utc:null,
     usage_through_utc:null, stories:[{metrics:{}}]};

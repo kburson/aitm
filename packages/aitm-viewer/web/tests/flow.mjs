@@ -1,6 +1,6 @@
-import test from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
-import { history, cumulative } from '../../src/aitm_viewer/static/flow.js';
+import { history, cumulative } from '../src/flow.js';
 
 const at = day => '2026-10-0' + day + 'T00:00:00Z';
 const event = (day, state, kind) => ({at: at(day), state, kind});

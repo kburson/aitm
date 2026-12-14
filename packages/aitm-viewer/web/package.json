@@ -5,10 +5,15 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test tests/*.mjs"
+    "test": "eslint src && tsc --noEmit && vitest run --coverage && node coverage.mjs"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "9.39.5",
+    "jsdom": "27.4.0",
+    "playwright-core": "1.61.1",
     "typescript": "5.9.3",
-    "playwright-core": "1.61.1"
+    "typescript-eslint": "8.75.0",
+    "vitest": "4.1.12"
   }
 }
