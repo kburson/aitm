@@ -10,3 +10,7 @@ Codex owns implementation and closure. See [design, plan and JIT](../../../004/4
 fa1585df8556e9a884a8cedf0d700f7520c9eef5 [#516] Resolve bounded impact and replay nine pinned advisory receipts
 4246d1009099bc2caa02d04c1a069bbcfc903f7d [#517] Expose advisory CLI and exact-request Core selector with baseline fallback
 979e2f4ace760a355fff89dbdff94b6c66c71dd9 [#518] Package independent private TIA wheel and qualify installed C95 and pinned advisory replay
+
+## Review on December 14
+
+[Composed checks](../../../004/492/retro/checks.md) and [independent verdicts](../../../004/492/retro/reviews.md). No native PR approval required. Review is off-platform.

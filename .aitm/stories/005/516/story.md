@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 516
 title: "[TIA package] Preserve selected/full/fallback policy evidence"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/516"
 parent: 492
 children: []
 blocking: [517]
 blocked-by: [423, 515]
 created: "2026-11-27T04:49:20Z"
-updated: "2026-12-14T13:11:59Z"
+updated: "2026-12-14T14:31:13Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -28,7 +28,7 @@ trips: []
 
 ## Current scope and parent
 
-Parent: #492. Core coordination: #2. State: Test.
+Parent: #492. Core coordination: #2. State: Review.
 
 Use #423 pinned fixtures. Verify obligation selection identity and safe full fallback for unknown, stale, dynamic, and unsupported input.
 
