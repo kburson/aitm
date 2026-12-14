@@ -50,3 +50,5 @@ Estimate: **15 implementation agent-hours**, including verification and review. 
 ## Delivery record
 
 [Checklist](plan/delivery-checklist.md)
+
+[Linked PR #1173](https://github.com/kburson/aitm/pull/1173) · [Delivery and Agent Cost](retro/delivery.md)
