@@ -33,6 +33,7 @@ export interface Evidence {
   summary: string;
   commit: string;
   url: null;
+  document?: string;
 }
 
 export interface Metric {
