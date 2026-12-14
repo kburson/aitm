@@ -10,7 +10,7 @@ children: []
 blocking: []
 blocked-by: [23, 55, 56, 59, 60, 61, 62, 65, 66, 67, 240, 691, 831, 1104]
 created: "2026-12-10T13:40:26Z"
-updated: "2026-12-14T19:02:28Z"
+updated: "2026-12-14T19:58:30Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "S"}
 priority: "P1"
@@ -38,3 +38,5 @@ The [standalone spike and delivery plan](plan/2026-12-10-standalone-delivery-pla
 [Owner decision and Core M1 scope](../../004/491/plan/2026-12-10-approved-measured-read-gate.md)
 
 The [December 14 installed checkpoint](plan/2026-12-14-installed-checkpoint.md) improved median show, list and bound explain by 18.2%, 13.7% and 29.3%. Every sample still exceeded 135 ms. Retain Planning pending a new approach or an explicit change to the standalone acceptance target. [Raw observations](plan/2026-12-14-installed-checkpoint.json).
+
+The [Git timing spike](plan/2026-12-14-git-timing/README.md) measured 11 native scenarios, seven write sizes and four installed read paths on both builds. Trunk median Git wait was 184 ms for show, 188 ms for list, 342 ms for backlog explain and 797 ms for bound explain. Use the [measured subsystem expectations](plan/2026-12-14-git-timing/reads.csv) and [adapter timings](plan/2026-12-14-git-timing/adapters.csv) for investigation on the reference machine. The existing standalone checkpoint and release gates remain unchanged.

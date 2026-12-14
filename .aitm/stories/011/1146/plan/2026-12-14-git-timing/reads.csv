@@ -1,0 +1,217 @@
+fixture,build,group,name,calls,median_ms,p95_ms,max_ms,review_ms,check_median_ms,check_above_of_20,check_max_ms
+backlog/explain,control,command,cat-file --batch,6,53.226,77.795,92.251,78.874,52.643,0,64.335
+backlog/explain,control,command,cat-file -t,2,17.402,21.964,39.263,22.315,17.174,1,22.349
+backlog/explain,control,command,check-ref-format,6,47.885,61.72,65.829,63.448,48.778,1,86.024
+backlog/explain,control,command,ls-tree,4,35.494,42.396,50.903,43.174,34.316,1,48.471
+backlog/explain,control,command,merge-base,2,17.7,22.829,23.948,23.0,17.611,2,33.758
+backlog/explain,control,command,rev-parse --git-common-dir,3,24.518,30.436,41.528,31.343,24.107,1,39.721
+backlog/explain,control,command,rev-parse --show-object-format,1,7.871,10.757,27.151,12.613,7.422,1,15.219
+backlog/explain,control,command,rev-parse ref,2,15.37,17.843,24.891,19.846,14.566,1,19.857
+backlog/explain,control,command,rev-parse tree,7,62.633,81.549,96.669,87.879,62.227,0,87.486
+backlog/explain,control,command,show-ref,2,17.28,27.29,30.447,27.526,17.467,0,22.799
+backlog/explain,control,command,symbolic-ref,4,34.534,39.899,44.809,40.726,31.708,1,52.376
+backlog/explain,control,phase,_current_directives,2,18.077,26.544,39.645,34.208,18.394,1,46.163
+backlog/explain,control,phase,_evaluate,3,28.283,43.755,50.914,46.15,28.482,0,34.119
+backlog/explain,control,phase,_read_code,13,108.757,128.523,150.656,129.411,106.899,1,157.444
+backlog/explain,control,phase,explain_installed,1,8.008,11.739,14.587,12.164,8.142,1,24.789
+backlog/explain,control,phase,load_installation,1,7.48,11.176,19.164,11.777,7.2,1,12.182
+backlog/explain,control,phase,preflight_policy_observation,11,99.187,123.068,138.732,123.49,96.968,1,136.609
+backlog/explain,control,phase,query,1,8.296,11.438,16.279,12.7,7.839,0,10.509
+backlog/explain,control,phase,refresh,3,23.784,30.312,35.84,33.916,23.679,0,30.589
+backlog/explain,control,phase,setup/snapshot,4,33.717,45.36,54.457,50.637,32.734,0,43.351
+backlog/explain,control,route,cli,39,739.185,821.131,863.077,821.222,737.485,0,813.428
+backlog/explain,control,route,direct Git,39,342.066,388.026,455.252,395.455,336.914,1,396.574
+backlog/explain,control,route,outside Git,0,400.296,428.198,460.584,429.372,398.316,0,420.471
+backlog/explain,control,subsystem,ancestry,2,17.7,22.829,23.948,23.0,17.611,2,33.758
+backlog/explain,control,subsystem,commit and tree identity,9,80.541,100.65,120.675,103.989,79.715,0,103.752
+backlog/explain,control,subsystem,live refs,8,68.087,84.084,91.827,85.179,63.844,1,88.884
+backlog/explain,control,subsystem,name validation,6,47.885,61.72,65.829,63.448,48.778,1,86.024
+backlog/explain,control,subsystem,paths and contents,10,89.217,114.423,137.698,114.481,89.018,0,105.827
+backlog/explain,control,subsystem,repository and worktree,4,32.797,41.589,49.758,44.259,31.882,1,46.864
+backlog/explain,trial,command,cat-file --batch,3,25.515,34.3,49.691,34.874,26.015,0,30.517
+backlog/explain,trial,command,cat-file -t,1,8.349,10.021,11.942,10.355,7.803,1,10.446
+backlog/explain,trial,command,check-ref-format,2,16.343,22.016,31.06,22.578,16.162,0,20.926
+backlog/explain,trial,command,ls-tree,2,17.334,22.095,25.818,22.313,16.802,0,19.09
+backlog/explain,trial,command,merge-base,2,17.23,24.01,40.707,24.259,16.965,0,19.356
+backlog/explain,trial,command,rev-parse --git-common-dir,3,24.429,30.254,30.907,30.52,23.416,1,41.423
+backlog/explain,trial,command,rev-parse --show-object-format,1,7.738,11.599,17.726,13.124,7.743,0,10.329
+backlog/explain,trial,command,rev-parse ref,2,15.076,19.743,35.241,22.648,14.791,0,18.76
+backlog/explain,trial,command,rev-parse tree,2,17.323,22.448,34.43,23.318,16.531,1,24.023
+backlog/explain,trial,command,show-ref,2,17.251,23.228,62.57,29.39,16.564,0,22.196
+backlog/explain,trial,command,symbolic-ref,4,32.915,40.509,83.868,50.151,31.738,0,43.619
+backlog/explain,trial,phase,_evaluate,1,9.154,11.795,15.054,12.661,8.553,1,13.354
+backlog/explain,trial,phase,_read_code,11,92.991,107.634,126.267,117.685,89.286,0,102.315
+backlog/explain,trial,phase,explain_installed,1,7.86,11.602,12.654,12.313,7.593,0,8.782
+backlog/explain,trial,phase,load_installation,1,7.587,11.027,21.311,12.15,7.109,0,9.715
+backlog/explain,trial,phase,preflight_policy_observation,3,27.188,37.435,103.746,42.269,26.218,0,29.905
+backlog/explain,trial,phase,refresh,3,23.498,30.847,81.837,31.771,23.281,2,42.169
+backlog/explain,trial,phase,setup/snapshot,4,33.064,39.976,45.898,40.232,33.173,1,40.543
+backlog/explain,trial,route,cli,24,548.261,617.452,648.864,626.987,541.593,0,593.059
+backlog/explain,trial,route,direct Git,24,206.628,248.167,298.541,252.782,196.215,0,218.866
+backlog/explain,trial,route,outside Git,0,345.84,364.67,378.82,365.571,342.741,1,382.738
+backlog/explain,trial,subsystem,ancestry,2,17.23,24.01,40.707,24.259,16.965,0,19.356
+backlog/explain,trial,subsystem,commit and tree identity,3,25.898,32.591,41.867,32.787,24.758,1,34.469
+backlog/explain,trial,subsystem,live refs,8,64.997,91.4,141.536,93.702,64.582,0,77.475
+backlog/explain,trial,subsystem,name validation,2,16.343,22.016,31.06,22.578,16.162,0,20.926
+backlog/explain,trial,subsystem,paths and contents,5,43.823,52.742,73.962,54.629,42.343,0,47.288
+backlog/explain,trial,subsystem,repository and worktree,4,31.873,39.342,46.175,39.36,31.285,1,49.599
+backlog/list,control,command,cat-file --batch,2,17.922,24.797,34.773,25.025,16.116,2,30.265
+backlog/list,control,command,cat-file -t,1,8.64,12.169,15.46,14.439,8.343,0,11.368
+backlog/list,control,command,check-ref-format,4,33.326,54.131,71.236,56.287,31.58,1,66.442
+backlog/list,control,command,ls-tree,2,17.491,23.336,24.787,23.52,16.144,1,24.572
+backlog/list,control,command,merge-base,1,8.558,11.192,18.06,11.677,8.128,0,10.36
+backlog/list,control,command,rev-parse --git-common-dir,2,16.542,22.182,43.556,27.39,16.23,0,24.947
+backlog/list,control,command,rev-parse --show-object-format,1,8.11,12.113,17.158,14.48,7.63,0,13.706
+backlog/list,control,command,rev-parse ref,2,15.809,27.23,47.226,30.819,15.122,0,23.211
+backlog/list,control,command,rev-parse tree,3,26.822,37.317,52.829,41.83,26.432,0,33.169
+backlog/list,control,command,show-ref,1,8.699,14.389,29.374,14.596,8.239,1,15.052
+backlog/list,control,command,symbolic-ref,3,23.875,32.48,44.136,34.581,23.324,2,44.205
+backlog/list,control,phase,_read_code,13,110.506,133.56,177.18,133.753,104.88,2,152.615
+backlog/list,control,phase,load_installation,1,7.528,15.57,32.106,25.155,7.435,0,13.716
+backlog/list,control,phase,query,1,8.89,13.085,15.915,14.26,8.41,0,9.634
+backlog/list,control,phase,refresh,3,24.284,36.922,68.853,40.041,25.224,0,31.045
+backlog/list,control,phase,setup/snapshot,4,35.25,52.752,58.824,57.886,33.262,1,66.326
+backlog/list,control,route,cli,22,459.799,586.185,1555.115,692.524,447.271,0,587.043
+backlog/list,control,route,direct Git,22,188.172,234.918,329.31,254.507,178.825,1,257.918
+backlog/list,control,route,outside Git,0,271.071,317.863,1344.526,370.585,266.195,0,329.125
+backlog/list,control,subsystem,ancestry,1,8.558,11.192,18.06,11.677,8.128,0,10.36
+backlog/list,control,subsystem,commit and tree identity,4,35.01,50.072,68.289,51.772,34.662,0,44.05
+backlog/list,control,subsystem,live refs,6,48.857,74.41,81.643,79.678,47.069,0,79.153
+backlog/list,control,subsystem,name validation,4,33.326,54.131,71.236,56.287,31.58,1,66.442
+backlog/list,control,subsystem,paths and contents,4,35.62,44.744,54.189,47.53,32.239,2,54.837
+backlog/list,control,subsystem,repository and worktree,3,24.833,31.051,60.715,38.299,23.882,1,38.653
+backlog/list,trial,command,cat-file --batch,2,17.175,22.815,37.466,26.024,16.56,0,23.199
+backlog/list,trial,command,cat-file -t,1,8.31,11.793,13.627,12.161,8.496,1,35.104
+backlog/list,trial,command,check-ref-format,2,16.94,25.65,43.5,25.792,16.514,0,21.991
+backlog/list,trial,command,ls-tree,2,17.166,23.369,45.684,24.975,17.222,1,29.187
+backlog/list,trial,command,merge-base,1,8.575,13.783,25.28,18.952,8.288,0,11.523
+backlog/list,trial,command,rev-parse --git-common-dir,2,16.254,24.381,31.764,24.767,15.913,0,23.732
+backlog/list,trial,command,rev-parse --show-object-format,1,7.794,11.516,15.117,12.595,7.881,0,11.735
+backlog/list,trial,command,rev-parse ref,2,14.898,22.593,32.56,25.076,13.869,1,34.964
+backlog/list,trial,command,rev-parse tree,2,17.079,22.751,24.736,22.955,16.821,0,22.929
+backlog/list,trial,command,show-ref,1,8.557,12.88,16.024,15.209,8.112,0,10.648
+backlog/list,trial,command,symbolic-ref,3,23.406,34.463,46.346,43.133,21.387,0,33.72
+backlog/list,trial,phase,_read_code,11,92.214,128.906,170.798,129.509,92.513,0,116.736
+backlog/list,trial,phase,load_installation,1,7.847,10.507,16.282,10.742,7.62,1,13.499
+backlog/list,trial,phase,refresh,3,24.006,37.533,44.479,37.928,23.152,1,45.281
+backlog/list,trial,phase,setup/snapshot,4,33.646,46.735,55.754,47.242,34.088,0,38.274
+backlog/list,trial,route,cli,19,373.524,460.261,549.627,490.264,371.825,0,404.273
+backlog/list,trial,route,direct Git,19,157.71,212.778,274.052,223.867,158.66,0,188.013
+backlog/list,trial,route,outside Git,0,214.966,247.483,277.849,263.35,213.176,0,230.849
+backlog/list,trial,subsystem,ancestry,1,8.575,13.783,25.28,18.952,8.288,0,11.523
+backlog/list,trial,subsystem,commit and tree identity,3,25.407,33.831,36.041,34.047,26.13,1,51.366
+backlog/list,trial,subsystem,live refs,6,47.859,71.603,80.193,72.072,44.465,0,65.509
+backlog/list,trial,subsystem,name validation,2,16.94,25.65,43.5,25.792,16.514,0,21.991
+backlog/list,trial,subsystem,paths and contents,4,34.651,46.093,83.151,47.789,34.153,0,46.401
+backlog/list,trial,subsystem,repository and worktree,3,24.336,33.914,46.881,36.283,24.576,0,31.893
+backlog/show,control,command,cat-file --batch,2,17.507,24.512,27.266,25.068,16.518,0,23.308
+backlog/show,control,command,cat-file -t,1,8.136,12.864,29.126,14.577,8.376,0,11.194
+backlog/show,control,command,check-ref-format,4,32.662,45.575,138.174,45.71,32.447,0,37.656
+backlog/show,control,command,ls-tree,2,17.291,25.534,27.892,26.491,16.396,0,24.407
+backlog/show,control,command,merge-base,1,8.458,14.023,17.134,14.948,8.565,1,31.2
+backlog/show,control,command,rev-parse --git-common-dir,2,16.125,22.044,35.757,29.811,15.944,0,22.096
+backlog/show,control,command,rev-parse --show-object-format,1,7.683,10.569,29.603,12.783,7.73,0,12.598
+backlog/show,control,command,rev-parse ref,2,15.579,21.389,26.121,22.503,15.935,0,21.106
+backlog/show,control,command,rev-parse tree,3,25.465,34.816,154.681,35.05,25.098,0,28.298
+backlog/show,control,command,show-ref,1,7.868,10.022,11.243,10.767,8.262,0,9.745
+backlog/show,control,command,symbolic-ref,3,23.121,27.866,33.383,29.378,23.899,3,34.815
+backlog/show,control,phase,_read_code,13,109.054,137.39,212.191,142.143,106.843,0,134.325
+backlog/show,control,phase,load_installation,1,7.422,10.475,12.379,10.54,7.287,1,10.916
+backlog/show,control,phase,query,1,8.417,13.034,56.06,14.102,8.653,0,11.219
+backlog/show,control,phase,refresh,3,24.281,32.02,32.997,32.276,24.552,1,32.922
+backlog/show,control,phase,setup/snapshot,4,33.91,50.923,139.468,58.144,32.501,0,40.568
+backlog/show,control,route,cli,22,453.616,519.896,1010.569,534.578,446.075,0,499.252
+backlog/show,control,route,direct Git,22,184.258,233.342,446.868,244.018,181.755,0,211.795
+backlog/show,control,route,outside Git,0,269.982,300.559,563.701,307.173,265.877,0,287.457
+backlog/show,control,subsystem,ancestry,1,8.458,14.023,17.134,14.948,8.565,1,31.2
+backlog/show,control,subsystem,commit and tree identity,4,34.491,50.988,162.584,53.906,32.93,0,39.106
+backlog/show,control,subsystem,live refs,6,47.09,55.502,70.117,55.746,47.685,3,65.449
+backlog/show,control,subsystem,name validation,4,32.662,45.575,138.174,45.71,32.447,0,37.656
+backlog/show,control,subsystem,paths and contents,4,35.291,47.98,54.159,48.865,33.613,0,41.398
+backlog/show,control,subsystem,repository and worktree,3,24.243,36.829,48.314,38.665,23.286,0,30.0
+backlog/show,trial,command,cat-file --batch,2,16.949,22.519,28.192,23.177,16.741,2,30.692
+backlog/show,trial,command,cat-file -t,1,8.273,10.259,13.181,11.412,8.512,1,14.316
+backlog/show,trial,command,check-ref-format,2,16.761,21.7,25.175,22.304,15.897,2,33.754
+backlog/show,trial,command,ls-tree,2,17.082,22.838,27.995,27.425,16.372,1,28.076
+backlog/show,trial,command,merge-base,1,8.438,10.663,13.505,10.764,8.528,3,14.537
+backlog/show,trial,command,rev-parse --git-common-dir,2,16.151,22.021,38.275,24.538,15.625,1,31.068
+backlog/show,trial,command,rev-parse --show-object-format,1,7.829,12.17,12.982,12.614,7.5,1,12.803
+backlog/show,trial,command,rev-parse ref,2,15.031,20.359,22.867,20.505,16.026,1,34.659
+backlog/show,trial,command,rev-parse tree,2,16.887,20.711,50.189,21.887,16.734,2,27.046
+backlog/show,trial,command,show-ref,1,8.312,10.921,18.501,11.514,8.516,3,15.865
+backlog/show,trial,command,symbolic-ref,3,23.805,30.921,44.845,32.093,23.91,2,49.016
+backlog/show,trial,phase,_read_code,11,90.91,106.608,131.677,118.541,89.392,3,121.624
+backlog/show,trial,phase,load_installation,1,7.589,9.854,11.818,10.729,7.544,1,12.67
+backlog/show,trial,phase,refresh,3,24.188,32.506,47.91,33.34,24.719,3,54.142
+backlog/show,trial,phase,setup/snapshot,4,33.345,45.345,76.544,53.367,32.604,0,50.621
+backlog/show,trial,route,cli,19,370.738,411.231,493.952,417.929,367.414,4,467.64
+backlog/show,trial,route,direct Git,19,158.248,183.324,248.951,206.122,155.329,2,222.932
+backlog/show,trial,route,outside Git,0,212.341,234.391,245.0,234.425,213.438,2,262.696
+backlog/show,trial,subsystem,ancestry,1,8.438,10.663,13.505,10.764,8.528,3,14.537
+backlog/show,trial,subsystem,commit and tree identity,3,25.19,30.671,61.601,30.73,25.273,4,34.667
+backlog/show,trial,subsystem,live refs,6,47.752,59.829,70.998,65.239,47.673,2,89.134
+backlog/show,trial,subsystem,name validation,2,16.761,21.7,25.175,22.304,15.897,2,33.754
+backlog/show,trial,subsystem,paths and contents,4,35.027,43.708,55.037,45.631,33.26,2,58.767
+backlog/show,trial,subsystem,repository and worktree,3,23.973,32.742,45.744,37.376,23.361,1,41.249
+development/explain,control,command,cat-file --batch,11,100.193,122.107,151.227,126.023,95.999,1,129.943
+development/explain,control,command,cat-file -t,4,34.924,42.932,48.067,43.834,33.724,0,39.6
+development/explain,control,command,check-ref-format,10,79.217,92.458,101.408,94.938,80.234,2,109.943
+development/explain,control,command,ls-tree,8,72.445,90.293,105.043,90.906,68.486,0,76.273
+development/explain,control,command,merge-base,4,35.837,44.976,52.117,49.379,33.949,1,58.362
+development/explain,control,command,rev-parse --absolute-git-dir,2,16.098,21.431,36.892,23.23,15.65,0,17.575
+development/explain,control,command,rev-parse --git-common-dir,5,40.781,51.334,66.315,55.416,39.785,2,73.611
+development/explain,control,command,rev-parse --show-object-format,1,8.002,17.715,32.375,26.612,7.839,0,14.045
+development/explain,control,command,rev-parse --show-toplevel,2,15.721,19.861,24.49,19.873,15.871,1,22.239
+development/explain,control,command,rev-parse ref,10,80.499,95.456,124.91,97.453,79.302,0,95.894
+development/explain,control,command,rev-parse tree,14,124.654,148.9,199.289,155.108,121.529,0,140.524
+development/explain,control,command,show-ref,5,44.375,53.458,91.353,59.384,42.961,0,56.967
+development/explain,control,command,symbolic-ref,14,114.757,143.908,154.991,145.856,115.935,1,146.761
+development/explain,control,command,symbolic-ref HEAD,2,15.782,22.724,26.414,23.56,15.363,0,18.163
+development/explain,control,phase,_current_directives,2,17.968,22.974,36.955,23.534,17.03,0,22.786
+development/explain,control,phase,_evaluate,54,464.002,531.042,638.038,546.315,456.625,0,517.344
+development/explain,control,phase,_read_code,13,110.361,134.644,178.046,137.827,106.797,1,144.526
+development/explain,control,phase,explain_installed,3,25.528,33.814,40.741,34.722,25.702,3,44.391
+development/explain,control,phase,load_installation,1,7.496,10.338,13.708,12.414,6.869,0,11.14
+development/explain,control,phase,preflight_policy_observation,11,97.511,129.959,147.868,135.679,95.703,1,139.717
+development/explain,control,phase,query,1,8.155,10.473,13.307,10.901,8.236,0,9.756
+development/explain,control,phase,refresh,3,23.776,35.788,54.687,44.083,23.622,1,46.767
+development/explain,control,phase,setup/snapshot,4,33.938,49.225,71.932,52.563,33.016,0,39.225
+development/explain,control,route,cli,92,1221.167,1357.703,1428.128,1372.109,1194.758,0,1355.132
+development/explain,control,route,direct Git,92,796.842,916.029,1000.545,926.312,778.942,0,883.345
+development/explain,control,route,outside Git,0,431.814,458.982,477.718,464.815,425.28,2,474.791
+development/explain,control,subsystem,ancestry,4,35.837,44.976,52.117,49.379,33.949,1,58.362
+development/explain,control,subsystem,commit and tree identity,18,159.399,187.033,243.242,192.446,155.454,0,180.123
+development/explain,control,subsystem,live refs,31,259.729,305.297,348.405,313.765,257.762,0,310.289
+development/explain,control,subsystem,name validation,10,79.217,92.458,101.408,94.938,80.234,2,109.943
+development/explain,control,subsystem,paths and contents,19,173.782,202.084,256.269,202.809,164.423,0,198.214
+development/explain,control,subsystem,repository and worktree,10,81.313,99.66,141.951,103.453,81.859,2,116.648
+development/explain,trial,command,cat-file --batch,4,37.157,46.291,52.533,46.429,35.106,1,46.953
+development/explain,trial,command,cat-file -t,1,8.248,11.088,14.894,11.557,8.299,1,35.938
+development/explain,trial,command,check-ref-format,2,16.7,20.648,22.565,20.706,15.68,0,20.02
+development/explain,trial,command,ls-tree,2,17.056,25.294,32.22,25.681,16.107,2,29.278
+development/explain,trial,command,merge-base,4,35.71,45.364,59.13,45.955,34.52,0,39.543
+development/explain,trial,command,rev-parse --absolute-git-dir,2,15.656,19.789,25.252,20.739,15.227,2,41.088
+development/explain,trial,command,rev-parse --git-common-dir,5,40.496,47.983,52.802,48.324,39.396,1,63.354
+development/explain,trial,command,rev-parse --show-object-format,1,7.719,9.882,15.088,10.059,7.309,0,9.58
+development/explain,trial,command,rev-parse --show-toplevel,2,15.691,20.464,43.516,23.446,15.283,0,19.615
+development/explain,trial,command,rev-parse ref,10,78.981,95.467,109.453,95.689,79.664,3,102.347
+development/explain,trial,command,rev-parse tree,3,26.348,33.788,72.904,36.019,24.786,0,28.214
+development/explain,trial,command,show-ref,5,43.459,51.09,65.755,54.441,41.721,0,50.977
+development/explain,trial,command,symbolic-ref,14,116.882,140.952,154.201,145.494,111.398,0,139.306
+development/explain,trial,command,symbolic-ref HEAD,2,15.688,19.231,21.743,19.834,15.665,1,20.365
+development/explain,trial,phase,_evaluate,32,265.007,320.396,332.181,322.699,262.038,0,297.933
+development/explain,trial,phase,_read_code,11,93.571,109.703,151.65,115.249,89.133,1,119.386
+development/explain,trial,phase,explain_installed,3,26.206,35.026,49.748,35.12,24.276,0,29.816
+development/explain,trial,phase,load_installation,1,7.334,9.903,11.613,10.265,7.198,0,8.473
+development/explain,trial,phase,preflight_policy_observation,3,28.135,38.158,52.371,42.522,25.063,0,32.063
+development/explain,trial,phase,refresh,3,23.922,34.61,53.08,34.71,24.872,1,47.904
+development/explain,trial,phase,setup/snapshot,4,33.562,40.932,83.574,41.639,31.156,0,37.198
+development/explain,trial,route,cli,57,838.331,944.141,1029.832,952.278,822.451,0,933.699
+development/explain,trial,route,direct Git,57,479.283,553.895,628.895,566.627,466.977,0,536.85
+development/explain,trial,route,outside Git,0,364.099,392.431,419.244,400.937,363.408,0,396.849
+development/explain,trial,subsystem,ancestry,4,35.71,45.364,59.13,45.955,34.52,0,39.543
+development/explain,trial,subsystem,commit and tree identity,4,34.733,43.788,79.954,45.089,32.948,1,61.322
+development/explain,trial,subsystem,live refs,31,255.108,300.032,338.862,300.41,250.418,0,280.576
+development/explain,trial,subsystem,name validation,2,16.7,20.648,22.565,20.706,15.68,0,20.02
+development/explain,trial,subsystem,paths and contents,6,55.507,67.306,75.949,69.545,52.25,2,76.231
+development/explain,trial,subsystem,repository and worktree,10,79.832,94.387,108.273,98.688,78.984,3,104.49

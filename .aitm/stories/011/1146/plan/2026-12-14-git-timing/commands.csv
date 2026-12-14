@@ -1,0 +1,15 @@
+command,subsystem,direct_samples,median_ms,p95_ms,max_ms,traced_samples,traced_wall_ms,traced_internal_ms,traced_outside_ms
+cat-file --batch,paths and contents,1920,8.837,12.667,33.799,320,9.034,1.909,7.076
+cat-file -t,commit and tree identity,720,8.466,11.793,31.425,120,8.85,1.784,7.055
+check-ref-format,name validation,1920,7.911,12.185,95.254,320,8.1,0.816,7.272
+ls-tree,paths and contents,1440,8.681,12.394,31.899,240,8.801,1.762,7.011
+merge-base,ancestry,960,8.664,12.385,34.865,160,8.918,1.863,7.025
+rev-parse --absolute-git-dir,repository and worktree,240,7.771,11.631,29.216,40,8.021,0.97,7.054
+rev-parse --git-common-dir,repository and worktree,1440,7.974,11.739,32.834,240,8.448,1.045,7.359
+rev-parse --show-object-format,repository and worktree,480,7.844,12.613,32.375,80,8.336,1.042,7.223
+rev-parse --show-toplevel,repository and worktree,240,7.734,11.692,36.007,40,7.989,0.963,6.973
+rev-parse ref,live refs,1920,7.691,11.249,38.512,320,8.116,1.016,7.077
+rev-parse tree,commit and tree identity,2160,8.658,12.672,91.034,360,8.892,1.814,7.076
+show-ref,live refs,1080,8.61,12.118,57.448,180,9.003,1.81,7.19
+symbolic-ref,live refs,2880,7.931,12.055,61.618,480,8.314,1.076,7.212
+symbolic-ref HEAD,live refs,240,7.834,11.498,18.698,40,8.144,1.041,7.071

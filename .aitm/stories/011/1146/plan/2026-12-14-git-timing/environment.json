@@ -1,0 +1,40 @@
+{
+  "source": "ada55aa2f1f8e9b3a7afa0e5b45a637405e4ed21",
+  "source_tree": "ff9edee13c716b2bb66406ac76f5084241452d95",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "chip": "Apple M1 Max",
+  "python": "3.13.9",
+  "usage_python": "Python 3.13.9",
+  "git": {
+    "/opt/homebrew/bin/git": {
+      "version": "git version 2.42.1",
+      "sha256": "eb1818107ac92c2349e921b1ea66fbace81bb2536e6451832f06fd544e0b05ff"
+    },
+    "/usr/bin/git": {
+      "version": "git version 2.54.0 (Apple Git-157)",
+      "sha256": "b8763cf250e607a778bb4603cecb5b90338814d0a3dfcba0d57b1de242f610e9"
+    }
+  },
+  "wheels_sha256": {
+    "control": "d15be78c92f0d70936e3f408c417e619edbe8c578e44f0ac6812900e5d6f44e6",
+    "trial": "403602ae152b9b34da4a32d1391b55fad86e70b2379217ebf26d21548451ae12"
+  },
+  "fixture_trees": {
+    "backlog": "7f608faa90a02ee65d91c94d728683df1934b69d",
+    "development": "956fba6ad35cf8804f4ff2eb95bb51d93e26d5cf"
+  },
+  "seed": {
+    "reads": 1146,
+    "adapters": 694,
+    "repeat": 695,
+    "scale": 694,
+    "launch": 1146
+  },
+  "raw_sha256": {
+    "reads.jsonl": "752eee3f64ed7777142d0dcd4bfea27d58fe351c68e1a1117b94d1453069617c",
+    "adapters.jsonl": "718c9d4662ee9712c1a6fe418d57c175373e2f0bd5a21eb224496eb7d6a2e9f7",
+    "scale.jsonl": "389ba3176ca521b07d239eae1894292254ba9f0469f779bc8be6011530a9be04",
+    "launch.jsonl": "5fd03205cce0097818c742e4f9e3557eed901d499a78e32f26ca0d6838cfeda5",
+    "repeat.jsonl": "4c2ef50e3e83d25e257ab70dcfb081a1dfc70ccdd8a42e052f2b812e71460449"
+  }
+}
