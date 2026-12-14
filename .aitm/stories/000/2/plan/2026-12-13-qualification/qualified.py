@@ -35,7 +35,28 @@ def git(path, *args):
     return subprocess.check_output(["git", "-C", str(path), *args])
 
 
+def gaps(observations):
+    from collections import Counter
+
+    return dict(Counter(r["kind"] for r in observations if r["kind"] != "agent-turn"))
+
+
+def resolve_scopes(alias, items):
+    from tools.story_dashboard.attribution import _resolve_identity
+
+    def canonical(o):
+        if isinstance(o.scope.story, str):
+            return replace(o, scope=replace(o.scope, story=alias(o.scope.story)))
+        return o
+
+    return _resolve_identity([canonical(o) for o in items])
+
+
 def fixed():
+    import os
+
+    checkout = Path(os.environ.get("READER", "reader")).resolve()
+
     if not __debug__:
         raise RuntimeError("Assertions required")
     wheel = Path(sys.prefix).parent / "aitm_core-0.1.0-py3-none-any.whl"
@@ -49,16 +70,12 @@ def fixed():
         for name in z.namelist():
             if name.endswith(".py"):
                 assert (site / name).read_bytes() == z.read(name)
+    assert Path(read_tree.__code__.co_filename).resolve().is_relative_to(checkout)
     assert (
-        Path(read_tree.__code__.co_filename)
-        .resolve()
-        .is_relative_to(Path("reader").resolve())
-    )
-    assert (
-        git("reader", "rev-parse", "HEAD").strip()
+        git(checkout, "rev-parse", "HEAD").strip()
         == b"bc8063b66522ed3a27c95d1bb0546f1e73249612"
     )
-    assert not git("reader", "status", "--porcelain")
+    assert not git(checkout, "status", "--porcelain")
 
 
 fixed()
@@ -210,6 +227,8 @@ def native(path):
             path=file,
             digest=digest(raw),
             turns=len(work),
+            non_turn_counts=gaps(doc["observations"]),
+            source=doc["source"],
             parts=[
                 [
                     c.scope.story,
@@ -489,7 +508,6 @@ def controls():
 
 
 def draft_and_usage(source):
-    from tools.story_dashboard.attribution import _resolve_identity
     from tools.story_dashboard.evidence import USAGE_SCHEMA
 
     t = source.tree
@@ -510,13 +528,21 @@ def draft_and_usage(source):
     )
     extra = replace(t, receipts=(*t.receipts, unverified))
     assert resolve_timing(extra) == source.facts
-    draft = source.alias(".aitm/drafts/2026-11/20261108-1310-core")
+    draft = ".aitm/drafts/2026-11/20261108-1310-core"
     first = observation("draft-turn", 0, 10, story=draft, phase="plan")
     same = replace(first, scope=replace(first.scope, story=2))
     switched = observation(
         "next-turn", 10, 20, story=1, phase="implement", attempt="attempt-b"
     )
-    admitted, held, gaps = _resolve_identity([first, same, switched])
+    assert first.scope.story != same.scope.story
+    conflict = replace(same, scope=replace(same.scope, story=1))
+    accepted, rejected, reasons = resolve_scopes(source.alias, [first, conflict])
+    assert (
+        not accepted
+        and len(rejected) == 2
+        and {g.code for g in reasons} == {"identity-conflict"}
+    )
+    admitted, held, gaps = resolve_scopes(source.alias, [first, same, switched])
     assert not held and not gaps and len(admitted) == 2
     rows = project(t, *admitted)
     assert (

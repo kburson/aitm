@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0
+collected 6 items
+
+test_private.py Switched to a new branch 'planning'
+Switched to branch 'trunk'
+Unbound apply refused: Commit an exact legacy adoption declaration before apply.
+......
+
+============================== 6 passed in 36.24s ==============================

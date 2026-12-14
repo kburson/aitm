@@ -17,6 +17,10 @@
       null,
       "unknown"
     ],
+    "non_turn_counts": {
+      "idle": 255,
+      "missing": 2
+    },
     "owner_wait": [
       null,
       "unknown"
@@ -94,6 +98,10 @@
       ]
     ],
     "path": ".aitm/stories/004/483/attachments/timing/483-native-engagement-1-483.json",
+    "source": {
+      "ref": "codex-native-sanitized-story-scope",
+      "sha256": "82d0e013293933b1675256223a359c05141e5717d467440a2f0f8a80f6d71eb8"
+    },
     "turns": 233,
     "working_wall": [
       2797033,
@@ -118,6 +126,10 @@
       null,
       "unknown"
     ],
+    "non_turn_counts": {
+      "idle": 184,
+      "missing": 2
+    },
     "owner_wait": [
       null,
       "unknown"
@@ -139,6 +151,10 @@
       ]
     ],
     "path": ".aitm/stories/000/50/attachments/timing/50-native-engagement-1-50.json",
+    "source": {
+      "ref": "codex-native-sanitized-story-scope",
+      "sha256": "140e06a2822ee4582e375bb7b3492168c7ce2e135a64b060d579b5efe11dbeff"
+    },
     "turns": 176,
     "working_wall": [
       659247,
@@ -163,6 +179,10 @@
       null,
       "unknown"
     ],
+    "non_turn_counts": {
+      "idle": 152,
+      "missing": 2
+    },
     "owner_wait": [
       null,
       "unknown"
@@ -184,6 +204,10 @@
       ]
     ],
     "path": ".aitm/stories/000/58/attachments/timing/58-native-engagement-1-58.json",
+    "source": {
+      "ref": "codex-native-sanitized-story-scope",
+      "sha256": "a73257be325276b2931bf70c3d5932c256d67916da883e5dea63b44609c76406"
+    },
     "turns": 111,
     "working_wall": [
       282151,
@@ -208,6 +232,10 @@
       null,
       "unknown"
     ],
+    "non_turn_counts": {
+      "idle": 203,
+      "missing": 2
+    },
     "owner_wait": [
       null,
       "unknown"
@@ -229,6 +257,10 @@
       ]
     ],
     "path": ".aitm/stories/000/63/attachments/timing/63-native-engagement-1-63.json",
+    "source": {
+      "ref": "codex-native-sanitized-story-scope",
+      "sha256": "fb55334785c7fe09f961f99d83831b333a4e4d2d6be0308832a36125a9f5b14e"
+    },
     "turns": 172,
     "working_wall": [
       694717,
@@ -253,6 +285,10 @@
       null,
       "unknown"
     ],
+    "non_turn_counts": {
+      "idle": 112,
+      "missing": 2
+    },
     "owner_wait": [
       null,
       "unknown"
@@ -274,6 +310,10 @@
       ]
     ],
     "path": ".aitm/stories/000/64/attachments/timing/64-native-engagement-1-64.json",
+    "source": {
+      "ref": "codex-native-sanitized-story-scope",
+      "sha256": "7fcabcbe78d48da6f040ea03a151d99917a8e551a59df1b1ddf69d5837ecc252"
+    },
     "turns": 101,
     "working_wall": [
       427800,
