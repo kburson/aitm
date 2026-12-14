@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 518
 title: "[TIA package] Qualify wheel and publish independently"
 kind: "story"
-state: "planning"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/518"
 parent: 492
 children: []
 blocking: []
 blocked-by: [517]
 created: "2026-11-27T04:49:22Z"
-updated: "2026-12-14T13:07:44Z"
+updated: "2026-12-14T13:11:59Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -28,7 +28,7 @@ trips: []
 
 ## Current scope and parent
 
-Parent: #492. Core coordination: #2. State: Planning.
+Parent: #492. Core coordination: #2. State: Test.
 
 Install the exact wheel in an empty environment, replay advisory fixtures and integration contract, record provenance and compatibility, and land the package under its own release authority.
 

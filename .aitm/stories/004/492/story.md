@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 492
 title: "[Epic] TIA package"
 kind: "epic"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/492"
 parent: 1
 children: [515, 516, 517, 518]
 blocking: []
 blocked-by: []
 created: "2026-11-27T04:48:58Z"
-updated: "2026-12-14T13:07:50Z"
+updated: "2026-12-14T13:11:59Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.0, "size": "Feature"}
@@ -30,7 +30,7 @@ trips: []
 
 Deliver the independently installable and versioned TIA package. Preserve the separate Core release path and exact source/wheel receipts.
 
-Parent: #1. Core coordination: #2. State: Dev.
+Parent: #1. Core coordination: #2. State: Test.
 
 ## Delivery
 

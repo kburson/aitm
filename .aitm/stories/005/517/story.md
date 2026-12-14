@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 517
 title: "[TIA package] Expose installed selector and advisory command"
 kind: "story"
-state: "planning"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/517"
 parent: 492
 children: []
 blocking: [518]
 blocked-by: [505, 516]
 created: "2026-11-27T04:49:21Z"
-updated: "2026-12-14T13:07:44Z"
+updated: "2026-12-14T13:11:59Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -28,7 +28,7 @@ trips: []
 
 ## Current scope and parent
 
-Parent: #492. Core coordination: #2. State: Planning.
+Parent: #492. Core coordination: #2. State: Test.
 
 Consume Core C95's typed selection contract using a compatible fixture. Prove enabled selection and disabled or missing baseline behavior with no authority over the required hosted verifier.
 

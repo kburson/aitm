@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 515
 title: "[TIA package] Extract portable input and inventory configuration"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/515"
 parent: 492
 children: []
 blocking: [516]
 blocked-by: []
 created: "2026-11-27T04:49:19Z"
-updated: "2026-12-14T13:07:50Z"
+updated: "2026-12-14T13:11:59Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -28,7 +28,7 @@ trips: []
 
 ## Current scope and parent
 
-Parent: #492. Core coordination: #2. State: Dev.
+Parent: #492. Core coordination: #2. State: Test.
 
 Extract the selector from AITM-specific paths and pytest assumptions. Exercise two distinct repository layouts against pinned tree and inventory inputs.
 
