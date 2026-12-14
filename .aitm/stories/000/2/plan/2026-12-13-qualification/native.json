@@ -1,0 +1,283 @@
+{
+  "483": {
+    "actual": [
+      2797033,
+      "partial"
+    ],
+    "all_phase_elapsed": [
+      null,
+      "unknown"
+    ],
+    "digest": "a4df2bc87f6111eb246ac283ac57e34555501814f311ecffc40a9b3d80a3fc55",
+    "direct_actual": [
+      733118,
+      "partial"
+    ],
+    "implementation_elapsed": [
+      null,
+      "unknown"
+    ],
+    "owner_wait": [
+      null,
+      "unknown"
+    ],
+    "parts": [
+      [
+        50,
+        "codex-coordinator",
+        "implement",
+        "core-story-50",
+        651534
+      ],
+      [
+        50,
+        "codex-coordinator",
+        "plan",
+        "core-story-50",
+        7713
+      ],
+      [
+        58,
+        "codex-coordinator",
+        "implement",
+        "core-story-58",
+        249171
+      ],
+      [
+        58,
+        "codex-coordinator",
+        "plan",
+        "core-story-58",
+        32980
+      ],
+      [
+        63,
+        "codex-coordinator",
+        "implement",
+        "core-story-63",
+        666854
+      ],
+      [
+        63,
+        "codex-coordinator",
+        "plan",
+        "core-story-63",
+        27863
+      ],
+      [
+        64,
+        "codex-coordinator",
+        "implement",
+        "core-story-64",
+        377215
+      ],
+      [
+        64,
+        "codex-coordinator",
+        "plan",
+        "core-story-64",
+        50585
+      ],
+      [
+        483,
+        "codex-coordinator",
+        "implement",
+        "core-story-483",
+        731688
+      ],
+      [
+        483,
+        "codex-coordinator",
+        "plan",
+        "core-story-483",
+        1430
+      ]
+    ],
+    "path": ".aitm/stories/004/483/attachments/timing/483-native-engagement-1-483.json",
+    "turns": 233,
+    "working_wall": [
+      2797033,
+      "partial"
+    ]
+  },
+  "50": {
+    "actual": [
+      659247,
+      "partial"
+    ],
+    "all_phase_elapsed": [
+      null,
+      "unknown"
+    ],
+    "digest": "fd063e3c24dc6cb358d99edccbc991567265fb164df94bd2b0d666a2daac4033",
+    "direct_actual": [
+      659247,
+      "partial"
+    ],
+    "implementation_elapsed": [
+      null,
+      "unknown"
+    ],
+    "owner_wait": [
+      null,
+      "unknown"
+    ],
+    "parts": [
+      [
+        50,
+        "codex-coordinator",
+        "implement",
+        "core-story-50",
+        651534
+      ],
+      [
+        50,
+        "codex-coordinator",
+        "plan",
+        "core-story-50",
+        7713
+      ]
+    ],
+    "path": ".aitm/stories/000/50/attachments/timing/50-native-engagement-1-50.json",
+    "turns": 176,
+    "working_wall": [
+      659247,
+      "partial"
+    ]
+  },
+  "58": {
+    "actual": [
+      282151,
+      "partial"
+    ],
+    "all_phase_elapsed": [
+      null,
+      "unknown"
+    ],
+    "digest": "35e347d22c904da2e5fc97cb2c6ec9c92e3002b2ed70eb1045c003b9fa331311",
+    "direct_actual": [
+      282151,
+      "partial"
+    ],
+    "implementation_elapsed": [
+      null,
+      "unknown"
+    ],
+    "owner_wait": [
+      null,
+      "unknown"
+    ],
+    "parts": [
+      [
+        58,
+        "codex-coordinator",
+        "implement",
+        "core-story-58",
+        249171
+      ],
+      [
+        58,
+        "codex-coordinator",
+        "plan",
+        "core-story-58",
+        32980
+      ]
+    ],
+    "path": ".aitm/stories/000/58/attachments/timing/58-native-engagement-1-58.json",
+    "turns": 111,
+    "working_wall": [
+      282151,
+      "partial"
+    ]
+  },
+  "63": {
+    "actual": [
+      694717,
+      "partial"
+    ],
+    "all_phase_elapsed": [
+      null,
+      "unknown"
+    ],
+    "digest": "8c486565dda7383c8a96a01dc141d4d1715c9255bea6bdab9cdbd5699248986a",
+    "direct_actual": [
+      694717,
+      "partial"
+    ],
+    "implementation_elapsed": [
+      null,
+      "unknown"
+    ],
+    "owner_wait": [
+      null,
+      "unknown"
+    ],
+    "parts": [
+      [
+        63,
+        "codex-coordinator",
+        "implement",
+        "core-story-63",
+        666854
+      ],
+      [
+        63,
+        "codex-coordinator",
+        "plan",
+        "core-story-63",
+        27863
+      ]
+    ],
+    "path": ".aitm/stories/000/63/attachments/timing/63-native-engagement-1-63.json",
+    "turns": 172,
+    "working_wall": [
+      694717,
+      "partial"
+    ]
+  },
+  "64": {
+    "actual": [
+      427800,
+      "partial"
+    ],
+    "all_phase_elapsed": [
+      null,
+      "unknown"
+    ],
+    "digest": "b00ec2221e0ce775d453a3957cd48b24c024c55cdee0bb485b6040346a5a4a62",
+    "direct_actual": [
+      427800,
+      "partial"
+    ],
+    "implementation_elapsed": [
+      null,
+      "unknown"
+    ],
+    "owner_wait": [
+      null,
+      "unknown"
+    ],
+    "parts": [
+      [
+        64,
+        "codex-coordinator",
+        "implement",
+        "core-story-64",
+        377215
+      ],
+      [
+        64,
+        "codex-coordinator",
+        "plan",
+        "core-story-64",
+        50585
+      ]
+    ],
+    "path": ".aitm/stories/000/64/attachments/timing/64-native-engagement-1-64.json",
+    "turns": 101,
+    "working_wall": [
+      427800,
+      "partial"
+    ]
+  }
+}
