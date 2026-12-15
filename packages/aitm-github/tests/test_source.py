@@ -76,7 +76,7 @@ def start(*pages, **changes):
         Predicate("timing-log", contains=("Timing Log",)),
         page_size=1,
     )
-    return Reader(replace(selection, **changes), get), calls
+    return Reader(replace(selection, **changes), _get=get), calls
 
 
 def fixture():
@@ -230,17 +230,38 @@ def test_sanitized_handoff_and_replay():
     from aitm_github.source import verify_receipt
 
     scan, _ = fixture()
-    proof = scan.receipt("1" * 40, "2" * 64)
+    proof = scan.receipt("1" * 40, "2" * 64, "4" * 40)
     assert "Timing Log\\r" not in json.dumps(proof)
     assert "private-canary" not in str(proof)
     trusted = sha256(rfc8785.dumps(proof)).hexdigest()
-    assert verify_receipt(proof, trusted, scan.selection, "1" * 40, "2" * 64)
-    assert not verify_receipt(proof, trusted, scan.selection, "1" * 40, "3" * 64)
+    assert verify_receipt(proof, trusted, scan.selection, "1" * 40, "2" * 64, "4" * 40)
     assert not verify_receipt(
-        proof, trusted, replace(scan.selection, cutoff=AFTER), "1" * 40, "2" * 64
+        proof, trusted, scan.selection, "1" * 40, "3" * 64, "4" * 40
+    )
+    assert not verify_receipt(
+        proof,
+        trusted,
+        replace(scan.selection, cutoff=AFTER),
+        "1" * 40,
+        "2" * 64,
+        "4" * 40,
+    )
+    from aitm_github.source import digest
+
+    assert not verify_receipt(
+        proof, "0" * 64, scan.selection, "1" * 40, "2" * 64, "4" * 40
+    )
+    assert not verify_receipt(
+        proof, trusted, scan.selection, "9" * 40, "2" * 64, "4" * 40
+    )
+    proof["pages"][1]["page"] = 3
+    assert not verify_receipt(
+        proof, digest(proof), scan.selection, "1" * 40, "2" * 64, "4" * 40
     )
     proof["pages"].pop()
-    assert not verify_receipt(proof, trusted, scan.selection, "1" * 40, "2" * 64)
+    assert not verify_receipt(
+        proof, trusted, scan.selection, "1" * 40, "2" * 64, "4" * 40
+    )
 
 
 def test_privacy_and_upper_bound():
@@ -283,3 +304,127 @@ def test_contradictory_last_and_wrong_pr_locator_are_incomplete():
     ]:
         result = start(response(REPO), *rows)[0].collect()
         assert result.status == "incomplete"
+
+
+def test_no_rate_delay_for_permission(monkeypatch):
+    import time
+
+    monkeypatch.setattr(time, "time", lambda: 100)
+    for headers, delay, cause in [
+        (
+            {"x-ratelimit-reset": "200", "x-ratelimit-remaining": "9"},
+            None,
+            "permission",
+        ),
+        ({"x-ratelimit-reset": "200", "x-ratelimit-remaining": "0"}, 100, "rate-limit"),
+        ({"retry-after": "Thu, 01 Jan 1970 00:03:20 GMT"}, 100, "rate-limit"),
+    ]:
+        r = start(response({}, status=403, **headers))[0].collect()
+        assert (r.retry_after, r.reason) == (delay, cause)
+    r, calls = start(response({}, status=502), response({}, status=503))
+    assert r.collect().reason == "transport" and len(calls) == 2
+    with pytest.raises(ValueError):
+        start(repository_id=1)
+    assert (
+        start(response(REPO | dict(full_name="x/y")))[0].collect().reason == "identity"
+    )
+
+
+def test_cutoff_counts_and_independent_filters():
+    from aitm_github.source import Predicate
+
+    for body, predicate in [
+        ("Timing Log", dict(start=AFTER)),
+        ("a", dict(prefix=("b",))),
+        ("a", dict(contains=("b",))),
+        (None, {}),
+        ("", {}),
+    ]:
+        pred = Predicate(
+            "p",
+            **(
+                predicate
+                if "start" not in predicate
+                else predicate | dict(prefix=("T",))
+            )
+            if predicate
+            else dict(contains=("a",)),
+        )
+        scan, _ = start(
+            response(REPO),
+            response(ISSUE | dict(comments=1)),
+            response([COMMENT | dict(body=body)]),
+            cutoff=AFTER,
+            predicate=pred,
+        )
+        assert scan.collect().pages[-1]["selected"] == 0
+    scan, _ = start(response(REPO), response(ISSUE | dict(created_at=AFTER)))
+    result = scan.collect()
+    assert result.pages[0]["post_cutoff"] == result.pages[0]["rows"] == 1
+    with pytest.raises(ValueError):
+        start(cutoff="2999-01-01T00:00:00Z")
+
+
+def test_public_transport_only_get(monkeypatch):
+    from unittest.mock import Mock
+
+    from aitm_github import source
+
+    factory = Mock()
+    monkeypatch.setattr(source, "HTTPSConnection", factory)
+    reply = factory.return_value.getresponse.return_value
+    reply.status = 302
+    reply.read.return_value = b""
+    reply.getheaders.return_value = [("Location", "https://example.invalid")]
+    assert source._public_get(ROOT).status == 302
+    call = factory.return_value.request.call_args
+    assert call.args == ("GET", ROOT)
+    assert set(call.kwargs["headers"]) == {
+        "User-Agent",
+        "Accept",
+        "X-GitHub-Api-Version",
+    }
+    assert factory.return_value.request.call_count == 1
+    reply.read.return_value = b"x" * (source.MAX_BYTES + 1)
+    with pytest.raises(ValueError):
+        source._public_get(ROOT)
+
+
+def test_disabled_and_doctor():
+    from aitm_core.ext.discovery import mount_extension_command
+    from typer.testing import CliRunner
+
+    for enabled in [(), ("github",)]:
+        policy = SimpleNamespace(
+            config=SimpleNamespace(extensions=ExtensionConfig(enabled=enabled))
+        )
+        selected = mount_extension_command(discover_installed(policy), "github")
+        if not enabled:
+            assert selected.registration is None
+        else:
+            assert (
+                "legacy-source/v1"
+                in CliRunner().invoke(selected.registration, ["doctor"]).stdout
+            )
+
+
+def test_fixed_receipt_and_response_digests():
+    from aitm_github.source import digest
+
+    proof = fixture()[0].receipt("1" * 40, "2" * 64, "4" * 40)
+    assert (
+        proof["pages"][1]["response_sha256"]
+        == "db48bd4495908859fae8884cfce14bd27c93dc7c02567e532098f588e9710237"
+    )
+    assert (
+        proof["request_sha256"]
+        == "62a00d62d5b67f94c2746d21b98c4855931876707905eb7f18c7d100864c28bf"
+    )
+    assert (
+        proof["pages"][0]["predicate_sha256"]
+        == "e381abcdb0d80644690e536963401d62a45cb7ce117cce4f29048c08af2c0cd7"
+    )
+    assert (
+        digest(proof | dict(acquired_at="2026-01-03T00:00:00+00:00"))
+        == "d84d8660eee66313218a160dee06d5db29b94751f04eb323996d3b4a5f73baab"
+    )

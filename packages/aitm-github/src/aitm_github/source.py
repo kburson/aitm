@@ -4,9 +4,11 @@ import json
 import re
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from http.client import HTTPSConnection
+from math import ceil
 from secrets import token_hex
 from typing import Literal
 from urllib.parse import parse_qs, urlsplit
@@ -128,7 +130,10 @@ class Selection:
         cutoff = timestamp(self.cutoff)
         start = "" if self.predicate.start is None else timestamp(self.predicate.start)
         end = cutoff if self.predicate.end is None else timestamp(self.predicate.end)
-        require(start <= end <= cutoff)
+        require(
+            start <= end <= cutoff
+            and datetime.fromisoformat(cutoff) <= datetime.now(UTC)
+        )
 
     def manifest(self):
         actor_fields = ("actor_id",) if self.include_actor else ()
@@ -184,6 +189,7 @@ class Result:
     pages: tuple[dict, ...] = ()
     cursor: str | None = None
     retry_after: int | None = None
+    reason: str | None = None
 
 
 def actor(row):
@@ -283,15 +289,16 @@ def _next(link, number, page, size, expected):
 
 
 class _Stopped(Exception):
-    def __init__(self, delay=None):
+    def __init__(self, reason="transport", delay=None):
+        self.reason = reason
         self.delay = delay
 
 
 class Reader:
-    def __init__(self, selection: Selection, get=_public_get):
+    def __init__(self, selection: Selection, *, _get=_public_get):
         require(type(selection) is Selection)
         self._selection = selection
-        self._get = get
+        self._get = _get
         self._request = digest(selection.manifest())
         self._cursor = None
         self._index = self._page = self._seen = 0
@@ -318,11 +325,33 @@ class Reader:
                 )
             headers = response.headers
             if "retry-after" in headers:
-                raise _Stopped(max(1, int(headers["retry-after"])))
-            if response.status in (403, 429) and "x-ratelimit-reset" in headers:
-                raise _Stopped(
-                    max(1, int(headers["x-ratelimit-reset"]) - int(time.time()))
+                value = headers["retry-after"]
+                delay = (
+                    int(value)
+                    if value.isdecimal()
+                    else ceil(parsedate_to_datetime(value).timestamp() - time.time())
                 )
+                raise _Stopped("rate-limit", max(1, delay))
+            if response.status in (403, 429):
+                if (
+                    headers.get("x-ratelimit-remaining") == "0"
+                    and "x-ratelimit-reset" in headers
+                ):
+                    raise _Stopped(
+                        "rate-limit",
+                        max(1, ceil(int(headers["x-ratelimit-reset"]) - time.time())),
+                    )
+                if (
+                    response.status == 429
+                    or b"secondary rate limit" in response.data.lower()
+                ):
+                    raise _Stopped("rate-limit", 60)
+            if response.status in (401, 403):
+                raise _Stopped("permission")
+            if response.status == 404:
+                raise _Stopped("missing")
+            if 300 <= response.status < 400:
+                raise _Stopped("redirect")
             if response.status not in (502, 503, 504):
                 break
         raise _Stopped()
@@ -333,7 +362,7 @@ class Reader:
             or cursor != self._cursor
             or digest(self._selection.manifest()) != self._request
         ):
-            return Result("incomplete")
+            return Result("incomplete", reason="cursor")
         self._done = True
         try:
             if not self._admitted:
@@ -357,6 +386,9 @@ class Reader:
             return Result(
                 "incomplete" if self._admitted else "unavailable",
                 retry_after=getattr(error, "delay", None),
+                reason=getattr(
+                    error, "reason", "invalid-page" if self._admitted else "identity"
+                ),
             )
 
     def _step(self):
@@ -365,14 +397,15 @@ class Reader:
         path = f"{ROOT}/issues/{number}"
         page = self._page
         records = []
-        evaluated = excluded = 0
+        evaluated = excluded = outside = 0
 
         def select(row, comment=False):
-            nonlocal evaluated
+            nonlocal evaluated, outside
             metadata, body = _record(
                 row, self._issue, number, request.include_actor, comment
             )
             if row["created_at"] > request.cutoff:
+                outside += 1
                 return
             if comment:
                 evaluated += 1
@@ -436,6 +469,10 @@ class Reader:
             evaluated=evaluated,
             selected=len(records) if page else 0,
             excluded_pr=excluded,
+            rows=1 if page == 0 else len(rows),
+            post_cutoff=outside,
+            expected_comments=self._expected if page or records else None,
+            record_digests=[r.digest for r in records],
         )
         if self._index == len(request.issues):
             return Result("complete", tuple(records), (receipt,))
@@ -457,6 +494,7 @@ class Reader:
                     tuple(records),
                     tuple(pages),
                     retry_after=result.retry_after,
+                    reason=result.reason,
                 )
             cursor = result.cursor
 
@@ -464,13 +502,14 @@ class Reader:
     def selection(self):
         return self._selection
 
-    def receipt(self, source_revision: str, wheel_sha256: str):
+    def receipt(self, source_revision: str, wheel_sha256: str, source_tree: str):
         """Acquire proof from a fresh reader without returning acquired text."""
         from importlib.metadata import version
 
         require(
             re.fullmatch("[0-9a-f]{40}", source_revision)
             and re.fullmatch("[0-9a-f]{64}", wheel_sha256)
+            and re.fullmatch("[0-9a-f]{40}", source_tree)
         )
         result = self.collect()
         require(
@@ -481,11 +520,13 @@ class Reader:
             capability="legacy-source/v1",
             version=version("aitm-github"),
             source_revision=source_revision,
+            source_tree=source_tree,
+            replay="selected-bytes-required",
             wheel_sha256=wheel_sha256,
             selection=self.selection.manifest(),
             request_sha256=self._request,
             repository_sha256=self.identity_sha256,
-            acquired_at=datetime.now().astimezone().isoformat(),
+            acquired_at=datetime.now(UTC).isoformat(),
             cutoff_rule="created-at-inclusive-current-bytes",
             status=result.status,
             covered=["issues", "selected-comments"],
@@ -493,6 +534,8 @@ class Reader:
             pages=list(result.pages),
             records=[
                 dict(
+                    kind=r.metadata["kind"],
+                    issue_id=r.metadata["issue_id"],
                     id=r.metadata.get("comment_id", r.metadata["issue_id"]),
                     url=r.metadata["url"],
                     body_sha256=r.metadata["body_sha256"],
@@ -510,6 +553,7 @@ def verify_receipt(
     selection: Selection,
     source_revision: str,
     wheel_sha256: str,
+    source_tree: str,
 ):
     """Verify the independently retained proof pin and consumer selection."""
     try:
@@ -519,6 +563,13 @@ def verify_receipt(
             and proof["status"] == "complete"
             and proof["capability"] == "legacy-source/v1"
             and proof["version"] == "0.1.0"
+            and proof["source_tree"] == source_tree
+            and proof["covered"] == ["issues", "selected-comments"]
+            and proof["unsupported"]
+            == ["pull-requests", "other-comments", "history", "approvals"]
+            and proof["replay"] == "selected-bytes-required"
+            and proof["cutoff_rule"] == "created-at-inclusive-current-bytes"
+            and _consistent(proof, selection)
             and proof["source_revision"] == source_revision
             and proof["wheel_sha256"] == wheel_sha256
             and digest(proof["selection"])
@@ -528,5 +579,77 @@ def verify_receipt(
             == set(selection.issues)
             and sum(p["selected"] for p in proof["pages"]) > 0
         )
-    except (ValueError, TypeError, KeyError):
+    except (ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError):
         return False
+
+
+def _consistent(proof, selection):
+    pages = iter(proof["pages"])
+    records = iter(proof["records"])
+    seen = set()
+    for number in selection.issues:
+        page = next(pages)
+        expected = page["expected_comments"]
+        issue = page["issue_id"]
+        require(positive(issue))
+        skipped = page["excluded_pr"] + page["post_cutoff"]
+        if skipped:
+            require(skipped == 1 and expected is None)
+            count = 0
+        else:
+            require(type(expected) is int and 0 <= expected <= selection.comment_limit)
+            count = max(1, ceil(expected / selection.page_size))
+        for index in range(count + 1):
+            path = f"{ROOT}/issues/{number}"
+            if index:
+                page = next(pages)
+                path += f"/comments?per_page={selection.page_size}&page={index}"
+                require(
+                    page["rows"]
+                    == min(
+                        selection.page_size,
+                        expected - (index - 1) * selection.page_size,
+                    )
+                )
+                require(
+                    page["excluded_pr"] == 0
+                    and page["post_cutoff"] + page["evaluated"] == page["rows"]
+                )
+            else:
+                require(page["rows"] == 1 and page["evaluated"] == 0)
+            require(
+                page["path"] == path
+                and page["page"] == index
+                and page["number"] == number
+                and page["issue_id"] == issue
+                and page["expected_comments"] == expected
+            )
+            require(
+                page["predicate_id"] == selection.predicate.id
+                and page["version"] == 1
+                and page["predicate_sha256"] == selection.manifest()["predicate_sha256"]
+            )
+            require(0 <= page["selected"] <= page["evaluated"] <= page["rows"])
+            require(
+                len(page["record_digests"])
+                == (page["selected"] if index else 1 - skipped)
+            )
+            for entry in page["record_digests"]:
+                row = next(records)
+                kind = "comment" if index else "issue"
+                url = f"https://github.com/{NAME}/issues/{number}"
+                if index:
+                    url += f"#issuecomment-{row['id']}"
+                else:
+                    require(row["id"] == issue)
+                key = kind, row["id"]
+                require(
+                    positive(row["id"])
+                    and key not in seen
+                    and row["kind"] == kind
+                    and row["issue_id"] == issue
+                    and row["url"] == url
+                    and row["record_sha256"] == entry
+                )
+                seen.add(key)
+    return next(pages, None) is None and next(records, None) is None
