@@ -97,3 +97,12 @@ def test_decimal_hours(hours):
 def test_contradiction_disputed():
     i, c, a = pair(log=LOG.replace("1h", "2h"))
     assert normalize(i, c, authority=a)["coverage"] == "disputed"
+
+
+def test_empty_display_with_zero_metadata_is_not_a_contradiction():
+    i, c, _ = pair(LOG.replace("| 0 | 0 |", "|  |  |"))
+    row = normalize(i, c)
+    assert "unverified-duration" not in row["reasons"]
+    assert row["actual_seconds"] is None
+    i, c, _ = pair(LOG.replace("1h", ""))
+    assert "unverified-duration" in normalize(i, c)["reasons"]

@@ -78,7 +78,8 @@ def estimates(body, reasons):
 
 
 def _duration(text):
-    if text == "0":
+    if text in ("", "0"):
+        # Called only with exact row seconds. A blank display agrees only with zero.
         return 0
     if not re.fullmatch(r"(?:\d{1,8}[hms] *){1,3}", text):
         return None
