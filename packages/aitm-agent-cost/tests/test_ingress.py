@@ -92,3 +92,43 @@ def test_ambiguous_delivery_conflict_and_rate_revision(
     assert facts[EVENT, pin.report].quantity == 381000000
     assert facts[EVENT, pin.report].provenance.source_digest == pin.bundle_sha256
     assert facts[EVENT, updated[1]].quantity == 471000000
+
+
+def test_live_planning_pins_and_delayed_usage(tmp_path, destination, monkeypatch):
+    """Timing alone, then a delayed turn, through installed wheels and real Git."""
+    from test_effort_session_publication import git
+
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    repo = tmp_path / "planning"
+    repo.mkdir()
+    git(repo, "init", "-b", "planning")
+    git(repo, "config", "user.email", "fixture@example.invalid")
+    git(repo, "config", "user.name", "Fixture")
+    producer.write(
+        repo, producer.STORY + "/story.md", b'---\nid: 457\ntitle: "test"\n---\n'
+    )
+    producer.write(repo, producer.STORY + "/events.jsonl", b"")
+    producer.roster(repo)
+    first = approve(repo, producer.artifact(repo))
+    missing = read(repo, first)
+    assert missing.totals.picodollars is None
+    assert missing.observation.availability == "unknown"
+    assert (
+        missing.submit(producer.PROJECT, destination).command.local
+        is LocalOutcome.COMPLETED
+    )
+    producer.exact_receipt(repo)
+    latest = approve(repo, producer.artifact(repo))
+    complete = read(repo, latest)
+    assert complete.totals.complete and complete.totals.picodollars == 381000000
+    assert (
+        complete.submit(producer.PROJECT, refresh(destination, "delayed")).command.local
+        is LocalOutcome.COMPLETED
+    )
+    assert read(repo, first) == missing
+    facts = core.replay(destination).domains["evidence"].usage
+    assert len(facts) == 2
+    assert facts[EVENT, first.report].quantity is None
+    assert facts[EVENT, latest.report].quantity == 381000000
+    assert not git(repo, "status", "--porcelain")
