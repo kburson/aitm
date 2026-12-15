@@ -67,3 +67,7 @@ Independent final XPR passed. Accepted the reviewed tree for merge subject to fi
 - [aitm-ci](https://github.com/kburson/aitm/actions/runs/49446656729/job/152211103580) · SUCCESS
 - [Core Python](https://github.com/kburson/aitm/actions/runs/49446656713/job/152215771135) · SUCCESS
 - [Core wheel qualification](https://github.com/kburson/aitm/actions/runs/49446656713/job/152231204693) · SUCCESS
+
+## Landed readback
+
+[Merge c2535c435](https://github.com/kburson/aitm/commit/c2535c4352231870f063b2fed8dfecb7be2b653a) has the reviewed tree 3159a10da57112a2c4bfe90f91a85f45ede1cb5a. The local installation matrix and [hosted post-merge qualification](https://github.com/kburson/aitm/actions/runs/49453320585) each passed 29 package, 17 producer and 16 receiver tests with the same three wheel digests. This includes the #230 replay against installed Core after #521 landed. All five GitHub records are Completed, Delivered and Done with native links to PR #1175. Automated dependency reconciliation cleared the resolved blockers.

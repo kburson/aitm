@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 521
 title: "[Agent Cost Capture package] Qualify and independently land the optional wheel"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1175"
 issue: "https://github.com/kburson/aitm/issues/521"
 parent: 493
 children: []
 blocking: [230]
 blocked-by: [520]
 created: "2026-11-27T04:49:24Z"
-updated: "2026-11-27T05:03:04.452Z"
+updated: "2026-12-15T03:14:05Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -23,6 +24,8 @@ trips: []
 ---
 
 # [Agent Cost Capture package] Qualify and independently land the optional wheel
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 **GitHub issue:** [#521](https://github.com/kburson/aitm/issues/521)
 

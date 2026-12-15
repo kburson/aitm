@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 519
 title: "[Agent Cost Capture package] Package session-owned capture as a Core extension"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1175"
 issue: "https://github.com/kburson/aitm/issues/519"
 parent: 493
 children: []
 blocking: [520]
 blocked-by: []
 created: "2026-11-27T04:49:23Z"
-updated: "2026-11-27T05:03:04.452Z"
+updated: "2026-12-15T03:14:04Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -23,6 +24,8 @@ trips: []
 ---
 
 # [Agent Cost Capture package] Package session-owned capture as a Core extension
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 **GitHub issue:** [#519](https://github.com/kburson/aitm/issues/519)
 

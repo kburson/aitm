@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 230
 title: "[Core] Qualify Usage Monitor Cost integration"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1175"
 issue: "https://github.com/kburson/aitm/issues/230"
 parent: 493
 children: []
 blocking: [259]
 blocked-by: [51, 459, 521]
 created: "2026-11-11T14:37:29Z"
-updated: "2026-11-27T05:03:04.452Z"
+updated: "2026-12-15T03:14:05Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.25, "size": "S"}
 priority: "P1"
@@ -22,6 +23,8 @@ scope-transfer: {"story": 181, "key": "C04", "publication": "20ae85e8e38fd3417e1
 ---
 
 # [Core] Qualify Usage Monitor Cost integration
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 ## Accepted workflow reconciliation
 
