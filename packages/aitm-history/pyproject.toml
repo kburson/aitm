@@ -3,7 +3,7 @@ name = "aitm-history"
 version = "0.1.0"
 description = "Private AITM history capture, replay and validation"
 requires-python = ">=3.13"
-dependencies = ["aitm-core==0.1.0", "aitm-github==0.1.0"]
+dependencies = ["aitm-core==0.1.0", "aitm-github==0.1.0","pydantic>=2.12,<3"]
 
 [build-system]
 requires = ["uv_build==0.10.6"]

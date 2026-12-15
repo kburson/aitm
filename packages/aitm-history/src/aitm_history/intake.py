@@ -29,6 +29,7 @@ SCHEMA = "aitm.history.capture/v1"
 
 
 def handoff(proof, core, adapter):
+    installed()
     require(version("aitm-core") == version("aitm-github") == "0.1.0")
     require(sha256(core).hexdigest() == CORE and sha256(adapter).hexdigest() == ADAPTER)
     selection = Selection(
@@ -242,3 +243,33 @@ def validate(bundle):
         return _validate(bundle)
     except (TypeError, KeyError, IndexError, AttributeError, ValueError, OverflowError):
         raise ValueError("invalid or incomplete capture") from None
+
+
+# Hash the sorted map of relative package files to SHA-256, derived from the
+# independently pinned wheels, excluding generated interpreter bytecode.
+PACKAGES = {
+    "aitm_core": "bdc5e83c694af8048b34e696e5470a4b98de78dbb03dea7cd8ad30dd4d5eaffa",
+    "aitm_github": "096816e11bc4d7e3d73ba7fac0567d13e1391440708c89e0a6ad9a86add51a64",
+}
+
+
+def installed():
+    import json
+    from importlib import import_module
+    from importlib.metadata import distribution
+    from pathlib import Path
+
+    for name, expected in PACKAGES.items():
+        package = distribution(name).locate_file(name)
+        require(
+            version(name) == "0.1.0"
+            and Path(import_module(name).__file__).parent.resolve() == package.resolve()
+        )
+        hashes = {
+            str(p.relative_to(package.parent)): sha256(p.read_bytes()).hexdigest()
+            for p in package.rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts
+        }
+        require(
+            sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest() == expected
+        )

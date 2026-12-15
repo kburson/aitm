@@ -86,3 +86,14 @@ def test_unqualified(changes):
 def test_invalid_clocks(log):
     i, c, a = pair(log)
     assert normalize(i, c, authority=a)["actual_seconds"] is None
+
+
+@pytest.mark.parametrize("hours", ["20", "100"])
+def test_decimal_hours(hours):
+    i, c, a = pair(body=f"Plan Estimate: published {hours}h")
+    assert normalize(i, c, authority=a)["estimates"][0]["hours"] == hours
+
+
+def test_contradiction_disputed():
+    i, c, a = pair(log=LOG.replace("1h", "2h"))
+    assert normalize(i, c, authority=a)["coverage"] == "disputed"

@@ -61,7 +61,7 @@ def estimates(body, reasons):
                 dict(
                     phase=(phase or "total").lower(),
                     basis=(kind or "unspecified").lower(),
-                    hours=str(Decimal(hours).normalize()),
+                    hours=format(Decimal(hours).normalize(), "f"),
                     line=n,
                 )
             )
@@ -213,6 +213,7 @@ def normalize(issue, notes, *, authority=None, drift=False):
     if not trusted:
         reasons.add("unproved-chronology")
     disputed = {
+        "unverified-duration",
         "conflicting-estimates",
         "competing-logs",
         "malformed-time",

@@ -63,3 +63,30 @@ def test_interrupted_destination(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         ar.publish(tmp_path, b, p, pin, {}, b"", b"")
     assert not list((tmp_path / pin).iterdir())
+
+
+def test_changed_installed_package(monkeypatch):
+    b, p = prepare()
+    monkeypatch.setitem(a.PACKAGES, "aitm_github", "0" * 64)
+    with pytest.raises(ValueError):
+        ar.preview(b, p)
+
+
+def test_story_and_manifest_schema():
+    from aitm_history.schema import Manifest, Story
+
+    b, p = prepare()
+    manifest, rows = ar._build(b, p)
+    Manifest.model_validate(manifest)
+    Story.model_validate(rows[0])
+    for changes in [
+        dict(reasons=["bad"]),
+        dict(number="1"),
+        dict(coverage="full"),
+        dict(actual_seconds=1),
+        dict(extra=True),
+    ]:
+        with pytest.raises(ValueError):
+            Story.model_validate(rows[0] | changes)
+    with pytest.raises(ValueError):
+        Manifest.model_validate(manifest | dict(record_digests=[0]))

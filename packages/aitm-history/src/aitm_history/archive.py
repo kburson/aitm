@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from . import intake
 from .normalize import PARSER, SCHEMA, normalize
+from .schema import Manifest, Story
 
 MANIFEST = "aitm.history.manifest/v1"
 VALIDATION = "aitm.history.validation/v1"
@@ -63,6 +64,7 @@ def _counts(bundle, stories):
 
 
 def _build(bundle, capture_pin):
+    intake.installed()
     _require(pin(bundle) == capture_pin)
     drift = set(intake.validate(bundle))
     stories = []
@@ -98,6 +100,9 @@ def _build(bundle, capture_pin):
             "deleted-content",
         ],
     )
+    Manifest.model_validate(manifest)
+    for story in stories:
+        Story.model_validate(story)
     return manifest, stories
 
 
@@ -145,8 +150,10 @@ def _load(path):
 
 def read(root, expected):
     """The owner supplies a separately authenticated manifest digest."""
+    intake.installed()
     path = _location(root, expected)
     manifest = _load(path / "manifest.json")
+    Manifest.model_validate(manifest)
     _require(
         pin(manifest) == expected
         and manifest["schema"] == MANIFEST
@@ -167,6 +174,8 @@ def read(root, expected):
         digests == manifest["record_digests"] and pin(digests) == summary["records"]
     )
     _require(all(s["schema"] == SCHEMA and s["parser"] == PARSER for s in records))
+    for story in records:
+        Story.model_validate(story)
     return records
 
 
