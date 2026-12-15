@@ -63,6 +63,8 @@
     {"site": ["tools/story_dashboard/preview_io.py", "locked_channel.recheck", "filesystem", "b057321a4af06ac7888fbc6fd3b1305f06452e715148d8daa21b96fa8c87e87f"], "reason": "Verify channel identity before updating its current pointer."},
     {"site": ["tools/story_dashboard/preview_io.py", "run_reader", "filesystem", "61c4c95e9f44dc5908356def00d18755adbedb3d105395aa815fa080974d0f93"], "reason": "Stage and execute the pinned local dashboard reader in an isolated temporary directory."},
     {"site": ["tools/story_dashboard/preview_io.py", "run_reader", "filesystem", "c053716eb92d56ce4e133646ed65e22c79b47854859d4ff65737dad88de3cd19"], "reason": "Stage and execute the pinned local dashboard reader in an isolated temporary directory."},
-    {"site": ["tools/story_dashboard/preview_io.py", "run_reader", "process", "152462c1a12c6a5cf7be7286989c2c963d98d5c9d2f0b846bcc299854d19cfdf"], "reason": "Stage and execute the pinned local dashboard reader in an isolated temporary directory."}
+    {"site": ["tools/story_dashboard/preview_io.py", "run_reader", "process", "152462c1a12c6a5cf7be7286989c2c963d98d5c9d2f0b846bcc299854d19cfdf"], "reason": "Stage and execute the pinned local dashboard reader in an isolated temporary directory."},
+    {"site": ["packages/aitm-agent-cost/qualify.sh", "<script>", "git", "d6bc28a451649b40c4fc1011ef13af1bf28934eefd5f09e033f4ee48e6c19268"], "reason": "Record the local commit and tree of the candidate or private Core checkout for installed Agent Cost qualification."},
+    {"site": ["packages/aitm-agent-cost/qualify.sh", "<script>", "git", "f01fe4c9721c370f3282f5a71d85e055518e829a295df0b4ce9b5426c8869bd5"], "reason": "Record the local commit and tree of the candidate or private Core checkout for installed Agent Cost qualification."}
   ]
 }
