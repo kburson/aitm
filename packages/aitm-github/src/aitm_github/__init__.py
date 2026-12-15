@@ -1,0 +1,33 @@
+"""Register only the installed declaration. No implicit host access."""
+
+from importlib.metadata import version
+
+from aitm_core.ext.api import Extension
+
+
+def commands():
+    import typer
+
+    app = typer.Typer()
+
+    @app.callback()
+    def github():
+        """GitHub capabilities."""
+
+    @app.command()
+    def doctor():
+        typer.echo(
+            "legacy-source/v1 installed and enabled. Live qualification requires a verified receipt."
+        )
+
+    return app
+
+
+def extension():
+    return Extension(
+        name="github",
+        namespace="github",
+        requires_core=">=0.1,<0.2",
+        version=version("aitm-github"),
+        cli_factory=commands,
+    )
