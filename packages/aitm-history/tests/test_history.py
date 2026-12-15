@@ -206,3 +206,45 @@ def test_scope_drift_during_listing():
     data["pages"][0]["inventory"][1]["id"] = 123
     with pytest.raises(ValueError):
         a.combine(data, inv + [pr], cross)
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_bulk_parity_with_pinned_reader(edited):
+    import json
+
+    from aitm_github.source import Reader, Response, Selection
+
+    issue = raw()
+    note = dict(
+        id=300,
+        user=dict(id=7),
+        body="Timing Log\r\n",
+        created_at=END,
+        updated_at=END,
+        issue_url=f"https://api.github.com{ROOT}/issues/1",
+        html_url=issue["html_url"] + "#issuecomment-300",
+    )
+    if edited:
+        issue["updated_at"] = note["updated_at"] = "2026-02-01T00:00:00Z"
+
+    def get(path):
+        if path == ROOT:
+            value = dict(id=REPO_ID, full_name=NAME)
+        elif path == ROOT + "/issues/1":
+            value = issue
+        else:
+            assert path == ROOT + "/issues/1/comments?per_page=100&page=1"
+            value = [note]
+        return Response(200, json.dumps(value).encode(), {})
+
+    selection = Selection(
+        NAME, REPO_ID, (1,), CUT, a.PRED, page_size=100, include_actor=True
+    )
+    result = Reader(selection, _get=get).collect()
+    assert result.status == "complete" and len(result.records) == 2
+    for observed, source in zip(result.records, [issue, note], strict=True):
+        retained = a.record(source, 1, 101, source is note, CUT)
+        assert retained["meta"] == observed.metadata
+        assert retained["digest"] == observed.digest
+        assert retained["body"].encode() == observed.body
+        assert retained["meta"]["after_cutoff"] is edited
