@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1179
 title: "[M2 H1] Issue and reconcile a permanent backlog identity"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/1179"
 parent: 524
 children: []
 blocking: [1180, 1181]
 blocked-by: [1178]
 created: "2026-12-15T03:57:07Z"
-updated: "2026-12-15T03:57:07Z"
+updated: "2026-12-15T05:32:43Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.75, "size": "S"}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M2 H1] Issue and reconcile a permanent backlog identity
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 Parent #524 · H1 · 3.75 implementation agent-hours.
 

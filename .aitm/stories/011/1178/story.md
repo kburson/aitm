@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1178
 title: "[M2 H4] Bind the private host and Project configuration"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/1178"
 parent: 524
 children: []
 blocking: [1179, 1183, 1184]
 blocked-by: [525]
 created: "2026-12-15T03:57:02Z"
-updated: "2026-12-15T03:57:02Z"
+updated: "2026-12-15T05:32:42Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.25, "size": "S"}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M2 H4] Bind the private host and Project configuration
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 Parent #524 · H4 · 3.25 implementation agent-hours.
 

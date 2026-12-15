@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 524
 title: "[Epic] M2 GitHub provider and first hosted delivery"
 kind: "epic"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/524"
 parent: 1
 children: [525, 1178, 1179, 1180, 1181, 1182, 1183, 1184, 1185, 1186, 1187, 1188, 1189, 1190]
 blocking: []
 blocked-by: [72]
 created: "2026-11-27T06:05:33Z"
-updated: "2026-12-15T04:00:20Z"
+updated: "2026-12-15T05:32:48Z"
 last-branch: "planning"
 estimate: {"agent-hours":50.75,"size":"XL","scope":"reviewed provider decomposition"}
 priority: "P1"
@@ -21,6 +22,8 @@ trips: []
 ---
 
 # [Epic] M2 GitHub provider and first hosted delivery
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 [#524](https://github.com/kburson/aitm/issues/524) · Parent [#1](https://github.com/kburson/aitm/issues/1) · Backlog
 

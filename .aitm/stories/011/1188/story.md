@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1188
 title: "[M2 H10] Reconcile exact hosted retirement or hold"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/1188"
 parent: 524
 children: []
 blocking: [1189]
 blocked-by: [1187]
 created: "2026-12-15T03:57:57Z"
-updated: "2026-12-15T03:57:57Z"
+updated: "2026-12-15T05:32:47Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "S"}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M2 H10] Reconcile exact hosted retirement or hold
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 Parent #524 · H10 · 4 implementation agent-hours.
 

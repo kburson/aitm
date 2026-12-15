@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1186
 title: "[M2 H8] Translate scoped source and PR changes under broker fixtures"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/1186"
 parent: 524
 children: []
 blocking: [1187]
 blocked-by: [1184, 1185]
 created: "2026-12-15T03:57:43Z"
-updated: "2026-12-15T03:57:43Z"
+updated: "2026-12-15T05:32:46Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "S"}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M2 H8] Translate scoped source and PR changes under broker fixtures
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 Parent #524 · H8 · 4 implementation agent-hours.
 

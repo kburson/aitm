@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1187
 title: "[M2 H9] Verify ordered delivery and preserve the merge fence"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/1187"
 parent: 524
 children: []
 blocking: [1188]
 blocked-by: [1186, 1183]
 created: "2026-12-15T03:57:50Z"
-updated: "2026-12-15T03:57:50Z"
+updated: "2026-12-15T05:32:46Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "S"}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M2 H9] Verify ordered delivery and preserve the merge fence
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 Parent #524 · H9 · 4 implementation agent-hours.
 

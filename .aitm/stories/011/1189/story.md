@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1189
 title: "[M2 H11] Qualify installed provider and live fixture parity"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/1189"
 parent: 524
 children: []
 blocking: [1190]
 blocked-by: [1180, 1182, 1183, 1188]
 created: "2026-12-15T03:58:01Z"
-updated: "2026-12-15T03:58:01Z"
+updated: "2026-12-15T05:32:47Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M2 H11] Qualify installed provider and live fixture parity
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 Parent #524 · H11 · 3.5 implementation agent-hours.
 
