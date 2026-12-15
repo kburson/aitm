@@ -554,6 +554,8 @@ def verify_receipt(
     source_revision: str,
     wheel_sha256: str,
     source_tree: str,
+    *,
+    expected_version: str = "0.2.0",
 ):
     """Verify the independently retained proof pin and consumer selection."""
     try:
@@ -562,7 +564,8 @@ def verify_receipt(
             and proof["schema"] == "aitm.github.receipt/v1"
             and proof["status"] == "complete"
             and proof["capability"] == "legacy-source/v1"
-            and proof["version"] == "0.1.0"
+            and proof["version"] == expected_version
+            and expected_version in ("0.1.0", "0.2.0")
             and proof["source_tree"] == source_tree
             and proof["covered"] == ["issues", "selected-comments"]
             and proof["unsupported"]

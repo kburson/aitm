@@ -23,3 +23,28 @@ Ordered record fields are kind, repository_id, issue_id, number, url, created_at
 `Reader(scope).receipt(source_revision, wheel_sha256, source_tree)` requires a complete scan with a match. The sanitized `aitm.github.receipt/v1` binds acquisition time, scope, hashes, locators, IDs and coverage. M7 must independently authenticate the published canonical receipt digest, verify the actual wheel and source pins, and call `verify_receipt(proof, trusted_sha256, scope, source_revision, wheel_sha256, source_tree)`. Preserve selected records and bytes under M7's own storage policy for exact replay. The capability receipt cannot reconstruct discarded content. No PRs, other comments, approvals or edit history are admitted.
 
 The receipt header records schema, capability, version, source_revision, source_tree, wheel_sha256, selection, request_sha256, repository_sha256, UTC acquired_at, cutoff_rule, status, covered, unsupported and replay. Each ordered page binds path, number, issue_id, page, response_sha256, predicate_id, version, predicate_sha256, evaluated, selected, excluded_pr, rows, post_cutoff, expected_comments and ordered record_digests. Records bind kind, issue_id, id, url, body_sha256, record_sha256 and after_cutoff. Reason codes distinguish permission, rate-limit, missing, redirect, transport, identity, invalid-page and cursor. Start a fresh acquisition after interruption.
+
+## Private host qualification in 0.2.0
+
+For an original 0.1.0 legacy receipt, also pass `expected_version="0.1.0"` to the verifier. Keep the original wheel and source pins.
+
+The host is a trusted coordinator integration for disposable, private GitHub.com fixtures. Import and discovery perform no I/O. The coordinator supplies a Scope with independently approved repository name and numeric ID, Project number and node ID, actor and six field IDs. Only names matching the `aitm-m2-524-` test prefix qualify. Use a separate credential context restricted to the fixture.
+
+```python
+from aitm_github.host import Host, configured
+from aitm_github.githost import GitHub
+
+host = Host(scope, exchange, claim)
+host.check()
+with configured(GitHub(host)) as provider:
+    target = provider.default_branch(scope.repository)
+    observation = provider.fetch_candidate(target)
+```
+
+Both enabled Core factories resolve the contextual instance. The coordinator owns authentication, fixed API origin, timeouts and response limits. Its exchange(method, relative_path, json_or_none) returns decoded data or raises Failure(status, normalized_retry_headers). The trusted claim(key, request_digest) must authorize only an approved effect and durably consume it once before returning True. Persist across crashes. Reconcile uncertain outcomes by exact reads. Respect retry delays. Never resend using a fresh key to resolve uncertainty.
+
+Identity recovery requires a unique issue marker and actor. Project writes require a published owner plan and observed snapshot at each stage. Only one writer may operate on these fields. A concurrent manual edit can race the final read because GitHub offers no atomic conditional field write. Stop on conflict. Protection reports manual whenever bypass, layering or plan support is uncertain.
+
+The coordinator pins Binding and Check separately and supplies authenticated job log evidence. When GitHub clears the Actions PR list after landing, pass the previously verified ReviewResult from trusted storage as `prior` to bind. Fresh workflow, job, check, merge parents, tree and tips must still agree. Missing, ambiguous or expired evidence cannot qualify. Only the controlled two-parent fixture is covered.
+
+Broker proposals model changes in memory. There is no governed write registration, token fallback, production Project synchronization, public release or automatic protection setup. Activation requires M3 and #1176.

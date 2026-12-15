@@ -425,6 +425,23 @@ def test_fixed_receipt_and_response_digests():
         == "e381abcdb0d80644690e536963401d62a45cb7ce117cce4f29048c08af2c0cd7"
     )
     assert (
-        digest(proof | dict(acquired_at="2026-01-03T00:00:00+00:00"))
+        digest(proof | dict(version="0.1.0", acquired_at="2026-01-03T00:00:00+00:00"))
         == "d84d8660eee66313218a160dee06d5db29b94751f04eb323996d3b4a5f73baab"
+    )
+
+
+def test_unbound_host_has_no_implicit_authority():
+    from typer.testing import CliRunner
+
+    from aitm_github import commands, extension
+
+    manifest = extension()
+    assert manifest.version == "0.2.0"
+    with pytest.raises(RuntimeError):
+        manifest.githost_factory()
+    text = CliRunner().invoke(commands(), ["doctor"]).stdout
+    assert (
+        "unbound" in text
+        and "governed writes disabled" in text
+        and "live qualification unknown" in text
     )
