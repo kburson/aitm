@@ -28,3 +28,42 @@ The #459 fixture produced 10 cached, 90 new and 20 output tokens. A rate revisio
 The initial source review rejected inclusive overflow and insufficient source and installation proof. Regression tests reproduced overflow and missing roster overlap. The revised package bounds every total and reopens authenticated rosters for multi-story selection. The runner records both source trees, verifies the private Core pin and confirms installed module paths. The coordinator compared hosted and local wheel hashes. Test-only dependencies use the Core export constraints and pinned test tools. This qualification does not authorize publication.
 
 The [trusted verifier](final-verifier.json) passed against the exact test merge. The [second independent source review](reviews.md) passed all four stories. The private Agent Cost job is an explicit additional landing condition for this delivery. Its results are checked separately from the verifier job set. Final cross-peer review and the complete hosted check set precede admission.
+
+## Admission disposition
+
+Independent final XPR passed. Accepted the reviewed tree for merge subject to final base and head readback. The coordinator required and verified the separate Agent Cost job alongside the trusted verifier. All 29 executed checks passed and five publishing or reporting checks were skipped. No branch protection settings changed.
+
+- [python-base](https://github.com/kburson/aitm/actions/runs/49446656729/job/152209572901) · SUCCESS
+- [Core test plan](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209676252) · SUCCESS
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49446656709/job/152209442649) · SUCCESS
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49446656721/job/152209441806) · SUCCESS
+- [tia](https://github.com/kburson/aitm/actions/runs/49446656724/job/152209441728) · SUCCESS
+- [viewer](https://github.com/kburson/aitm/actions/runs/49446656693/job/152209441474) · SUCCESS
+- [Measure core coverage](https://github.com/kburson/aitm/actions/runs/49446656700/job/152209442108) · SUCCESS
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49446656705/job/152209441382) · SUCCESS
+- [Measure tooling coverage](https://github.com/kburson/aitm/actions/runs/49446656700/job/152209442232) · SUCCESS
+- [Measure usage coverage](https://github.com/kburson/aitm/actions/runs/49446656700/job/152209441845) · SUCCESS
+- [Publish verified Core release](https://github.com/kburson/aitm/actions/runs/49446656709/job/152209601253) · SKIPPED
+- [Core released wheel (${{ matrix.host }})](https://github.com/kburson/aitm/actions/runs/49446656705/job/152209442989) · SKIPPED
+- [python](https://github.com/kburson/aitm/actions/runs/49446656729/job/152209572754) · SUCCESS
+- [Core wheel artifact](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209676839) · SUCCESS
+- [Collect full test inventory (linux)](https://github.com/kburson/aitm/actions/runs/49446656700/job/152209442274) · SUCCESS
+- [Collect full test inventory (darwin)](https://github.com/kburson/aitm/actions/runs/49446656700/job/152209442299) · SUCCESS
+- [Build and archive the HTML coverage report](https://github.com/kburson/aitm/actions/runs/49446656700/job/152210330694) · SKIPPED
+- [Core hosted published-wheel qualification](https://github.com/kburson/aitm/actions/runs/49446656705/job/152209444092) · SKIPPED
+- [quality](https://github.com/kburson/aitm/actions/runs/49446656729/job/152209572440) · SUCCESS
+- [Core tests (unit)](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209829809) · SUCCESS
+- [Core tests (git-1)](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209829786) · SUCCESS
+- [Core tests (git-2)](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209829773) · SUCCESS
+- [Core tests (git-3)](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209829760) · SUCCESS
+- [Core tests (git-4)](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209829828) · SUCCESS
+- [file-checks](https://github.com/kburson/aitm/actions/runs/49446656729/job/152209572738) · SUCCESS
+- [Core Linux containment](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209829700) · SUCCESS
+- [Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49446656700/job/152210327754) · SUCCESS
+- [Refresh GitHub Pages](https://github.com/kburson/aitm/actions/runs/49446656700/job/152210331112) · SKIPPED
+- [collect-evidence](https://github.com/kburson/aitm/actions/runs/49446656729/job/152210947495) · SUCCESS
+- [Core installed wheel (linux)](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209766985) · SUCCESS
+- [Core installed wheel (darwin)](https://github.com/kburson/aitm/actions/runs/49446656713/job/152209767012) · SUCCESS
+- [aitm-ci](https://github.com/kburson/aitm/actions/runs/49446656729/job/152211103580) · SUCCESS
+- [Core Python](https://github.com/kburson/aitm/actions/runs/49446656713/job/152215771135) · SUCCESS
+- [Core wheel qualification](https://github.com/kburson/aitm/actions/runs/49446656713/job/152231204693) · SUCCESS

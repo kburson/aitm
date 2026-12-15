@@ -68,3 +68,42 @@ Claude Sonnet 5.5 input SHA256 65dfef1721f5c3f7d1da066a8aa0a6e94de1d840ca8e38f75
 
 Cached input 20453 new input 34872 output 5768 
 
+## xpr 
+
+Claude Sonnet 5.5 input SHA256 600f49949f45c14bd7d1c0cc526dedd22bc99d3bb7471d215e907fb61de5f326 
+
+[21:13:36]
+**PASS overall. No material blockers.**
+
+| Story | Result |
+| --- | --- |
+| #519 | PASS |
+| #520 | PASS |
+| #521 | PASS |
+| #230 | PASS |
+
+- **Tree and CI:** The head `7438bb2a`, merge `e9ecc808` and the verifier's reviewed tree all equal `3159a10d`. The base is `d3789a0a`. The trusted verifier reports `pass` at attempt 1. Every check in the rollup is SUCCESS or an expected SKIPPED, including Private Agent Cost on the merge.
+- **#519:** Registration is disabled by default and enabled only by host policy. It declares one `UsageObservation` v1 event, no owned paths and no import effects. Usage is pinned `==0.1.0` and Core to `>=0.1,<0.2`. Only `Direct.submit` calls `ingest_usage`.
+- **#520:**
+  - Trusted pins are checked against the reopened and rebuilt report, including the fixed known-answer bundle digest `8161c0f0…`.
+  - Sums use exact integer picodollars and refuse values outside the safe integer range.
+  - The overflow regression test covers the inclusive total.
+  - The inclusive path requires the exact member set, one window and rate set, disjoint sources, and an attempt roster reopened from the coverage inputs.
+  - Tests cover replay, stale snapshots, conflicting provenance, a disabled or absent extension, revised rates and delayed usage.
+- **#521:**
+  - `qualify.sh` records both source commits and trees and checks the Core and requirements hashes.
+  - It asserts that the installed module paths resolve under the venv.
+  - The matrix runs Core alone, Agent Cost without Usage (expected failure), Usage alone, then both wheels.
+  - Local and hosted wheel hashes match the receipts.
+  - The two `git` call-policy entries are registered, and workflow actions are pinned by SHA with read-only permissions.
+- **#230:** Tests use real temporary Git commits and the real C44 ingress. They cover a discarded reply then re-read and retry giving one fact, a stale snapshot, a rate revision and delayed usage as separate facts, and duration not pricing tokens.
+
+**Non-blocking, for the landing checklist:**
+- Confirm that the separate `Private Agent Cost` workflow is a required check for landing. It is not in the verifier's job set.
+- Token subtotals are not range-bounded, though they never feed Core quantities.
+- `pytest` and `dulwich` are version-pinned but not hash-pinned.
+
+Merged readback must confirm that the landed tree is `3159a10d`.
+
+Cached input 20453 new input 33695 output 2401 
+
