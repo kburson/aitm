@@ -19,7 +19,7 @@ FIELDS = {
     "Owner revision": "TEXT",
 }
 CONFIG = """query Configuration($owner:String!, $number:Int!){
- user(login:$owner){projectV2(number:$number){id public closed viewerCanUpdate
+ user(login:$owner){projectV2(number:$number){id title public closed viewerCanUpdate
  fields(first:100){pageInfo{hasNextPage} nodes{
  ... on ProjectV2FieldCommon{id name dataType}
  ... on ProjectV2SingleSelectField {options{id name}}
@@ -36,6 +36,7 @@ class Scope:
     project_number: int
     actor_id: int
     fields: tuple[tuple[str, str], ...]
+    project_title: str = "AITM M2 524 disposable qualification"
 
     def __post_init__(self):
         if (
@@ -86,7 +87,7 @@ def _failure(error):
                 else ceil(int(h["x-ratelimit-reset"]) - time.time())
             )
         except (KeyError, ValueError, TypeError):
-            seconds = 60
+            return Unavailable("throttled", 60 if error.status == 429 else None)
         return Unavailable("throttled", max(1, seconds))
     return Unavailable(
         {401: "denied", 403: "denied", 404: "missing", 422: "unsupported"}.get(
@@ -111,12 +112,10 @@ class Host:
 
     def repository(self):
         row = self._call("GET", "repos/" + self.scope.repository)
-        check(
-            row["id"] == self.scope.repository_id
-            and row["full_name"] == self.scope.repository
-            and row["private"] is True
-            and row["archived"] is False
-        )
+        check(row["id"] == self.scope.repository_id, "repository-id")
+        check(row["full_name"] == self.scope.repository, "repository-name")
+        check(row["private"] is True, "repository-public")
+        check(row["archived"] is False, "repository-archived")
         return row
 
     def read(self, suffix):
@@ -141,6 +140,7 @@ class Host:
         )["user"]["projectV2"]
         check(
             project
+            and project["title"] == self.scope.project_title
             and project["id"] == self.scope.project
             and project["public"] is False
             and project["closed"] is False
@@ -153,10 +153,10 @@ class Host:
         }
         for key, identifier in self.scope.fields:
             check(
-                key in fields
+                sum(f["name"] == key for f in project["fields"]["nodes"]) == 1
                 and fields[key]["id"] == identifier
                 and fields[key]["dataType"] == FIELDS[key],
-                "field-mismatch",
+                "field-mismatch-" + key,
             )
         return fields
 

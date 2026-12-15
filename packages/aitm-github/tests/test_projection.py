@@ -96,3 +96,19 @@ def test_staged_lost_responses_and_manual_divergence():
     )
     assert b.project_latest(pub, action).status == "failed"
     assert len(writes) == count
+    current[0] = replace(plan, metrics=(Metric("Actual", "Complete", -1),))
+    assert b.project_latest(pub, action).status == "failed"
+    current[0] = plan
+    from aitm_github.host import Failure
+
+    def throttle(*args):
+        raise Failure(429, {"retry-after": "23"})
+
+    ex.handler = throttle
+    assert "23" in b.project_latest(pub, action).evidence
+    ex.handler = lambda *args: (
+        issue(1) if args[1].endswith("issues/1") else {"data": {"node": {}}}
+    )
+    assert b.project_latest(pub, action).status == "failed"
+    ex.project["fields"]["nodes"][0]["options"] *= 2
+    assert "unknown-status" in b.project_latest(pub, action).evidence

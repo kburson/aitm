@@ -55,6 +55,7 @@ class Exchange:
         )
         self.project = dict(
             id="project",
+            title=scope().project_title,
             public=False,
             closed=False,
             viewerCanUpdate=True,
@@ -112,6 +113,7 @@ def test_configuration_and_no_unbound_scope():
     "status,headers,kind,delay",
     [
         (403, {}, "denied", None),
+        (403, {"x-ratelimit-remaining": "0"}, "throttled", None),
         (403, {"retry-after": "30"}, "throttled", 30),
         (429, {}, "throttled", 60),
         (503, {}, "unavailable", None),
@@ -126,3 +128,36 @@ def test_host_errors_redacted(status, headers, kind, delay):
     with pytest.raises(Unavailable) as exc:
         Host(scope(), unavailable, lambda *_: False).check()
     assert (exc.value.reason, exc.value.delay) == (kind, delay)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "closed",
+        "public",
+        "title",
+        "viewerCanUpdate",
+        "missing",
+        "type",
+        "partial",
+        "duplicate",
+    ],
+)
+def test_project_scope(change):
+    from aitm_github.host import Host, Unavailable
+
+    ex = Exchange()
+    project = ex.project
+    fields = project["fields"]
+    if change == "missing":
+        fields["nodes"].pop()
+    elif change == "duplicate":
+        fields["nodes"].append(fields["nodes"][0])
+    elif change == "type":
+        fields["nodes"][0]["dataType"] = "TEXT"
+    elif change == "partial":
+        fields["pageInfo"]["hasNextPage"] = True
+    else:
+        project[change] = False if change == "viewerCanUpdate" else True
+    with pytest.raises(Unavailable):
+        Host(scope(), ex, lambda *_: False).check()

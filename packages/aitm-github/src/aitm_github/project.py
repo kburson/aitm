@@ -173,7 +173,7 @@ class Projector:
                 check(_read(host, plan.item, issue) == steps[i - 1][2], "manual-edit")
                 try:
                     host._effect(
-                        f"field:{digest(action.model_dump())}:{i}",
+                        f"field:{steps[-1][2][OWNER]}:{i}",
                         "POST",
                         "graphql",
                         data,
@@ -191,3 +191,12 @@ class Projector:
             if error.reason in ("unavailable", "throttled"):
                 return result("pending", error.reason, str(error.delay or "manual"))
             return result("failed", error.reason)
+        except (
+            KeyError,
+            AttributeError,
+            TypeError,
+            IndexError,
+            ValueError,
+            ArithmeticError,
+        ):
+            return result("failed", "invalid-projection")

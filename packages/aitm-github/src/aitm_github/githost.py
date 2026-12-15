@@ -64,8 +64,15 @@ class GitHub(Evidence, Backlog):
                 observation=observation,
                 evidence=(digest(row),),
             )
-        except (Unavailable, ValueError, KeyError):
-            return FetchResult(target=ref, status="pending")
+        except Unavailable as error:
+            pending = error.reason in ("unavailable", "missing", "throttled")
+            return FetchResult(
+                target=ref,
+                status="pending" if pending else "unsupported",
+                evidence=(error.reason, str(error.delay or "hold")),
+            )
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return FetchResult(target=ref, status="unsupported")
 
     def protect_branch(self, branch, rules: ProtectionRules):
         try:

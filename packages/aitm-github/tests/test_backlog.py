@@ -120,14 +120,49 @@ def test_edges_reconcile_and_never_replace_competing_parent(kind):
     ex.handler = respond
     action = ActionKey(operation_id="links", action_id="one")
     for _ in range(2):
-        assert b.edge(action, target, other, kind, True) == "completed"
+        assert b.edge(action, target, other, kind, True).status == "completed"
     assert (
         b.edge(
             action.model_copy(update={"action_id": "two"}), target, other, kind, False
-        )
+        ).status
         == "completed"
     )
     if kind == "parent":
         edges.append(issue(3))
-        assert b.edge(action, target, other, kind, True) == "conflict"
+        assert b.edge(action, target, other, kind, False).status == "conflict"
+        assert b.edge(action, target, other, kind, True).status == "conflict"
     assert writes == ["POST", "DELETE"]
+
+
+def test_bad_issue_and_edge_responses():
+    from aitm_github.host import Failure
+
+    ex = Exchange()
+    b = provider(ex)
+    a = ActionKey(operation_id="edge", action_id="one")
+    ref = IssueRef(issuer=b.issuer, number=1)
+    other = IssueRef(issuer=b.issuer, number=2)
+    foreign = other.model_copy(
+        update={
+            "issuer": b.issuer.model_copy(update={"backlog_repository": "other/repo"})
+        }
+    )
+    assert b.edge(a, ref, foreign, "parent", False).status == "unsupported"
+    for row in ({}, None, issue(1) | {"pull_request": {}}):
+        ex.handler = lambda *_: row
+        assert b.observe_issue(ref).status == "unsupported"
+        assert b.edge(a, ref, other, "parent", True).status == "unsupported"
+    for headers, status in [({}, "unsupported"), ({"retry-after": "7"}, "pending")]:
+
+        def fail(*args):
+            raise Failure(403, headers)
+
+        ex.handler = fail
+        observation = b.observe_issue(ref)
+        edge = b.edge(a, ref, other, "parent", True)
+        assert edge.status == observation.status == status
+        if headers:
+            assert edge.retry_after == 7 and "7" in observation.evidence
+    reservation = b.prepare_identity(intent(b))
+    ex.handler = lambda *_: [None]
+    assert b.create_or_reconcile(reservation).status == "uncertain"

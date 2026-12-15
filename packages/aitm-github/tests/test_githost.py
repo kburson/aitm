@@ -53,3 +53,20 @@ def test_ref_identity_and_safe_links():
         gh.file_url(ref, "../outside")
     with pytest.raises(ValueError):
         gh.commit_url("other/repo", "a" * 40)
+
+
+def test_fetch_forbidden_and_throttle():
+    from aitm_github.host import Failure
+
+    gh, ex = provider()
+    branch = gh.default_branch(scope().repository)
+    for headers, status in [({}, "unsupported"), ({"retry-after": "15"}, "pending")]:
+
+        def fail(*args):
+            raise Failure(403, headers)
+
+        ex.handler = fail
+        result = gh.fetch_candidate(branch)
+        assert result.status == status
+        if headers:
+            assert "15" in result.evidence

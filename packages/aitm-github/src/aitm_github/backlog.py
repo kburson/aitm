@@ -1,5 +1,7 @@
 """Issue identities and relationships. A write claim survives an uncertain reply."""
 
+from dataclasses import dataclass
+
 from aitm_core.models.config import BacklogIssuer
 from aitm_core.providers.backlog import (
     ActionKey,
@@ -13,6 +15,15 @@ from aitm_core.providers.backlog import (
 
 from .host import Host, Unavailable, check
 from .source import digest, positive
+
+
+@dataclass(frozen=True)
+class EdgeResult:
+    status: str
+    retry_after: int | None = None
+
+
+INVALID = (KeyError, TypeError, IndexError, AttributeError, ValueError)
 
 
 class Backlog:
@@ -57,8 +68,15 @@ class Backlog:
             return BacklogObservation(
                 issue=issue, status="present", evidence=(str(row["id"]),)
             )
-        except Unavailable:
-            return BacklogObservation(issue=issue, status="pending")
+        except Unavailable as error:
+            pending = error.reason in ("missing", "unavailable", "throttled")
+            return BacklogObservation(
+                issue=issue,
+                status="pending" if pending else "unsupported",
+                evidence=(error.reason, str(error.delay or "hold")),
+            )
+        except INVALID:
+            return BacklogObservation(issue=issue, status="unsupported")
 
     def prepare_identity(self, operation: GraduationIntent):
         if operation.issuer != self.issuer or not operation.shared:
@@ -76,7 +94,11 @@ class Backlog:
     def _find(self, marker):
         rows = self.host.read("issues?state=all&per_page=100")
         check(type(rows) is list and len(rows) < 100, "incomplete-inventory")
-        found = [row for row in rows if row.get("body") == marker]
+        found = [
+            row
+            for row in rows
+            if "pull_request" not in row and row.get("body") == marker
+        ]
         check(len(found) <= 1, "ambiguous")
         if not found:
             return None
@@ -130,6 +152,8 @@ class Backlog:
                 "uncertain",
                 evidence=(error.reason, str(error.delay or "manual-reconcile")),
             )
+        except INVALID:
+            return result("uncertain", evidence=("invalid-response",))
         return result("uncertain", evidence=("manual-reconcile",))
 
     def _relation(self, subject, other, kind):
@@ -174,13 +198,13 @@ class Backlog:
             or type(present) is not bool
             or subject == other
         ):
-            return "unsupported"
+            return EdgeResult("unsupported")
         try:
             self.host.check()
             child = self.issue(subject)
             target = self.issue(other)
             if self._relation(subject.number, target, kind) == present:
-                return "completed"
+                return EdgeResult("completed")
             if kind == "parent":
                 suffix = f"issues/{other.number}/" + (
                     "sub_issues" if present else "sub_issue"
@@ -201,19 +225,19 @@ class Backlog:
             except Unavailable as error:
                 if error.reason not in ("unavailable", "already-claimed"):
                     raise
-            return (
+            return EdgeResult(
                 "completed"
                 if self._relation(subject.number, target, kind) == present
                 else "pending"
             )
         except Unavailable as error:
             if error.reason == "conflict":
-                return "conflict"
+                return EdgeResult("conflict")
             if error.reason in ("denied", "unsupported", "missing", "scope-mismatch"):
-                return "unsupported"
-            if error.reason == "throttled":
-                raise
-            return "pending"
+                return EdgeResult("unsupported")
+            return EdgeResult("pending", error.delay)
+        except INVALID:
+            return EdgeResult("unsupported")
 
     def project_latest(self, publication, action):
         if self.projector is None or publication.issue.issuer != self.issuer:

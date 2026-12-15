@@ -227,12 +227,24 @@ def test_predicate_and_hidden_author():
 
 
 def test_sanitized_handoff_and_replay():
-    from aitm_github.source import verify_receipt
+    from aitm_github.source import digest, verify_receipt
 
     scan, _ = fixture()
     proof = scan.receipt("1" * 40, "2" * 64, "4" * 40)
     assert "Timing Log\\r" not in json.dumps(proof)
     assert "private-canary" not in str(proof)
+    for version in ("0.1.0", "0.3.0"):
+        original = proof | dict(version=version)
+        args = (
+            original,
+            digest(original),
+            scan.selection,
+            "1" * 40,
+            "2" * 64,
+            "4" * 40,
+        )
+        assert not verify_receipt(*args)
+        assert verify_receipt(*args, expected_version=version) == (version == "0.1.0")
     trusted = sha256(rfc8785.dumps(proof)).hexdigest()
     assert verify_receipt(proof, trusted, scan.selection, "1" * 40, "2" * 64, "4" * 40)
     assert not verify_receipt(
