@@ -173,3 +173,36 @@ def test_cutoff_and_inaccessible():
 
     with pytest.raises(PermissionError):
         a.capture(CUT, inv, denied)
+
+
+def test_scope_drift_during_listing():
+    _, inv, cross = sample()
+    pr = inv[0] | dict(number=2, id=102, pr=True)
+    later = raw(3) | dict(
+        created_at="2026-01-04T00:00:00Z", updated_at="2026-01-04T00:00:00Z"
+    )
+
+    def get(path):
+        p = dict(path=path, sha256="f" * 64, more=False)
+        if not path:
+            return dict(id=REPO_ID, full_name=NAME, private=False), p
+        if "comments" in path:
+            return [], p
+        return [
+            raw(),
+            raw(2) | dict(pull_request={}, updated_at=END, comments=10),
+            later,
+        ], p
+
+    data = a.capture(CUT, inv + [pr], get)
+    bundle = a.combine(
+        data,
+        inv + [pr | dict(updated_at=END)],
+        {"1": dict(issue_id=101, total=0, ids=[])},
+    )
+    from aitm_history.archive import pin, preview
+
+    assert preview(bundle, pin(bundle))["counts"]["excluded_issues"] == 1
+    data["pages"][0]["inventory"][1]["id"] = 123
+    with pytest.raises(ValueError):
+        a.combine(data, inv + [pr], cross)

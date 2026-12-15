@@ -77,6 +77,7 @@ def _pages(get, path):
 
 def capture(cutoff, before, get):
     """get(relative_path) returns decoded response and exact page proof. Discard unselected text."""
+    installed()
     timestamp(cutoff)
     repo, proof = get("")
     require(
@@ -85,20 +86,17 @@ def capture(cutoff, before, get):
     identity = dict(name=NAME, id=REPO_ID, cutoff=cutoff, proof=proof)
     pages = []
     comments = {}
-    offset = 0
+    _inventory(before, cutoff)
     for rows, p in _pages(get, lambda i: ISSUES + str(i)):
         reduced = []
+        listed = []
         for row in rows:
-            require(offset < len(before))
-            v = before[offset]
-            offset += 1
-            require(
-                all(
-                    row[k] == v[k]
-                    for k in ("id", "number", "comments", "created_at", "updated_at")
-                )
-                and ("pull_request" in row) == v["pr"]
-            )
+            v = {
+                k: row[k]
+                for k in ("id", "number", "comments", "created_at", "updated_at")
+            }
+            v["pr"] = "pull_request" in row
+            listed.append(v)
             if v["pr"] or v["created_at"] > cutoff:
                 continue
             n = v["number"]
@@ -123,8 +121,8 @@ def capture(cutoff, before, get):
                     )
                 )
             comments[str(n)] = parts
-        pages.append(dict(proof=p, records=reduced))
-    require(offset == len(before))
+        pages.append(dict(proof=p, records=reduced, inventory=listed))
+    _reconcile(before, pages, before, cutoff)
     return dict(
         schema=SCHEMA,
         identity=identity,
@@ -181,6 +179,31 @@ def _inventory(rows, cutoff):
     return [v for v in rows if v["created_at"] <= cutoff]
 
 
+def _reconcile(before, pages, after, cutoff):
+    listed = []
+    for i, page in enumerate(pages):
+        batch = page["inventory"]
+        require(0 < len(batch) <= 100 and (len(batch) == 100 or i == len(pages) - 1))
+        listed.extend(batch)
+
+    def scoped(rows):
+        return [
+            {k: v[k] for k in ("number", "id", "created_at", "pr")} if v["pr"] else v
+            for v in _inventory(rows, cutoff)
+        ]
+
+    require(scoped(before) == scoped(listed) == scoped(after))
+    stable = {}
+    numbers = {}
+    for v in before + listed + after:
+        identity = (v["number"], v["created_at"], v["pr"])
+        require(
+            stable.setdefault(v["id"], identity) == identity
+            and numbers.setdefault(v["number"], v["id"]) == v["id"]
+        )
+    return _inventory(listed, cutoff)
+
+
 def _validate(b):
     identity = b["identity"]
     cutoff = timestamp(identity["cutoff"])
@@ -189,20 +212,16 @@ def _validate(b):
     )
     _proof(identity["proof"], "", False)
     before = b["before"]
-    inventory = _inventory(before, cutoff)
-    require(inventory == _inventory(b["after"], cutoff))
+    inventory = _reconcile(before, b["pages"], b["after"], cutoff)
     expected = {str(v["number"]) for v in inventory if not v["pr"]}
     require(expected and expected == set(b["cross"]) == set(b["comments"]))
     pages = b["pages"]
-    require(len(pages) == (len(before) + 99) // 100)
     seen = set()
     drift = []
     for i, page in enumerate(pages):
         _proof(page["proof"], ISSUES + str(i + 1), i + 1 < len(pages))
         batch = [
-            v
-            for v in before[100 * i : 100 * i + 100]
-            if not v["pr"] and v["created_at"] <= cutoff
+            v for v in page["inventory"] if not v["pr"] and v["created_at"] <= cutoff
         ]
         for v, r in zip(batch, page["records"], strict=True):
             _check_record(r, v, cutoff, False)

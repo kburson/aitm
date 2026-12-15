@@ -42,7 +42,14 @@ def _require(condition):
 
 
 def _counts(bundle, stories):
-    before = bundle["before"]
+    before = list(
+        {
+            row["id"]: row
+            for row in bundle["before"]
+            + [v for p in bundle["pages"] for v in p["inventory"]]
+            + bundle["after"]
+        }.values()
+    )
     return dict(
         issues=len(stories),
         pull_requests=sum(v["pr"] for v in before),
