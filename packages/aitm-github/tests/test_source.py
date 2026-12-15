@@ -50,7 +50,7 @@ def test_discovery():
     )
     result = discover_installed(policy).extension_status("github")
     assert result.status == "enabled"
-    assert result.registration.backlog_factory is None
+    assert result.registration.backlog_factory is not None
 
 
 def response(value, link="", status=200, **headers):
@@ -227,12 +227,24 @@ def test_predicate_and_hidden_author():
 
 
 def test_sanitized_handoff_and_replay():
-    from aitm_github.source import verify_receipt
+    from aitm_github.source import digest, verify_receipt
 
     scan, _ = fixture()
     proof = scan.receipt("1" * 40, "2" * 64, "4" * 40)
     assert "Timing Log\\r" not in json.dumps(proof)
     assert "private-canary" not in str(proof)
+    for version in ("0.1.0", "0.3.0"):
+        original = proof | dict(version=version)
+        args = (
+            original,
+            digest(original),
+            scan.selection,
+            "1" * 40,
+            "2" * 64,
+            "4" * 40,
+        )
+        assert not verify_receipt(*args)
+        assert verify_receipt(*args, expected_version=version) == (version == "0.1.0")
     trusted = sha256(rfc8785.dumps(proof)).hexdigest()
     assert verify_receipt(proof, trusted, scan.selection, "1" * 40, "2" * 64, "4" * 40)
     assert not verify_receipt(
@@ -425,6 +437,23 @@ def test_fixed_receipt_and_response_digests():
         == "e381abcdb0d80644690e536963401d62a45cb7ce117cce4f29048c08af2c0cd7"
     )
     assert (
-        digest(proof | dict(acquired_at="2026-01-03T00:00:00+00:00"))
+        digest(proof | dict(version="0.1.0", acquired_at="2026-01-03T00:00:00+00:00"))
         == "d84d8660eee66313218a160dee06d5db29b94751f04eb323996d3b4a5f73baab"
+    )
+
+
+def test_unbound_host_has_no_implicit_authority():
+    from typer.testing import CliRunner
+
+    from aitm_github import commands, extension
+
+    manifest = extension()
+    assert manifest.version == "0.2.0"
+    with pytest.raises(RuntimeError):
+        manifest.githost_factory()
+    text = CliRunner().invoke(commands(), ["doctor"]).stdout
+    assert (
+        "unbound" in text
+        and "governed writes disabled" in text
+        and "live qualification unknown" in text
     )

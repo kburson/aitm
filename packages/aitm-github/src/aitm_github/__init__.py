@@ -16,18 +16,29 @@ def commands():
 
     @app.command()
     def doctor():
+        from .host import current
+
+        try:
+            current()
+            host = "bound"
+        except RuntimeError:
+            host = "unbound"
         typer.echo(
-            "legacy-source/v1 installed and enabled. Live qualification requires a verified receipt."
+            f"GitHub {version('aitm-github')} installed and enabled. legacy-source/v1 available. Host {host}. live qualification unknown. Verify retained receipts. governed writes disabled (#1176)."
         )
 
     return app
 
 
 def extension():
+    from .host import current
+
     return Extension(
         name="github",
         namespace="github",
         requires_core=">=0.1,<0.2",
         version=version("aitm-github"),
         cli_factory=commands,
+        backlog_factory=current,
+        githost_factory=current,
     )

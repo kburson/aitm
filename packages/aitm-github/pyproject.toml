@@ -1,6 +1,6 @@
 [project]
 name = "aitm-github"
-version = "0.1.0"
+version = "0.2.0"
 description = "GitHub provider for AITM"
 requires-python = ">=3.13"
 dependencies = ["aitm-core>=0.1,<0.2", "rfc8785>=0.1,<0.2", "typer>=0.24,<1"]
