@@ -1,0 +1,156 @@
+{
+  "schema": "aitm.github.receipt/v1",
+  "capability": "legacy-source/v1",
+  "version": "0.1.0",
+  "source_revision": "a7d9041914111f41318892b05c3bace4f34d88f1",
+  "source_tree": "58e0e973227da091264e0688548ef3d0239ba0fa",
+  "replay": "selected-bytes-required",
+  "wheel_sha256": "a91c289966ef557ccb4cf51e55efdd5f5cee58e3b942c7864286274cc188559c",
+  "selection": {
+    "repository": "kburson/ai-task-manager",
+    "repository_id": 1229884288,
+    "issues": [
+      2171
+    ],
+    "cutoff": "2026-12-15T03:50:00Z",
+    "predicate": {
+      "id": "timing-log",
+      "version": 1,
+      "start": null,
+      "end": null,
+      "actors": [],
+      "prefix": [],
+      "contains": [
+        "Timing Log"
+      ]
+    },
+    "page_size": 1,
+    "comment_limit": 100,
+    "include_actor": false,
+    "schema": "aitm.github.source/v1",
+    "media": "application/vnd.github.raw+json",
+    "issue_fields": [
+      "kind",
+      "repository_id",
+      "issue_id",
+      "number",
+      "url",
+      "created_at",
+      "updated_at",
+      "after_cutoff",
+      "present",
+      "body_sha256",
+      "title",
+      "labels",
+      "state",
+      "state_reason",
+      "closed_at"
+    ],
+    "comment_fields": [
+      "kind",
+      "repository_id",
+      "issue_id",
+      "number",
+      "url",
+      "created_at",
+      "updated_at",
+      "after_cutoff",
+      "present",
+      "body_sha256",
+      "comment_id"
+    ],
+    "predicate_sha256": "e381abcdb0d80644690e536963401d62a45cb7ce117cce4f29048c08af2c0cd7"
+  },
+  "request_sha256": "84388e24eee228b44c95b3319ea028e3ce2bba1f6bc7d19164d7e251134f6764",
+  "repository_sha256": "89e0e1820da631a2a221fb8e05473dc632c43d26b4b0ca101dc5fb54328ea680",
+  "acquired_at": "2026-12-15T03:59:41.211434+00:00",
+  "cutoff_rule": "created-at-inclusive-current-bytes",
+  "status": "complete",
+  "covered": [
+    "issues",
+    "selected-comments"
+  ],
+  "unsupported": [
+    "pull-requests",
+    "other-comments",
+    "history",
+    "approvals"
+  ],
+  "pages": [
+    {
+      "path": "/repos/kburson/ai-task-manager/issues/2171",
+      "number": 2171,
+      "issue_id": 6248935138,
+      "page": 0,
+      "response_sha256": "46ba92df09472deff24a58b7f4085af3ad5bb4bdc1a0e6748b26d6d51caf9550",
+      "predicate_id": "timing-log",
+      "version": 1,
+      "predicate_sha256": "e381abcdb0d80644690e536963401d62a45cb7ce117cce4f29048c08af2c0cd7",
+      "evaluated": 0,
+      "selected": 0,
+      "excluded_pr": 0,
+      "rows": 1,
+      "post_cutoff": 0,
+      "expected_comments": 2,
+      "record_digests": [
+        "e7b44ac29bd520d27e4a8cdc8b896c6ea1302880a61b6f7684b991f7d84eae63"
+      ]
+    },
+    {
+      "path": "/repos/kburson/ai-task-manager/issues/2171/comments?per_page=1&page=1",
+      "number": 2171,
+      "issue_id": 6248935138,
+      "page": 1,
+      "response_sha256": "44c832445242493a5ac16867a5ca3510e815ffac5a7116f4573e5cdfb9f9901d",
+      "predicate_id": "timing-log",
+      "version": 1,
+      "predicate_sha256": "e381abcdb0d80644690e536963401d62a45cb7ce117cce4f29048c08af2c0cd7",
+      "evaluated": 1,
+      "selected": 1,
+      "excluded_pr": 0,
+      "rows": 1,
+      "post_cutoff": 0,
+      "expected_comments": 2,
+      "record_digests": [
+        "b05e7fb2257fedfd9b3426664e33b209e88c8047ce75a7fee8133853563896b1"
+      ]
+    },
+    {
+      "path": "/repos/kburson/ai-task-manager/issues/2171/comments?per_page=1&page=2",
+      "number": 2171,
+      "issue_id": 6248935138,
+      "page": 2,
+      "response_sha256": "9f5dbb9a8de3bef0949e88823f66b89735e85a79a05f6634b5147cfe34cca18b",
+      "predicate_id": "timing-log",
+      "version": 1,
+      "predicate_sha256": "e381abcdb0d80644690e536963401d62a45cb7ce117cce4f29048c08af2c0cd7",
+      "evaluated": 1,
+      "selected": 0,
+      "excluded_pr": 0,
+      "rows": 1,
+      "post_cutoff": 0,
+      "expected_comments": 2,
+      "record_digests": []
+    }
+  ],
+  "records": [
+    {
+      "kind": "issue",
+      "issue_id": 6248935138,
+      "id": 6248935138,
+      "url": "https://github.com/kburson/ai-task-manager/issues/2171",
+      "body_sha256": "1fd260c1de35f7be440ece944588dddd90b366b338de68ded21f978f7f3e1fa8",
+      "record_sha256": "e7b44ac29bd520d27e4a8cdc8b896c6ea1302880a61b6f7684b991f7d84eae63",
+      "after_cutoff": false
+    },
+    {
+      "kind": "comment",
+      "issue_id": 6248935138,
+      "id": 6693303199,
+      "url": "https://github.com/kburson/ai-task-manager/issues/2171#issuecomment-6693303199",
+      "body_sha256": "eccb71a0de0696d190dfb255b886aa1b48dd1cc88e95a83459a668e9d7c6c614",
+      "record_sha256": "b05e7fb2257fedfd9b3426664e33b209e88c8047ce75a7fee8133853563896b1",
+      "after_cutoff": false
+    }
+  ]
+}
