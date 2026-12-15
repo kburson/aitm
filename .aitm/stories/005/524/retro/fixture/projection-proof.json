@@ -1,0 +1,35 @@
+{
+  "item": "PVTI_lAHOABCEY84Bv4WlzhRkj8s",
+  "stages": [
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU",
+    "PVTSSF_lAHOABCEY84Bv4Wlzht22_k",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZU",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZM",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZU",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU"
+  ],
+  "initial": {
+    "Status": "47fc9ee4",
+    "Owner revision": "0a60ece053ec3d368cad8026e5b6fc8033495fd64f6b9e2296e434e05e5872bd",
+    "Actual coverage": "Partial",
+    "Actual": 0.0002,
+    "Cost coverage": "Complete",
+    "Cost": 0.000381
+  },
+  "final": {
+    "Status": "47fc9ee4",
+    "Owner revision": "733a5c8aa2ca670320ad21034de6040f05fab0608f479e9fb8422a027c4af775",
+    "Actual coverage": "Partial",
+    "Actual": 0.0002,
+    "Cost coverage": "Unknown"
+  },
+  "publication": "32cfd6d11add13998ff2547ecb2217bbee117ebf"
+}

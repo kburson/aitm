@@ -1,0 +1,60 @@
+{
+  "issues": [
+    7017735983,
+    7017742383,
+    7017747194
+  ],
+  "numbers": [
+    1,
+    2,
+    3
+  ],
+  "effects": [
+    [
+      "parent",
+      true,
+      "completed"
+    ],
+    [
+      "parent",
+      false,
+      "completed"
+    ],
+    [
+      "blocked-by",
+      true,
+      "completed"
+    ],
+    [
+      "blocked-by",
+      false,
+      "completed"
+    ]
+  ],
+  "discarded": [
+    [
+      "POST",
+      "repos/kburson/aitm-m2-524-qualification/issues"
+    ],
+    [
+      "POST",
+      "repos/kburson/aitm-m2-524-qualification/issues"
+    ],
+    [
+      "POST",
+      "repos/kburson/aitm-m2-524-qualification/issues/1/sub_issues"
+    ],
+    [
+      "DELETE",
+      "repos/kburson/aitm-m2-524-qualification/issues/1/sub_issue"
+    ],
+    [
+      "POST",
+      "repos/kburson/aitm-m2-524-qualification/issues/2/dependencies/blocked_by"
+    ],
+    [
+      "DELETE",
+      "repos/kburson/aitm-m2-524-qualification/issues/2/dependencies/blocked_by/7017747194"
+    ]
+  ]
+}

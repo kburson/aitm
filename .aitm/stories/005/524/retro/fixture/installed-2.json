@@ -1,0 +1,59 @@
+{
+  "installed": "0.2.0",
+  "core": "0.1.0",
+  "issues": [
+    7017735983,
+    7017742383,
+    7017747194
+  ],
+  "edges_discarded": [
+    [
+      "POST",
+      "repos/kburson/aitm-m2-524-qualification/issues/1/sub_issues"
+    ],
+    [
+      "DELETE",
+      "repos/kburson/aitm-m2-524-qualification/issues/1/sub_issue"
+    ],
+    [
+      "POST",
+      "repos/kburson/aitm-m2-524-qualification/issues/2/dependencies/blocked_by"
+    ],
+    [
+      "DELETE",
+      "repos/kburson/aitm-m2-524-qualification/issues/2/dependencies/blocked_by/7017747194"
+    ]
+  ],
+  "updated": {
+    "Status": "98236657",
+    "Owner revision": "2bf8ae3f13cceea6dbd40019990dac49e65200717f0295ebd7e846e582c00702",
+    "Actual coverage": "Partial",
+    "Actual": 0.0002,
+    "Cost coverage": "Complete",
+    "Cost": 0.000381
+  },
+  "final": {
+    "Status": "47fc9ee4",
+    "Owner revision": "357d59d0f170c8936c5a245f1553410f6cf03b5d479b384eb8970ed120b4d9f5",
+    "Actual coverage": "Partial",
+    "Actual": 0.0002,
+    "Cost coverage": "Unknown"
+  },
+  "field_stages": [
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU",
+    "PVTSSF_lAHOABCEY84Bv4Wlzht22_k",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZU",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZU",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU",
+    "PVTSSF_lAHOABCEY84Bv4Wlzht22_k",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23ZQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+    "PVTF_lAHOABCEY84Bv4Wlzht23aU"
+  ],
+  "delivery": "23d69bb837928dfa9752d8554a07eae6df10c88fceb044f7531fa65c047612a6"
+}

@@ -1,0 +1,85 @@
+{
+  "binding": {
+    "attempt": "524",
+    "role": "coordinator",
+    "incarnation": "trial-1",
+    "number": 4,
+    "pull_id": 5835977456,
+    "branch": "codex/524-synthetic",
+    "head": "c46d98ef097dffcbd846fd725acd5a6628f82116",
+    "source_tree": "25a2b512308352ca5b8be33ca09fa1fb7b6d721c",
+    "target": "trunk",
+    "base": "ac11b7f4368adaaffc5b6aae72f339da6133d08a",
+    "policy": "d58c42d806e918bfd8e8fad2afe882a2579f37af295f5ad4bc638f6036483610",
+    "marker": "<!-- aitm.fixture/524:trial-1 -->",
+    "actor": 1082467
+  },
+  "ci": {
+    "workflow": 454577456,
+    "run": 49460376541,
+    "job": 152255666778,
+    "attempt": 1,
+    "app": 15368,
+    "name": "proof",
+    "path": ".github/workflows/fixture.yml",
+    "workflow_sha256": "e1cd48bb563d74553e8552db6be93060c507e7f54fe9fb8e42221f7415670239",
+    "merge": "bc76eac4543251e87664cf40ad7230aa89aa7487",
+    "tree": "25a2b512308352ca5b8be33ca09fa1fb7b6d721c"
+  },
+  "log": "TESTED 1497233849 49460376541 1 bc76eac4543251e87664cf40ad7230aa89aa7487 25a2b512308352ca5b8be33ca09fa1fb7b6d721c ac11b7f4368adaaffc5b6aae72f339da6133d08a c46d98ef097dffcbd846fd725acd5a6628f82116",
+  "result": {
+    "version": 1,
+    "request": {
+      "version": 1,
+      "attempt": "524",
+      "source": {
+        "commit": "c46d98ef097dffcbd846fd725acd5a6628f82116",
+        "tree": "25a2b512308352ca5b8be33ca09fa1fb7b6d721c"
+      },
+      "target": {
+        "version": 1,
+        "repository": "kburson/aitm-m2-524-qualification",
+        "ref": {
+          "name": "refs/heads/trunk"
+        },
+        "remote": null
+      },
+      "target_commit": "ac11b7f4368adaaffc5b6aae72f339da6133d08a",
+      "policy_digest": "d58c42d806e918bfd8e8fad2afe882a2579f37af295f5ad4bc638f6036483610"
+    },
+    "status": "verified",
+    "evidence": [
+      "af76c3a2c73f3f8603311b96fbb20da7d290c8e1cbc466361faff2ec4e860b5d",
+      "d58c42d806e918bfd8e8fad2afe882a2579f37af295f5ad4bc638f6036483610",
+      "bc76eac4543251e87664cf40ad7230aa89aa7487"
+    ]
+  },
+  "protection": {
+    "version": 1,
+    "target": {
+      "version": 1,
+      "repository": "kburson/aitm-m2-524-qualification",
+      "ref": {
+        "name": "refs/heads/trunk"
+      },
+      "remote": null
+    },
+    "rules": {
+      "version": 1,
+      "allow_deletion": false,
+      "allow_force_push": false,
+      "require_linear_history": true,
+      "require_pull_request": true,
+      "bypass_actors": []
+    },
+    "status": "manual",
+    "instructions": [
+      "Inspect repository plan and branch rule permissions before activation."
+    ],
+    "settings_url": "https://github.com/kburson/aitm-m2-524-qualification/settings/rules",
+    "evidence": [
+      "denied",
+      "manual"
+    ]
+  }
+}

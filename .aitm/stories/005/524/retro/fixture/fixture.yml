@@ -1,0 +1,25 @@
+name: Synthetic merge proof
+on:
+  pull_request:
+    branches: [trunk]
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Record tested coordinates
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+          test "$(git rev-parse HEAD^2)" = "$HEAD_SHA"
+          test "$(cat fixture.txt)" = "synthetic-524"
+          echo "TESTED $GITHUB_REPOSITORY_ID $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $GITHUB_SHA $(git rev-parse HEAD^{tree}) $BASE_SHA $HEAD_SHA" | tee -a "$GITHUB_STEP_SUMMARY"

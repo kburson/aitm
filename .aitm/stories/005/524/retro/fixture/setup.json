@@ -1,0 +1,53 @@
+{
+  "repository": "kburson/aitm-m2-524-qualification",
+  "id": 1497233849,
+  "project": "PVT_kwHOABCEY84Bv4Wl",
+  "actor": 1082467,
+  "private": true,
+  "fields": {
+    "Status": {
+      "id": "PVTSSF_lAHOABCEY84Bv4Wlzht22_k",
+      "name": "Status",
+      "dataType": "SINGLE_SELECT",
+      "options": [
+        {
+          "id": "f75ad846",
+          "name": "Todo"
+        },
+        {
+          "id": "47fc9ee4",
+          "name": "In Progress"
+        },
+        {
+          "id": "98236657",
+          "name": "Done"
+        }
+      ]
+    },
+    "Actual": {
+      "id": "PVTF_lAHOABCEY84Bv4Wlzht23ZM",
+      "name": "Actual",
+      "dataType": "NUMBER"
+    },
+    "Cost": {
+      "id": "PVTF_lAHOABCEY84Bv4Wlzht23ZQ",
+      "name": "Cost",
+      "dataType": "NUMBER"
+    },
+    "Actual coverage": {
+      "id": "PVTF_lAHOABCEY84Bv4Wlzht23ZU",
+      "name": "Actual coverage",
+      "dataType": "TEXT"
+    },
+    "Cost coverage": {
+      "id": "PVTF_lAHOABCEY84Bv4Wlzht23aQ",
+      "name": "Cost coverage",
+      "dataType": "TEXT"
+    },
+    "Owner revision": {
+      "id": "PVTF_lAHOABCEY84Bv4Wlzht23aU",
+      "name": "Owner revision",
+      "dataType": "TEXT"
+    }
+  }
+}
