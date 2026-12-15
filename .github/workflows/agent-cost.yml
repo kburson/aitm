@@ -1,0 +1,33 @@
+name: Private Agent Cost
+on:
+  pull_request:
+    branches: [trunk]
+  push:
+    branches: [trunk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent-cost:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ad86ece8ca4d7158a35603cf4da48c64007eaecb
+          path: private-core
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: '3.13.9'
+          version: '0.10.6'
+          enable-cache: false
+      - name: Qualify private wheels and Core receiver
+        run: |
+          uv python install 3.13.9
+          bash packages/aitm-agent-cost/qualify.sh "$PWD/private-core" "$RUNNER_TEMP/cost"

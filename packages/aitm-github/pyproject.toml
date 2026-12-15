@@ -1,0 +1,16 @@
+[project]
+name = "aitm-github"
+version = "0.2.0"
+description = "GitHub provider for AITM"
+requires-python = ">=3.13"
+dependencies = ["aitm-core>=0.1,<0.2", "rfc8785>=0.1,<0.2", "typer>=0.24,<1"]
+
+[project.entry-points."aitm.extensions"]
+github = "aitm_github:extension"
+
+[build-system]
+requires = ["uv_build==0.10.6"]
+build-backend = "uv_build"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

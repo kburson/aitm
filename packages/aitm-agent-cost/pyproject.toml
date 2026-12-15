@@ -1,0 +1,16 @@
+[project]
+name = "aitm-agent-cost"
+version = "0.1.0"
+description = "Optional session-owned usage evidence for AITM Core"
+requires-python = ">=3.13"
+dependencies = ["aitm-core>=0.1,<0.2", "aitm-usage==0.1.0"]
+
+[project.entry-points."aitm.extensions"]
+agent-cost = "aitm_agent_cost:extension"
+
+[build-system]
+requires = ["uv_build==0.10.6"]
+build-backend = "uv_build"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
