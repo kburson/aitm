@@ -115,7 +115,7 @@ def _successful(row, head):
     )
 
 
-def _workflow(host, b, ci, log):
+def _workflow(host, b, ci, log, prior):
     repo = host.scope.repository_id
     latest = host.read(
         f"actions/workflows/{ci.workflow}/runs?event=pull_request&head_sha={b.head}&per_page=100"
@@ -137,8 +137,12 @@ def _workflow(host, b, ci, log):
         )
         == (repo, ci.run, ci.attempt, ci.workflow, ci.path, "pull_request")
     )
-    check(len(run["pull_requests"]) == 1)
-    _coordinates(run["pull_requests"][0], b, repo)
+    # GitHub can drop the run association once the PR is merged.
+    if run["pull_requests"] == []:
+        check(prior)
+    else:
+        check(len(run["pull_requests"]) == 1)
+        _coordinates(run["pull_requests"][0], b, repo)
     job = host.read(f"actions/jobs/{ci.job}")
     _successful(job, b.head)
     check(
@@ -175,8 +179,11 @@ def _workflow(host, b, ci, log):
 class Evidence:
     binding = None
 
-    def bind(self, binding: Binding, ci: Check, log):
+    def bind(
+        self, binding: Binding, ci: Check, log, *, prior: ReviewResult | None = None
+    ):
         """Trusted host supplies pinned coordinates and authenticated job log reader."""
+        self.prior = prior
         self.binding, self.ci, self.log = binding, ci, log
 
     def draft(self):
@@ -234,7 +241,16 @@ class Evidence:
                 check(
                     pr["state"] == "open" and not pr["merged"] and sha == self.ci.merge
                 )
-            _workflow(self.host, b, self.ci, self.log)
+            prior = self.prior
+            matched = (
+                landed
+                and isinstance(prior, ReviewResult)
+                and prior.status == "verified"
+                and prior.request.model_dump() == request.model_dump()
+                and prior.evidence
+                == (digest(asdict(b)), digest(asdict(self.ci)), self.ci.merge)
+            )
+            _workflow(self.host, b, self.ci, self.log, matched)
             check(
                 _tip(self.host, b.branch) == b.head
                 and _tip(self.host, b.target) == (sha if landed else b.base)

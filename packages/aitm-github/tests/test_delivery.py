@@ -130,7 +130,8 @@ def proof():
 
 def test_live_review_and_two_parent_readback(proof):
     gh, request, rows = proof
-    assert gh.observe_review(request).status == "verified"
+    review = gh.observe_review(request)
+    assert review.status == "verified"
     assert gh.draft().number == 7
     rows["pulls/7"].update(
         merged=True, state="closed", draft=False, merge_commit_sha=MERGE
@@ -142,6 +143,13 @@ def test_live_review_and_two_parent_readback(proof):
         source=request.source,
     )
     assert gh.observe_delivery(delivery).status == "verified"
+    rows["actions/runs/9"]["pull_requests"] = []
+    assert gh.observe_delivery(delivery).status == "rejected"
+    gh.bind(gh.binding, gh.ci, gh.log, prior=review)
+    assert gh.observe_delivery(delivery).status == "verified"
+    rows["actions/runs/9"]["pull_requests"] = [dict(id=0, number=1)]
+    assert gh.observe_delivery(delivery).status == "rejected"
+    rows["actions/runs/9"]["pull_requests"] = []
     rows["git/commits/" + MERGE]["parents"].reverse()
     assert gh.observe_delivery(delivery).status == "rejected"
 
