@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 522
 title: "[Epic] M7 History import and validated corpus"
 kind: "epic"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1198"
 issue: "https://github.com/kburson/aitm/issues/522"
 parent: 1
 children: [1192, 1193, 1194, 1195, 1196, 1197]
 blocking: [523]
 blocked-by: [72, 525]
 created: "2026-11-27T05:59:07Z"
-updated: "2026-12-15T13:02:52Z"
+updated: "2026-12-15T14:14:09Z"
 last-branch: "planning"
 estimate: {"agent-hours":22.5,"size":"XL","scope":"six delivery units"}
 priority: "P2"
@@ -21,6 +22,8 @@ trips: []
 ---
 
 # [Epic] M7 History import and validated corpus
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-15-delivery.md). Earlier backlog status below is historical.
 
 [#522](https://github.com/kburson/aitm/issues/522) · Parent [#1](../../000/1/story.md) · Backlog
 

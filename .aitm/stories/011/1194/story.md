@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1194
 title: "[M7 I2] Define versioned history records and Core fixtures"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1198"
 issue: "https://github.com/kburson/aitm/issues/1194"
 parent: 522
 children: []
 blocking: [1195]
 blocked-by: [1193]
 created: "2026-12-15T13:01:36Z"
-updated: "2026-12-15T13:01:36Z"
+updated: "2026-12-15T14:14:06Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "S"}
 origin: ".aitm/stories/005/522/plan/history.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M7 I2] Define versioned history records and Core fixtures
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-15-delivery.md). Earlier backlog status below is historical.
 
 Parent #522 · I2 · 4 implementation agent-hours.
 

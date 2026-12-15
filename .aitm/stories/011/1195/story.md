@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1195
 title: "[M7 I3] Normalize legacy estimates, timing and outcomes"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1198"
 issue: "https://github.com/kburson/aitm/issues/1195"
 parent: 522
 children: []
 blocking: [1196]
 blocked-by: [1194]
 created: "2026-12-15T13:01:41Z"
-updated: "2026-12-15T13:01:41Z"
+updated: "2026-12-15T14:14:07Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "S"}
 origin: ".aitm/stories/005/522/plan/history.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M7 I3] Normalize legacy estimates, timing and outcomes
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-15-delivery.md). Earlier backlog status below is historical.
 
 Parent #522 · I3 · 4 implementation agent-hours.
 

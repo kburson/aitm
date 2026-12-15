@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1196
 title: "[M7 I4] Preview, compare and replay pinned captures"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1198"
 issue: "https://github.com/kburson/aitm/issues/1196"
 parent: 522
 children: []
 blocking: [1197]
 blocked-by: [1195]
 created: "2026-12-15T13:01:47Z"
-updated: "2026-12-15T13:01:47Z"
+updated: "2026-12-15T14:14:07Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
 origin: ".aitm/stories/005/522/plan/history.md"
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M7 I4] Preview, compare and replay pinned captures
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-15-delivery.md). Earlier backlog status below is historical.
 
 Parent #522 · I4 · 3.5 implementation agent-hours.
 
