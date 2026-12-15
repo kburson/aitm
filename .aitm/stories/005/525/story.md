@@ -7,15 +7,15 @@ state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/525"
 parent: 524
 children: []
-blocking: [522]
+blocking: [522, 1178]
 blocked-by: [72]
 created: "2026-11-27T06:05:34Z"
-updated: "2026-11-27T06:05:49.247Z"
+updated: "2026-12-15T04:00:20Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.75, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/005/524/design/github-extension-design.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/source.md","plan/reviews.md"],"attachments":[]}
 expansions: []
 trips: []
 ---

@@ -8,10 +8,10 @@ linked-pr: "https://github.com/kburson/aitm/pull/1175"
 issue: "https://github.com/kburson/aitm/issues/230"
 parent: 493
 children: []
-blocking: [259]
+blocking: [259, 1182]
 blocked-by: [51, 459, 521]
 created: "2026-11-11T14:37:29Z"
-updated: "2026-12-15T03:14:05Z"
+updated: "2026-12-15T04:00:20Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.25, "size": "S"}
 priority: "P1"
