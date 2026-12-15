@@ -61,7 +61,7 @@ class Failure(Exception):
         self.headers = headers
 
 
-class Unavailable(Exception):
+class Unavailable(RuntimeError):
     def __init__(self, reason, delay=None):
         super().__init__(reason)
         self.reason = reason
@@ -186,4 +186,4 @@ def current():
     try:
         return _active.get()
     except LookupError:
-        raise RuntimeError("Bind an admitted GitHub provider first") from None
+        raise Unavailable("host-unbound") from None

@@ -150,6 +150,9 @@ def test_live_review_and_two_parent_readback(proof):
     rows["actions/runs/9"]["pull_requests"] = [dict(id=0, number=1)]
     assert gh.observe_delivery(delivery).status == "rejected"
     rows["actions/runs/9"]["pull_requests"] = []
+    rows["git/ref/heads/main"]["object"]["sha"] = HEAD
+    assert gh.observe_delivery(delivery).status == "rejected"
+    rows["git/ref/heads/main"]["object"]["sha"] = MERGE
     rows["git/commits/" + MERGE]["parents"].reverse()
     assert gh.observe_delivery(delivery).status == "rejected"
 
@@ -196,3 +199,13 @@ def test_exact_host_evidence_required(proof, change):
     else:
         rows["check-runs/10"]["conclusion"] = change
     assert gh.observe_review(request).status != "verified"
+
+
+def test_pending_work_and_default_target(proof):
+    gh, request, rows = proof
+    run = rows["actions/runs/9"]
+    run.update(status="queued", conclusion=None)
+    assert gh.observe_review(request).status == "pending"
+    run.update(status="completed", conclusion="success")
+    gh.host.exchange.repo["default_branch"] = "elsewhere"
+    assert gh.observe_review(request).status == "rejected"

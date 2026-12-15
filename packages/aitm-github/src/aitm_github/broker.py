@@ -27,6 +27,8 @@ class Fixture:
     owned: bool = True
     default_branch: str = "main"
     fast_forward: tuple[str, str] | None = None
+    pull_id: int | None = None
+    creation_marker: str | None = None
 
 
 @dataclass(frozen=True)
@@ -156,3 +158,80 @@ def proposal(fixture: Fixture, op):
     else:
         check(False, "unsupported-route")
     return Proposal(op.route, key, args)
+
+
+@dataclass(frozen=True)
+class Recovery:
+    status: str
+    evidence: tuple[str, ...]
+    retry_after: int | None = None
+
+
+def recover(host, fixture, op):
+    """Read-only broker simulation. Preserve the operation and observation pins."""
+    from urllib.parse import quote
+
+    from .evidence import Binding, _coordinates
+    from .host import Unavailable
+
+    plan = proposal(fixture, op)
+    a = plan.arguments
+    s = fixture.scope
+    e = s.expected
+    try:
+        check(host.scope == fixture.host)
+        repo = host.repository()
+        check(repo["default_branch"] == fixture.default_branch)
+        branch = s.source.ref.removeprefix("refs/heads/")
+        target = a.get("destination", a["base"])
+        base = a.get("destination_base", a["target_base"])
+        head = op.result.commit if plan.route in ("push", "refresh") else a["expected"]
+        marker = a.get("body", fixture.creation_marker)
+        check(marker and fixture.pull_id)
+        owner = repo["full_name"].split("/")[0]
+        rows = host.read(
+            f"pulls?state=all&head={quote(owner + ':' + branch, safe='')}&base={quote(target, safe='')}&per_page=100"
+        )
+        check(len(rows) == 1)
+        number = int(e.pull_request)
+        row = host.read(f"pulls/{number}")
+        b = Binding(
+            fixture.attempt,
+            s.role,
+            s.incarnation,
+            number,
+            fixture.pull_id,
+            branch,
+            head,
+            getattr(op, "result", e.source).tree,
+            target,
+            base,
+            plan.key,
+            marker,
+            host.scope.actor_id,
+        )
+        for r in (rows[0], row):
+            _coordinates(r, b, repo["id"])
+        check(
+            row["body"] == marker
+            and row["user"]["id"] == b.actor
+            and row["merged"] is False
+        )
+        refs = host.read("git/matching-refs/heads/" + quote(branch, safe=""))
+        check(type(refs) is list and len(refs) < 100)
+        matches = [v for v in refs if v["ref"] == a["ref"]]
+        if plan.route == "retire":
+            proof = Removal(plan.key, repo["id"], a["ref"], e.pull_request, not matches)
+            check(retired(plan, absence_proof=proof, closed=row["state"] == "closed"))
+        else:
+            check(row["state"] == "open" and row["draft"] is a.get("draft", e.draft))
+            check(
+                len(matches) == 1
+                and matches[0]["object"]["type"] == "commit"
+                and matches[0]["object"]["sha"] == head
+            )
+        return Recovery("verified", (plan.key, digest(asdict(b)), digest(refs)))
+    except Unavailable as error:
+        return Recovery("hold", (plan.key, error.reason), error.delay)
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+        return Recovery("hold", (plan.key, "invalid-readback"))

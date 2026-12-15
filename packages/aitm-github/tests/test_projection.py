@@ -49,6 +49,8 @@ def test_staged_lost_responses_and_manual_divergence():
     writes = []
     state = {}
 
+    partial = False
+
     def handler(method, path, data):
         if path.endswith("issues/1"):
             return issue(1)
@@ -65,7 +67,7 @@ def test_staged_lost_responses_and_manual_divergence():
                         },
                         "fieldValues": {
                             "nodes": nodes,
-                            "pageInfo": {"hasNextPage": False},
+                            "pageInfo": {"hasNextPage": partial},
                         },
                     }
                 }
@@ -96,6 +98,10 @@ def test_staged_lost_responses_and_manual_divergence():
     )
     assert b.project_latest(pub, action).status == "failed"
     assert len(writes) == count
+    current[0] = plan
+    partial = True
+    assert "partial-item" in b.project_latest(pub, action).evidence
+    partial = False
     current[0] = replace(plan, metrics=(Metric("Actual", "Complete", -1),))
     assert b.project_latest(pub, action).status == "failed"
     current[0] = plan

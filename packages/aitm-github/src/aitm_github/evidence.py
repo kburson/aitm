@@ -93,6 +93,7 @@ def _commit(host, sha, tree, parents=None):
 
 def _pull(host, b):
     repo = host.repository()
+    check(repo["default_branch"] == b.target, "wrong-default")
     owner = repo["full_name"].split("/")[0]
     heads = quote(owner + ":" + b.branch, safe="")
     pulls = host.read(
@@ -107,6 +108,12 @@ def _pull(host, b):
 
 
 def _successful(row, head):
+    check(row["head_sha"] == head)
+    check(
+        row["status"]
+        not in ("in_progress", "queued", "pending", "waiting", "requested"),
+        "check-pending",
+    )
     check(
         row["head_sha"] == head
         and row["status"] == "completed"
@@ -120,6 +127,7 @@ def _workflow(host, b, ci, log, prior):
     latest = host.read(
         f"actions/workflows/{ci.workflow}/runs?event=pull_request&head_sha={b.head}&per_page=100"
     )
+    check(latest["total_count"] != 0, "check-pending")
     check(
         latest["total_count"] == len(latest["workflow_runs"]) == 1
         and latest["workflow_runs"][0]["id"] == ci.run
@@ -264,7 +272,8 @@ class Evidence:
             return result(
                 request=request,
                 status="pending"
-                if error.reason in ("unavailable", "throttled")
+                if error.reason
+                in ("unavailable", "throttled", "check-pending", "missing")
                 else "rejected",
                 evidence=(error.reason, str(error.delay or "hold")),
             )
