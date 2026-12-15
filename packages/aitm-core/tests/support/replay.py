@@ -171,6 +171,7 @@ def replay_commands(monkeypatch):
         sync,
     ):
         monkeypatch.setattr(module, "Repository", repository)
+    monkeypatch.setattr(read, "ReadRepository", repository)
     monkeypatch.setattr(trees, "Repository", scratch)
 
     def select(root):

@@ -3,17 +3,25 @@
 from collections.abc import Callable
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 from aitm_core.managed.lifecycle_runtime import ManagedLifecycleRuntime
+from aitm_core.models.directive import (
+    CapabilityScope as CapabilityScope,
+)
+from aitm_core.models.directive import (
+    Name as Name,
+)
+from aitm_core.models.directive import (
+    Registration as Registration,
+)
 from aitm_core.models.events import EVENT_TYPE_PATTERN
-from aitm_core.models.lifecycle import RepositoryPath, StoryKind, Text
+from aitm_core.models.lifecycle import RepositoryPath, Text
 from aitm_core.models.selection import SelectionRequest, SelectorProof
 from aitm_core.providers.backlog import BacklogProvider
 from aitm_core.providers.githost import GitHostProvider
 from aitm_core.providers.managed import ManagedProviderRegistration
 
-Name = Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]*$")]
 Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")]
 Version = Annotated[int, Field(gt=0)]
 Placement = Literal["onEnter", "action", "onExit"]
@@ -21,18 +29,9 @@ CapabilityKind = Literal["guard", "action", "directive"]
 CoverageClass = Literal["measured-engagement", "tool-duration", "gap-estimate"]
 
 
-class Registration(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-
-
 class Dependency(Registration):
     name: Name
     version: Text
-
-
-class CapabilityScope(Registration):
-    state_ids: tuple[Name, ...] = ()
-    story_kinds: tuple[StoryKind, ...] = ()
 
 
 class CapabilitySlot(Registration):
