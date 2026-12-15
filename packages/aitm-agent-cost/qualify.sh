@@ -7,8 +7,10 @@ python="$out/venv/bin/python"
 echo "Candidate commit and tree"
 git rev-parse HEAD 'HEAD^{tree}'
 echo "Private Core commit and tree"
-git -C "$core" rev-parse HEAD 'HEAD^{tree}'
-test "$(git -C "$core" rev-parse HEAD)" = ad86ece8ca4d7158a35603cf4da48c64007eaecb
+core_pin=$(git -C "$core" rev-parse HEAD 'HEAD^{tree}')
+echo "$core_pin"
+test "$core_pin" = "ad86ece8ca4d7158a35603cf4da48c64007eaecb
+dd806e33ff4ecf0d81ee6c017eadf8b9ca87165f"
 (
   cd "$core"
   uv build --offline --wheel --no-sources --out-dir "$out" packages/aitm-core
