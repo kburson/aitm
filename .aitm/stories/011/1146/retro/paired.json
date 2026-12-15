@@ -1,0 +1,330 @@
+{
+  "backlog/show": [
+    {
+      "candidate": 440561542,
+      "control": 528996916
+    },
+    {
+      "control": 536276709,
+      "candidate": 436614917
+    },
+    {
+      "candidate": 494172667,
+      "control": 630889459
+    },
+    {
+      "candidate": 421624083,
+      "control": 534182334
+    },
+    {
+      "control": 613538250,
+      "candidate": 498499958
+    },
+    {
+      "control": 585275750,
+      "candidate": 462665500
+    },
+    {
+      "control": 564821833,
+      "candidate": 468513292
+    },
+    {
+      "candidate": 434412583,
+      "control": 732005417
+    },
+    {
+      "candidate": 418458791,
+      "control": 491913292
+    },
+    {
+      "control": 525277333,
+      "candidate": 409777542
+    },
+    {
+      "control": 499258167,
+      "candidate": 406152500
+    },
+    {
+      "control": 521641292,
+      "candidate": 550761917
+    },
+    {
+      "candidate": 397330542,
+      "control": 505441917
+    },
+    {
+      "candidate": 409886125,
+      "control": 505988500
+    },
+    {
+      "candidate": 407766417,
+      "control": 503601708
+    },
+    {
+      "control": 480579959,
+      "candidate": 404029500
+    },
+    {
+      "candidate": 403156708,
+      "control": 486345125
+    },
+    {
+      "control": 497307875,
+      "candidate": 405166708
+    },
+    {
+      "control": 520557875,
+      "candidate": 437324125
+    },
+    {
+      "candidate": 446327875,
+      "control": 550196375
+    }
+  ],
+  "backlog/list": [
+    {
+      "control": 552111041,
+      "candidate": 430260375
+    },
+    {
+      "candidate": 502063917,
+      "control": 535077167
+    },
+    {
+      "candidate": 446474417,
+      "control": 772977333
+    },
+    {
+      "candidate": 424951750,
+      "control": 557326542
+    },
+    {
+      "control": 583017542,
+      "candidate": 452649959
+    },
+    {
+      "control": 583773458,
+      "candidate": 416799209
+    },
+    {
+      "candidate": 430591333,
+      "control": 557493375
+    },
+    {
+      "control": 554424042,
+      "candidate": 437042542
+    },
+    {
+      "control": 512737833,
+      "candidate": 431115542
+    },
+    {
+      "candidate": 419366750,
+      "control": 509226750
+    },
+    {
+      "candidate": 431919750,
+      "control": 576535042
+    },
+    {
+      "candidate": 414821459,
+      "control": 505607833
+    },
+    {
+      "control": 493758334,
+      "candidate": 396811750
+    },
+    {
+      "control": 493810666,
+      "candidate": 416680834
+    },
+    {
+      "control": 528495042,
+      "candidate": 398461750
+    },
+    {
+      "candidate": 401542833,
+      "control": 484073917
+    },
+    {
+      "candidate": 405244916,
+      "control": 489178459
+    },
+    {
+      "candidate": 420924042,
+      "control": 507745083
+    },
+    {
+      "candidate": 430265583,
+      "control": 497785583
+    },
+    {
+      "control": 510820042,
+      "candidate": 419156833
+    }
+  ],
+  "backlog/explain": [
+    {
+      "candidate": 629635042,
+      "control": 878509083
+    },
+    {
+      "candidate": 637878541,
+      "control": 993503958
+    },
+    {
+      "control": 958725917,
+      "candidate": 706847458
+    },
+    {
+      "control": 853192667,
+      "candidate": 602703417
+    },
+    {
+      "candidate": 622067584,
+      "control": 936818208
+    },
+    {
+      "candidate": 775072500,
+      "control": 926794166
+    },
+    {
+      "control": 853055458,
+      "candidate": 632223042
+    },
+    {
+      "control": 861617750,
+      "candidate": 619244083
+    },
+    {
+      "candidate": 640822958,
+      "control": 890130167
+    },
+    {
+      "candidate": 604378750,
+      "control": 821482333
+    },
+    {
+      "candidate": 628880000,
+      "control": 808125667
+    },
+    {
+      "candidate": 646950959,
+      "control": 948304542
+    },
+    {
+      "control": 852975833,
+      "candidate": 612580167
+    },
+    {
+      "control": 796878250,
+      "candidate": 618186209
+    },
+    {
+      "candidate": 613463625,
+      "control": 820307583
+    },
+    {
+      "candidate": 607858917,
+      "control": 807886417
+    },
+    {
+      "control": 827628542,
+      "candidate": 588160208
+    },
+    {
+      "control": 823680167,
+      "candidate": 718303750
+    },
+    {
+      "candidate": 616219708,
+      "control": 846451084
+    },
+    {
+      "candidate": 631213958,
+      "control": 879614166
+    }
+  ],
+  "development/explain": [
+    {
+      "control": 1544283334,
+      "candidate": 996246583
+    },
+    {
+      "control": 1417773750,
+      "candidate": 1015450709
+    },
+    {
+      "control": 1665750167,
+      "candidate": 1019000000
+    },
+    {
+      "control": 1607230417,
+      "candidate": 1099575500
+    },
+    {
+      "candidate": 1131576833,
+      "control": 1489678083
+    },
+    {
+      "candidate": 936130833,
+      "control": 1376050333
+    },
+    {
+      "candidate": 934097916,
+      "control": 1376171125
+    },
+    {
+      "candidate": 934655958,
+      "control": 1613810917
+    },
+    {
+      "control": 1497174250,
+      "candidate": 989329833
+    },
+    {
+      "control": 1345565750,
+      "candidate": 962770417
+    },
+    {
+      "control": 1406840750,
+      "candidate": 992746083
+    },
+    {
+      "control": 1537742042,
+      "candidate": 911782458
+    },
+    {
+      "candidate": 983969458,
+      "control": 1341901458
+    },
+    {
+      "candidate": 932755250,
+      "control": 1356543500
+    },
+    {
+      "control": 1365311875,
+      "candidate": 938099208
+    },
+    {
+      "control": 1368334417,
+      "candidate": 919722375
+    },
+    {
+      "control": 1368572167,
+      "candidate": 939052291
+    },
+    {
+      "candidate": 925704333,
+      "control": 1360516833
+    },
+    {
+      "control": 1418718125,
+      "candidate": 973559334
+    },
+    {
+      "control": 1478481333,
+      "candidate": 1020535792
+    }
+  ]
+}

@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1146
 title: "[Core] Reduce installed Core read latency"
 kind: "story"
-state: "test"
+state: "review"
 linked-pr: "https://github.com/kburson/aitm/pull/1174"
 issue: "https://github.com/kburson/aitm/issues/1146"
 parent: null
@@ -11,7 +11,7 @@ children: []
 blocking: []
 blocked-by: [23, 55, 56, 59, 60, 61, 62, 65, 66, 67, 240, 691, 831, 1104]
 created: "2026-12-10T13:40:26Z"
-updated: "2026-12-14T21:45:53Z"
+updated: "2026-12-15T01:28:28Z"
 last-branch: "codex/1146-installed-reads"
 estimate: {"agent-hours": 4, "size": "S"}
 priority: "P1"
