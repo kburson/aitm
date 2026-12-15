@@ -1,0 +1,223 @@
+"""Issue identities and relationships. A write claim survives an uncertain reply."""
+
+from aitm_core.models.config import BacklogIssuer
+from aitm_core.providers.backlog import (
+    ActionKey,
+    ActionResult,
+    BacklogObservation,
+    GraduationIntent,
+    IdentityReservation,
+    IdentityResult,
+    IssueRef,
+)
+
+from .host import Host, Unavailable, check
+from .source import digest, positive
+
+
+class Backlog:
+    name = "github"
+
+    def __init__(self, host: Host, projector=None):
+        self.host = host
+        self.projector = projector
+        self.issuer = BacklogIssuer(
+            backlog="github",
+            backlog_repository=host.scope.repository,
+            numbering_namespace=str(host.scope.repository_id),
+        )
+
+    def issue_url(self, ref):
+        if ref.issuer != self.issuer or not positive(ref.number):
+            raise ValueError("Foreign issue")
+        return f"https://github.com/{self.host.scope.repository}/issues/{ref.number}"
+
+    def _valid(self, row, n):
+        return (
+            positive(n)
+            and row["number"] == n
+            and positive(row["id"])
+            and "pull_request" not in row
+            and row["repository_url"]
+            == "https://api.github.com/repos/" + self.host.scope.repository
+        )
+
+    def issue(self, ref):
+        check(ref.issuer == self.issuer and positive(ref.number))
+        row = self.host.read(f"issues/{ref.number}")
+        check(self._valid(row, ref.number))
+        return row
+
+    def observe_issue(self, issue):
+        if issue.issuer != self.issuer:
+            return BacklogObservation(issue=issue, status="unsupported")
+        try:
+            self.host.repository()
+            row = self.issue(issue)
+            return BacklogObservation(
+                issue=issue, status="present", evidence=(str(row["id"]),)
+            )
+        except Unavailable:
+            return BacklogObservation(issue=issue, status="pending")
+
+    def prepare_identity(self, operation: GraduationIntent):
+        if operation.issuer != self.issuer or not operation.shared:
+            raise ValueError("Foreign or local issuer")
+        key = digest(
+            [
+                "github.identity/v1",
+                self.host.scope.repository_id,
+                self.host.scope.actor_id,
+                operation.model_dump(mode="json"),
+            ]
+        )
+        return IdentityReservation(intent=operation, key=key)
+
+    def _find(self, marker):
+        rows = self.host.read("issues?state=all&per_page=100")
+        check(type(rows) is list and len(rows) < 100, "incomplete-inventory")
+        found = [row for row in rows if row.get("body") == marker]
+        check(len(found) <= 1, "ambiguous")
+        if not found:
+            return None
+        ref = IssueRef(issuer=self.issuer, number=found[0]["number"])
+        row = self.issue(ref)
+        check(
+            row["id"] == found[0]["id"]
+            and row["body"] == marker
+            and row["user"]["id"] == self.host.scope.actor_id,
+            "conflict",
+        )
+        return ref
+
+    def create_or_reconcile(self, reservation):
+        def result(status, **kw):
+            return IdentityResult(reservation=reservation, status=status, **kw)
+
+        try:
+            if self.prepare_identity(reservation.intent) != reservation:
+                return result("unsupported")
+        except ValueError:
+            return result("unsupported")
+        marker = f"<!-- aitm.identity/v1 {reservation.key} -->"
+        try:
+            self.host.check()
+            ref = self._find(marker)
+            if ref is None:
+                try:
+                    self.host._effect(
+                        "issue:" + reservation.intent.operation_id,
+                        "POST",
+                        "repos/" + self.host.scope.repository + "/issues",
+                        dict(
+                            title="AITM "
+                            + reservation.intent.kind
+                            + " "
+                            + reservation.key[:12],
+                            body=marker,
+                        ),
+                    )
+                except Unavailable as error:
+                    if error.reason not in ("unavailable", "already-claimed"):
+                        raise
+                ref = self._find(marker)
+            if ref:
+                return result("issued", issue=ref, evidence=(reservation.key,))
+        except Unavailable as error:
+            if error.reason in ("denied", "scope-mismatch", "unsupported"):
+                return result("unsupported")
+            return result(
+                "uncertain",
+                evidence=(error.reason, str(error.delay or "manual-reconcile")),
+            )
+        return result("uncertain", evidence=("manual-reconcile",))
+
+    def _relation(self, subject, other, kind):
+        if kind == "parent":
+            try:
+                row = self.host.read(f"issues/{subject}/parent")
+            except Unavailable as error:
+                if error.reason != "missing":
+                    raise
+                # A missing parent route alone is not proof that the API is supported.
+                rows = self.host.read(
+                    f"issues/{other['number']}/sub_issues?per_page=100"
+                )
+                check(
+                    type(rows) is list
+                    and len(rows) < 100
+                    and not any(r["number"] == subject for r in rows),
+                    "incomplete",
+                )
+                return False
+            check(
+                self._valid(row, other["number"]) and row["id"] == other["id"],
+                "conflict",
+            )
+            return True
+        rows = self.host.read(f"issues/{subject}/dependencies/blocked_by?per_page=100")
+        check(type(rows) is list and len(rows) < 100, "incomplete")
+        return any(
+            r["id"] == other["id"] and self._valid(r, other["number"]) for r in rows
+        )
+
+    def edge(
+        self,
+        action: ActionKey,
+        subject: IssueRef,
+        other: IssueRef,
+        kind: str,
+        present: bool,
+    ):
+        if (
+            kind not in ("parent", "blocked-by")
+            or type(present) is not bool
+            or subject == other
+        ):
+            return "unsupported"
+        try:
+            self.host.check()
+            child = self.issue(subject)
+            target = self.issue(other)
+            if self._relation(subject.number, target, kind) == present:
+                return "completed"
+            if kind == "parent":
+                suffix = f"issues/{other.number}/" + (
+                    "sub_issues" if present else "sub_issue"
+                )
+                data = {"sub_issue_id": child["id"]}
+            else:
+                suffix = f"issues/{subject.number}/dependencies/blocked_by"
+                data = {"issue_id": target["id"]} if present else None
+                if not present:
+                    suffix += f"/{target['id']}"
+            try:
+                self.host._effect(
+                    "edge:" + digest(action.model_dump()),
+                    "POST" if present else "DELETE",
+                    f"repos/{self.host.scope.repository}/{suffix}",
+                    data,
+                )
+            except Unavailable as error:
+                if error.reason not in ("unavailable", "already-claimed"):
+                    raise
+            return (
+                "completed"
+                if self._relation(subject.number, target, kind) == present
+                else "pending"
+            )
+        except Unavailable as error:
+            if error.reason == "conflict":
+                return "conflict"
+            if error.reason in ("denied", "unsupported", "missing", "scope-mismatch"):
+                return "unsupported"
+            if error.reason == "throttled":
+                raise
+            return "pending"
+
+    def project_latest(self, publication, action):
+        if self.projector is None or publication.issue.issuer != self.issuer:
+            return ActionResult(
+                publication=publication, action=action, status="unsupported"
+            )
+        return self.projector(self, publication, action)
