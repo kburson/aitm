@@ -4,6 +4,11 @@ set -euo pipefail
 core=${1:?private Core checkout}
 out=${2:?absolute scratch directory}
 python="$out/venv/bin/python"
+echo "Candidate commit and tree"
+git rev-parse HEAD 'HEAD^{tree}'
+echo "Private Core commit and tree"
+git -C "$core" rev-parse HEAD 'HEAD^{tree}'
+test "$(git -C "$core" rev-parse HEAD)" = ad86ece8ca4d7158a35603cf4da48c64007eaecb
 (
   cd "$core"
   uv build --offline --wheel --no-sources --out-dir "$out" packages/aitm-core
@@ -38,6 +43,22 @@ PINS
   uv pip install --python "$python" -c requirements.txt pytest==9.2.0 dulwich==0.25.2
 )
 export PYTHONPATH="$PWD/packages/aitm-usage/tests:$core/packages/aitm-core"
+"$python" - "$core" <<'PYTHON'
+import sys
+from pathlib import Path
+import aitm_agent_cost
+import aitm_core
+import aitm_usage
+from tests.unit import test_c44
+
+for package in (aitm_agent_cost, aitm_core, aitm_usage):
+    path = Path(package.__file__).resolve()
+    print(path)
+    assert path.is_relative_to(Path(sys.prefix).resolve() / "lib")
+assert Path(test_c44.__file__).resolve() == (
+    Path(sys.argv[1]).resolve() / "packages/aitm-core/tests/unit/test_c44.py"
+)
+PYTHON
 "$python" -m pytest -q packages/aitm-agent-cost/tests
 "$python" -m pytest -q packages/aitm-usage/tests/test_effort_core_export.py
 "$python" -m pytest -q "$core/packages/aitm-core/tests/unit/test_c44.py"

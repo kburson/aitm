@@ -11,6 +11,7 @@ from uuid import UUID
 
 from aitm_core.usage import UsageObservation, UsageSource, ingest_usage
 from aitm_usage.effort.core_export import build_core_export, render_core_bundle
+from aitm_usage.effort.pinned_inputs import read_inputs
 from aitm_usage.effort.pinned_report import canonical, reopen_pinned_report
 
 from . import EVENT, NAME
@@ -41,6 +42,10 @@ class Totals:
     held: int
     picodollars: int | None
     complete: bool
+
+    def __post_init__(self):
+        if self.picodollars is not None and not 0 <= self.picodollars < 2**53:
+            raise ValueError("Subtotal outside exact picodollar range")
 
 
 @dataclass(frozen=True)
@@ -98,8 +103,6 @@ def _totals(report, proof, wire):
     unpriced = len(compatible) - len(prices)
     complete = report["cost_eligible"] and not held and not unpriced
     amount = sum(prices) if prices or complete else None
-    if amount is not None and amount >= 2**53:
-        raise ValueError("Snapshot exceeds exact integer range")
     if complete and _ticks(report["api_estimate_usd"]) != amount:
         raise ValueError("Report and wire totals disagree")
     return Totals(
@@ -133,10 +136,19 @@ def _direct(repo, project, pin, key, sources, attempts):
     report = envelope["report"]
     identities = {row["source"] for row in proof["rows"]}
     roster = {turn["attempt"] for turn in report["turns"]}
-    if sources & identities or attempts & roster:
+    if attempts is not None:
+        inputs = read_inputs(
+            repo, project, pin.story, manifest["planning_commit"], manifest["window"]
+        )
+        if inputs.manifest != manifest["inputs"]:
+            raise ValueError("Changed coverage inputs")
+        if inputs.coverage:
+            roster.update(item["attempt"] for item in inputs.coverage["attempts"])
+    if sources & identities or (attempts is not None and attempts & roster):
         raise ValueError("Overlapping story evidence")
     sources.update(identities)
-    attempts.update(roster)
+    if attempts is not None:
+        attempts.update(roster)
     totals = _totals(report, proof, files["usage.jsonl"])
     value = UsageObservation(
         receipt_id=pin.report,
@@ -180,7 +192,7 @@ def reconcile(
         or len({(p.window, p.rate_sha256) for p in pins}) != 1
     ):
         raise ValueError("Require exactly one aligned report per member")
-    sources, attempts = set(), set()
+    sources, attempts = set(), set() if len(pins) > 1 else None
     direct = tuple(
         _direct(repository, project, p, scope_key, sources, attempts) for p in pins
     )

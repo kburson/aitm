@@ -131,16 +131,31 @@ def test_inclusive_requires_exact_nonoverlapping_members(selected):
             reconcile(repo, producer.PROJECT, members, pins, producer.SECRET)
 
 
-@pytest.mark.parametrize("mode", ["complete", "unpriced", "identity", "attempt"])
-def test_inclusive_distinct_stories(selected, monkeypatch, mode):
+@pytest.mark.parametrize(
+    "mode",
+    ["complete", "unpriced", "identity", "attempt", "missing-overlap", "overflow"],
+)
+def test_inclusive_distinct_stories(export_evidence, monkeypatch, mode):
     from functools import partial
 
     import test_effort_pinned_inputs as inputs
 
     from aitm_agent_cost.cost import reconcile
 
-    repo, pin = selected
-    attempt = ("5" if mode == "attempt" else "6") * 64
+    repo = export_evidence
+    fields = {}
+    if mode == "overflow":
+        counts = producer.TokenCounts(
+            input_tokens=100,
+            cached_input_tokens=10,
+            output_tokens=500000000,
+            total_tokens=500000100,
+        )
+        fields = dict(tokens=counts, rate_inputs=(counts,))
+    producer.exact_receipt(repo, **fields)
+    producer.roster(repo)
+    pin = approve(repo, producer.artifact(repo))
+    attempt = ("5" if mode in {"attempt", "missing-overlap"} else "6") * 64
     if mode == "identity":
         # Distinct planning pins can each claim the same identity in isolation.
         del repo.work[producer.receipt().path]
@@ -148,16 +163,25 @@ def test_inclusive_distinct_stories(selected, monkeypatch, mode):
     monkeypatch.setattr(producer, "STORY", ".aitm/stories/004/458")
     monkeypatch.setattr(producer, "ATTEMPT", attempt)
     monkeypatch.setattr(inputs, "receipt", partial(inputs.receipt, story=458))
-    producer.exact_receipt(
-        repo,
-        identity=("a" if mode == "identity" else "b") * 64,
-        attempt=attempt,
-        model="gpt-6.2-astra" if mode == "unpriced" else "gpt-6.2-sol",
-    )
-    producer.roster(repo)
+    if mode == "missing-overlap":
+        producer.roster(repo, state="missing")
+    else:
+        producer.exact_receipt(
+            repo,
+            **fields,
+            identity=("a" if mode == "identity" else "b") * 64,
+            attempt=attempt,
+            model="gpt-6.2-astra" if mode == "unpriced" else "gpt-6.2-sol",
+        )
+        producer.roster(repo)
     other = approve(repo, producer.artifact(repo))
     args = (repo, producer.PROJECT, {457, 458}, [pin, other], producer.SECRET)
-    if mode in {"identity", "attempt"}:
+    if mode == "overflow":
+        assert read(repo, pin).totals.picodollars == 5000000181000000
+        with pytest.raises(ValueError, match="range"):
+            reconcile(*args)
+        return
+    if mode in {"identity", "attempt", "missing-overlap"}:
         with pytest.raises(ValueError, match="Overlapping"):
             reconcile(*args)
         return
@@ -183,3 +207,20 @@ def test_missing_attempt_keeps_coverage_reason(export_evidence):
     assert result.coverage["missing"] == 1
     assert result.hold_reasons
     assert result.totals.picodollars is None
+
+
+@pytest.mark.parametrize("minute", [10, 50])
+def test_duration_does_not_price_tokens(export_evidence, monkeypatch, minute):
+    repo = export_evidence
+    start = producer.at(0, minute)
+    producer.exact_receipt(repo, started_at=start)
+    at = producer.at
+    monkeypatch.setattr(
+        producer, "at", lambda h, m=0: start if (h, m) == (0, 5) else at(h, m)
+    )
+    producer.roster(repo)
+    pair = producer.artifact(repo)
+    assert (
+        json.loads(pair[2])["report"]["engagement_us"] == (60 - minute) * 60 * 1_000_000
+    )
+    assert read(repo, approve(repo, pair)).observation.quantity == 381000000

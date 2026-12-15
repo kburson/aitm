@@ -23,3 +23,18 @@ def test_capture_is_opt_in():
     assert event.model is UsageObservation
     assert (event.id, event.version) == ("agent-cost.usage.recorded", 1)
     assert not selected.registration.owned_paths
+
+
+def test_installed_contract_uses_wheel_modules():
+    import sys
+    from pathlib import Path
+
+    import aitm_core
+    import aitm_usage
+
+    import aitm_agent_cost
+
+    for package in (aitm_core, aitm_usage, aitm_agent_cost):
+        assert (
+            Path(package.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+        )
