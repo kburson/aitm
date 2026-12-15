@@ -1,0 +1,42 @@
+{
+  "capture": "efa11f5ec81586200a7a3381a05d446e70773797982bee68947616b7051da204",
+  "counts": {
+    "comments": 26009,
+    "coverage": {
+      "disputed": 1045,
+      "partial": 292,
+      "unknown": 372
+    },
+    "eligible": 0,
+    "estimates": 386,
+    "excluded_comments": 0,
+    "excluded_issues": 0,
+    "held": 1709,
+    "issues": 1709,
+    "pull_requests": 454,
+    "reasons": {
+      "competing-logs": 160,
+      "conflicting-estimates": 1,
+      "empty-log": 137,
+      "malformed-time": 152,
+      "missing-estimate": 1330,
+      "missing-log": 65,
+      "missing-seconds": 494,
+      "nonmonotonic": 52,
+      "overlap": 622,
+      "summary-count-drift": 9,
+      "unproved-attribution": 1709,
+      "unproved-boundary": 1709,
+      "unproved-chronology": 1709,
+      "unproved-outcome": 269,
+      "unsupported-estimate": 356,
+      "unsupported-log": 467,
+      "unverified-duration": 179
+    },
+    "selected": 1829
+  },
+  "cutoff": "2026-12-15T12:56:55Z",
+  "manifest": "4d019e8640fa37ebf2a4a17046bfb4fe93c102afb065c62f0ae11b8c7bec5793",
+  "records": "bbcfcff48e56b47fb9cc6fba61d05ea9c5daf927f2c04243809c169b663f3470",
+  "schema": "aitm.history.validation/v1"
+}
