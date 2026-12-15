@@ -6,16 +6,16 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/522"
 parent: 1
-children: []
+children: [1192, 1193, 1194, 1195, 1196, 1197]
 blocking: [523]
 blocked-by: [72, 525]
 created: "2026-11-27T05:59:07Z"
-updated: "2026-11-27T06:20:53.280Z"
+updated: "2026-12-15T13:02:52Z"
 last-branch: "planning"
-estimate: {"agent-hours": 18.5, "size": "Feature", "scope": "milestone refinement forecast"}
+estimate: {"agent-hours":22.5,"size":"XL","scope":"six delivery units"}
 priority: "P2"
 origin: ".aitm/drafts/2026-11/20261108-1310-history-import"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": ["design/history-import-design.md"], "plan": [], "attachments": []}
+files: {"draft":"draft.md","events":"events.jsonl","design":["design/history-import-design.md"],"plan":["plan/history.md","plan/reviews.md"],"attachments":[]}
 expansions: []
 trips: []
 ---
