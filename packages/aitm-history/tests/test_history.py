@@ -116,3 +116,60 @@ def test_fail_closed(what):
 def test_bad_pins():
     with pytest.raises(ValueError):
         a.handoff({}, b"bad", b"bad")
+
+
+def test_exhaustive_bulk_and_summary_drift():
+    issue = raw() | dict(comments=102)
+    inv = [
+        {k: issue[k] for k in ("id", "number", "comments", "created_at", "updated_at")}
+        | dict(pr=False)
+    ]
+
+    def note(i):
+        return dict(
+            id=i,
+            created_at=END,
+            updated_at=END,
+            user=dict(id=7),
+            body="Timing Log" if i == 301 else "unselected-text",
+            issue_url=f"https://api.github.com{ROOT}/issues/1",
+            html_url=issue["html_url"] + f"#issuecomment-{i}",
+        )
+
+    def get(path):
+        p = dict(path=path, sha256="a" * 64, more=False)
+        if not path:
+            return dict(id=REPO_ID, full_name=NAME, private=False), p
+        if "comments" not in path:
+            return [issue], p
+        if path.endswith("page=1"):
+            return [note(i) for i in range(201, 301)], p | dict(more=True)
+        return [note(301)], p
+
+    data = a.capture(CUT, inv, get)
+    bundle = a.combine(
+        data, inv, {"1": dict(issue_id=101, total=101, ids=list(range(201, 302)))}
+    )
+    assert a.validate(bundle) == [1]
+    assert "unselected-text" not in str(bundle)
+    assert len(bundle["comments"]["1"]) == 2
+    from aitm_history.archive import pin, preview
+
+    assert preview(bundle, pin(bundle))["counts"]["reasons"]["summary-count-drift"] == 1
+
+
+def test_cutoff_and_inaccessible():
+    data, inv, cross = sample()
+    later = inv[0] | dict(
+        id=501,
+        number=4,
+        created_at="2026-01-03T00:00:00Z",
+        updated_at="2026-01-03T00:00:00Z",
+    )
+    assert a.validate(a.combine(data, inv + [later], cross)) == []
+
+    def denied(path):
+        raise PermissionError
+
+    with pytest.raises(PermissionError):
+        a.capture(CUT, inv, denied)
