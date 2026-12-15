@@ -15,11 +15,12 @@ from aitm_core.providers.managed import ManagedResult
 from aitm_core.store.refs import RefIdentity
 
 from .backlog import Backlog
+from .evidence import Evidence
 from .host import Unavailable, check
 from .source import digest
 
 
-class GitHub(Backlog):
+class GitHub(Evidence, Backlog):
     def _url(self, repository):
         if repository != self.host.scope.repository:
             raise ValueError("Foreign repository")
