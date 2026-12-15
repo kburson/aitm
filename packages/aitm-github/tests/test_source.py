@@ -50,7 +50,7 @@ def test_discovery():
     )
     result = discover_installed(policy).extension_status("github")
     assert result.status == "enabled"
-    assert result.registration.backlog_factory is None
+    assert result.registration.backlog_factory is not None
 
 
 def response(value, link="", status=200, **headers):

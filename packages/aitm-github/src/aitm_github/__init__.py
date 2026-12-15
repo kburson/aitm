@@ -24,10 +24,14 @@ def commands():
 
 
 def extension():
+    from .host import current
+
     return Extension(
         name="github",
         namespace="github",
         requires_core=">=0.1,<0.2",
         version=version("aitm-github"),
         cli_factory=commands,
+        backlog_factory=current,
+        githost_factory=current,
     )
