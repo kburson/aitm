@@ -93,3 +93,12 @@ class _Routes(Mapping[tuple[str, ...], str]):
 
 
 ROUTES: Mapping[tuple[str, ...], str] = _Routes()
+
+
+def read_routes(arguments: list[str]) -> Mapping[tuple[str, ...], str] | None:
+    """Select only unambiguous read prefixes. Leave root options to Typer."""
+    if arguments[:1] == ["--json"]:
+        arguments = arguments[1:]
+    if not arguments or arguments[0] not in {"show", "list", "explain"}:
+        return None
+    return _FIXED_ROUTES

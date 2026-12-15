@@ -14,17 +14,15 @@ from aitm_core.decomposition import (
     prepare_plan_entry,
 )
 from aitm_core.events import UnavailableReducer, core_reducers, fold
-from aitm_core.ext.api import CapabilitySlot
 from aitm_core.ext.registry import load_extensions
 from aitm_core.graduation import completed_record
-from aitm_core.machine.actions import PROJECTION
-from aitm_core.machine.guards import BUILTIN_GUARDS
 from aitm_core.machine.obligations import HOSTED_DELIVERY, validate_profile
 from aitm_core.machine.preparation import (
-    BINDING_PREPARATION,
     qualified_shared_preparation,
 )
 from aitm_core.machine.profile import ProfileUnavailable, load_profile
+from aitm_core.machine.slots import INTEGRATION_RESOURCE as INTEGRATION_RESOURCE
+from aitm_core.machine.slots import WORKFLOW_BUILTINS as WORKFLOW_BUILTINS
 from aitm_core.managed.incarnations import ManagedConflict, _View
 from aitm_core.managed.provision import (
     ProvisioningService,
@@ -38,21 +36,6 @@ from aitm_core.rules.trips import current_attempt
 from aitm_core.services import backend, preflight_policy
 from aitm_core.store.backend import Backend, Snapshot
 from aitm_core.store.objects import GitCommandError
-
-INTEGRATION_RESOURCE = CapabilitySlot(
-    id="core.dev.prepare-integration-resource",
-    version=1,
-    kind="action",
-    placements=("action",),
-    execution="requested",
-)
-
-WORKFLOW_BUILTINS = (
-    *BUILTIN_GUARDS,
-    BINDING_PREPARATION,
-    INTEGRATION_RESOURCE,
-    PROJECTION,
-)
 
 
 @dataclass(frozen=True, slots=True)

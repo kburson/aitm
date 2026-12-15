@@ -2,24 +2,18 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import StrEnum
 
 from aitm_core.config import CommittedFile, PolicyUnavailable
-from aitm_core.ext.api import CapabilityScope, DirectiveRegistration
+from aitm_core.ext.api import DirectiveRegistration
 from aitm_core.ext.registry import Registry, RegistryStatus
 from aitm_core.machine.profile import ProfileSource
+from aitm_core.models.directive import DirectiveContent as DirectiveContent
+from aitm_core.models.directive import DirectiveStatus as DirectiveStatus
+from aitm_core.models.directive import DirectiveView as DirectiveView
 from aitm_core.models.operations import repository_path
 from aitm_core.store.objects import GitCommandError
 
 type CommittedFileReader = Callable[[str, str], CommittedFile | None]
-
-
-class DirectiveStatus(StrEnum):
-    AVAILABLE = "available"
-    MISSING = "missing"
-    DISABLED = "disabled"
-    INCOMPATIBLE = "incompatible"
-    UNAVAILABLE = "unavailable"
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,26 +22,6 @@ class DirectiveSnapshot:
 
     source: ProfileSource
     read_file: CommittedFileReader
-
-
-@dataclass(frozen=True, slots=True)
-class DirectiveContent:
-    path: str
-    revision: str
-    tree: str
-    digest: str
-    markdown: str
-
-
-@dataclass(frozen=True, slots=True)
-class DirectiveView:
-    capability_id: str
-    status: DirectiveStatus
-    version: int | None = None
-    scope: CapabilityScope | None = None
-    requested_evidence: tuple[str, ...] = ()
-    content: DirectiveContent | None = None
-    reason: str | None = None
 
 
 def resolve_directive(

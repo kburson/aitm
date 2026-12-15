@@ -10,7 +10,6 @@ from aitm_core.models.events import validate_envelope
 from aitm_core.models.evidence import OutcomeRecorded
 from aitm_core.models.lifecycle import LifecycleState
 from aitm_core.models.operations import story_event_path, story_scope
-from aitm_core.reducers.evidence import EvidenceState
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.validation import _entries
@@ -57,6 +56,8 @@ def _changed_owners(view: IndexView, previous: str, all_owners: set[str]) -> set
 def _story(
     owner: str, event_path: str, stream: bytes
 ) -> tuple[IndexRow | None, tuple[tuple[int, str], ...]]:
+    from aitm_core.reducers.evidence import EvidenceState
+
     records = tuple(validate_envelope(raw) for raw in stream.splitlines(keepends=True))
     story = fold(records, core_reducers())
     events = tuple(
