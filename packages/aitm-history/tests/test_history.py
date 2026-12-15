@@ -1,0 +1,118 @@
+import copy
+
+import pytest
+from aitm_github.source import NAME, REPO_ID, ROOT
+
+from aitm_history import intake as a
+
+STAMP = "2026-01-01T00:00:00Z"
+END = "2026-01-01T02:00:00Z"
+CUT = "2026-01-02T00:00:00Z"
+
+
+def raw(n=1):
+    return dict(
+        id=n + 100,
+        number=n,
+        user=dict(id=7),
+        title="private title",
+        body="Plan Estimate: published 2h",
+        state="closed",
+        state_reason="completed",
+        closed_at=END,
+        created_at=STAMP,
+        updated_at=STAMP,
+        comments=1,
+        labels=[],
+        html_url=f"https://github.com/{NAME}/issues/{n}",
+    )
+
+
+def sample():
+    issue = raw()
+    note = dict(
+        id=300,
+        user=dict(id=7),
+        body="Timing Log",
+        created_at=END,
+        updated_at=END,
+        issue_url=f"https://api.github.com{ROOT}/issues/1",
+        html_url=issue["html_url"] + "#issuecomment-300",
+    )
+    inv = [
+        {k: issue[k] for k in ("id", "number", "comments", "created_at", "updated_at")}
+        | dict(pr=False)
+    ]
+
+    def get(path):
+        return (
+            dict(id=REPO_ID, full_name=NAME, private=False)
+            if path == ""
+            else [note]
+            if "comments" in path
+            else [issue]
+        ), dict(path=path, sha256="f" * 64, more=False)
+
+    return a.capture(CUT, inv, get), inv, {"1": dict(issue_id=101, total=1, ids=[300])}
+
+
+def test_coverage():
+    data, inv, cross = sample()
+    bundle = a.combine(data, inv, cross)
+    assert a.validate(bundle) == []
+    assert bundle["comments"]["1"][0]["records"][0]["body"] == "Timing Log"
+    for key, value in [("title", "changed"), ("actor_id", 0), ("number", 2)]:
+        bad = copy.deepcopy(bundle)
+        bad["pages"][0]["records"][0]["meta"][key] = value
+        with pytest.raises(ValueError):
+            a.validate(bad)
+
+
+@pytest.mark.parametrize(
+    "what",
+    [
+        "missing",
+        "duplicated",
+        "body",
+        "path",
+        "identity",
+        "cross",
+        "count",
+        "after",
+        "link",
+        "shape",
+        "inventory",
+    ],
+)
+def test_fail_closed(what):
+    data, inv, cross = sample()
+    page = data["comments"]["1"][0]
+    if what == "missing":
+        data["comments"].clear()
+    if what == "duplicated":
+        page["ids"] *= 2
+    if what == "body":
+        page["records"][0]["body"] = "changed"
+    if what == "path":
+        page["proof"]["path"] = "foreign"
+    if what == "identity":
+        data["identity"]["id"] = 3
+    if what == "cross":
+        cross["1"]["ids"] = [46]
+    if what == "count":
+        cross["1"]["total"] = 2
+    if what == "after":
+        inv[0]["updated_at"] = END
+    if what == "link":
+        page["proof"]["more"] = True
+    if what == "shape":
+        data["pages"][0]["records"].clear()
+    if what == "inventory":
+        inv.clear()
+    with pytest.raises(ValueError):
+        a.combine(data, inv, cross)
+
+
+def test_bad_pins():
+    with pytest.raises(ValueError):
+        a.handoff({}, b"bad", b"bad")
