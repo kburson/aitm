@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 525
 title: "[M2] Qualify read-only legacy source access for M7"
 kind: "story"
-state: "backlog"
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1177"
 issue: "https://github.com/kburson/aitm/issues/525"
 parent: 524
 children: []
 blocking: [522, 1178]
 blocked-by: [72]
 created: "2026-11-27T06:05:34Z"
-updated: "2026-12-15T04:00:20Z"
+updated: "2026-12-15T04:48:01Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.75, "size": "S"}
 priority: "P1"
@@ -21,6 +22,8 @@ trips: []
 ---
 
 # [M2] Qualify read-only legacy source access for M7
+
+**Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
 [#525](https://github.com/kburson/aitm/issues/525) · Parent [#524](https://github.com/kburson/aitm/issues/524) · Backlog
 
