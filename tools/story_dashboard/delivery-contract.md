@@ -82,7 +82,7 @@ verification. Issue close and merge are separate facts. Reopen starts a
 new cycle with a fresh pickup. Preserve earlier cycles. Use the selected
 story's own boundaries even when children run in parallel.
 
-#1201 owns reduction. With half-open intervals, W is the union of accepted
+Story #1201 owns reduction. With half-open intervals, W is the union of accepted
 cycles. Gross spans first pickup to final acknowledgment. Closed gap equals
 gross minus duration of W. Within W, union the measured story's Backlog and
 Ready for Planning intervals as P and explicit owner blocks as Q. Union all
@@ -149,7 +149,7 @@ define the exact field names, enums and defaults.
   prove zero. Each measure has its own cutoff. The manifest pins source
   evidence, provenance, window and population for the selected report.
 
-#1202 supplies enrollment, authentication, journal replay and checkpoint
+Story #1202 supplies enrollment, authentication, journal replay and checkpoint
 comparison. Exchange adapter records as `{"kind":"Fact","record":{...},"version":"aitm.metrics/v2"}`.
 The kind names the expected record type. Hash the exact canonical envelope
 for a chain head. Journal enrollment takes PlanRevision bytes. Append takes
