@@ -1,21 +1,22 @@
 # Epic #1199 live activity
 
-Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T15:57:51.574Z · partial coverage
+Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T16:02:19.655Z · partial coverage
 
-Gross elapsed 3.2573 h · cumulative observed effort 0.9828 agent-hours · engaged wall 0.8065 h · overlap 0.1764 agent-hours
+Gross elapsed 3.3317 h · cumulative observed effort 1.0602 agent-hours · engaged wall 0.8786 h · overlap 0.1817 agent-hours
 
 | Scope | Actor | First task UTC | Task envelope s | Observed agent s | Tool waits s | Cached input | New input | Output |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 11715.745 | 1603.077 | 10112.606 | 40375931 | 207688 | 45107 |
+| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 11993.943 | 1651.221 | 10342.598 | 41657503 | 211181 | 46668 |
 | 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 4069.315 | 1075.809 | 2993.506 | 12540431 | 135568 | 34653 |
 | 1200 | review-1200-1 | 2026-12-16T13:53:49.331Z | 4.826 | 1.408 | 0.0 | 1536 | 42977 | 222 |
 | 1200 | review-1200-2 | 2026-12-16T13:54:28.631Z | 215.125 | 211.67 | 0.0 | 8832 | 30793 | 14598 |
 | 1200 | review-1200-3 | 2026-12-16T14:56:56.950Z | 265.247 | 259.699 | 0.0 | 8832 | 32533 | 19579 |
 | 1200 | review-1200-4 | 2026-12-16T15:19:48.455Z | 165.694 | 158.114 | 0.0 | 8832 | 33630 | 23726 |
 | 1200 | review-1200-5 | 2026-12-16T15:38:28.787Z | 232.072 | 228.472 | 0.0 | 8832 | 36136 | 17127 |
+| 1200 | claude-1200-f7fca23dc46f | 2026-12-16T15:57:56.305Z | 232.664 | 230.445 | 0.0 | 658 | 54525 | 31541 |
 
 Gross elapsed runs from the owner-request task start to the cutoff, including waits. Final delivery acknowledgment remains open. Each Codex session contributes bounded harness response intervals from task start or last tool return to tool invocation or task completion. Tool round trips, inter-turn gaps and unfinished response intervals contribute no effort. These observed intervals can include model scheduling latency. Missing intervals stay unclassified.
 
-Sum each actor’s interval union for cumulative effort. Union all actors together for engaged wall. Their difference is overlap, not proven savings. Coordination is counted once under #1199. New input subtracts cache reads from total input per response. Output includes reasoning. For independent Grok reviews, count first token through turn end with tools disabled. Grok separates cache reads from new input. Billing is unverified.
+Sum each actor’s interval union for cumulative effort. Union all actors together for engaged wall. Their difference is overlap, not proven savings. Coordination is counted once under #1199. New input subtracts cache reads from total input per response. Output includes reasoning. For independent Grok reviews, count first token through turn end with tools disabled. Grok separates cache reads from new input. For a single tool-free Claude turn use reported API duration. Place it at the end of the CLI envelope for approximate overlap only. New input includes cache creation. Billing is unverified.
 
 [Interval and token evidence](activity.json) uses UTC epoch milliseconds and cached, new, output token triples. Open task envelopes end at the last observed event. This bootstrap observation is partial and ineligible for calibration.
