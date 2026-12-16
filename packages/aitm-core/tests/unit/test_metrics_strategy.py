@@ -1,5 +1,6 @@
 """Controlled worker evidence, with identical board windows across strategies."""
 
+from dataclasses import replace
 from hashlib import sha256
 
 import pytest
@@ -56,7 +57,7 @@ def strategy(*pins):
 def event(owner, kind, at, plan=base, causes=()):
     key = f"{owner.assignment}_{kind}"
     return Fact(
-        scope=scope.model_copy(update={"story": owner.story}),
+        scope=plan.scope.model_copy(update={"story": owner.story}),
         plan=plan.revision,
         cycle="c",
         attempt="one",
@@ -107,8 +108,8 @@ def observe(plan, serial=False, engaged=True):
     return Roster(tuple(workers), (), tuple(edges), tuple(activity))
 
 
-def test_identical_board_does_not_confer_independent_allocations():
-    board = tuple(Interval("board", 10, 70, "board", (a.assignment,)) for a in owners)
+def shared_batch_template():
+    """Six ordered assignments with common tests and review at integration."""
     dependent = tuple(
         a.model_copy(
             update=dict(
@@ -120,7 +121,12 @@ def test_identical_board_does_not_confer_independent_allocations():
         )
         for a in owners
     )
-    batch = base.model_copy(update=dict(assignments=dependent))
+    return base.model_copy(update=dict(assignments=dependent))
+
+
+def test_identical_board_does_not_confer_independent_allocations():
+    board = tuple(Interval("board", 10, 70, "board", (a.assignment,)) for a in owners)
+    batch = shared_batch_template()
     one = observe(batch, serial=True, engaged=False)
     report = classify(strategy(pin(batch)), one, board)
     assert report.unknown_stories == children
@@ -129,8 +135,15 @@ def test_identical_board_does_not_confer_independent_allocations():
     direct = observe(batch, serial=True)
     evidence = direct.intervals[:1]
     partial = classify(strategy(pin(batch)), direct, board + evidence)
-    assert partial.eligible == ("a2",)
-    assert partial.unknown_stories == (3, 4, 5, 6, 7)
+    full = classify(strategy(pin(batch)), direct, board + direct.intervals)
+    for result in (partial, full):
+        assert result.eligible == ()
+        assert result.unknown_stories == children
+        assert {
+            (d.assignment, d.actor, d.reason)
+            for d in result.drift
+            if d.reason == "shared_work"
+        } == {(f"a{s}", "w2", "shared_work") for s in children}
 
     six = observe(base)
     assert classify(strategy(), six, board).unknown_stories == children
@@ -305,3 +318,160 @@ def test_dropping_concurrent_evidence_cannot_hide_drift():
     report = classify(strategy(pin(plan)), rows, rows.intervals[:1])
     assert not report.eligible
     assert "unauthorized_parallel" in {d.reason for d in report.drift}
+
+
+def test_dependent_dispatch_and_close_use_original_revision_and_authority():
+    a, b = owners[:2]
+    first = base.model_copy(update=dict(assignments=(a,), producers=("host",)))
+    b = b.model_copy(update=dict(predecessors=("a2",)))
+    next_plan = base.model_copy(
+        update=dict(
+            assignments=(a, b),
+            revision="e" * 64,
+            predecessor=first.revision,
+            effective_ms=20,
+            producers=("new",),
+        )
+    )
+    revised = pin(next_plan, 18, actor="lead", reason="handoff")
+    revisions = strategy(pin(first), revised)
+    original = observe(first).assignments[0]
+    rows = observe(next_plan, serial=True)
+    later = rows.assignments[1]
+    dispatch = later.start.model_copy(update=dict(producer="new", sequence=1))
+    later = replace(
+        later,
+        start=dispatch,
+        release=later.release.model_copy(update=dict(producer="new")),
+    )
+    complete = replace(rows, assignments=(original, later))
+    assert admit(revisions, dispatch, (original.release,)).admitted
+    report = classify(revisions, complete, complete.intervals)
+    assert report.eligible == ("a2", "a3")
+    assert {d.reason for d in report.drift} == set()
+    for forgery in (
+        dict(plan="0" * 64),
+        dict(at_ms=20),
+        dict(at_ms=9),
+        dict(producer="new"),
+        dict(actor="other"),
+    ):
+        assert not admit(
+            revisions, dispatch, (original.release.model_copy(update=forgery),)
+        ).admitted
+    assert not admit(
+        strategy(pin(first).model_copy(update=dict(digest="0" * 64)), revised),
+        dispatch,
+        (original.release,),
+    ).admitted
+    no_a = first.model_copy(
+        update=dict(assignments=(owners[2],), integration_owner="w4")
+    )
+    assert not admit(
+        strategy(pin(no_a), revised), dispatch, (original.release,)
+    ).admitted
+    assert not admit(revisions, original.start, ()).admitted
+
+
+def test_unknown_descendants_only_within_selected_scope():
+    sub = scope.model_copy(update=dict(story=2, parents=((2, 1), (3, 2), (4, 1))))
+    plan = base.model_copy(update=dict(scope=sub, assignments=owners[:1]))
+    assert classify(strategy(pin(plan)), Roster(), ()).unknown_stories == (3,)
+    assert not admit(
+        strategy(
+            pin(
+                base.model_copy(
+                    update=dict(scope=sub, assignments=(owners[0], owners[2]))
+                )
+            )
+        ),
+        event(owners[0], "assignment", 10, plan),
+        (),
+    ).admitted
+
+
+def test_overlapping_occupancy_without_parallel_group_even_when_activity_disjoint():
+    plan = base.model_copy(
+        update=dict(
+            assignments=tuple(
+                a.model_copy(update=dict(parallel_group=None)) for a in owners[:2]
+            )
+        )
+    )
+    rows = observe(plan)
+    activity = (
+        replace(rows.intervals[0], end_ms=12),
+        replace(rows.intervals[1], start_ms=13),
+    )
+    report = classify(strategy(pin(plan)), replace(rows, intervals=activity), activity)
+    assert report.eligible == ()
+    assert {d.reason for d in report.drift} == {"unauthorized_parallel"}
+    assert "isolated_parallel" not in report.modes
+
+
+def test_equal_time_without_causality_is_not_sequential():
+    plan = base.model_copy(
+        update=dict(assignments=owners[:2], producers=("host", "other"))
+    )
+    rows = observe(plan, serial=True)
+    a, b = rows.assignments
+    end = a.release.model_copy(update=dict(at_ms=b.start.at_ms, producer="other"))
+    rows = replace(
+        rows, assignments=(replace(a, release=end, occupancy=((a.start, end),)), b)
+    )
+    assert "sequential" not in classify(strategy(pin(plan)), rows, rows.intervals).modes
+
+
+def test_retry_is_not_staged_handoff():
+    a, b = owners[:2]
+    b = b.model_copy(update=dict(attempt="two", predecessors=("a2",)))
+    plan = base.model_copy(update=dict(assignments=(a, b)))
+    rows = observe(plan, serial=True)
+    x, y = rows.assignments
+    x = replace(x, release=x.release.model_copy(update=dict(operation="abandon")))
+    y = replace(
+        y,
+        start=y.start.model_copy(update=dict(operation="retry", attempt="two")),
+        release=y.release.model_copy(update=dict(attempt="two")),
+    )
+    report = classify(
+        strategy(pin(plan)), replace(rows, assignments=(x, y)), rows.intervals
+    )
+    assert report.eligible == ("a2", "a3")
+    assert "staged" not in report.modes
+
+
+@pytest.mark.parametrize("gates", [("integration",), ("shared_tests",), ("review",)])
+def test_shared_validation_and_review_must_each_have_a_declared_gate(gates):
+    plan = base.model_copy(update=dict(gates=gates))
+    assert not admit(
+        strategy(pin(plan)), event(owners[0], "assignment", 10), ()
+    ).admitted
+
+
+def test_single_observed_worker_cannot_escape_shared_plan():
+    plan = shared_batch_template()
+    rows = observe(plan, serial=True)
+    partial = Roster(rows.assignments[:1], intervals=rows.intervals[:1])
+    assert (
+        classify(strategy(pin(plan)), partial, partial.intervals).unknown_stories
+        == children
+    )
+
+
+def test_unenrolled_start_and_coarse_release_cannot_prove_order():
+    plan = base.model_copy(
+        update=dict(assignments=owners[:2], gates=("suite", "inspection"))
+    )
+    pinned = strategy(pin(plan, shared_tests="suite", review="inspection"))
+    rows = observe(plan, serial=True)
+    a, b = rows.assignments
+    assert admit(pinned, b.start, ()).admitted
+    early = replace(a, start=a.start.model_copy(update=dict(at_ms=1)))
+    assert classify(
+        pinned, replace(rows, assignments=(early, b)), rows.intervals
+    ).eligible == ("a3",)
+    coarse = replace(a, release=a.release.model_copy(update=dict(precision="seconds")))
+    report = classify(pinned, replace(rows, assignments=(coarse, b)), rows.intervals)
+    assert "sequential" not in report.modes
+    assert report.eligible == ("a3",)

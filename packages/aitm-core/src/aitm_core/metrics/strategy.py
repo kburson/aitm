@@ -4,13 +4,18 @@ Plan template (PlanRevision): list each assignment with story, actor, role
 (including reviewers), attempt, workspace if applicable, phase, ordered
 predecessor IDs and permitted parallel_group. Use exclusive=False for shared
 work. Set gates to shared validation and integration points, integration_owner
-to an enrolled actor. An empty predecessor list permits initial dispatch.
+to an enrolled actor. That actor coordinates the shared_tests and review
+gates unless dedicated reviewer or test assignments are listed. The host may
+pin alternative gate names. An empty predecessor list permits initial dispatch.
 
 Supply all pins through the observation cutoff from independent host storage.
 The digest covers canonical encode_record(plan) bytes. Pickup, acceptance
 times, author and change reason are trusted host metadata, never worker input.
-Use authorized boundary facts and the current revision's verified #1203
-roster. Activity is its observed interval stream, optionally with diagnostic
+Restate unchanged assignments verbatim, including completed predecessors.
+Use independently authorized boundary facts. For classification provide
+verified assignment histories, handoffs and intervals through the current
+revision, retaining original plans and producers. The single-revision #1203
+reader alone cannot establish a cross-revision receipt. Never clear gaps. Activity is its observed interval stream, optionally with diagnostic
 lanes. Eligibility concerns direct attribution only, never numeric effort.
 """
 
@@ -34,13 +39,15 @@ from .contract import (
     Ref,
     Story,
 )
-from .roster import Interval, Roster, _before
+from .roster import Interval, Roster
 
 
 class Pin(Record):
     plan: PlanRevision
     digest: Digest
     accepted_ms: Nat
+    shared_tests: Ref = "shared_tests"
+    review: Ref = "review"
     actor: Ref | None = None
     reason: Ref | None = None
 
@@ -62,6 +69,18 @@ class Discrepancy(Record):
     drift: tuple[Drift, ...]
     eligible: tuple[Ref, ...]
     unknown_stories: tuple[Story, ...]
+
+
+def _descendants(p: PlanRevision) -> set[int]:
+    parents = dict(p.scope.parents)
+    selected = set()
+    for story in parents:
+        current = story
+        while current != p.scope.story and current in parents:
+            current = parents[current]
+        if current == p.scope.story and story != current:
+            selected.add(story)
+    return selected
 
 
 def _validate(strategy: Strategy) -> str | None:
@@ -94,10 +113,17 @@ def _validate(strategy: Strategy) -> str | None:
             return "invalid_change"
         seen.add(p.revision)
         previous = p
-        if not p.gates or p.integration_owner not in {a.actor for a in p.assignments}:
+        if (
+            pin.shared_tests == pin.review
+            or not {pin.shared_tests, pin.review}.issubset(p.gates)
+            or p.integration_owner not in {a.actor for a in p.assignments}
+        ):
             return "incomplete_strategy"
+        allowed = _descendants(p) | {p.scope.story}
         graph = {a.assignment: a.predecessors for a in p.assignments}
         for a in p.assignments:
+            if a.story not in allowed:
+                return "outside_scope"
             if owners.setdefault(a.assignment, a) != a:
                 return "reused_assignment"
             if not set(a.predecessors) <= graph.keys() or len(
@@ -125,8 +151,30 @@ def _matches(p: PlanRevision, owner: Assignment, f: Fact) -> bool:
     )
 
 
-def _dispatch(strategy, dispatch, predecessors):
-    p = strategy.revisions[-1].plan
+def _effective(strategy: Strategy, f: Fact) -> PlanRevision | None:
+    return next(
+        (
+            pin.plan
+            for pin in reversed(strategy.revisions)
+            if pin.plan.effective_ms <= f.at_ms
+        ),
+        None,
+    )
+
+
+def _ordered(a: Fact, b: Fact) -> bool:
+    if a.clock != b.clock or {a.precision, b.precision} - {"ms", "us", "ns"}:
+        return False
+    # Producer sequence restarts in each independently checkpointed revision.
+    if a.plan == b.plan and a.producer == b.producer:
+        return a.sequence < b.sequence and a.at_ms <= b.at_ms
+    return a.at_ms < b.at_ms or (a.at_ms == b.at_ms and a.event in b.causes)
+
+
+def _dispatch(strategy, dispatch, predecessors, *, historical=False):
+    p = _effective(strategy, dispatch) if historical else strategy.revisions[-1].plan
+    if not p:
+        return "invalid_dispatch"
     owners = {a.assignment: a for a in p.assignments}
     owner = owners.get(dispatch.assignment)
     if (
@@ -147,10 +195,13 @@ def _dispatch(strategy, dispatch, predecessors):
         if len(named) != 1:
             return "missing_handoff"
         edge = named[0]
+        original = _effective(strategy, edge)
         if (
-            not _matches(p, prior, edge)
-            or edge.at_ms < max(strategy.pickup_ms, p.effective_ms)
-            or not _before(edge, dispatch)
+            not original
+            or prior not in original.assignments
+            or not _matches(original, prior, edge)
+            or edge.at_ms < strategy.pickup_ms
+            or not _ordered(edge, dispatch)
         ):
             return "invalid_handoff"
         if edge.kind == "release":
@@ -201,9 +252,12 @@ def classify(
         if worker is None:
             hold(owner, "missing_assignment")
             continue
+        original = _effective(plan, worker.release)
         if (
             worker.owner != owner
-            or not _matches(p, owner, worker.release)
+            or not original
+            or worker.start.plan != worker.release.plan
+            or not _matches(original, owner, worker.release)
             or worker.release.kind != "release"
         ):
             hold(owner, "assignment_mismatch")
@@ -219,10 +273,12 @@ def classify(
             for f in (observed[h.predecessor].start, observed[h.predecessor].release)
             if f.event == h.boundary
         ]
-        reason = invalid or _dispatch(plan, worker.start, boundaries)
+        reason = invalid or _dispatch(plan, worker.start, boundaries, historical=True)
         if reason:
             hold(owner, reason)
-        elif any(declared[k].actor != owner.actor for k in owner.predecessors):
+        elif worker.start.operation != "retry" and any(
+            declared[k].actor != owner.actor for k in owner.predecessors
+        ):
             modes.add("staged")
         if not owner.exclusive:
             hold(owner, "shared_work")
@@ -237,7 +293,7 @@ def classify(
     for key in observed.keys() - declared.keys():
         hold(observed[key].owner, "undeclared_assignment")
 
-    for x, y in combinations(active, 2):
+    for x, y in combinations(declared, 2):
         a, b = declared[x], declared[y]
         if (
             a.actor == b.actor
@@ -245,21 +301,31 @@ def classify(
             and a.workspace == b.workspace
             and a.story != b.story
         ):
-            modes.add("shared_batch")
+            if x in active and y in active:
+                modes.add("shared_batch")
+            hold(a, "shared_work")
+            hold(b, "shared_work")
+        if x not in active or y not in active:
+            continue
+        left, right = observed[x], observed[y]
+        overlap = any(
+            first.at_ms < stop.at_ms and start.at_ms < last.at_ms
+            for first, last in left.occupancy
+            for start, stop in right.occupancy
+        )
+        if overlap and (not a.parallel_group or a.parallel_group != b.parallel_group):
+            hold(a, "unauthorized_parallel")
+            hold(b, "unauthorized_parallel")
         if not any(
             i.start_ms < j.end_ms and j.start_ms < i.end_ms
             for i in active[x]
             for j in active[y]
         ):
-            if (
-                observed[x].release.at_ms <= observed[y].start.at_ms
-                or observed[y].release.at_ms <= observed[x].start.at_ms
+            if _ordered(left.release, right.start) or _ordered(
+                right.release, left.start
             ):
                 modes.add("sequential")
             continue
-        if not a.parallel_group or a.parallel_group != b.parallel_group:
-            hold(a, "unauthorized_parallel")
-            hold(b, "unauthorized_parallel")
         if a.actor == b.actor or (a.workspace and a.workspace == b.workspace):
             modes.add("shared_batch")
             hold(a, "shared_work")
@@ -268,10 +334,11 @@ def classify(
             modes.add("isolated_parallel")
     held = {key for key, _, _ in issues}
     eligible = tuple(sorted(declared.keys() - held))
-    unknown = (dict(p.scope.parents).keys() - {declared[k].story for k in eligible}) | {
+    descendants = _descendants(p)
+    unknown = (descendants - {declared[k].story for k in eligible}) | {
         declared[k].story
         for k in held
-        if k in declared and declared[k].story != p.scope.root
+        if k in declared and declared[k].story in descendants
     }
     return Discrepancy(
         modes=tuple(sorted(modes)),
