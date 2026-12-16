@@ -354,3 +354,20 @@ def test_story_requires_complete_linux_report_and_full_still_needs_darwin(tmp_pa
         verify_matrix_reports(tmp_path, "a" * 40, "full", story=True)
     with pytest.raises(QualificationError, match="incomplete"):
         verify_matrix_reports(tmp_path, "b" * 40, "pr", story=True)
+
+
+def test_committed_manifest_assigns_cli_once():
+    manifest = load_manifest(installed_runner.MANIFEST)
+    assert manifest["installed_cli"] == ["tests/integration/test_cli_surface.py"]
+
+
+@pytest.mark.parametrize("story", [True, False])
+def test_missing_digest_fails_even_when_reports_agree(tmp_path, story):
+    profile = "pr" if story else "full"
+    _matrix_reports(tmp_path, (profile, profile))
+    for path in tmp_path.glob("*/report.json"):
+        report = json.loads(path.read_text())
+        del report["wheel_sha256"]
+        path.write_text(json.dumps(report))
+    with pytest.raises(QualificationError, match="digest"):
+        verify_matrix_reports(tmp_path, "a" * 40, profile, story=story)

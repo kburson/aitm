@@ -578,14 +578,18 @@ def verify_matrix_reports(
         json.loads((root / f"core-wheel-report-{host}" / "report.json").read_text())
         for host in hosts
     ]
-    fields = (
-        "source",
+    digests = (
         "wheel_sha256",
         "requirements_sha256",
         "suite_manifest_sha256",
         "harness_sha256",
-        "profile",
     )
+    for report in reports:
+        for field in digests:
+            value = report.get(field)
+            if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+                raise QualificationError(f"invalid wheel report digest: {field}")
+    fields = ("source", "profile", *digests)
     if any(
         reports[0].get(field) != report.get(field)
         for report in reports[1:]

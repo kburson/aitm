@@ -16,7 +16,6 @@
   "native": [
     "tests/integration/test_core_walk.py",
     "tests/integration/test_c61.py",
-    "tests/integration/test_cli_surface.py",
     "tests/integration/test_lifecycle_recovery.py",
     "tests/integration/test_shared_store.py",
     "tests/integration/test_execution_races.py",
