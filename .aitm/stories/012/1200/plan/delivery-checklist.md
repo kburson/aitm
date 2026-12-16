@@ -72,3 +72,15 @@ All 17 local macOS installed qualification tests passed, including the isolated 
 The new review of 5c3aa8dc0 confirmed the prior genesis finding was incorrect. It found a distinct undercount issue. Reproduced a 1 ms verified Actual on a 21,600,000 ms cycle without any exclusion evidence. Require exact reconciliation on every verified Actual, reject explicit partial or unknown exclusions and prevent omitted categories from explaining any residual duration. Preserve partial reports with no unsupported verified claim.
 - 2026-12-16T15:04:10.351Z **Test** — Replacement [PR #1212](https://github.com/kburson/aitm/pull/1212) into trunk. Head `65b3c0cdeba5b057b72d32e02ccb1a967d50d50c`, tree `e525826e6f58c0f6d102928fc5ab9070a3e573e5`, base `0b66a462ae215f620148d3623d87ef32c203718f`. Complete Actual now requires a fully accounted window and rules out explicit partial or unknown deductions. 95 focused and 4441 isolated Core tests passed. Coordinator independently checked 728 combinations of missing, partial, unknown and complete measures. Metrics coverage 96.83% statements and 93.62% branches, whole Core 85.38% and 76.83%. Lint, format and file checks passed.
 - 2026-12-16T15:07:58.755Z **Test** — Replacement [PR #1212](https://github.com/kburson/aitm/pull/1212) into trunk. Head `40db3ef9d5e0e31b9819552fec4c091ac166d7a9`, tree `32b57e770b922b35ab9eaf54d7355c50c2f9fb9f`, base `870a499af9562c4242d9a0b172f2930bcf4d0ab2`. Trunk advanced through PR #1214. Merged the new parent without changing metrics code. Verified the category catalog retained both additions and reran the 728 controls. Validate against the new Linux PR and independent scheduled native policy.
+- 2026-12-16T15:19:43.054Z **In review** — Hosted validation passed. Tested merge `80339d7207c910ada8bee74a609e7e02dcd93d30` from `870a499af9562c4242d9a0b172f2930bcf4d0ab2` and `40db3ef9d5e0e31b9819552fec4c091ac166d7a9`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49828496374)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49828497091)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49828496378)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49828496283)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49828496207)
+- [tia](https://github.com/kburson/aitm/actions/runs/49828496179)
+- [history](https://github.com/kburson/aitm/actions/runs/49828496367)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49828495994)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49828496595)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49828496615)
