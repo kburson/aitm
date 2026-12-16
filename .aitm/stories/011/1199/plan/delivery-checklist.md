@@ -50,3 +50,5 @@ The Usage test test_native_inventory_rejects_raced_membership_and_replaced_inode
 - #1208, #1209 and #1211 launched from dff49a53e after #1207 delivery. The isolated adapter checks do not supply proof of a live channel. Live qualification requires prior binding of independent authority, observer, receipt lookup and scope.
 
 - 2026-12-16T22:06:03.057Z · [#1208 delivered](../../../012/1208/retro/delivery.md) via [PR #1224](https://github.com/kburson/aitm/pull/1224).
+
+- 2026-12-16T22:24:03.261Z · [#1209 delivered](../../../012/1209/retro/delivery.md) via [PR #1225](https://github.com/kburson/aitm/pull/1225).
