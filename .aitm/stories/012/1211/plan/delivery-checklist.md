@@ -26,3 +26,4 @@ Updated on trunk after #1208 and #1209. All 69 history tests passed against inst
 2026-12-16T22:34:15.022Z · [Independent Claude review](reviews/claude-91229006a70b.md) · [receipt](reviews/claude-91229006a70b.json) · **PASS** on `91229006a70bacfa013dd04bb7d312329c98d8b9` by claude-sonnet-5-5. Direct off-platform assessment. Native GitHub approval absent. The coordinator separately verified hosted CI.
 
 Historical schema Date enforces whole-second UTC ending in Z. The pinned #522 cutoff is 2026-12-15T12:56:55Z. The fractional or local timestamp caveat cannot apply to this schema. Preserve conservative shared actor grouping and keep #523 blocked.
+- 2026-12-16T22:42:12.251Z **Done** — Trunk 3c599d54ed2d3e126e676d466020821120fcbb9f verified, post-merge checks passed and worker signed. Issue closure 2026-12-16T22:42:07Z. [Delivery record](../retro/delivery.md).
