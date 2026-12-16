@@ -1,0 +1,286 @@
+{
+  "observed": "2026-12-16T15:10:46.000409+00:00",
+  "runs": [
+    {
+      "id": 49828985432,
+      "name": "Publish code coverage",
+      "event": "workflow_run",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828985432",
+      "created_at": "2026-12-16T15:10:08Z"
+    },
+    {
+      "id": 49828251330,
+      "name": "Core installed wheel",
+      "event": "workflow_dispatch",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828251330",
+      "created_at": "2026-12-16T15:06:52Z",
+      "jobs": [
+        {
+          "name": "Core wheel artifact",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:59Z",
+          "completed_at": "2026-12-16T15:07:21Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828251330/job/153528975751"
+        },
+        {
+          "name": "Core installed wheel (linux)",
+          "status": "in_progress",
+          "conclusion": null,
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:07:23Z",
+          "completed_at": null,
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828251330/job/153529340454"
+        },
+        {
+          "name": "Core installed wheel (darwin)",
+          "status": "in_progress",
+          "conclusion": null,
+          "labels": [
+            "macos-26"
+          ],
+          "started_at": "2026-12-16T15:07:25Z",
+          "completed_at": null,
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828251330/job/153529340504"
+        }
+      ]
+    },
+    {
+      "id": 49828244623,
+      "name": "Publish code coverage",
+      "event": "workflow_dispatch",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623",
+      "created_at": "2026-12-16T15:06:51Z",
+      "jobs": [
+        {
+          "name": "Collect full test inventory (linux)",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:54Z",
+          "completed_at": "2026-12-16T15:07:24Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623/job/153528956117"
+        },
+        {
+          "name": "Measure tooling coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:55Z",
+          "completed_at": "2026-12-16T15:08:54Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623/job/153528956584"
+        },
+        {
+          "name": "Collect full test inventory (darwin)",
+          "status": "queued",
+          "conclusion": null,
+          "labels": [
+            "macos-26"
+          ],
+          "started_at": "2026-12-16T15:06:52Z",
+          "completed_at": null,
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623/job/153528956595"
+        },
+        {
+          "name": "Measure usage coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:55Z",
+          "completed_at": "2026-12-16T15:08:59Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623/job/153528956647"
+        },
+        {
+          "name": "Measure core coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:59Z",
+          "completed_at": "2026-12-16T15:08:10Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623/job/153528956921"
+        },
+        {
+          "name": "Build and archive the HTML coverage report",
+          "status": "completed",
+          "conclusion": "skipped",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:09:00Z",
+          "completed_at": "2026-12-16T15:08:59Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623/job/153530649699"
+        },
+        {
+          "name": "Refresh GitHub Pages",
+          "status": "completed",
+          "conclusion": "skipped",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:09:00Z",
+          "completed_at": "2026-12-16T15:09:00Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623/job/153530651061"
+        }
+      ]
+    },
+    {
+      "id": 49828199580,
+      "name": "Private GitHub provider",
+      "event": "push",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828199580",
+      "created_at": "2026-12-16T15:06:39Z"
+    },
+    {
+      "id": 49828199735,
+      "name": "Private TIA",
+      "event": "push",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828199735",
+      "created_at": "2026-12-16T15:06:39Z"
+    },
+    {
+      "id": 49828199675,
+      "name": "Private Agent Cost",
+      "event": "push",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828199675",
+      "created_at": "2026-12-16T15:06:39Z"
+    },
+    {
+      "id": 49828199503,
+      "name": "Private history",
+      "event": "push",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828199503",
+      "created_at": "2026-12-16T15:06:39Z"
+    },
+    {
+      "id": 49828199722,
+      "name": "Private viewer",
+      "event": "push",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828199722",
+      "created_at": "2026-12-16T15:06:39Z"
+    },
+    {
+      "id": 49828199721,
+      "name": "CI",
+      "event": "push",
+      "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49828199721",
+      "created_at": "2026-12-16T15:06:39Z",
+      "jobs": [
+        {
+          "name": "quality",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:41Z",
+          "completed_at": "2026-12-16T15:07:04Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828199721/job/153528786313"
+        },
+        {
+          "name": "file-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:42Z",
+          "completed_at": "2026-12-16T15:07:20Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828199721/job/153528786925"
+        },
+        {
+          "name": "python",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:42Z",
+          "completed_at": "2026-12-16T15:09:49Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828199721/job/153528787216"
+        },
+        {
+          "name": "python-base",
+          "status": "completed",
+          "conclusion": "skipped",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:06:40Z",
+          "completed_at": "2026-12-16T15:06:40Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828199721/job/153528789712"
+        },
+        {
+          "name": "collect-evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:09:51Z",
+          "completed_at": "2026-12-16T15:10:03Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828199721/job/153531291416"
+        },
+        {
+          "name": "aitm-ci",
+          "status": "completed",
+          "conclusion": "skipped",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-16T15:10:03Z",
+          "completed_at": "2026-12-16T15:10:03Z",
+          "html_url": "https://github.com/kburson/aitm/actions/runs/49828199721/job/153531480172"
+        }
+      ]
+    }
+  ]
+}
