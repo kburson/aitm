@@ -64,3 +64,9 @@ All 17 local macOS installed qualification tests passed, including the isolated 
 - [viewer](https://github.com/kburson/aitm/actions/runs/49814123162)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Collect full test inventory (darwin), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49814123348)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49814123284)
+
+2026-12-16T15:01:24.155Z · [Independent Grok 4.7 review](reviews/pr-5c3aa8dc0c92-3.md) · [scope and usage](reviews/pr-5c3aa8dc0c92-3.json) · **FAIL** on `5c3aa8dc0c92f86aa9e48f0ea283a64f1a44a18f`. Direct off-platform review. No native GitHub approval supplied.
+
+- 2026-12-16T15:01:43.039Z **Dev** — Resolve findings from review 3, then rerun exact candidate gates.
+
+The new review of 5c3aa8dc0 confirmed the prior genesis finding was incorrect. It found a distinct undercount issue. Reproduced a 1 ms verified Actual on a 21,600,000 ms cycle without any exclusion evidence. Require exact reconciliation on every verified Actual, reject explicit partial or unknown exclusions and prevent omitted categories from explaining any residual duration. Preserve partial reports with no unsupported verified claim.
