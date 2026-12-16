@@ -1,0 +1,11 @@
+VERDICT: PASS
+
+No material findings. The plan is implementable against the epic, twelve stories, and design sections A–F. Numerical fixtures match the spec, and later proof is correctly left as delivery evidence.
+
+The dependency text matches the story graph: #1200, then #1201 beside #1202, #1203, then #1204 and #1206, #1205 after #1201 and #1203, join at #1207, then #1208, #1209, and #1211, with #1210 on both reporting paths and epic exit after #1210 and #1211. Core owns the pure contract and reducers. Usage and agent-cost cross the join as validated bytes through #1200 ports. Core does not import Usage. Missing adapters stay explicit unsupported coverage beside working v1 Close.
+
+Checked boundary semantics. Half-open unions, same-producer order, and cross-producer causal ties match A. The 100-minute case is parking [0,10), approval [5,40), CI [20,30) → 10 parked, 20 user-only, 70 Actual, because [10,20) and [30,40) survive. Child parking or a child-owner block does not park the parent. In-flight work during parking stays partial. Cycles [0,10) and [20,30) yield gross 30, closed gap 10, Actual 20. Six hours give (6,6), (3,6), and (1,6.5) agent-hours. An unsupported 60-minute split leaves the parent at 60 and every child unknown. Inclusive cache 100 with 40 cached is 60 new. Ten tokens at 2 USD/million is 0.000020 USD estimated and not board Cost. 180 ms half-even is 0.0000 h with 180 ms retained. 540 ms is 0.0002 h. One hour of work then one hour unattended CI is Actual 2, effort 1, concurrency 0.5. #1211 admits a pre-work pair, holds a missing corpus, and keeps #522 at zero eligible rows.
+
+Replay, privacy, and qualification are testable. Stable identities, quarantine, intent-before-effect, endpoint-specific acknowledgment, and compare-and-swap are specified. The #1210 worksheet is partitioned independently of the production reducer, and live runs are required for epic acceptance. Synthetic fixtures cannot replace them.
+
+Optional. Re-estimate the preliminary 43.5 agent-hours before dispatch. State in #1210 that a parking conflict’s expected verdict is partial with no verified Actual. Keep the example `PYTHONPATH` from being the only Core invocation. The procedure already requires an isolated Core run.

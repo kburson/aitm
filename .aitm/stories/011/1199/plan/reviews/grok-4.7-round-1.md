@@ -1,0 +1,11 @@
+VERDICT: FAIL
+
+The plan covers all twelve stories, the dependency order, v1 preservation, unknown-versus-zero, replay, and the main spec F effort totals. Two acceptance checks can still certify or reject the wrong delivery clock.
+
+**1. #1201 does not lock the reopen gross/gap split.** Spec F requires cycles `[0,10)` and `[20,30)` to report 30 gross, 10 closed gap, and 20 delivery minutes. The #1201 task only requires asserting “20 across the two cycles,” while “keep the gross span, closed gaps” is not an observable result. A reducer that sums cycle lengths (gross 20, gap 0, delivery 20) passes that test. The later “re-run the spec F matrix” step does not add these three numbers either. Pin 30, 10, and 20 in `unit/test_metrics_reduce.py`.
+
+**2. #1210’s independent oracle disagrees with spec B and C.** Step 3 partitions on endpoints, counts calendar duration once, “marks” exclusions, then multiplies “distinct active streams” by segment length. Spec C counts only positively bounded engagement; a CI job or idle occupancy is not effort. Spec B’s user-only wait is `Q − (F ∪ P)`, with parking taking precedence, and unattended CI stays inside Actual. Counterexample: the plan’s own #1209 case, 1 h engaged then 1 h unattended CI, is Actual 2 h, effort 1 agent-hour, concurrency 0.5. Stream-times-length yields 2 agent-hours and fails a correct report, or matches a reducer that bills CI. The 100-minute spec F row is Actual 70 (park 10, user-only 20, CI kept). Summing segment durations yields 100 if exclusions are only marked. Fix: engagement-only streams; subtract the spec B union; compare gross, gap, Actual, and effort separately. Do not use the production reducer as the oracle.
+
+Optional: in #1203, expect exactly 10 ms for one actor on `[0,8)∪[5,10)`, since “at most 10 ms” allows an undercount. State that child activity outside the parent cycle is a gap unless the scope explicitly excludes it. Keep the #1206/#1207 join on validated bytes through the #1200 ports.
+
+Sequencing, shared-versus-child unknown, price-versus-bill separation, half-even 180 ms → 0.0000 h and 540 ms → 0.0002 h, ack-before-seal, and the #522 zero-eligible hold are sound. Those do not offset the two clock checks.

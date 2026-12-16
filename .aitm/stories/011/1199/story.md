@@ -10,12 +10,12 @@ children: [1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 121
 blocking: [523]
 blocked-by: []
 created: "2026-12-16T03:02:21Z"
-updated: "2026-12-16T03:05:34Z"
+updated: "2026-12-16T04:47:19Z"
 last-branch: "planning"
 estimate: {"agent-hours": 43.5, "size": "Epic", "scope": "sum of preliminary child implementation estimates"}
 priority: "P2"
 origin: "https://github.com/kburson/aitm/issues/522"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/metrics.md"], "plan": ["plan/implementation.md", "plan/acceptance.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -23,6 +23,8 @@ trips: []
 # [Epic] Reliable delivery metrics and agent accounting
 
 [GitHub issue #1199](https://github.com/kburson/aitm/issues/1199) · [Parent #1](https://github.com/kburson/aitm/issues/1) · Backlog
+
+Grok 4.7 passed the [specification](design/metrics.md) and [implementation plan](plan/implementation.md). [Review evidence and dispositions](plan/acceptance.md)
 
 ## Outcome
 
