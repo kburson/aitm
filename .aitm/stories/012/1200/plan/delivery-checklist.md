@@ -37,3 +37,13 @@ All 17 local macOS installed qualification tests passed, including the isolated 
 - [viewer](https://github.com/kburson/aitm/actions/runs/49801956740)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Collect full test inventory (darwin), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49801956370)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49801956883)
+
+2026-12-16T13:58:05.592Z · [Independent Grok 4.7 review](reviews/pr-abd2807e8790-2.md) · [scope and usage](reviews/pr-abd2807e8790-2.json) · **FAIL** on `abd2807e879093aac69a3581e776378759716c54`. Direct off-platform review. No native GitHub approval supplied.
+
+- 2026-12-16T13:58:41.872Z **Dev** — Resolve findings from review 2, then rerun exact candidate gates.
+
+[First review invocation](reviews/pr-abd2807e8790-1.json) stopped without a verdict after reporting truncated input. One recovery completed with a substantive FAIL on abd2807e8. No further recovery on that candidate.
+
+- Disputed the claimed default for Fact.previous. Line 95 declares a required nullable field without a default. The exact test named by the reviewer passed in isolation and runtime introspection confirmed the field is required. Preserve the explicit genesis null and add the inverse omission test.
+- Confirmed a material contradiction in the supplementary finding. A 6,000,000 ms cycle accepted 6,000,000 ms Actual alongside 600,000 ms parked and 1,200,000 ms user-only. Reject inconsistent complete partitions on matching scopes and cutoffs. This requires a new source revision, full CI and a new candidate review.
+- Add a shared-work golden case. Keep external evidence authentication separate from exchange parsing as required by the plan.

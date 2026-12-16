@@ -1,0 +1,26 @@
+{
+  "story": 1200,
+  "pr": "https://github.com/kburson/aitm/pull/1212",
+  "attempt": 2,
+  "head": "abd2807e879093aac69a3581e776378759716c54",
+  "base": "0b66a462ae215f620148d3623d87ef32c203718f",
+  "tree": "b1f373ee2676fb827624f29113dca0859b442669",
+  "started": "2026-12-16T13:54:27.826Z",
+  "prompt_sha256": "22c14ad0009232ef2b8762334c0f1000844e5061f93d179511e178237be3b037",
+  "route": "Direct independent Grok CLI, no tools, fresh session, no memory",
+  "requested": "grok-4.7",
+  "finished": "2026-12-16T13:58:05.592Z",
+  "verdict": "FAIL",
+  "model": "grok-4.7-build",
+  "usage": {
+    "input_tokens": 30793,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 14598,
+    "reasoning_tokens": 14180,
+    "total_tokens": 54223
+  },
+  "reported_usd": 0.0522206,
+  "billed_usd": null,
+  "verdict_sha256": "d346b38627d3ba56cac96853452f5bb6526c3847cbd45ecb78b64cf5cce73bbe"
+}

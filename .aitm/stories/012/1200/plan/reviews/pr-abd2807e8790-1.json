@@ -1,0 +1,27 @@
+{
+  "story": 1200,
+  "pr": "https://github.com/kburson/aitm/pull/1212",
+  "attempt": 1,
+  "head": "abd2807e879093aac69a3581e776378759716c54",
+  "base": "0b66a462ae215f620148d3623d87ef32c203718f",
+  "tree": "b1f373ee2676fb827624f29113dca0859b442669",
+  "started": "2026-12-16T13:53:48.396Z",
+  "prompt_sha256": "a933bc6d1dca93b808a97cf378258cdbb72def7fdd875e44f7674045ed4ac815",
+  "route": "Direct independent Grok CLI, no tools, fresh session, no memory",
+  "requested": "grok-4.7",
+  "finished": "2026-12-16T13:53:54.157Z",
+  "verdict": "INCOMPLETE",
+  "model": "grok-4.7-build",
+  "usage": {
+    "input_tokens": 42977,
+    "cache_read_input_tokens": 1536,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 222,
+    "reasoning_tokens": 106,
+    "total_tokens": 44735
+  },
+  "reported_usd": 0.02993836,
+  "billed_usd": null,
+  "stop": "max_turn_requests",
+  "reason": "Reviewer reported truncated input. No verdict."
+}
