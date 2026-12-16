@@ -14,3 +14,9 @@ After scope review retain 43.5 implementation agent-hours as the initial forecas
 [Live activity and coverage](activity.md)
 
 - 2026-12-16T16:06:26.104Z · [#1200 delivered](../../../012/1200/retro/delivery.md) via [PR #1212](https://github.com/kburson/aitm/pull/1212).
+
+### Parallel wave after #1200
+
+Codex worker-1201 and worker-1202 started in separate worktrees at trunk 8d3c1f322. The first owns Core interval reduction and the second owns Usage adapters, journal and its test inventory. The coordinator owns a cross-package byte check. Integrate each child through a separate PR, refreshing the second against the new base as necessary. Use neutral commit subjects to avoid early closure.
+
+The workers agreed on pickup, channel_ack, handoff_ack, reopen and approval_grant. Pair start and end records using Fact.operation within story and cycle, and link causes by Fact.event. Host authority and terminal coverage remain explicit inputs.
