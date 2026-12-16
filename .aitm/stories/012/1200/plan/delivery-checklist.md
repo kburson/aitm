@@ -4,3 +4,12 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 
 - 2026-12-16T12:44:34.580Z **Planning** — No blockers. Retain 3.5 agent-hours for contract, fixtures and compatibility mapping. Owner metrics1200, no shared edits.
 - 2026-12-16T12:44:36.198Z **Dev** — Isolated codex/1200-metrics from 0b66a462ae215f620148d3623d87ef32c203718f into trunk. Core baseline 4346 unit tests passed. Native admission clear. Require Core CI and applicable dashboard checks.
+- 2026-12-16T12:51:47.596Z **Test** — [[Metrics 01] Define versioned delivery, effort and cost measures](https://github.com/kburson/aitm/pull/1212) into trunk. Head `d75015a229c4a59bdc18d0ef2fdc3f3915bc25e6`, tree `8a8f6b23f30aeda527741225aac509a62ed310a8`, base `0b66a462ae215f620148d3623d87ef32c203718f`. Defines the metrics v2 report, canonical exchange records and host ports. Includes independently calculated clock and effort examples, rejection tests and compatibility rules for existing delivery records. No rollout or historical field changes.
+
+### Local validation for d75015a22
+
+Codex worker metrics1200 began with red contract tests and supplied 67 passing focused cases. All 4,413 Core unit cases passed with five workers. 120 of 4,533 collected Core tests are integration (2.65%). Core Ruff lint and formatting passed. Six delivery regressions passed. Tooling passed 53 with five skips using the CI no-editable install after an editable install failed the isolation guard.
+
+Coverage 7.17.2 with pytest-cov, branch mode and the same Core unit command on both trees showed 30,215/35,436 statements and 8,873/11,570 branches on clean trunk versus 30,531/35,763 and 8,950/11,652 on the candidate. New metrics code covered 316/327 statements and 77/82 branches. Both exceed 92%. Whole-package coverage increased to 85.37% and 76.81%. The repository unit-test floor counts unit test inventory separately from source coverage.
+
+Ruling — retain half-even rounding to 18 decimal places for the serialized concurrency ratio. The original millisecond values remain available for independent recalculation.
