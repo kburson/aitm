@@ -14,3 +14,4 @@ Coverage 7.17.2 with pytest-cov, branch mode and the same Core unit command on b
 
 Ruling — retain half-even rounding to 18 decimal places for the serialized concurrency ratio. The original millisecond values remain available for independent recalculation.
 - 2026-12-16T12:52:33.996Z **Dev** — First head d75015a22 failed [file checks](https://github.com/kburson/aitm/actions/runs/49800902395/job/153432496628). Markdownlint interpreted two leading issue references as headings. Correct the wording and rerun all candidate checks.
+- 2026-12-16T12:53:18.294Z **Test** — Replacement [PR #1212](https://github.com/kburson/aitm/pull/1212) into trunk. Head `f866839eca8bea729e66643232e411b6cbd57e9a`, tree `e62c6c70a3e390cee087c01d0439599ff0ef27e6`, base `0b66a462ae215f620148d3623d87ef32c203718f`. Reproduced both MD018 findings and passed the locked markdownlint check after wording fixes. No source edits.
