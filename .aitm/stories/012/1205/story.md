@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1205
 title: "[Metrics 06] Attribute shared review, integration and validation once"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1205"
 parent: 1199
 children: []
 blocking: [1207]
 blocked-by: [1201, 1203]
 created: "2026-12-16T03:03:45Z"
-updated: "2026-12-16T03:05:34Z"
+updated: "2026-12-16T17:59:38.919Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,13 +22,15 @@ trips: []
 
 # [Metrics 06] Attribute shared review, integration and validation once
 
-[GitHub issue #1205](https://github.com/kburson/aitm/issues/1205) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Backlog
+[GitHub issue #1205](https://github.com/kburson/aitm/issues/1205) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
+
+[Delivery checklist](plan/delivery-checklist.md)
 
 ## Outcome
 
 Represent work spanning multiple children without multiplying its time or cost. Give each shared activity a durable identity, scope and accountable owner.
 
-Parent #1199 · Backlog · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
+Parent #1199 · Dev · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
 
 **Blocked by** #1201, #1203
 
