@@ -91,3 +91,19 @@ The new review of 5c3aa8dc0 confirmed the prior genesis finding was incorrect. I
 
 The 40db3ef9d review identified a cross-population failure. Changing only view, subject or cutoff allowed the reported 100-minute delivery to coexist with 30 minutes excluded. All three cases reproduced. Require one story-wide delivery partition and separate effort views. The optional UnicodeDecodeError suggestion is already covered by ValueError inheritance.
 - 2026-12-16T15:27:03.358Z **Test** — Replacement [PR #1212](https://github.com/kburson/aitm/pull/1212) into trunk. Head `084fd6994cb1bb56d8cc0c8ed2d754afacba377a`, tree `9396138d89a5879557511a101c280e9852a7d311`, base `870a499af9562c4242d9a0b172f2930bcf4d0ab2`. Require explicit certified deductions and one delivery population. Enforce effort = engaged wall + overlap even with missing or partial measures. All 128 focused and 4474 isolated Core tests passed. Metrics coverage reached 97.11% statements and 94.07% branches. Whole Core 85.39% and 76.87%. Ruff, formatting and locked file checks passed. Independent enumeration passed 1178 delivery and 1000 effort controls. Owner authorized one additional Grok 4.7 review after CI.
+
+[CI attempt 1](https://github.com/kburson/aitm/actions/runs/49832766623/attempts/1) failed the unchanged Usage inventory test test_native_inventory_rejects_raced_membership_and_replaced_inode. The isolated test passed locally on 084fd6994. This resembles the prior #522 failure. Root cause unconfirmed. Rerunning the whole CI workflow on the same revision for coherent evidence.
+
+[Full CI attempt 2](https://github.com/kburson/aitm/actions/runs/49832766623/attempts/2) passed at unchanged 084fd6994.
+- 2026-12-16T15:38:22.373Z **In review** — Hosted validation passed. Tested merge `0311d201fb5a7c21d51c0233f636811b20a575a5` from `870a499af9562c4242d9a0b172f2930bcf4d0ab2` and `084fd6994cb1bb56d8cc0c8ed2d754afacba377a`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49832766623)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49832766448)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49832766428)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49832766478)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49832766447)
+- [tia](https://github.com/kburson/aitm/actions/runs/49832766432)
+- [history](https://github.com/kburson/aitm/actions/runs/49832766427)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49832766673)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49832766531)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49832766442)
