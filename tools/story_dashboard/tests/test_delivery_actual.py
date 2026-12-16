@@ -122,3 +122,15 @@ def test_unrelated_in_flight_work_never_extends_a_user_pause():
         )
     )
     assert (observed.user_pause_ms, observed.actual_ms) == (22, 478)
+
+
+def test_additive_delivery_v1_stays_v1():
+    left, right = cycle(2, done=10), cycle(3, done=10)
+    parent = cycle(1, done=10, children=(left.key, right.key))
+    records = {c.key: (c,) for c in (left, right, parent)}
+    legacy = project_delivery(records, {1: parent.key})[1].wire()
+    assert (legacy["version"], legacy["actual_ms"], legacy["calendar_ms"]) == (
+        "aitm.delivery-time/v1",
+        20,
+        10,
+    )

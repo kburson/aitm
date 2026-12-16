@@ -151,28 +151,27 @@ def test_token_quantities_require_bounded_integer_strings(value):
         )
 
 
-def test_additive_delivery_v1_stays_v1():
-    from tools.story_dashboard.delivery import CloseKey, VerifiedCycle, project_delivery
-
-    keys = [CloseKey("sample", i, "close") for i in (1, 2, 3)]
-    records = {
-        key: (
-            VerifiedCycle(
-                key,
-                "first",
-                0,
-                10,
-                children=tuple(keys[1:]) if key.story == 1 else None,
-            ),
-        )
-        for key in keys
+def test_additive_delivery_v1_is_rejected_by_v2():
+    legacy = {
+        "version": "aitm.delivery-time/v1",
+        "actual_ms": 20,
+        "coverage": "complete",
+        "calendar_ms": 10,
+        "backlog_ms": 0,
+        "ready_ms": 0,
+        "user_pause_ms": 0,
+        "reviewer_ms": 0,
+        "tool_ms": 0,
+        "ci_ms": 0,
+        "project": "sample",
+        "pickup_ms": 0,
+        "start_ms": 0,
+        "cycles": ["first"],
+        "cutoff_ms": 10,
+        "reasons": [],
+        "closes": ["close"],
+        "evidence": [],
     }
-    legacy = project_delivery(records, {1: keys[0]})[1].wire()
-    assert (legacy["version"], legacy["actual_ms"], legacy["calendar_ms"]) == (
-        "aitm.delivery-time/v1",
-        20,
-        10,
-    )
     with pytest.raises(Rejected):
         decode(wire(legacy), pin(golden()))
 
