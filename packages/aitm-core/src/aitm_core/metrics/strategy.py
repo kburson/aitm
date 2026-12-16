@@ -15,7 +15,10 @@ Restate unchanged assignments verbatim, including completed predecessors.
 Use independently authorized boundary facts. For classification provide
 verified assignment histories, handoffs and intervals through the current
 revision, retaining original plans and producers. The single-revision #1203
-reader alone cannot establish a cross-revision receipt. Never clear gaps. Activity is its observed interval stream, optionally with diagnostic
+reader alone cannot establish a cross-revision receipt. Release assignments
+before a revision boundary and dispatch fresh IDs for continuing work. Spans
+crossing the boundary stay held. Never clear gaps. Activity is the roster's
+observed interval stream, optionally with diagnostic
 lanes. Eligibility concerns direct attribution only, never numeric effort.
 """
 
@@ -39,7 +42,7 @@ from .contract import (
     Ref,
     Story,
 )
-from .roster import Interval, Roster
+from .roster import Interval, Roster, valid_retry
 
 
 class Pin(Record):
@@ -171,8 +174,8 @@ def _ordered(a: Fact, b: Fact) -> bool:
     return a.at_ms < b.at_ms or (a.at_ms == b.at_ms and a.event in b.causes)
 
 
-def _dispatch(strategy, dispatch, predecessors, *, historical=False):
-    p = _effective(strategy, dispatch) if historical else strategy.revisions[-1].plan
+def _dispatch(strategy, dispatch, predecessors):
+    p = _effective(strategy, dispatch)
     if not p:
         return "invalid_dispatch"
     owners = {a.assignment: a for a in p.assignments}
@@ -184,6 +187,8 @@ def _dispatch(strategy, dispatch, predecessors, *, historical=False):
         or dispatch.at_ms < max(strategy.pickup_ms, p.effective_ms)
     ):
         return "invalid_dispatch"
+    if owner.role == "dev" and not owner.workspace:
+        return "missing_workspace"
     retry = False
     for key in owner.predecessors:
         prior = owners[key]
@@ -206,7 +211,7 @@ def _dispatch(strategy, dispatch, predecessors, *, historical=False):
             return "invalid_handoff"
         if edge.kind == "release":
             if edge.operation == "abandon":
-                if prior.attempt == owner.attempt:
+                if not valid_retry(prior, owner):
                     return "invalid_retry"
                 retry = True
         elif not (
@@ -241,9 +246,14 @@ def classify(
     active = {}
 
     def hold(owner, reason):
-        issues.add((owner.assignment, owner.actor, reason))
+        row = observed.get(owner.assignment)
+        revision = _effective(plan, row.start) if row else None
+        issues.add((owner.assignment, owner.actor, reason, (revision or p).revision))
 
+    extra = lanes - evidence
     for key, owner in declared.items():
+        if extra:
+            hold(owner, "undeclared_activity")
         if invalid:
             hold(owner, invalid)
         for gap in roster.gaps:
@@ -273,7 +283,7 @@ def classify(
             for f in (observed[h.predecessor].start, observed[h.predecessor].release)
             if f.event == h.boundary
         ]
-        reason = invalid or _dispatch(plan, worker.start, boundaries, historical=True)
+        reason = invalid or _dispatch(plan, worker.start, boundaries)
         if reason:
             hold(owner, reason)
         elif worker.start.operation != "retry" and any(
@@ -308,6 +318,16 @@ def classify(
         if x not in active or y not in active:
             continue
         left, right = observed[x], observed[y]
+        if any(
+            end.at_ms == begin.at_ms
+            and not _ordered(end, begin)
+            and not _ordered(begin, end)
+            for first, last in left.occupancy
+            for start, stop in right.occupancy
+            for end, begin in ((last, start), (stop, first))
+        ):
+            hold(a, "ordering_ambiguous")
+            hold(b, "ordering_ambiguous")
         overlap = any(
             first.at_ms < stop.at_ms and start.at_ms < last.at_ms
             for first, last in left.occupancy
@@ -332,9 +352,9 @@ def classify(
             hold(b, "shared_work")
         elif a.workspace and b.workspace:
             modes.add("isolated_parallel")
-    held = {key for key, _, _ in issues}
+    held = {key for key, _, _, _ in issues}
     eligible = tuple(sorted(declared.keys() - held))
-    descendants = _descendants(p)
+    descendants = set().union(*(_descendants(pin.plan) for pin in plan.revisions))
     unknown = (descendants - {declared[k].story for k in eligible}) | {
         declared[k].story
         for k in held
@@ -343,8 +363,8 @@ def classify(
     return Discrepancy(
         modes=tuple(sorted(modes)),
         drift=tuple(
-            Drift(assignment=k, actor=a, reason=r, revision=p.revision)
-            for k, a, r in sorted(issues)
+            Drift(assignment=k, actor=a, reason=r, revision=revision)
+            for k, a, r, revision in sorted(issues)
         ),
         eligible=eligible,
         unknown_stories=tuple(sorted(unknown)),
