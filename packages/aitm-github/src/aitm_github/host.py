@@ -187,3 +187,18 @@ def current():
         return _active.get()
     except LookupError:
         raise Unavailable("host-unbound") from None
+
+
+# Separate schema for controlled metrics boards. GitHub's unconditional
+# GraphQL mutations do not implement the required transactional port.
+METRICS_FIELDS = {
+    "Estimate": "NUMBER",
+    "Estimate basis": "TEXT",
+    "Metrics state": "TEXT",
+    "Report revision": "TEXT",
+    **{
+        metric + suffix: kind
+        for metric in ("Actual", "Agent Effort", "Cost")
+        for suffix, kind in (("", "NUMBER"), (" coverage", "TEXT"), (" basis", "TEXT"))
+    },
+}

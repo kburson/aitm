@@ -200,3 +200,12 @@ class Projector:
             ArithmeticError,
         ):
             return result("failed", "invalid-projection")
+
+
+def metrics_preview(raw, pin, board):
+    """Keep installed v1 projection usable without the optional v2 codec."""
+    try:
+        from .metrics_projection import preview
+    except ImportError as exc:
+        raise RuntimeError("Metrics projection requires Core metrics v2") from exc
+    return preview(raw, pin, board)
