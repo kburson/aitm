@@ -21,7 +21,12 @@ before = (("Estimate", Decimal("3.5")), ("Estimate basis", "agent-hours"))
 
 
 def report(
-    ms=180, predecessor=None, currency="USD", partial=False, calculation="metrics_v2"
+    ms=180,
+    predecessor=None,
+    currency="USD",
+    partial=False,
+    calculation="metrics_v2",
+    billed_cutoff=540,
 ):
     def measure(name, unit, value, **extra):
         return dict(
@@ -55,6 +60,7 @@ def report(
         )
     else:
         measures.append(measure("billed", "money", "0.000020", currency=currency))
+    measures[-1]["cutoff_ms"] = billed_cutoff
     body = dict(
         version="aitm.metrics/v2",
         scope=scope,
@@ -137,6 +143,11 @@ def test_every_lost_response_recovers_or_rolls_back():
             assert result == (before if rollback else f.plan.after)
             if not rollback:
                 assert f.writes == sample.writes
+            raw, pin = report(540, f.plan.pin.digest)
+            f.board = replace(f.board, latest=pin)
+            successor = metrics_preview(raw, pin, f.board)
+            publish(successor, f)
+            assert dict(current(successor, f))["Actual"] == Decimal("0.0002")
 
 
 def test_concurrent_edit_holds_rollback_and_replay():
@@ -331,3 +342,120 @@ def test_restart_recovers_original_intent_from_persisted_board_only():
     publish(intent, second)
     assert dict(current(intent, second))["Cost"] == Decimal("0.000020")
     assert publish(intent, second, rollback=True) == before
+
+
+def test_earlier_billed_cutoff_clears_previously_complete_cost():
+    f = Fixture()
+    publish(f.plan, f)
+    raw, pin = report(540, f.plan.pin.digest, billed_cutoff=100)
+    f.board = replace(f.board, latest=pin)
+    p = metrics_preview(raw, pin, f.board)
+    publish(p, f)
+    values = dict(current(p, f))
+    assert "Cost" not in values
+    assert values["Cost coverage"] == "unknown"
+    assert values["Actual"] == Decimal("0.0002")
+    assert values["Agent Effort"] == Decimal("0.0002")
+
+
+def test_missing_estimate_number_is_held_even_with_basis():
+    f = Fixture()
+    f.board = replace(f.board, values=before[1:])
+    with pytest.raises(Held):
+        publish(metrics_preview(*report(), f.board), f)
+
+
+def test_field_order_does_not_matter():
+    class Unordered(Fixture):
+        def commit(self, expected, updated):
+            super().commit(expected, replace(updated, values=updated.values[::-1]))
+
+    f = Unordered()
+    publish(f.plan, f)
+    assert dict(current(f.plan, f)) == dict(f.plan.after)
+    assert dict(publish(f.plan, f, rollback=True)) == dict(before)
+
+
+def correction(f, predecessor, **kwargs):
+    raw, pin = report(540, predecessor.pin.digest, **kwargs)
+    f.board = replace(f.board, latest=pin)
+    return metrics_preview(raw, pin, f.board)
+
+
+def test_supersession_at_every_stage_of_a_correction():
+    sample = Fixture()
+    publish(sample.plan, sample)
+    previous = len(sample.writes)
+    publish(correction(sample, sample.plan, partial=True), sample)
+    for i in range(previous + 1, len(sample.writes) + 1):
+        f = Fixture()
+        publish(f.plan, f)
+        pending = correction(f, f.plan, partial=True)
+        f.interrupt = i
+        with pytest.raises(OSError):
+            publish(pending, f)
+        latest = correction(f, pending)
+        with pytest.raises(Held):
+            publish(pending, f)
+        with pytest.raises(Held):
+            current(pending, f)
+        if i < len(sample.writes):
+            assert latest.hold
+            assert publish(pending, f, rollback=True) == f.plan.after
+        fresh = metrics_preview(latest.raw, latest.pin, f.board)
+        publish(fresh, f)
+        assert current(fresh, f) == fresh.after
+
+
+def test_lost_response_at_every_rollback_step_can_retry_and_publish_again():
+    sample = Fixture()
+    publish(sample.plan, sample)
+    previous = len(sample.writes)
+    publish(sample.plan, sample, rollback=True)
+    for i in range(previous + 1, len(sample.writes) + 1):
+        f = Fixture()
+        publish(f.plan, f)
+        f.interrupt = i
+        with pytest.raises(OSError):
+            publish(f.plan, f, rollback=True)
+        assert publish(f.plan, f, rollback=True) == before
+        assert f.writes == sample.writes
+        fresh = correction(f, f.plan)
+        publish(fresh, f)
+        assert current(fresh, f) == fresh.after
+
+
+def test_supersession_cannot_authorize_cross_scope_or_committed_rollback():
+    f = Fixture()
+    f.interrupt = 1
+    with pytest.raises(OSError):
+        publish(f.plan, f)
+    saved = f.board
+    f.board = replace(saved, latest=saved.latest.model_copy(update={"root": 17}))
+    with pytest.raises(Held):
+        publish(f.plan, f, rollback=True)
+    f.board = saved
+    publish(f.plan, f)
+    fresh = correction(f, f.plan)
+    with pytest.raises(Held):
+        publish(f.plan, f, rollback=True)
+    publish(fresh, f)
+    assert current(fresh, f) == fresh.after
+
+
+def test_lost_intent_release_receipt_cannot_reactivate_superseded_plan():
+    f = Fixture()
+    f.interrupt = 1
+    with pytest.raises(OSError):
+        publish(f.plan, f)
+    latest = correction(f, f.plan)
+    f.interrupt = 2
+    with pytest.raises(OSError):
+        publish(f.plan, f, rollback=True)
+    assert publish(f.plan, f, rollback=True) == before
+    assert len(f.writes) == 2
+    with pytest.raises(Held):
+        publish(f.plan, f)
+    fresh = metrics_preview(latest.raw, latest.pin, f.board)
+    publish(fresh, f)
+    assert current(fresh, f) == fresh.after

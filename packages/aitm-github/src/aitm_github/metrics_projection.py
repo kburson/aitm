@@ -26,6 +26,11 @@ class Target:
     fields: tuple[tuple[str, str, str], ...]
 
 
+def _ordered(values: Values) -> Values:
+    # Canonicalize by field name without losing duplicate keys.
+    return tuple(sorted(values, key=lambda pair: pair[0]))
+
+
 @dataclass(frozen=True)
 class Preview:
     raw: bytes
@@ -43,7 +48,7 @@ class Preview:
         values = dict(self.before)
         stages = [self.before]
         values["Metrics state"] = "pending"
-        stages.append(tuple(values.items()))
+        stages.append(_ordered(tuple(values.items())))
         target = dict(self.after)
         for key in METRICS_FIELDS:
             if key == "Metrics state" or values.get(key) == target.get(key):
@@ -52,7 +57,7 @@ class Preview:
                 values[key] = target[key]
             else:
                 del values[key]
-            stages.append(tuple(values.items()))
+            stages.append(_ordered(tuple(values.items())))
         return [*stages, self.after]
 
 
@@ -73,6 +78,9 @@ class Board:
     values: Values
     exclusive: bool = False
     history: tuple[Receipt, ...] = ()
+
+    def __post_init__(self):
+        object.__setattr__(self, "values", _ordered(self.values))
 
 
 class ControlledBoard(Protocol):
@@ -122,27 +130,34 @@ def _hold(board, pin, report):
         or not values["Estimate basis"].strip()
     ):
         return "estimate basis or duplicate fields"
-    if not _well_typed(board.values):
+    if "Estimate" not in values or not _well_typed(board.values):
         return "estimate"
     if board.provenance != "new":
         return "protected provenance"
     # A fully reversed intent remains in the audit log but no longer owns
     # the restored row. Follow the saved sequence back to the last owner.
+    # A sealed successor can name an interrupted, subsequently reversed
+    # correction. Its receipt proves the intermediate link even though
+    # the restored row still carries an earlier revision.
+    reversed_plans = {}
     history = board.history
     while history and history[-1].rollback and history[-1].step == 0:
-        history = history[: history[-1].plan.sequence]
+        released = history[-1].plan
+        reversed_plans[released.pin.digest] = released
+        history = history[: released.sequence]
     if not history:
         if values.keys() - {"Estimate", "Estimate basis"}:
             return "unowned preimage"
     else:
         prior = history[-1]
+        predecessor = reversed_plans.get(report.predecessor, prior.plan)
         if (
             prior.rollback
             or prior.step != len(prior.plan.stages()) - 1
             or prior.plan.after != board.values
             or prior.plan.target != target
-            or report.predecessor != prior.plan.pin.digest
-            or report.cutoff_ms < decode(prior.plan.raw, prior.plan.pin).cutoff_ms
+            or report.predecessor != predecessor.pin.digest
+            or report.cutoff_ms < decode(predecessor.raw, predecessor.pin).cutoff_ms
         ):
             return "unverified predecessor"
     return None
@@ -165,9 +180,8 @@ def preview(raw: bytes, pin: TrustedPin, board: Board) -> Preview:
         ]
         row = rows[0] if len(rows) == 1 else None
         if row and (
-            row.currency != currency
-            if basis == "billed"
-            else row.cutoff_ms != report.cutoff_ms
+            row.cutoff_ms != report.cutoff_ms
+            or (basis == "billed" and row.currency != currency)
         ):
             row = None
         values[name + " basis"] = label
@@ -190,19 +204,26 @@ def preview(raw: bytes, pin: TrustedPin, board: Board) -> Preview:
         board.provenance,
         len(board.history),
         board.values,
-        tuple(values.items()),
+        _ordered(tuple(values.items())),
         tuple(exact),
         _hold(board, pin, report),
     )
 
 
-def _position(plan, board, stages):
+def _position(plan, board, stages, *, rollback=False):
     if (
         plan.hold
         or not _well_typed(board.values)
         or not _well_typed(plan.before + plan.after)
         or board.target != plan.target
-        or board.latest != plan.pin
+        or (
+            board.latest != plan.pin
+            and not (
+                rollback
+                and board.latest
+                == plan.pin.model_copy(update={"digest": board.latest.digest})
+            )
+        )
         or board.provenance != plan.provenance
     ):
         raise Held(plan.hold or "authority changed")
@@ -215,6 +236,8 @@ def _position(plan, board, stages):
     last = board.history[-1]
     if last.plan != plan or board.values != stages[last.step]:
         raise Held("conflicting revision or manual edit")
+    if board.latest != plan.pin and last.step == len(stages) - 1:
+        raise Held("superseded publication already complete")
     return last.step, last.rollback
 
 
@@ -230,13 +253,17 @@ def publish(plan: Preview, host: ControlledBoard, *, rollback=False) -> Values:
     """Resume only from a proved receipt. Reverse the exact owned prefix."""
     stages = plan.stages()
     board = host.read()
-    step, reversing = _position(plan, board, stages)
+    step, reversing = _position(plan, board, stages, rollback=rollback)
     if board.exclusive is not True or (reversing and not rollback):
         raise Held("exclusive authority or direction")
     if rollback and step < 0:
         raise Held("no owned intent")
-    while step != (0 if rollback else len(stages) - 1):
-        step += -1 if rollback else 1
+    # Even an intent-only rollback must durably release the preimage.
+    if rollback:
+        steps = range(max(0, step - 1), -1, -1) if step or not reversing else ()
+    else:
+        steps = range(step + 1, len(stages))
+    for step in steps:
         receipt = Receipt(plan, step, rollback)
         expected = replace(
             board, history=(*board.history, receipt), values=stages[step]
