@@ -224,6 +224,15 @@ def _assignment(owner, rows):
     return EffectiveAssignment(owner, start, end, occupancy, active, idle)
 
 
+def valid_retry(prior: Assignment, successor: Assignment) -> bool:
+    """A replacement may change actors, but retries the same story and role."""
+    return (
+        prior.story == successor.story
+        and prior.role == successor.role
+        and prior.attempt != successor.attempt
+    )
+
+
 def _handoffs(worker, workers):
     start = worker.start
     edges = []
@@ -243,7 +252,7 @@ def _handoffs(worker, workers):
             )
             boundary = prior.start
         elif boundary.operation == "abandon":
-            _require(prior.owner.attempt != worker.owner.attempt, "invalid_retry")
+            _require(valid_retry(prior.owner, worker.owner), "invalid_retry")
             retry = True
         _require(boundary.event in start.causes, "missing_handoff")
         edges.append(Handoff(key, worker.owner.assignment, boundary.event, start.event))

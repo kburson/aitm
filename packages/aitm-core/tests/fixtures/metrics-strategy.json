@@ -1,0 +1,171 @@
+{
+  "plan": {
+    "scope": {
+      "project": "p",
+      "root": 1,
+      "story": 1,
+      "tree": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "parents": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ]
+      ]
+    },
+    "cycle": "c",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "effective_ms": 5,
+    "acknowledgment": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "clock": "utc",
+    "producers": [
+      "host"
+    ],
+    "routes": [
+      "local"
+    ],
+    "integration_owner": "w2",
+    "gates": [
+      "shared_tests",
+      "review"
+    ],
+    "assignments": [
+      {
+        "assignment": "a2",
+        "actor": "w2",
+        "role": "dev",
+        "story": 2,
+        "attempt": "one",
+        "workspace": "single",
+        "predecessors": []
+      },
+      {
+        "assignment": "a3",
+        "actor": "w2",
+        "role": "dev",
+        "story": 3,
+        "attempt": "one",
+        "workspace": "single",
+        "predecessors": [
+          "a2"
+        ]
+      },
+      {
+        "assignment": "a4",
+        "actor": "w2",
+        "role": "dev",
+        "story": 4,
+        "attempt": "one",
+        "workspace": "single",
+        "predecessors": [
+          "a3"
+        ]
+      },
+      {
+        "assignment": "a5",
+        "actor": "w2",
+        "role": "dev",
+        "story": 5,
+        "attempt": "one",
+        "workspace": "single",
+        "predecessors": [
+          "a4"
+        ]
+      },
+      {
+        "assignment": "a6",
+        "actor": "w2",
+        "role": "dev",
+        "story": 6,
+        "attempt": "one",
+        "workspace": "single",
+        "predecessors": [
+          "a5"
+        ]
+      },
+      {
+        "assignment": "a7",
+        "actor": "w2",
+        "role": "dev",
+        "story": 7,
+        "attempt": "one",
+        "workspace": "single",
+        "predecessors": [
+          "a6"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "modes": [
+      "sequential",
+      "shared_batch"
+    ],
+    "drift": [
+      {
+        "assignment": "a2",
+        "actor": "w2",
+        "reason": "shared_work",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "assignment": "a3",
+        "actor": "w2",
+        "reason": "shared_work",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "assignment": "a4",
+        "actor": "w2",
+        "reason": "shared_work",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "assignment": "a5",
+        "actor": "w2",
+        "reason": "shared_work",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "assignment": "a6",
+        "actor": "w2",
+        "reason": "shared_work",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "assignment": "a7",
+        "actor": "w2",
+        "reason": "shared_work",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "eligible": [],
+    "unknown_stories": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  }
+}
