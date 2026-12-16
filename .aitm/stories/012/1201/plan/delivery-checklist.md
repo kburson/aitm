@@ -10,3 +10,15 @@ Local red to green. 32 focused cases and 4,542 Core unit tests passed. New modul
 
 Parallel sample from 16:07:18.296 through 16:14:04.740 UTC. The #1201 and #1202 workers accumulated 758,415 ms in 405,166 ms of union engagement, leaving 353,249 ms of overlap. Excludes the coordinator and tool waits. See the [epic ledger](../../../011/1199/plan/activity.md).
 - 2026-12-16T16:36:58.528Z **Test** — Replacement [PR #1217](https://github.com/kburson/aitm/pull/1217) into trunk. Head `5c4e61783d6a23272b3f26b4a3c3de51c4881864`, tree `096c5684f47aa7fca067b68b9841d302787705b2`, base `436d24b9654fdb31e9bde24e63720e7949013f7a`. Integrated #1216 while #1202 addresses review. Reran Core units and seeded oracle on the refreshed candidate.
+- 2026-12-16T16:46:36.843Z **In review** — Hosted validation passed. Tested merge `e693a3c94545980d33e2321b4d3645ad233055d0` from `436d24b9654fdb31e9bde24e63720e7949013f7a` and `5c4e61783d6a23272b3f26b4a3c3de51c4881864`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49848311017)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49848310695)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49848310527)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49848310567)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49848310545)
+- [tia](https://github.com/kburson/aitm/actions/runs/49848310705)
+- [history](https://github.com/kburson/aitm/actions/runs/49848310691)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49848310576)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49848310591)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49848310624)
