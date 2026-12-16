@@ -367,6 +367,42 @@ passing sweep with `--repair REPAIR_TRUNK_SHA`. Clearing evidence identifies
 the original failure and includes the previously failing tests. Reopen a
 completed story only when the evidence attributes the failure to its delivery.
 
+### Deferred sweep notifications and repair
+
+The [monitor](https://github.com/kburson/aitm/actions/workflows/deferred-sweeps.yml)
+checks trunk after sweep completion, after push CI, on manual dispatch and at
+minute 27 each hour. It updates one GitHub Actions comment on [#418](https://github.com/kburson/aitm/issues/418).
+The separate category advisory in the issue body keeps its original format
+and decision rules. Neither the monitor nor its alerts are required checks.
+
+The monitor looks back seven days. It checks category, routine native,
+inventory and installed-wheel qualification daily. It also monitors manual
+Darwin diagnostics, Git qualification, fast story shadow and full suite
+shadow when used. It excludes PR runs, Pages publication and releases.
+The independent comparisons require both hosts and the comparison job.
+The comment links to attempts and shows the last observed platform passes.
+
+- Runner acquisition failures allow up to two automatic reruns of the
+  original run. Intentional whole-run cancellation stops retries. A missed
+  daily pass for 24 hours raises an infrastructure issue assigned to kburson,
+  including when no run started. A later complete pass clears the alert.
+- A failed validation step with test failure or threshold evidence opens a
+  P1 bug assigned to kburson. Ambiguous failures get an investigation issue.
+  Each scope keeps one open issue per type. Review the linked job evidence.
+- After verifying attribution, kburson can comment `/attribute #123 via #456`
+  on the defect. The monitor checks that completed story 123 links merged
+  PR 456 and that the failing source includes its merge before reopening it.
+- Include a standalone `Repairs #789` line in the repair PR body, replacing
+  789 with the defect number. Use this wording to avoid premature automatic
+  closure. A fast shadow also needs an `Admission SHA` line with its reviewed
+  40-character planning revision. The monitor requests the affected sweep
+  when the repair lands. Only a verified pass containing the repair closes
+  the defect. Reopened stories retain their own delivery review.
+- If a monitor run fails, check its Actions log and dispatch it again from
+  trunk. Use `python3 -m tools.ci.sweep_monitor` for a read-only preview.
+  Writes run only in the trunk monitor. The native receipt commands above
+  continue to govern their existing selectors and verified failure holds.
+
 ### Scheduled sweep advisory
 
 [The advisory issue](https://github.com/kburson/aitm/issues/418) shows the

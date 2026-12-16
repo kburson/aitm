@@ -1,0 +1,50 @@
+name: Reconcile deferred sweeps
+
+on:
+  workflow_run:
+    workflows:
+      - Category full sweep
+      - Native platform sweep
+      - Publish code coverage
+      - Core installed wheel
+      - Scheduled full suite shadow
+      - Fast story validation shadow
+      - CI
+    types: [completed]
+    branches: [trunk]
+  schedule:
+    - cron: '27 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deferred-sweep-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: >-
+      github.repository == 'kburson/aitm' && github.repository_id == '1450406435' &&
+      github.ref == 'refs/heads/trunk' && github.event.repository.default_branch == 'trunk' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.id == 1450406435 &&
+        (github.event.workflow_run.event == 'schedule' ||
+         github.event.workflow_run.event == 'workflow_dispatch' ||
+         (github.event.workflow_run.name == 'CI' && github.event.workflow_run.event == 'push'))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      actions: write
+      issues: write
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check sweep history and reconcile alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.ci.sweep_monitor --publish
