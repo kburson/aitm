@@ -1,12 +1,12 @@
 # Epic #1199 live activity
 
-Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T21:08:03.316Z · partial coverage
+Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T21:14:40.019Z · partial coverage
 
-Gross elapsed 8.4272 h · cumulative observed effort 3.6912 agent-hours · engaged wall 2.9271 h · overlap 0.7641 agent-hours
+Gross elapsed 8.5374 h · cumulative observed effort 3.7992 agent-hours · engaged wall 3.0342 h · overlap 0.7650 agent-hours
 
 | Scope | Actor | First task UTC | Task envelope s | Observed agent s | Tool waits s | Cached input | New input | Output |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 28795.037 | 3664.194 | 25130.811 | 89755065 | 443668 | 102829 |
+| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 29201.571 | 3670.477 | 25531.06 | 90133584 | 445363 | 102960 |
 | 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 4111.232 | 1116.769 | 2994.463 | 13332509 | 139976 | 36031 |
 | 1201 | worker-1201 | 2026-12-16T16:07:18.296Z | 668.943 | 638.475 | 30.468 | 4924540 | 180018 | 24179 |
 | 1202 | worker-1202 | 2026-12-16T16:07:28.199Z | 879.356 | 815.814 | 63.542 | 6863153 | 100432 | 30847 |
@@ -32,6 +32,7 @@ Gross elapsed 8.4272 h · cumulative observed effort 3.6912 agent-hours · engag
 | 1205 | claude-1205-bd2182ffc2de | 2026-12-16T18:30:16.939Z | 238.354 | 236.974 | 0.0 | 658 | 56441 | 31642 |
 | 1206 | claude-1206-f982b377c05c | 2026-12-16T19:58:38.577Z | 244.59 | 242.575 | 0.0 | 658 | 76444 | 33606 |
 | 1207 | claude-1207-b68b9d1a1145 | 2026-12-16T20:43:12.890Z | 240.724 | 239.204 | 0.0 | 658 | 92726 | 31978 |
+| 1207 | claude-1207-e2cf77b8d013 | 2026-12-16T21:08:09.215Z | 384.673 | 382.593 | 0.0 | 658 | 104839 | 53593 |
 
 Gross elapsed runs from the owner-request task start to the cutoff, including waits. Final delivery acknowledgment remains open. Each Codex session contributes bounded harness response intervals from task start or last tool return to tool invocation or task completion. Tool round trips, inter-turn gaps and unfinished response intervals contribute no effort. These observed intervals can include model scheduling latency. Missing intervals stay unclassified.
 
