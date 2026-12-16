@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1207
 title: "[Metrics 08] Reconcile delivery metrics at close and after recovery"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1207"
 parent: 1199
 children: []
 blocking: [1208, 1209, 1211]
 blocked-by: [1204, 1205, 1206]
 created: "2026-12-16T03:03:47Z"
-updated: "2026-12-16T03:05:34Z"
+updated: "2026-12-16T20:10:25.972Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,13 +22,15 @@ trips: []
 
 # [Metrics 08] Reconcile delivery metrics at close and after recovery
 
-[GitHub issue #1207](https://github.com/kburson/aitm/issues/1207) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Backlog
+[GitHub issue #1207](https://github.com/kburson/aitm/issues/1207) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
+
+[Delivery checklist](plan/delivery-checklist.md)
 
 ## Outcome
 
 Integrate the capture and reconciliation steps with closeout. Surface missing evidence while it can still be recovered and avoid circular timing around the final response.
 
-Parent #1199 · Backlog · P2 · M · Preliminary estimate of 4 implementation agent-hours.
+Parent #1199 · Dev · P2 · M · Preliminary estimate of 4 implementation agent-hours.
 
 **Blocked by** #1204, #1205, #1206
 
