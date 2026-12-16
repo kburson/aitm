@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1206
 title: "[Metrics 07] Reconcile agent usage, pricing and billed cost by assignment"
 kind: "story"
-state: "test"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1206"
 parent: 1199
 children: []
 blocking: [1207]
 blocked-by: [1203]
 created: "2026-12-16T03:03:46Z"
-updated: "2026-12-16T19:39:11.892Z"
+updated: "2026-12-16T19:41:58.446Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,7 +22,7 @@ trips: []
 
 # [Metrics 07] Reconcile agent usage, pricing and billed cost by assignment
 
-[GitHub issue #1206](https://github.com/kburson/aitm/issues/1206) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Test
+[GitHub issue #1206](https://github.com/kburson/aitm/issues/1206) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
 
 [Delivery checklist](plan/delivery-checklist.md)
 
@@ -30,7 +30,7 @@ trips: []
 
 Connect session receipts and independent provider evidence to the roster using the existing #493 extension. Keep estimates and verified charges separately auditable.
 
-Parent #1199 · Test · P2 · M · Preliminary estimate of 4 implementation agent-hours.
+Parent #1199 · Dev · P2 · M · Preliminary estimate of 4 implementation agent-hours.
 
 **Blocked by** #1203
 
