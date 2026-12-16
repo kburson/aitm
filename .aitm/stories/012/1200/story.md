@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1200
 title: "[Metrics 01] Define versioned delivery, effort and cost measures"
 kind: "story"
-state: "review"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1200"
 parent: 1199
 children: []
 blocking: [1201, 1202]
 blocked-by: []
 created: "2026-12-16T03:03:39Z"
-updated: "2026-12-16T15:19:43.054Z"
+updated: "2026-12-16T15:22:53.831Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,7 +22,7 @@ trips: []
 
 # [Metrics 01] Define versioned delivery, effort and cost measures
 
-[GitHub issue #1200](https://github.com/kburson/aitm/issues/1200) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · In review
+[GitHub issue #1200](https://github.com/kburson/aitm/issues/1200) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
 
 [Delivery checklist](plan/delivery-checklist.md)
 
@@ -30,7 +30,7 @@ trips: []
 
 Give Core, Usage, GitHub and the viewer a common definition for every displayed duration and cost. Publish the contract, migration mapping and executable numerical examples before changing producers.
 
-Parent #1199 · In review · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
+Parent #1199 · Dev · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
 
 **Blocked by** None
 

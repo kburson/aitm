@@ -84,3 +84,9 @@ The new review of 5c3aa8dc0 confirmed the prior genesis finding was incorrect. I
 - [viewer](https://github.com/kburson/aitm/actions/runs/49828495994)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49828496595)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49828496615)
+
+2026-12-16T15:22:35.806Z · [Independent Grok 4.7 review](reviews/pr-40db3ef9d5e0-4.md) · [scope and usage](reviews/pr-40db3ef9d5e0-4.json) · **FAIL** on `40db3ef9d5e0e31b9819552fec4c091ac166d7a9`. Direct off-platform review. No native GitHub approval supplied.
+
+- 2026-12-16T15:22:53.831Z **Dev** — Resolve findings from review 4, then rerun exact candidate gates.
+
+The 40db3ef9d review identified a cross-population failure. Changing only view, subject or cutoff allowed the reported 100-minute delivery to coexist with 30 minutes excluded. All three cases reproduced. Require one story-wide delivery partition and separate effort views. The optional UnicodeDecodeError suggestion is already covered by ValueError inheritance.
