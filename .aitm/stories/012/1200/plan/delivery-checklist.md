@@ -13,3 +13,4 @@ Codex worker metrics1200 began with red contract tests and supplied 67 passing f
 Coverage 7.17.2 with pytest-cov, branch mode and the same Core unit command on both trees showed 30,215/35,436 statements and 8,873/11,570 branches on clean trunk versus 30,531/35,763 and 8,950/11,652 on the candidate. New metrics code covered 316/327 statements and 77/82 branches. Both exceed 92%. Whole-package coverage increased to 85.37% and 76.81%. The repository unit-test floor counts unit test inventory separately from source coverage.
 
 Ruling — retain half-even rounding to 18 decimal places for the serialized concurrency ratio. The original millisecond values remain available for independent recalculation.
+- 2026-12-16T12:52:33.996Z **Dev** — First head d75015a22 failed [file checks](https://github.com/kburson/aitm/actions/runs/49800902395/job/153432496628). Markdownlint interpreted two leading issue references as headings. Correct the wording and rerun all candidate checks.
