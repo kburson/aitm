@@ -25,3 +25,15 @@ The corrected local Darwin installed-wheel run passed the 4,413 unit cases and t
 [Coverage attempt 1](https://github.com/kburson/aitm/actions/runs/49801956370/attempts/1) could not acquire a hosted macOS runner. GitHub cancelled inventory collection before any test ran there. Retried failed jobs on unchanged abd2807e8. All four Core Git integration shards passed.
 
 All 17 local macOS installed qualification tests passed, including the isolated unit, performance and integration suites. The wheel run spanned 12:57:14–13:47:53 UTC on December 16. Local execution wall time includes unattended waits. The Linux wheel and the retried macOS inventory passed on GitHub.
+- 2026-12-16T13:53:43.904Z **In review** — Hosted validation passed. Tested merge `0336561dd06b482573d047f7af04b8ab6dcb389f` from `0b66a462ae215f620148d3623d87ef32c203718f` and `abd2807e879093aac69a3581e776378759716c54`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49801955882)
+- [Core test plan, Core wheel artifact, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core installed wheel (linux), Core installed wheel (darwin), Core Python, Core wheel qualification](https://github.com/kburson/aitm/actions/runs/49801956396)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49801956292)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49801956286)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49801956156)
+- [tia](https://github.com/kburson/aitm/actions/runs/49801956055)
+- [history](https://github.com/kburson/aitm/actions/runs/49801956275)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49801956740)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Collect full test inventory (darwin), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49801956370)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49801956883)
