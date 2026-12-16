@@ -112,7 +112,14 @@ def test_actor_union_and_interval_trace():
 
 
 def test_failure_retry_handoff_and_late_release():
-    b = review.model_copy(update={"predecessors": ("a",), "workspace": "merged"})
+    b = review.model_copy(
+        update={
+            "predecessors": ("a",),
+            "workspace": "merged",
+            "story": first.story,
+            "role": first.role,
+        }
+    )
     h = History(first, b)
     h.add(first, "assignment", 0)
     end = h.add(first, "release", 4, "abandon")
@@ -406,3 +413,20 @@ def test_duplicate_predecessor_cannot_duplicate_receipt():
     h.add(successor, "release", 3)
     assert h.replay().gaps
     assert not h.replay().handoffs
+
+
+@pytest.mark.parametrize(
+    "change", [dict(story=1), dict(role="reviewer"), dict(attempt=first.attempt)]
+)
+def test_abandon_cannot_discharge_an_unrelated_dependency(change):
+    successor = first.model_copy(
+        update=dict(assignment="b", actor="two", attempt="try2", predecessors=("a",))
+    ).model_copy(update=change)
+    h = History(first, successor)
+    h.add(first, "assignment", 0)
+    release = h.add(first, "release", 4, "abandon")
+    h.add(successor, "assignment", 5, "retry", (release,))
+    h.add(successor, "release", 9)
+    result = h.replay()
+    assert "invalid_retry" in result.gaps
+    assert not result.handoffs
