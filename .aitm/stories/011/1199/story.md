@@ -10,7 +10,7 @@ children: [1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 121
 blocking: [523]
 blocked-by: []
 created: "2026-12-16T03:02:21Z"
-updated: "2026-12-16T12:44:32.533Z"
+updated: "2026-12-16T23:03:32.486Z"
 last-branch: "planning"
 estimate: {"agent-hours": 43.5, "size": "Epic", "scope": "sum of preliminary child implementation estimates"}
 priority: "P2"
@@ -26,7 +26,9 @@ trips: []
 
 Grok 4.7 passed the [specification](design/metrics.md) and [implementation plan](plan/implementation.md). [Review evidence and dispositions](plan/acceptance.md)
 
-[Delivery checklist](plan/delivery-checklist.md)
+[Delivery checklist](plan/delivery-checklist.md) · [Two clocks, agent cost and verified merges](plan/reconciliation.md)
+
+**Live qualification HOLD.** All twelve source changes landed. Eleven children are Done. [#1210](../../012/1210/plan/qualification.md) still needs independently enrolled sequential, parallel handoff and shared-batch runs. #523 stays blocked.
 
 ## Outcome
 
@@ -44,7 +46,7 @@ As a delivery owner, I need to see how long a delivery took and how much work th
 ## Acceptance
 
 - [ ] Demonstrate sequential, parallel, dependent and shared work from automatic pickup through closeout, replay and reporting. Prove numerical results with independent evidence and negative tests.
-- [ ] Preserve legacy measures, prevent unsupported allocation and prove incomplete evidence cannot silently become zero, verified totals or estimator training data.
+- [x] Preserve legacy measures, prevent unsupported allocation and prove incomplete evidence cannot silently become zero, verified totals or estimator training data.
 - [ ] Verify private reporting and board readback with recovery evidence. Hand off separate timing and pricing parity fixtures to #257 and #259. Their deferred hosting scope stays with #1171.
 - [ ] Complete all twelve children and publish an auditable reconciliation before #523 proceeds. Training sufficiency remains a separate M8 gate.
 
@@ -52,7 +54,7 @@ Build on #866, #1141, #442, #468, #493 and #1182. This backlog admission authori
 
 ## Delivery order
 
-Parent #1 · P2 · Backlog · Rank 281. Preliminary estimate **43.5 implementation agent-hours**, the sum of the twelve children. Re-estimate at refinement. Elapsed delivery and additional coordination effort are unknown.
+Parent #1 · P2 · Dev · Rank 281. Preliminary estimate **43.5 implementation agent-hours**, the sum of the twelve children. Re-estimate at refinement. Elapsed delivery and additional coordination effort are unknown.
 
 | Story | Deliverable | Agent-hours | Blocked by |
 |---|---|---:|---|

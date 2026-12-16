@@ -54,3 +54,5 @@ The Usage test test_native_inventory_rejects_raced_membership_and_replaced_inode
 - 2026-12-16T22:24:03.261Z · [#1209 delivered](../../../012/1209/retro/delivery.md) via [PR #1225](https://github.com/kburson/aitm/pull/1225).
 
 - 2026-12-16T22:42:12.253Z · [#1211 delivered](../../../012/1211/retro/delivery.md) via [PR #1226](https://github.com/kburson/aitm/pull/1226).
+
+- 2026-12-16T23:03:32.291Z · [#1210 source delivered, qualification held](../../../012/1210/retro/delivery.md) via [PR #1227](https://github.com/kburson/aitm/pull/1227).
