@@ -2,11 +2,13 @@
 
 import json
 from hashlib import sha256
+from pathlib import Path
 
 import pytest
 import rfc8785
 from aitm_core.metrics.codec import encode
 from aitm_core.metrics.contract import Report
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 from aitm_viewer.metrics_read import attach, project
 
@@ -80,16 +82,33 @@ def snapshot():
     return dict(commit="a" * 40, tree="b" * 40, stories=[dict(id=8)])
 
 
-def test_pinned_snapshot_projects_only_approved_fields(tmp_path):
+@pytest.fixture
+def sidecars(monkeypatch):
     pin, raw, manifest = sample()
-    for suffix, content in [
-        ("pin", json.dumps(pin).encode()),
-        ("json", raw),
-        ("manifest.json", manifest),
-    ]:
-        (tmp_path / f"demo.{suffix}").write_bytes(content)
+    files = {
+        Path("demo.pin"): json.dumps(pin).encode(),
+        Path("demo.json"): raw,
+        Path("demo.manifest.json"): manifest,
+    }
+    monkeypatch.setattr(STATE_FILESYSTEM, "read_regular_nonsymlink", files.get)
+    return files
+
+
+@pytest.mark.parametrize("missing", ["demo.pin", "demo.json", "demo.manifest.json"])
+def test_rejects_unavailable_or_nonregular_sidecar_without_mutating_snapshot(
+    sidecars, missing
+):
+    del sidecars[Path(missing)]
     data = snapshot()
-    attach(data, tmp_path / "demo.pin")
+    with pytest.raises(ValueError, match="unavailable sidecar"):
+        attach(data, Path("demo.pin"))
+    assert data == snapshot()
+
+
+def test_pinned_snapshot_projects_only_approved_fields(sidecars):
+    pin = json.loads(sidecars[Path("demo.pin")])
+    data = snapshot()
+    attach(data, Path("demo.pin"))
     result = data["stories"][0]["timeline"]
     assert result["digest"] == pin["digest"]
     assert result["measures"][1]["observed"] == 10
@@ -185,8 +204,8 @@ def test_late_price_uses_distinct_usage_cutoff():
         revision()
 
 
-def test_duplicate_authority_field_cannot_choose_revision(tmp_path):
-    path = tmp_path / "demo.pin"
-    path.write_text('{"story": 1, "story": 2}')
+def test_duplicate_authority_field_cannot_choose_revision(sidecars):
+    path = Path("demo.pin")
+    sidecars[path] = b'{"story": 1, "story": 2}'
     with pytest.raises(ValueError, match="ambiguous authority"):
         attach(snapshot(), path)

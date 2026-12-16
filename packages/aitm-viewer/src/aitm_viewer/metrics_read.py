@@ -8,6 +8,7 @@ from typing import Literal
 import rfc8785
 from aitm_core.metrics.codec import TrustedPin, decode
 from aitm_core.metrics.contract import Basis, Digest, Nat, Record, Ref, Story, Unit
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from pydantic import Field
 
 
@@ -147,13 +148,20 @@ def _unique_fields(pairs):
     return fields
 
 
+def _read(path: Path) -> bytes:
+    content = STATE_FILESYSTEM.read_regular_nonsymlink(path)
+    if content is None:
+        raise ValueError("unavailable sidecar")
+    return content
+
+
 def attach(data: dict, path: Path):
-    authority = json.loads(path.read_bytes(), object_pairs_hook=_unique_fields)
+    authority = json.loads(_read(path), object_pairs_hook=_unique_fields)
     projection = project(
         data,
         authority,
-        path.with_suffix(".json").read_bytes(),
-        path.with_suffix(".manifest.json").read_bytes(),
+        _read(path.with_suffix(".json")),
+        _read(path.with_suffix(".manifest.json")),
     )
     story = next(s for s in data["stories"] if s["id"] == authority["story"])
     story["timeline"] = projection
