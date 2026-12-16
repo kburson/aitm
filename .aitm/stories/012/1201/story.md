@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1201
 title: "[Metrics 02] Calculate epic elapsed time and cumulative effort independently"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1201"
 parent: 1199
 children: []
 blocking: [1205]
 blocked-by: [1200]
 created: "2026-12-16T03:03:41Z"
-updated: "2026-12-16T03:05:34Z"
+updated: "2026-12-16T16:06:57.963Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,13 +22,15 @@ trips: []
 
 # [Metrics 02] Calculate epic elapsed time and cumulative effort independently
 
-[GitHub issue #1201](https://github.com/kburson/aitm/issues/1201) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Backlog
+[GitHub issue #1201](https://github.com/kburson/aitm/issues/1201) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
+
+[Delivery checklist](plan/delivery-checklist.md)
 
 ## Outcome
 
 Implement the contract in the timing reducers and shared reporting projection. Prevent overlapping child delivery windows from inflating parent elapsed time.
 
-Parent #1199 · Backlog · P2 · M · Preliminary estimate of 4 implementation agent-hours.
+Parent #1199 · Dev · P2 · M · Preliminary estimate of 4 implementation agent-hours.
 
 **Blocked by** #1200
 
