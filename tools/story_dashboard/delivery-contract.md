@@ -89,10 +89,15 @@ Ready for Planning intervals as P and explicit owner blocks as Q. Union all
 subtree engagement and in-flight activity as F, including CI, tools and
 reviews. User-only pause U = Q minus (P union F). Actual is the duration of
 W minus (P union U). Overlap between parking and work requires reconciliation.
-For matching scope, view, subject and cutoff, verified Actual, parked and
-user-only durations together cannot exceed the cycle windows. When all
-three are complete their sum must equal the duration of W. Missing or
-partial components supply no verified value to the partition.
+Within one scope, view, subject and cutoff, verified Actual plus verified
+parked and user-only exclusions must equal the duration of W exactly.
+Only a fully reconciled, certified report may omit a zero exclusion.
+An unexplained remainder or an explicit partial or unknown exclusion
+blocks verified Actual, even if observed subtotals would balance the sum.
+Without verified Actual, verified components and observed disjoint
+subtotals together cannot exceed the possible cycle time at their cutoff.
+Absent observations never establish zero. The host still has to authenticate
+complete evidence before certifying a report.
 Child-only pauses never deduct parent time. Approval-to-ack by grant, board
 Dev-to-close and post-merge validation are overlapping diagnostics.
 

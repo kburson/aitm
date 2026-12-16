@@ -301,6 +301,19 @@ class Report(Record):
     cycles: Annotated[tuple[Cycle, ...], Field(min_length=1)]
     measures: Annotated[tuple[Measure, ...], Field(min_length=1)]
 
+    def _possible_window(self, cutoff: int) -> int:
+        """Bound observed time by removing proven gaps before this cutoff."""
+        available = min(
+            cutoff,
+            self.cycles[-1].ack_ms if self.cycles[-1].ack_ms is not None else cutoff,
+        )
+        previous_end = 0
+        for cycle in self.cycles:
+            if previous_end is not None and cycle.pickup_ms is not None:
+                available -= min(cutoff, cycle.pickup_ms) - min(cutoff, previous_end)
+            previous_end = cycle.ack_ms
+        return available
+
     @model_validator(mode="after")
     def consistent(self) -> Self:
         if len({c.cycle for c in self.cycles}) != len(self.cycles):
@@ -337,18 +350,29 @@ class Report(Record):
                 and (not bounded or m.cutoff_ms < last)
             ):
                 raise ValueError("missing acknowledged cycle at cutoff")
-            if m.basis in parts and m.verified is not None:
+            if m.basis in parts:
                 population = (m.view, m.subject, m.cutoff_ms)
-                partitions.setdefault(population, {})[m.basis] = m.verified
+                partitions.setdefault(population, {})[m.basis] = m
             if gross is not None and m.verified is not None:
                 if m.basis == Basis.GROSS and m.verified != gross:
                     raise ValueError("gross differs from cycle boundaries")
                 if m.basis == Basis.CLOSED_GAP and m.verified != gross - window_ms:
                     raise ValueError("closed gap differs from cycle boundaries")
-        for known in partitions.values():
-            total = sum(known.values())
-            if total > window_ms or (known.keys() == parts and total != window_ms):
-                raise ValueError("delivery partition contradicts cycle windows")
+        for (_, _, cutoff), group in partitions.items():
+            amounts = [
+                m.verified if m.verified is not None else m.observed
+                for m in group.values()
+            ]
+            total = sum(amount for amount in amounts if amount is not None)
+            actual = group.get(Basis.ACTUAL)
+            if actual is not None and actual.verified is not None:
+                if (
+                    any(m.verified is None for m in group.values())
+                    or total != window_ms
+                ):
+                    raise ValueError("verified delivery requires reconciled exclusions")
+            elif total > self._possible_window(cutoff):
+                raise ValueError("observed time exceeds possible cycle windows")
         for ratio in self.measures:
             if ratio.basis != Basis.CONCURRENCY or ratio.verified is None:
                 continue

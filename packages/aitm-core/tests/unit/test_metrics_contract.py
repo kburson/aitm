@@ -471,6 +471,9 @@ def test_shared_batch_has_one_root_clock_and_no_copied_effort():
     [
         (100, 10, 20),
         (69, 10, 20),
+        (69, 10, None),
+        (69, None, 20),
+        (99, None, None),
         (91, 10, None),
         (None, 81, 20),
         (100, None, 1),
@@ -506,14 +509,70 @@ def test_partition_never_joins_different_populations_or_cutoffs(different):
     assert Report.model_validate_json(wire(body)).measures[0].verified == 6000000
 
 
-def test_partial_exclusion_cannot_complete_or_excuse_a_partition():
+def test_one_millisecond_cannot_account_for_six_hours_without_exclusions():
+    body = json.loads(golden("sequential"))["report"]
+    body["measures"][0]["verified"] = 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize("index", [1, 2])
+@pytest.mark.parametrize(
+    "incomplete",
+    [
+        {"coverage": "unknown"},
+        {"coverage": "partial"},
+        {"coverage": "partial", "observed": 0},
+        {"coverage": "partial", "observed": 60000},
+    ],
+)
+def test_even_balanced_actual_rejects_incomplete_exclusions(index, incomplete):
     body = json.loads(golden("pause"))["report"]
-    actual, parked, partial = body["measures"]
-    del partial["verified"]
-    partial.update(coverage="partial", reasons=["missing-release"], observed=60000)
+    actual = body["measures"][0]
+    sibling = body["measures"][index]
+    actual["verified"] += sibling.pop("verified") - incomplete.get("observed", 0)
+    sibling.update(reasons=["missing-release"], **incomplete)
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize("index", [1, 2])
+def test_certified_partition_may_omit_only_a_zero_exclusion(index):
+    body = json.loads(golden("pause"))["report"]
+    body["measures"][0]["verified"] += body["measures"].pop(index)["verified"]
     report = Report.model_validate_json(wire(body))
-    assert report.measures[2].observed == 60000
-    assert report.measures[2].verified is None
-    actual["verified"] = 6000000
+    assert sum(m.verified for m in report.measures) == 6000000
+
+
+def test_partial_disjoint_subtotals_cannot_overrun_the_cycle():
+    body = json.loads(golden("pause"))["report"]
+    actual, parked, wait = body["measures"]
+    for part in (actual, wait):
+        part.update(
+            coverage="partial",
+            reasons=["missing-release"],
+            observed=part.pop("verified"),
+        )
+    report = Report.model_validate_json(wire(body))
+    assert [m.observed for m in report.measures] == [4200000, None, 1200000]
+    assert report.measures[0].verified is None
+    wait["observed"] += 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize("open_cycle", [False, True])
+def test_partial_time_cannot_exceed_elapsed_windows_at_its_cutoff(open_cycle):
+    body = json.loads(golden("reopen"))["report"]
+    body["measures"] = body["measures"][:1]  # No closed-gap claim for an open cycle.
+    if open_cycle:
+        del body["cycles"][-1]["ack_ms"]
+    actual = body["measures"][0]
+    del actual["verified"]
+    actual.update(
+        coverage="partial", observed=900000, cutoff_ms=1500000, reasons=["gap"]
+    )
+    assert Report.model_validate_json(wire(body)).measures[0].observed == 900000
+    actual["observed"] += 1
     with pytest.raises(ValueError):
         Report.model_validate_json(wire(body))
