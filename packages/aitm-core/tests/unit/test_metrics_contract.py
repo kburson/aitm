@@ -372,7 +372,13 @@ def test_event_wire_is_independent_of_core_python_types():
     )
     raw = wire(dict(version="aitm.metrics/v2", kind="Fact", record=event))
     fact = decode_record(raw, Fact)
-    assert fact.at_ms == 0 and encode_record(fact) == raw
+    assert fact.previous is None and fact.at_ms == 0
+    assert encode_record(fact) == raw
+    del event["previous"]
+    with pytest.raises(Rejected):
+        decode_record(
+            wire(dict(version="aitm.metrics/v2", kind="Fact", record=event)), Fact
+        )
     for bad in (
         raw + b" ",
         raw.replace(b"Fact", b"Checkpoint"),
@@ -442,3 +448,72 @@ def test_calendar_claims_match_acknowledged_endpoints(basis, correct):
     metric["verified"] += 1
     with pytest.raises(ValueError):
         Report.model_validate_json(wire(doc))
+
+
+def test_shared_batch_has_one_root_clock_and_no_copied_effort():
+    raw = golden("shared-batch")
+    report = decode(raw, pin(raw))
+    root, *children = report.measures
+    assert (root.basis, root.verified) == ("actual", 3600000)
+    assert [m.subject for m in children] == [f"child-{i}" for i in range(2, 8)]
+    assert all(
+        m.basis == "effort"
+        and m.coverage == "unknown"
+        and m.verified is None
+        and m.observed is None
+        for m in children
+    )
+    assert encode(report) == raw
+
+
+@pytest.mark.parametrize(
+    ("actual", "parked", "user_only"),
+    [
+        (100, 10, 20),
+        (69, 10, 20),
+        (91, 10, None),
+        (None, 81, 20),
+        (100, None, 1),
+        (None, 101, None),
+        (None, None, 101),
+    ],
+)
+def test_impossible_delivery_partitions_fail_even_with_valid_pins(
+    actual, parked, user_only
+):
+    doc = json.loads(golden("pause"))
+    body = doc["report"]
+    body["measures"] = [
+        m | {"verified": minutes * 60000}
+        for m, minutes in zip(
+            body["measures"], (actual, parked, user_only), strict=True
+        )
+        if minutes is not None
+    ]
+    authority = pin(wire(doc))
+    doc["digest"] = authority.digest
+    with pytest.raises(Rejected):
+        decode(wire(doc), authority)
+
+
+@pytest.mark.parametrize(
+    "different", [{"view": "direct"}, {"subject": "other"}, {"cutoff_ms": 6000001}]
+)
+def test_partition_never_joins_different_populations_or_cutoffs(different):
+    body = json.loads(golden("pause"))["report"]
+    body["cutoff_ms"] = 6000001
+    body["measures"][0].update(verified=6000000, **different)
+    assert Report.model_validate_json(wire(body)).measures[0].verified == 6000000
+
+
+def test_partial_exclusion_cannot_complete_or_excuse_a_partition():
+    body = json.loads(golden("pause"))["report"]
+    actual, parked, partial = body["measures"]
+    del partial["verified"]
+    partial.update(coverage="partial", reasons=["missing-release"], observed=60000)
+    report = Report.model_validate_json(wire(body))
+    assert report.measures[2].observed == 60000
+    assert report.measures[2].verified is None
+    actual["verified"] = 6000000
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))

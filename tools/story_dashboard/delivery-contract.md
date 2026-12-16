@@ -89,6 +89,10 @@ Ready for Planning intervals as P and explicit owner blocks as Q. Union all
 subtree engagement and in-flight activity as F, including CI, tools and
 reviews. User-only pause U = Q minus (P union F). Actual is the duration of
 W minus (P union U). Overlap between parking and work requires reconciliation.
+For matching scope, view, subject and cutoff, verified Actual, parked and
+user-only durations together cannot exceed the cycle windows. When all
+three are complete their sum must equal the duration of W. Missing or
+partial components supply no verified value to the partition.
 Child-only pauses never deduct parent time. Approval-to-ack by grant, board
 Dev-to-close and post-merge validation are overlapping diagnostics.
 
@@ -126,7 +130,9 @@ currencies, alternatives or duplicate exports.
 
 Use RFC 8785 JSON bytes with no trailing newline. Arrays preserve order.
 Omit default fields recursively, including optional nulls, empty optional
-lists, inclusive view and true assignment exclusivity. Reject extra fields,
+lists, inclusive view and true assignment exclusivity. Fact.previous is
+required even at genesis, where its only valid value is explicit JSON
+null. Omission is invalid. Reject extra fields,
 duplicate keys, unsupported versions and noncanonical bytes. The frozen
 [Core records](../../packages/aitm-core/src/aitm_core/metrics/contract.py)
 define the exact field names, enums and defaults.
@@ -177,6 +183,7 @@ or no evidence. A digest alone supplies no authority.
   original evidence. Hold inconsistent or unsupported results.
 
 The [golden examples](../../packages/aitm-core/tests/fixtures/metrics)
-include a correctly hashed invalid missing-end claim. Run
+include a correctly hashed invalid missing-end claim and a shared batch
+with one verified root hour and six children whose effort is unknown. Run
 `uv run --frozen --package aitm-core python -m pytest -q packages/aitm-core/tests/unit/test_metrics_contract.py`
 from the repository root to check the examples and v1 compatibility.

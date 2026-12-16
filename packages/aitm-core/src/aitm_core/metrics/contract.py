@@ -322,6 +322,8 @@ class Report(Record):
         )
         gross = last - self.cycles[0].pickup_ms if bounded else None
         keys = {}
+        partitions = {}
+        parts = {Basis.ACTUAL, Basis.PARKED, Basis.USER_ONLY}
         for m in self.measures:
             key = (m.basis, m.view, m.subject, m.currency, m.price)
             if key in keys or m.cutoff_ms > self.cutoff_ms:
@@ -330,23 +332,23 @@ class Report(Record):
             if m.price is not None and m.price != self.pricing:
                 raise ValueError("inconsistent price pin")
             if (
-                m.basis
-                in (Basis.ACTUAL, Basis.GROSS, Basis.CLOSED_GAP, Basis.CONCURRENCY)
+                m.basis in (*parts, Basis.GROSS, Basis.CLOSED_GAP, Basis.CONCURRENCY)
                 and m.verified is not None
                 and (not bounded or m.cutoff_ms < last)
             ):
                 raise ValueError("missing acknowledged cycle at cutoff")
-            if (
-                m.basis == Basis.ACTUAL
-                and m.verified is not None
-                and m.verified > window_ms
-            ):
-                raise ValueError("delivery exceeds cycle windows")
+            if m.basis in parts and m.verified is not None:
+                population = (m.view, m.subject, m.cutoff_ms)
+                partitions.setdefault(population, {})[m.basis] = m.verified
             if gross is not None and m.verified is not None:
                 if m.basis == Basis.GROSS and m.verified != gross:
                     raise ValueError("gross differs from cycle boundaries")
                 if m.basis == Basis.CLOSED_GAP and m.verified != gross - window_ms:
                     raise ValueError("closed gap differs from cycle boundaries")
+        for known in partitions.values():
+            total = sum(known.values())
+            if total > window_ms or (known.keys() == parts and total != window_ms):
+                raise ValueError("delivery partition contradicts cycle windows")
         for ratio in self.measures:
             if ratio.basis != Basis.CONCURRENCY or ratio.verified is None:
                 continue
