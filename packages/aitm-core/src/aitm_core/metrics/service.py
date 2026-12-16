@@ -17,17 +17,19 @@ from .close import (
     Inventory,
     Outcome,
     Stream,
+    Undisposed,
     Usage,
     advance,
+    check_dispositions,
     gates,
     one,
     prepare,
     require,
 )
 from .codec import decode_record, encode, encode_record
-from .contract import VERSION, Checkpoint, Coverage, Fact, Report
+from .contract import VERSION, Checkpoint, Fact, Report
 from .ports import Authority, Journal, Observer, Sender
-from .reconcile import dispositions, projection
+from .reconcile import dispositions, projection, qualify_clock
 from .reduce import _before, _validate_plans, _validate_streams, _within
 from .store import Store, digest, population
 from .strategy import _validate, admit
@@ -190,7 +192,6 @@ class Service:
         )
 
     def _with_usage(self, inv):
-
         try:
             usage = Usage.model_validate(self.usage())
             if usage != Usage():
@@ -198,15 +199,20 @@ class Service:
                     self.authority.authorize(usage.pin(self.binding)) is True,
                     "untrusted_usage",
                 )
-        except (OSError, ValueError):
-            return inv
+        except OSError:
+            return replace(inv, usage_gap="provider_unavailable")
+        except ValueError:
+            return replace(inv, usage_gap="invalid_usage")
         return replace(inv, usage=usage)
 
     def prepare(self):
         """Review frozen inputs and dispositions before an authorized notification."""
+        return self._prepare(self._with_usage(self._read()))
+
+    def _prepare(self, inv):
         b = self.binding
         scope = b.plan.scope
-        inv = self._with_usage(self._read())
+        require(not inv.usage.supersedes, "unexpected_prior_correction")
         prepared = prepare(scope, self._proof(), inv)
         own = [
             f
@@ -256,13 +262,17 @@ class Service:
         return prepared
 
     def _preflight(self):
-        return rfc8785.dumps(self.prepare())
+        prepared = self.prepare()
+        check_dispositions(prepared["dispositions"])
+        return rfc8785.dumps(prepared)
 
     def _before_send(self, frozen):
-        # A host may have persisted its notification before crashing. Only
-        # that exact additional fact is permissible on a proven-absent retry.
+        # The durable message stays immutable. Recheck the original prefix,
+        # gate identity and current dispositions before any proven-absent retry.
         b = self.binding
-        inv = self._read()
+        inv = self._with_usage(self._read())
+        previous = json.loads(frozen)
+        self._check_prefix(previous, inv)
         notes = [
             f
             for f in inv.facts
@@ -271,11 +281,20 @@ class Service:
             and f.kind == "notification"
         ]
         if not notes:
-            require(self._preflight() == frozen, "preflight_changed")
+            current = self._prepare(inv)
+            check_dispositions(current["dispositions"])
+            require(
+                current["verification"] == previous["verification"],
+                "verification_changed",
+            )
             return
         note = one(notes, "notification_conflict")
-        prepared = gates(b.plan.scope, self._proof(), inv)
-        previous = json.loads(frozen)
+        require(not inv.usage.supersedes, "unexpected_prior_correction")
+        prepared = prepare(b.plan.scope, self._proof(), inv)
+        check_dispositions(prepared["dispositions"])
+        require(
+            prepared["verification"] == previous["verification"], "verification_changed"
+        )
         verified = one(
             (f for f in inv.facts if f.event == prepared["verification"]),
             "missing_verification",
@@ -286,10 +305,12 @@ class Service:
             and _before(verified, note),
             "notification_conflict",
         )
-        self._check_prefix(previous, inv)
         require(
-            sum(s["observed"] for s in previous["streams"]) + 1 == len(inv.facts),
-            "preflight_changed",
+            all(
+                f.cycle != note.cycle or f == note or _before(f, note)
+                for f in inv.facts
+            ),
+            "post_notification_drift",
         )
 
     def dispatch(self, occurrence: str):
@@ -447,24 +468,12 @@ class Service:
         )
         self.store.save_receipt(b.key, encode_record(ack))
         cutoff = max(result.cutoff_ms, inv.usage.cutoff_ms)
-        measures = (
-            tuple(m.model_copy(update={"cutoff_ms": cutoff}) for m in result.measures)
-            + amounts
+        measures = tuple(
+            m.model_copy(update={"cutoff_ms": cutoff}) for m in result.measures
         )
-        if prepared["gaps"]:
-            measures = tuple(
-                m.model_copy(
-                    update=dict(
-                        coverage=Coverage.PARTIAL,
-                        verified=None,
-                        observed=m.verified if m.basis != "concurrency" else None,
-                        reasons=tuple(prepared["gaps"]),
-                    )
-                )
-                if m.verified is not None
-                else m
-                for m in measures
-            )
+        measures = qualify_clock(measures, prepared["gaps"]) + amounts
+        decisions = dispositions(b, measures, pending=False)
+        check_dispositions(decisions, delivered=True)
         manifest = rfc8785.dumps(
             dict(
                 **prepared,
@@ -472,7 +481,7 @@ class Service:
                 intervals=result.intervals,
                 intent=ack.payload,
                 ack=digest(encode_record(ack)),
-                dispositions=dispositions(b, measures, pending=False),
+                dispositions=decisions,
             )
         )
         pin = digest(manifest)
@@ -480,7 +489,7 @@ class Service:
             old = previous["report"]
             if old["manifest"] == pin:
                 self.export(previous["digest"])
-                return Outcome("sealed", digest=previous["digest"])
+                return Outcome("sealed", delivered=True, digest=previous["digest"])
             require(
                 old["cutoff_ms"] <= cutoff
                 and old["cycles"]
@@ -490,6 +499,10 @@ class Service:
                 "stale_revision",
             )
         predecessor = previous["digest"] if previous else None
+        require(
+            not inv.usage.supersedes or inv.usage.supersedes == predecessor,
+            "stale_correction",
+        )
         report = Report(
             version=VERSION,
             scope=scope,
@@ -505,28 +518,43 @@ class Service:
         raw = encode(report)
         if not self.store.seal(population_key, predecessor, raw, manifest):
             return Outcome("held", "concurrent_revision")
-        return Outcome("sealed", digest=json.loads(raw)["digest"])
+        return Outcome("sealed", delivered=True, digest=json.loads(raw)["digest"])
 
     def reconcile(self):
         try:
             b = self.binding
             if not self.store.intent(b.key):
+                require(b.recovery_for is None, "orphan_policy")
                 self.store.save_intent(b.key, self._preflight())
             return self.recover()
         except (OSError, Error):
             return Outcome("pending", "intent_pending")
+        except Undisposed as error:
+            return error.outcome
         except ValueError:
-            return Outcome("held", "unverified_delivery")
+            return Outcome(
+                "held",
+                "unverified_delivery",
+                owner=self.binding.plan.integration_owner,
+                recovery="recheck_proof",
+            )
 
     def recover(self):
         try:
             b = self.binding
             frozen = self.store.intent(b.key)
+            self._plans()
+            require(frozen, "missing_intent")
+            original = json.loads(frozen)
             require(
-                frozen and json.loads(frozen)["policy"] == digest(b.pin),
+                original["delivery_pin"] == b.delivery_pin
+                and (
+                    original["policy"] == digest(b.pin)
+                    or b.recovery_for == digest(frozen)
+                ),
                 "intent_mismatch",
             )
-            return advance(
+            result = advance(
                 b.key,
                 self.sender,
                 self.store,
@@ -534,16 +562,35 @@ class Service:
                 confirm=self._confirm,
                 seal=self._seal,
             )
+            if not result.delivered and (retained := self.store.receipt(b.key)):
+                self._confirm(decode_record(retained, Fact), frozen)
+                result = replace(result, delivered=True)
+            if result.state == "held" and not result.owner:
+                return replace(
+                    result, owner=b.plan.integration_owner, recovery="recheck_source"
+                )
+            return result
         except ValueError:
-            return Outcome("held", "missing_or_changed_intent")
+            return Outcome(
+                "held",
+                "missing_or_changed_intent",
+                owner=self.binding.plan.integration_owner,
+                recovery="restore_binding",
+            )
         except (OSError, Error):
             return Outcome("pending", "store_pending")
 
     def export(self, pin: str):
         raw, manifest = self.store.export(pin)
+        scope = json.loads(raw)["report"]["scope"]
         require(
-            json.loads(raw)["report"]["scope"]
-            == self.binding.plan.scope.model_dump(mode="json", exclude_defaults=True),
+            self.authority.authorize(self.binding.pin) is True
+            and any(
+                scope
+                == revision.plan.scope.model_dump(mode="json", exclude_defaults=True)
+                for strategy in self.binding.strategies
+                for revision in strategy.revisions
+            ),
             "scope_mismatch",
         )
         return raw, manifest

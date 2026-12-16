@@ -31,6 +31,17 @@ def handle(route, arguments, *, service=None):
                     else LocalOutcome.REFUSED
                 )
             evidence = (result.state, result.digest or result.reason)
+            if result.state != "sealed":
+                evidence += tuple(
+                    value
+                    for value in (
+                        "acknowledged" if result.delivered else None,
+                        result.owner,
+                        result.recovery,
+                        *result.undisposed,
+                    )
+                    if value
+                )
         elif len(arguments) == 2 and arguments[0] == "export":
             evidence = tuple(raw.decode() for raw in service.export(arguments[1]))
         else:

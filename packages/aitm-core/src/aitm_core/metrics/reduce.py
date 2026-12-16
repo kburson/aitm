@@ -454,7 +454,7 @@ class _Projection:
         if set(_expected_assignments(self.scope, plans, self.windows)) - self.engaged:
             self.effort.add("missing_assignment")
         w = union(self.windows.values())
-        gross = ((cycles[0].pickup_ms, cycles[-1].ack_ms),)
+        gross = ((cycles[0].pickup_ms, self.windows[cycles[-1].cycle][1]),)
         self.intervals.update(gross=gross, closed_gap=difference(gross, w), cycles=w)
         for name in ("gross", "closed_gap"):
             self.emit(name, duration(self.intervals[name]))
@@ -593,6 +593,7 @@ def reduce_scope(
     roster: Mapping[str, Roster] | None = None,
     splits: Iterable[Split] = (),
     approved: Set[str] = frozenset(),
+    preview: bool = False,
 ) -> Reduction:
     scope = Scope.model_validate(scope)
     facts = tuple(sorted(set(facts), key=lambda f: (f.event, f.model_dump_json())))
@@ -639,6 +640,18 @@ def reduce_scope(
     out = _Projection(scope, cutoff, timing=set(timing_gaps), effort=set(effort_gaps))
     out.uncertain = uncertain
     cycles, error = ((), error) if error else _cycles(scope, facts)
+    if preview:
+        # Use the current observation cut for diagnostics only. Never create
+        # an acknowledgment or expose interim numerical results as delivery.
+        if (
+            error != "missing_boundary"
+            or not cycles
+            or cycles[-1].pickup_ms is None
+            or cycles[-1].ack_ms is not None
+            or {c.cycle for c in cycles} != {p.cycle for p in plans}
+        ):
+            raise ValueError("preview requires a single final open cycle")
+        error = None
     if error:
         for name in (
             "gross",
@@ -653,7 +666,10 @@ def reduce_scope(
         ):
             out.emit(name, None, (error,), partial=bool(facts))
     else:
-        out.windows = {c.cycle: (c.pickup_ms, c.ack_ms) for c in cycles}
+        out.windows = {
+            c.cycle: (c.pickup_ms, c.ack_ms if c.ack_ms is not None else cutoff)
+            for c in cycles
+        }
         if duplicate:
             out.effort.add("receipt_conflict")
             out.timing.add("receipt_conflict")
@@ -661,4 +677,17 @@ def reduce_scope(
         out.collect(facts, rows)
         out.delivery(cycles, plans)
         out.workers(conflict)
+    if preview:
+        redacted = tuple(
+            m.model_copy(
+                update=dict(
+                    coverage=Coverage.UNKNOWN,
+                    verified=None,
+                    observed=None,
+                    reasons=m.reasons or ("pending_ack",),
+                )
+            )
+            for m in out.measures
+        )
+        return Reduction(cycles, cutoff, redacted, {})
     return Reduction(cycles, cutoff, tuple(out.measures), out.intervals)

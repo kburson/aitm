@@ -181,7 +181,7 @@ def _measures(b, usage, slices, missing, gaps, view):
         if basis.unit not in {Unit.TOKENS, Unit.MONEY}:
             continue
         reasons = set(gaps)
-        if not usage.expected:
+        if not usage.expected and not gaps:
             reasons.add("unsupported_usage")
         if missing:
             reasons.add("missing_invocation")
@@ -209,13 +209,13 @@ def _measures(b, usage, slices, missing, gaps, view):
         )
 
 
-def projection(inv: Inventory, authority: Authority, prepared):
+def projection(inv: Inventory, authority: Authority, prepared, *, preview=False):
     b = inv.binding
     plans = [pin.plan for strategy in b.strategies for pin in strategy.revisions]
     histories, holds, unknown, rows = _workers(inv)
     try:
         originals, missing = _join(inv, rows, authority)
-        extra = set()
+        extra = {inv.usage_gap} if inv.usage_gap else set()
     except (ValueError, TypeError):
         originals, missing = tuple(rows), sorted(dict(inv.usage.expected))
         extra = {"invalid_usage"}
@@ -244,9 +244,20 @@ def projection(inv: Inventory, authority: Authority, prepared):
         roster=histories,
         splits=b.splits,
         approved=set(b.approved),
+        preview=preview,
     )
     gaps.update(allocation.gaps.get(scope.story, ()))
-    amounts = tuple(_amounts(inv, allocation, missing, gaps | extra))
+    # A host checkpoint covers the clock. Provider inventory and per-row
+    # attribution are independently pinned, so only their own gaps apply.
+    accepted = {s.occurrence for s in allocation.slices}
+    if set(dict(inv.usage.expected)) - accepted - set(missing):
+        extra.add("unverified_attribution")
+    extra.update(
+        set(allocation.gaps.get(scope.story, ()))
+        & {"unallocated_shared", "exclusive_conflict"}
+    )
+    extra.update(holds & {"missing_consumers"})
+    amounts = tuple(_amounts(inv, allocation, missing, extra))
     return (
         result,
         amounts,
@@ -266,7 +277,26 @@ def projection(inv: Inventory, authority: Authority, prepared):
     )
 
 
-def dispositions(binding, measures, *, pending, effort_gaps=(), timing_gaps=()):
+def qualify_clock(measures, gaps):
+    """Apply the same missing-stream rule before and after acknowledgment."""
+    if not gaps:
+        return tuple(measures)
+    return tuple(
+        m.model_copy(
+            update=dict(
+                coverage=Coverage.PARTIAL,
+                verified=None,
+                observed=m.verified if m.basis != Basis.CONCURRENCY else None,
+                reasons=tuple(gaps),
+            )
+        )
+        if m.verified is not None or m.reasons == ("pending_ack",)
+        else m
+        for m in measures
+    )
+
+
+def dispositions(binding, measures, *, pending):
     issues = defaultdict(set)
     for m in measures:
         issues[m.basis].update(m.reasons)
@@ -274,30 +304,19 @@ def dispositions(binding, measures, *, pending, effort_gaps=(), timing_gaps=()):
     for basis in Basis:
         if basis not in issues:
             issues[basis].add("unobserved")
-        reasons = sorted(issues[basis])
-        if pending and basis.unit not in {Unit.MONEY, Unit.TOKENS}:
-            reasons = sorted(
-                set(timing_gaps)
-                | (
-                    set(effort_gaps)
-                    if basis.unit in {Unit.AGENT_MS, Unit.RATIO}
-                    or basis == Basis.ENGAGED_WALL
-                    else set()
-                )
-            )
+        reasons = sorted(issues[basis] - ({"pending_ack"} if pending else set()))
         waiting = pending and not reasons
-        if reasons and not waiting:
-            require(basis in binding.accept_gaps, "undisposed_gap")
+        consent = basis in binding.accept_gaps
         result.append(
             dict(
                 basis=basis.value,
                 decision="pending_ack"
                 if waiting
-                else "accept_gap"
+                else ("accept_gap" if consent else "undisposed")
                 if reasons
                 else "verified",
                 reasons=reasons,
-                owner=binding.plan.integration_owner,
+                owner=dict(binding.owners).get(basis, binding.plan.integration_owner),
                 recovery="recover_provider"
                 if basis.unit in {Unit.MONEY, Unit.TOKENS}
                 else "recover_journal",

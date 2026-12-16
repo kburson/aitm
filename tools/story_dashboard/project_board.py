@@ -1,5 +1,6 @@
 """Read and edit one stage of a Project 24 Actual/coverage pair."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from json import dumps, loads
 from math import isfinite
@@ -122,8 +123,17 @@ def _decode(value, expected):
 
 
 class GitHubBoardWriter:
-    def __init__(self, transport: GhTransport | None = None):
+    def __init__(
+        self,
+        transport: GhTransport | None = None,
+        *,
+        owns_v1: Callable[[ItemIdentity], bool] | None = None,
+    ):
+        self._ownership = owns_v1
         self._transport = transport or GhTransport.from_cli(REPOSITORY)
+
+    def owns_v1(self, identity: ItemIdentity) -> bool:
+        return self._ownership is not None and self._ownership(identity) is True
 
     def _inspect(self, identity: ItemIdentity) -> _LiveRow:
         if identity.repository != REPOSITORY or identity.project != 24:
@@ -147,6 +157,8 @@ class GitHubBoardWriter:
         self._update(identity, "coverage", "text", value, expected)
 
     def _update(self, identity, field, value_key, value, expected):
+        if not self.owns_v1(identity):
+            raise ValueError("Legacy delivery ownership unverified")
         row = self._inspect(identity)
         if row.observation.value != expected:
             raise ValueError("Project Actual or coverage changed before update")
@@ -163,6 +175,8 @@ class GitHubBoardWriter:
         body = dumps(
             {"query": query, "variables": {"input": selection}}, allow_nan=False
         ).encode()
+        if not self.owns_v1(identity):
+            raise ValueError("Legacy delivery ownership unverified")
         response, _ = self._transport._request(
             "POST",
             "graphql",

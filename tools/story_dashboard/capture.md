@@ -203,7 +203,14 @@ The host may expose the equivalent `metrics enroll`, `metrics dispatch OCCURRENC
 `metrics reconcile`, `metrics recover` and `metrics export DIGEST` commands via
 the injected app. Enrollment and verification use the respective bindings above.
 Review the preview before authorizing notification. Each listed gap needs its
-owner and recovery route. Pending timing awaits an actual endpoint receipt.
+owner and recovery route. Supply `owners` as pairs of basis and pseudonym
+to delegate recovery. Otherwise the integration owner is responsible.
+The preview runs the same clock and effort checks through the observed cutoff.
+It exposes reasons and withholds figures until the real receipt arrives. Inspect
+`undisposed` bases, including unobserved diagnostics such as approval. Recover
+their evidence or obtain independent authorization for those bases in
+`accept_gaps`. Run the preview again. Reconciliation refuses to notify with
+any known undisposed gap.
 
 Omit the usage callback for unsupported provider coverage. Otherwise return
 `close.Usage` with the expected occurrence and invocation digest pairs,
@@ -217,7 +224,10 @@ the assignment. Never submit a slice as another original. Authorize exact
 the trusted pricing adapter. Estimates and verified bills remain separate.
 
 The sender looks up the deterministic key before effects and must guarantee
-idempotency. Persist one notification Fact before forwarding. Both notification
+idempotency. Core serializes lookup and forwarding with an immediate SQLite
+transaction after the intent has committed. Keep the host journal and transport
+independent of that connection. A crash releases the lock, so endpoint
+idempotency remains necessary. Persist one notification Fact before forwarding. Both notification
 and receipt use the key as operation, designated route, plan, scope, cycle,
 attempt and SHA-256 of the frozen bytes as payload. A receipt names the
 notification event in its causes. Require independent observer authentication
@@ -234,6 +244,18 @@ must agree on every terminal producer checkpoint through its effective cutoff.
   Only proven absence permits an idempotent send. Reuse any recorded matching
   notification. Keep ambiguous lookups and missing terminal receipts pending.
   Never substitute the current time or create a new operation to retry.
+  A matching authenticated prefix permits later facts, price updates and
+  checkpoint growth before a proven-absent retry. Core rechecks proof, gates
+  and dispositions and preserves the original outbound bytes.
+- For `undisposed_gap`, inspect `result.undisposed`, `result.owner` and
+  `result.delivered`. Acknowledged delivery can be held for a missing terminal
+  checkpoint. Restore it and repeat recovery, or obtain a new authorized
+  disposition. A held delivery with an existing intent requires a revised
+  binding with `recovery_for` equal to the SHA-256 of
+  `close.store.intent(close.binding.key)`. Authorize the new binding's exact
+  `pin` independently. Only `accept_gaps` and `owners` may change alongside
+  this link. Use `replace(close, binding=revised).recover()` and retain the
+  revised binding. A retained acknowledgment prevents another send.
 - For a hold, compare native proof, gate receipts, scope, route, producer
   sequences, chain heads, missing ranges and original acknowledgment against
   independent sources. Restore missing bytes and repeat recovery. Quarantine
@@ -242,7 +264,13 @@ must agree on every terminal producer checkpoint through its effective cutoff.
 - Sealed indicates delivery acknowledgment. Inspect each measure's coverage,
   reason and observed subtotal separately. Corrected prices or delayed sources
   use fresh authenticated inputs and the same key. Recovery appends a linked
-  report without resending. Retain earlier pins.
+  report without resending. Retain earlier pins. To revert a price correction,
+  set `Usage.supersedes` to the current report digest and authorize the revised
+  `usage.pin(binding)` independently. An unmodified earlier manifest cannot
+  replace the current revision. A missing clock checkpoint leaves independently
+  verified provider values available where the occurrence attribution holds.
+  Distinguish `provider_unavailable` and `invalid_usage` from `unsupported_usage` when
+  restoring the adapter.
 - Save the returned report digest independently. Export by that pin and verify
   the canonical envelope with `codec.decode` and a `TrustedPin` from the
   expected project, root, story, membership tree, version and saved digest.
@@ -254,3 +282,8 @@ must agree on every terminal producer checkpoint through its effective cutoff.
   The standalone v1 writer must explicitly confirm `owns_v1(identity)` under
   exclusive authority at each read, including rollback. Refuse v2 ownership
   and unresolved ownership. Never assume a missing database gives permission.
+  Construct `GitHubBoardWriter(transport, owns_v1=confirm_legacy_owner)` only
+  when that callback checks the specific item and live exclusive authority.
+  Direct field setters check again before mutation. The default writer permits
+  reads and refuses writes. A read followed by a GitHub mutation alone cannot
+  establish an exclusive writer.

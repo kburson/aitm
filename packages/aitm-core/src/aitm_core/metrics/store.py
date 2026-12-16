@@ -1,6 +1,7 @@
 """Private append-only close ledger. Use a dedicated connection per caller."""
 
 import json
+from contextlib import contextmanager
 from hashlib import sha256
 from sqlite3 import Connection
 
@@ -76,6 +77,15 @@ class Store:
     def _one(self, sql, *args):
         row = self.db.execute(sql, args).fetchone()
         return row[0] if row else None
+
+    @contextmanager
+    def sending(self):
+        """Serialize lookup and forwarding. A crash releases the SQLite lock.
+        The committed intent survives. Host idempotency still covers lost replies.
+        """
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            yield
 
     def save_intent(self, key: str, frozen: bytes):
         request = json.loads(frozen)

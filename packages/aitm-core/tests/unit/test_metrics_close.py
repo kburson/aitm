@@ -1035,3 +1035,301 @@ def test_changed_terminal_head_is_held_even_if_the_time_matches():
     assert h.service.reconcile().state == "held"
     assert h.sent == 1
     assert h.store.receipt(h.binding.key) is None
+
+
+def authorize_policy(h, **changes):
+    h.binding = h.binding.model_copy(update=changes)
+    h.evidence.add(h.binding.pin)
+    h.service = replace(h.service, binding=h.binding)
+
+
+def test_unapproved_missing_diagnostic_blocks_before_send_then_exact_preview_suffices():
+    h = Host()
+    h.ready()
+    preview = h.service.prepare()
+    gaps = {
+        r["basis"] for r in preview["dispositions"] if r["decision"] == "accept_gap"
+    }
+    assert {"approval", "board", "post_merge", "tool"} <= gaps
+    assert "actual" not in gaps
+    assert not any(f.kind == "channel_ack" for f in h.events)
+    authorize_policy(h, accept_gaps=tuple(b for b in Basis if b in gaps - {"approval"}))
+    assert h.service.reconcile().state == "held" and h.sent == 0
+    authorize_policy(h, accept_gaps=tuple(b for b in Basis if b in gaps))
+    done = h.service.reconcile()
+    assert done.state == "sealed" and h.sent == 1
+    manifest = json.loads(h.service.export(done.digest)[1])
+    assert {
+        r["basis"] for r in manifest["dispositions"] if r["decision"] == "accept_gap"
+    } == gaps
+
+
+def test_late_gap_reauthorization_is_bound_to_delivery_and_frozen_intent():
+    h = Host()
+    h.ready()
+    authorize_policy(h, accept_gaps=tuple(b for b in Basis if b != Basis.ACTUAL))
+    add_usage(h, "7")
+    h.terminal_live = False
+    held = h.service.reconcile()
+    assert held.state == "held" and held.delivered and held.undisposed == ("actual",)
+    assert held.owner == "worker" and held.recovery == "authorize_gaps"
+    frozen = h.store.intent(h.binding.key)
+    authorize_policy(h, accept_gaps=tuple(Basis), recovery_for="f" * 64)
+    assert h.service.recover().state == "held"
+    authorize_policy(h, recovery_for=digest(frozen), currency="EUR")
+    assert h.service.recover().state == "held"
+    authorize_policy(h, currency="USD")
+    h.evidence.remove(h.binding.pin)
+    assert h.service.recover().state == "held"
+    h.evidence.add(h.binding.pin)
+    result = h.service.recover()
+    values = h.report(result)
+    assert values["billed"]["verified"] == "7" and "verified" not in values["actual"]
+    assert h.service.recover() == result and h.sent == 1
+    assert h.store.intent(h.binding.key) == frozen
+
+
+@pytest.mark.parametrize("change", ["usage", "checkpoint", "fact", "policy"])
+def test_recover_after_pre_send_growth_without_overwriting_frozen_evidence(change):
+    h = Host()
+    h.ready()
+    h.lookup_state = "unknown"
+    assert h.service.reconcile().state == "pending"
+    frozen = h.store.intent(h.binding.key)
+    if change == "usage":
+        add_usage(h, "2")
+    elif change == "fact":
+        h.fact("issue_close", 28)
+    elif change == "policy":
+        authorize_policy(
+            h,
+            recovery_for=digest(frozen),
+            accept_gaps=tuple(b for b in Basis if b != Basis.ACTUAL),
+        )
+    else:
+        read = h.checkpoint
+
+        def newer(plan, producer):
+            cp = decode_record(read(plan, producer), Checkpoint)
+            return encode_record(cp.model_copy(update={"cutoff_ms": cp.cutoff_ms + 1}))
+
+        h.checkpoint = newer
+    h.lookup_state = "absent"
+    done = h.service.recover()
+    assert done.state == "sealed" and h.sent == 1
+    assert h.store.intent(h.binding.key) == frozen
+
+
+def test_missing_terminal_timing_preserves_verified_independent_usage():
+    h = Host()
+    h.ready()
+    add_usage(h, "3")
+    h.terminal_live = False
+    result = h.report(h.service.reconcile())
+    assert "verified" not in result["actual"]
+    assert result["new"]["verified"] == "10" and result["billed"]["verified"] == "3"
+
+
+def test_verified_post_merge_validation_rerun_after_closed_issue():
+    h = Host()
+    h.ready()
+    h.events.pop()
+    h.fact("validation_start", 27, operation="postmerge")
+    h.fact("validation_end", 28, operation="postmerge", payload="e" * 64)
+    h.fact("verification", 29, payload=h.raw.digest)
+    authorize_policy(h, validations=(*h.binding.validations, ("postmerge", "e" * 64)))
+    done = h.service.reconcile()
+    assert done.state == "sealed" and h.service.recover() == done and h.sent == 1
+    assert "postmerge" in json.loads(h.service.export(done.digest)[1])["gates"]
+
+
+def test_price_reversion_requires_independently_authorized_superseding_revision():
+    h = Host()
+    h.ready()
+    add_usage(h, "1")
+    first = h.service.reconcile()
+    add_usage(h, "2")
+    second = h.service.recover()
+    add_usage(h, "1")
+    h.usage = h.usage.model_copy(update={"supersedes": second.digest})
+    h.evidence.add(h.usage.pin(h.binding))
+    third = h.service.recover()
+    assert third.state == "sealed" and third != first and h.sent == 1
+    assert (
+        json.loads(h.service.export(third.digest)[0])["report"]["predecessor"]
+        == second.digest
+    )
+    assert h.report(third)["billed"]["verified"] == "1"
+    assert h.service.recover() == third
+
+
+def test_independent_pinned_snapshot_rejects_self_attested_terminal_or_journal_edits():
+    h = Host()
+    h.ready()
+    h.lost = True
+    assert h.service.reconcile().state == "pending"
+    rows = tuple(encode_record(f) for f in h.events)
+    plan = encode_record(h.plan)
+    original = encode_record(
+        Checkpoint(
+            scope=h.scope,
+            cycle="cycle",
+            producer="host",
+            plan=h.plan.revision,
+            sequence=13,
+            head=digest(rows[12]),
+            cutoff_ms=18000010,
+        )
+    )
+    pinned = frozenset((*rows, plan, h.binding.pin))
+
+    class FixedAuthority:
+        def authorize(self, raw):
+            return raw in pinned
+
+        def checkpoint(self, raw, producer):
+            return original if raw == plan and producer == "host" else None
+
+    class IndependentObserver:
+        def terminal(self, raw, producer):
+            return h.checkpoint(raw, producer)
+
+    h.service = replace(
+        h.service, authority=FixedAuthority(), observer=IndependentObserver()
+    )
+    h.fact("issue_close", 18000010)
+    assert h.service.recover().state == "held"
+    h.events.pop()
+    assert h.report(h.service.recover())["effort"]["verified"] == 8
+
+
+def test_concurrent_absent_lookup_and_send_are_serialized(tmp_path):
+    from aitm_core.metrics.store import Store
+
+    path = tmp_path / "close.sqlite"
+    h = Host()
+    h.store = Store(sqlite3.connect(path))
+    h.service = replace(h.service, store=h.store)
+    h.ready()
+    h.lookup_state = "unknown"
+    assert h.service.reconcile().state == "pending"
+    h.lookup_state = "absent"
+    original = h.send
+    competitor = replace(h.service, store=Store(sqlite3.connect(path, timeout=0)))
+
+    def overlapping_send(key, frozen):
+        # Interleave the second recovery after lookup and before the effect.
+        # A zero busy timeout makes the lock outcome deterministic.
+        h.send = original
+        assert competitor.recover().state == "pending"
+        return original(key, frozen)
+
+    h.send = overlapping_send
+    done = h.service.recover()
+    assert done.state == "sealed" and competitor.recover() == done
+    assert h.sent == 1
+
+
+def test_preview_exposes_unaccepted_gaps_and_cli_provides_the_recovery_owner():
+    h = Host()
+    h.ready()
+    authorize_policy(
+        h,
+        owners=((Basis.APPROVAL, "operator"),),
+        accept_gaps=tuple(b for b in Basis if b != Basis.APPROVAL),
+    )
+    preview = h.service.prepare()
+    approval = next(
+        row for row in preview["dispositions"] if row["basis"] == "approval"
+    )
+    assert approval["decision"] == "undisposed" and approval["owner"] == "operator"
+    result = CliRunner().invoke(build_cli(metrics=h.service), ["metrics", "reconcile"])
+    assert (
+        result.exit_code
+        and "approval" in result.output
+        and "operator" in result.output
+        and "authorize_gaps" in result.output
+    )
+    assert h.sent == 0
+
+
+def test_terminal_omission_shows_original_delivery_in_cli():
+    h = Host()
+    h.ready()
+    authorize_policy(h, accept_gaps=tuple(b for b in Basis if b != Basis.ACTUAL))
+    h.terminal_live = False
+    result = CliRunner().invoke(build_cli(metrics=h.service), ["metrics", "reconcile"])
+    assert (
+        result.exit_code
+        and "acknowledged" in result.output
+        and "actual" in result.output
+    )
+    assert h.sent == 1
+
+
+def test_existing_capture_gap_changes_preview_before_any_effect():
+    h = Host()
+    h.ready()
+    authorize_policy(
+        h,
+        capture_gaps=("capture_lost",),
+        accept_gaps=tuple(b for b in Basis if b != Basis.GROSS),
+    )
+    assert h.service.reconcile().state == "held" and h.sent == 0
+
+
+def test_no_repricing_an_unrelated_initial_delivery():
+    h = Host()
+    h.ready()
+    add_usage(h, "3")
+    h.usage = h.usage.model_copy(update={"supersedes": "a" * 64})
+    h.evidence.add(h.usage.pin(h.binding))
+    assert h.service.reconcile().state == "held" and h.sent == 0
+
+
+def test_optional_usage_failure_and_absence_have_distinct_recovery_reasons():
+    h = Host()
+    h.ready()
+    assert (
+        "unsupported_usage"
+        in next(
+            row for row in h.service.prepare()["dispositions"] if row["basis"] == "new"
+        )["reasons"]
+    )
+
+    def unavailable():
+        raise OSError("private")
+
+    h.service = replace(h.service, usage=unavailable)
+    assert "provider_unavailable" in h.report(h.service.reconcile())["new"]["reasons"]
+
+
+def test_pinned_earlier_tree_stays_exportable_only_with_authorized_lineage():
+    h = Host()
+    h.ready()
+    first = h.service.reconcile()
+    previous = h.service.export(first.digest)
+    h.scope = h.scope.model_copy(update={"tree": "b" * 64, "parents": ((19, 18),)})
+    revise(
+        h,
+        h.plan.model_copy(
+            update=dict(
+                scope=h.scope, effective_ms=20000000, revision="e" * 64, cycle="next"
+            )
+        ),
+        reopen=True,
+    )
+    assert h.service.export(first.digest) == previous
+    h.evidence.remove(h.binding.pin)
+    with pytest.raises(ValueError):
+        h.service.export(first.digest)
+
+
+def test_persisted_ack_remains_a_delivery_when_endpoint_later_unavailable():
+    h = Host()
+    h.ready()
+    first = h.service.reconcile()
+    h.lookup_state, h.ack = "unknown", None
+    pending = h.service.recover()
+    assert pending.state == "pending" and pending.delivered
+    assert h.report(first)["actual"]["verified"] == 18000000 and h.sent == 1

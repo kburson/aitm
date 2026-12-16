@@ -33,6 +33,16 @@ class Binding(Record):
     splits: tuple[Split, ...] = ()
     approved: tuple[Digest, ...] = ()
     capture_gaps: tuple[Ref, ...] = ()
+    recovery_for: Digest | None = None
+    owners: tuple[tuple[Basis, Ref], ...] = ()
+
+    @property
+    def delivery_pin(self):
+        # Consent may expand on recovery. Source, proof and routing cannot.
+        fixed = self.model_dump(
+            mode="json", exclude={"accept_gaps", "recovery_for", "owners"}
+        )
+        return digest(rfc8785.dumps(fixed))
 
     @property
     def pin(self) -> bytes:
@@ -77,6 +87,7 @@ class Usage(Record):
     pricing: Digest | None = None
     cutoff_ms: Nat = 0
     receipts: tuple[Digest, ...] = ()
+    supersedes: Digest | None = None
 
     def pin(self, binding: Binding) -> bytes:
         """Bind the exact price output and watermark to the selected delivery."""
@@ -88,7 +99,7 @@ class Usage(Record):
         )
         return rfc8785.dumps(
             dict(
-                policy=digest(binding.pin),
+                policy=binding.delivery_pin,
                 usage=self.model_dump(mode="json", exclude={"rows"}),
                 rows=rows,
             )
@@ -113,6 +124,7 @@ class Inventory:
     facts: tuple[Fact, ...]
     usage: Usage
     authority: Authority
+    usage_gap: Ref | None = None
 
 
 @dataclass(frozen=True)
@@ -120,6 +132,31 @@ class Outcome:
     state: Literal["held", "pending", "sealed"]
     reason: str = ""
     digest: str | None = None
+    delivered: bool = False
+    undisposed: tuple[str, ...] = ()
+    owner: str | None = None
+    recovery: str | None = None
+
+
+class Undisposed(ValueError):
+    """Known gap awaiting an explicit decision from the delivery authority."""
+
+    def __init__(self, rows, delivered):
+        self.outcome = Outcome(
+            "held",
+            "undisposed_gap",
+            delivered=delivered,
+            undisposed=tuple(row["basis"] for row in rows),
+            owner=rows[0]["owner"],
+            recovery="authorize_gaps",
+        )
+        super().__init__("undisposed_gap")
+
+
+def check_dispositions(rows, *, delivered=False):
+    pending = [row for row in rows if row["decision"] == "undisposed"]
+    if pending:
+        raise Undisposed(pending, delivered)
 
 
 def require(ok, reason):
@@ -205,6 +242,7 @@ def gates(scope: Scope, proof: str, inventory: Inventory):
     return dict(
         **b.identity,
         policy=digest(b.pin),
+        delivery_pin=b.delivery_pin,
         proof=proof,
         verification=verified.event,
         expected=sorted(expected),
@@ -217,19 +255,19 @@ def gates(scope: Scope, proof: str, inventory: Inventory):
 
 def prepare(scope: Scope, proof: str, inventory: Inventory):
     """Produce a private pre-send reconciliation. No persistence or effects."""
-    from .reconcile import dispositions, projection
+    from .reconcile import dispositions, projection, qualify_clock
 
     prepared = gates(scope, proof, inventory)
-    result, amounts, details = projection(inventory, inventory.authority, prepared)
+    result, amounts, details = projection(
+        inventory, inventory.authority, prepared, preview=True
+    )
     return dict(
         **prepared,
         **details,
         dispositions=dispositions(
             inventory.binding,
-            (*result.measures, *amounts),
+            (*qualify_clock(result.measures, prepared["gaps"]), *amounts),
             pending=True,
-            effort_gaps=details["effort_gaps"],
-            timing_gaps=prepared["gaps"],
         ),
     )
 
@@ -247,20 +285,23 @@ def advance(
     try:
         frozen = store.intent(intent_key)
         require(frozen is not None, "missing_intent")
-        previous = store.receipt(intent_key)
-        state, raw = sender.lookup(intent_key)
-        if state == "absent" and raw is None and previous is None:
-            before_send(frozen)
-            sent = sender.send(intent_key, frozen)
+        with store.sending():
+            previous = store.receipt(intent_key)
             state, raw = sender.lookup(intent_key)
-            if state == "present" and sent is not None:
-                require(sent == raw, "receipt_conflict")
+            if state == "absent" and raw is None and previous is None:
+                before_send(frozen)
+                sent = sender.send(intent_key, frozen)
+                state, raw = sender.lookup(intent_key)
+                if state == "present" and sent is not None:
+                    require(sent == raw, "receipt_conflict")
         if state != "present" or raw is None:
             return Outcome("pending", "acknowledgment_pending")
         require(previous is None or raw == previous, "receipt_conflict")
         ack = decode_record(raw, Fact)
         confirm(ack, frozen)
         return seal(ack, json.loads(frozen))
+    except Undisposed as error:
+        return error.outcome
     except OSError:
         return Outcome("pending", "readback_pending")
     except ValueError:

@@ -131,3 +131,48 @@ def test_v2_or_unresolved_ownership_refuses_legacy_projection_and_rollback(owner
         with pytest.raises(ValueError, match="ownership"):
             apply_item(row, manifest_digest=DIGEST, writer=writer, rollback=rollback)
         assert writer.writes == 0
+
+
+def test_github_writer_requires_current_explicit_ownership_before_each_mutation(
+    monkeypatch,
+):
+    from types import SimpleNamespace
+    from tools.story_dashboard.project_board import GitHubBoardWriter
+
+    before = ItemValue(1.0, "existing")
+    calls = []
+
+    class Transport:
+        def _request(self, *args, **kwargs):
+            calls.append(args)
+            return SimpleNamespace(
+                body=b'{"data":{"updateProjectV2ItemFieldValue":{"projectV2Item":{"id":"PVTI_item"}}}}'
+            ), None
+
+    def inspect(self, identity):
+        return SimpleNamespace(
+            observation=ItemObservation(identity, "Done", before),
+            actual="actual",
+            coverage="coverage",
+            project="p",
+        )
+
+    monkeypatch.setattr(GitHubBoardWriter, "_inspect", inspect)
+    with pytest.raises(ValueError, match="ownership"):
+        GitHubBoardWriter(Transport()).set_actual(ITEM, 2, expected=before)
+    allowed = {ITEM}
+    writer = GitHubBoardWriter(
+        Transport(), owns_v1=lambda identity: identity in allowed
+    )
+    writer.set_actual(ITEM, 2, expected=before)
+    allowed.clear()
+    with pytest.raises(ValueError, match="ownership"):
+        writer.set_coverage(ITEM, "new", expected=before)
+    assert len(calls) == 1
+
+    # Losing the grant while the preimage is read must prevent mutation.
+    observations = iter((True, False))
+    racing = GitHubBoardWriter(Transport(), owns_v1=lambda _: next(observations))
+    with pytest.raises(ValueError, match="ownership"):
+        racing.set_actual(ITEM, 4, expected=before)
+    assert len(calls) == 1
