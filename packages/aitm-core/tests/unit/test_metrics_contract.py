@@ -47,7 +47,9 @@ def golden(name="zero"):
 def test_pinned_report_is_lossless(name, expected):
     raw = golden(name)
     report = decode(raw, pin(raw))
-    assert [m.verified for m in report.measures] == expected
+    assert [m.verified for m in report.measures] == (
+        expected if name == "pause" else [*expected, 0, 0]
+    )
     assert encode(report) == raw
 
 
@@ -381,6 +383,7 @@ def test_event_wire_is_independent_of_core_python_types():
         )
     for bad in (
         raw + b" ",
+        b"\xff",
         raw.replace(b"Fact", b"Checkpoint"),
         raw.replace(b"v2", b"v1"),
         raw.replace(b'"utc"', b'"/private/canary"'),
@@ -442,9 +445,9 @@ def test_invalid_wire_numbers_receive_typed_rejection(bad):
 )
 def test_calendar_claims_match_acknowledged_endpoints(basis, correct):
     doc = json.loads(golden("reopen"))["report"]
-    metric = doc["measures"][-1]
+    metric = doc["measures"][1]
     metric.update(basis=basis, verified=correct)
-    assert Report.model_validate_json(wire(doc)).measures[-1].verified == correct
+    assert Report.model_validate_json(wire(doc)).measures[1].verified == correct
     metric["verified"] += 1
     with pytest.raises(ValueError):
         Report.model_validate_json(wire(doc))
@@ -453,7 +456,7 @@ def test_calendar_claims_match_acknowledged_endpoints(basis, correct):
 def test_shared_batch_has_one_root_clock_and_no_copied_effort():
     raw = golden("shared-batch")
     report = decode(raw, pin(raw))
-    root, *children = report.measures
+    root, *children = report.measures[:-2]
     assert (root.basis, root.verified) == ("actual", 3600000)
     assert [m.subject for m in children] == [f"child-{i}" for i in range(2, 8)]
     assert all(
@@ -502,11 +505,12 @@ def test_impossible_delivery_partitions_fail_even_with_valid_pins(
 @pytest.mark.parametrize(
     "different", [{"view": "direct"}, {"subject": "other"}, {"cutoff_ms": 6000001}]
 )
-def test_partition_never_joins_different_populations_or_cutoffs(different):
+def test_verified_actual_cannot_escape_exclusions(different):
     body = json.loads(golden("pause"))["report"]
     body["cutoff_ms"] = 6000001
     body["measures"][0].update(verified=6000000, **different)
-    assert Report.model_validate_json(wire(body)).measures[0].verified == 6000000
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
 
 
 def test_one_millisecond_cannot_account_for_six_hours_without_exclusions():
@@ -537,11 +541,11 @@ def test_even_balanced_actual_rejects_incomplete_exclusions(index, incomplete):
 
 
 @pytest.mark.parametrize("index", [1, 2])
-def test_certified_partition_may_omit_only_a_zero_exclusion(index):
+def test_certified_partition_cannot_omit_even_a_zero_exclusion(index):
     body = json.loads(golden("pause"))["report"]
     body["measures"][0]["verified"] += body["measures"].pop(index)["verified"]
-    report = Report.model_validate_json(wire(body))
-    assert sum(m.verified for m in report.measures) == 6000000
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
 
 
 def test_partial_disjoint_subtotals_cannot_overrun_the_cycle():
@@ -565,6 +569,8 @@ def test_partial_disjoint_subtotals_cannot_overrun_the_cycle():
 def test_partial_time_cannot_exceed_elapsed_windows_at_its_cutoff(open_cycle):
     body = json.loads(golden("reopen"))["report"]
     body["measures"] = body["measures"][:1]  # No closed-gap claim for an open cycle.
+    body["cutoff_ms"] = 1500000
+    body["cycles"][-1]["ack_ms"] = 1500000
     if open_cycle:
         del body["cycles"][-1]["ack_ms"]
     actual = body["measures"][0]
@@ -574,5 +580,160 @@ def test_partial_time_cannot_exceed_elapsed_windows_at_its_cutoff(open_cycle):
     )
     assert Report.model_validate_json(wire(body)).measures[0].observed == 900000
     actual["observed"] += 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize(
+    "basis", ["actual", "parked", "user_only", "gross", "closed_gap"]
+)
+@pytest.mark.parametrize(
+    "change", [{"view": "direct"}, {"subject": "actor"}, {"cutoff_ms": 6000000}]
+)
+def test_clock_is_inclusive_and_current_even_when_numbers_balance(basis, change):
+    body = json.loads(golden("pause"))["report"]
+    body["cutoff_ms"] += 1
+    for m in body["measures"]:
+        m["cutoff_ms"] += 1
+    body["measures"].extend(
+        [
+            dict(
+                basis=b,
+                unit="ms",
+                verified=n,
+                coverage="complete",
+                cutoff_ms=body["cutoff_ms"],
+            )
+            for b, n in [("gross", 6000000), ("closed_gap", 0)]
+        ]
+    )
+    next(m for m in body["measures"] if m["basis"] == basis).update(change)
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_attributed_work_and_approval_ids_leave_clock_alone():
+    body = json.loads(golden("pause"))["report"]
+    body["measures"].extend(
+        [
+            dict(
+                basis="approval",
+                unit="ms",
+                subject="grant-1",
+                verified=300000,
+                coverage="complete",
+                cutoff_ms=6000000,
+            ),
+            dict(
+                basis="effort",
+                unit="agent_ms",
+                view="direct",
+                subject="reviewer",
+                verified=100,
+                coverage="complete",
+                cutoff_ms=5000000,
+            ),
+        ]
+    )
+    assert Report.model_validate_json(wire(body)).measures[0].verified == 4200000
+
+
+@pytest.mark.parametrize(
+    ("wall", "effort"), [(3600001, 6000000), (3600000, 3599999), (0, 1)]
+)
+def test_engaged_wall_fits_delivery_and_same_population_effort(wall, effort):
+    body = json.loads(golden("coordinator"))["report"]
+    body["measures"][1]["verified"] = wall
+    body["measures"][2]["verified"] = effort
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_engagement_cannot_fill_excluded_time():
+    body = json.loads(golden("pause"))["report"]
+    body["measures"].append(
+        dict(
+            basis="engaged_wall",
+            unit="ms",
+            coverage="partial",
+            observed=4200001,
+            reasons=["gap"],
+            cutoff_ms=6000000,
+        )
+    )
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_positive_effort_cannot_fit_a_zero_delivery():
+    body = json.loads(golden())["report"]
+    body["measures"].append(
+        dict(
+            basis="effort",
+            unit="agent_ms",
+            coverage="complete",
+            verified=1,
+            cutoff_ms=0,
+        )
+    )
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_second_exclusion_cannot_hide_in_another_view():
+    body = json.loads(golden("parallel"))["report"]
+    body["measures"].append(
+        dict(
+            basis="parked",
+            unit="ms",
+            view="direct",
+            verified=10,
+            coverage="complete",
+            cutoff_ms=3600000,
+        )
+    )
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_overlap_reconciles_only_with_matching_effort_and_wall():
+    body = json.loads(golden("coordinator"))["report"]
+    body["measures"].append(
+        dict(
+            basis="overlap",
+            unit="agent_ms",
+            verified=19800000,
+            coverage="complete",
+            cutoff_ms=3600000,
+        )
+    )
+    assert Report.model_validate_json(wire(body)).measures[-1].verified == 19800000
+    body["measures"][-1]["verified"] -= 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize(
+    ("basis", "limit"), [("gross", 1800000), ("closed_gap", 600000)]
+)
+def test_partial_calendar_subtotal_is_bounded_by_known_cycles(basis, limit):
+    body = json.loads(golden("reopen"))["report"]
+    metric = body["measures"][1]
+    del metric["verified"]
+    metric.update(basis=basis, coverage="partial", observed=limit, reasons=["gap"])
+    assert Report.model_validate_json(wire(body)).measures[1].observed == limit
+    metric["observed"] += 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize("basis", ["effort", "engaged_wall"])
+def test_attribution_cannot_exceed_verified_inclusive_total(basis):
+    body = json.loads(golden("coordinator"))["report"]
+    metric = next(m for m in body["measures"] if m["basis"] == basis)
+    metric["verified"] -= 1
+    body["measures"].append(
+        metric | {"view": "shared", "verified": metric["verified"] + 1}
+    )
     with pytest.raises(ValueError):
         Report.model_validate_json(wire(body))

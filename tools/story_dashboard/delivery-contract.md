@@ -89,15 +89,15 @@ Ready for Planning intervals as P and explicit owner blocks as Q. Union all
 subtree engagement and in-flight activity as F, including CI, tools and
 reviews. User-only pause U = Q minus (P union F). Actual is the duration of
 W minus (P union U). Overlap between parking and work requires reconciliation.
-Within one scope, view, subject and cutoff, verified Actual plus verified
-parked and user-only exclusions must equal the duration of W exactly.
-Only a fully reconciled, certified report may omit a zero exclusion.
-An unexplained remainder or an explicit partial or unknown exclusion
-blocks verified Actual, even if observed subtotals would balance the sum.
-Without verified Actual, verified components and observed disjoint
-subtotals together cannot exceed the possible cycle time at their cutoff.
-Absent observations never establish zero. The host still has to authenticate
-complete evidence before certifying a report.
+A report has one scope-wide delivery clock. Actual, parked, user-only,
+gross and closed gap use the inclusive view, no subject and the report
+cutoff. Each may occur at most once. Verified Actual requires explicit
+verified parked and user-only durations, including zeros. The three values
+must sum to the duration of W. Missing, partial or unknown exclusions
+block verified Actual. Verified values and observed disjoint subtotals
+must fit the possible cycle time even when the clock is incomplete.
+Only the authorized host can certify that the underlying evidence is complete.
+
 Child-only pauses never deduct parent time. Approval-to-ack by grant, board
 Dev-to-close and post-merge validation are overlapping diagnostics.
 
@@ -105,7 +105,10 @@ Union positively evidenced engagement per actor before summing effort.
 Within occupancy, engagement takes precedence over explicit idle waits.
 Leave residual time unclassified. Unattended jobs alone contribute no
 effort. Union engagement across actors for engaged wall. Overlap is effort
-minus engaged wall. Direct includes shared work once at its narrowest
+minus engaged wall. Engaged wall fits inside delivery and cannot exceed
+the same population's effort. At a matching cutoff an attributed component
+cannot exceed its verified inclusive total. Keep subjects and views for attributed work,
+and grant identifiers for approval diagnostics. Direct includes shared work once at its narrowest
 supported owner. Link consumers by occurrence. Derive descendant and
 inclusive views from unique originals. Six shared rows without separate
 clocks give at most one verified root and unknown child attribution.

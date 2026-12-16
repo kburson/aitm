@@ -289,6 +289,36 @@ class Cycle(Record):
         return self
 
 
+def _lower_bound(measure: Measure | None) -> int:
+    """A missing duration imposes no lower bound on the partition."""
+    if measure is None:
+        return 0
+    return measure.verified if measure.verified is not None else measure.observed or 0
+
+
+def _check_work(population: dict[Basis, Measure], limit: int) -> None:
+    wall = population.get(Basis.ENGAGED_WALL)
+    effort = population.get(Basis.EFFORT)
+    overlap = population.get(Basis.OVERLAP)
+    if _lower_bound(wall) > limit or (
+        limit == 0 and (_lower_bound(effort) or _lower_bound(overlap))
+    ):
+        raise ValueError("engagement exceeds possible delivery time")
+    if wall and wall.verified == 0 and (_lower_bound(effort) or _lower_bound(overlap)):
+        raise ValueError("positive effort requires engagement")
+    if effort and effort.verified is not None:
+        if _lower_bound(wall) + _lower_bound(overlap) > effort.verified:
+            raise ValueError("engagement and overlap exceed effort")
+        if (
+            wall
+            and wall.verified is not None
+            and overlap
+            and overlap.verified is not None
+            and wall.verified + overlap.verified != effort.verified
+        ):
+            raise ValueError("inconsistent overlap")
+
+
 class Report(Record):
     version: Literal["aitm.metrics/v2"]
     scope: Scope
@@ -335,8 +365,10 @@ class Report(Record):
         )
         gross = last - self.cycles[0].pickup_ms if bounded else None
         keys = {}
-        partitions = {}
+        clock = {}
+        work = {}
         parts = {Basis.ACTUAL, Basis.PARKED, Basis.USER_ONLY}
+        clock_bases = parts | {Basis.GROSS, Basis.CLOSED_GAP}
         for m in self.measures:
             key = (m.basis, m.view, m.subject, m.currency, m.price)
             if key in keys or m.cutoff_ms > self.cutoff_ms:
@@ -344,35 +376,58 @@ class Report(Record):
             keys[key] = m
             if m.price is not None and m.price != self.pricing:
                 raise ValueError("inconsistent price pin")
-            if (
-                m.basis in (*parts, Basis.GROSS, Basis.CLOSED_GAP, Basis.CONCURRENCY)
-                and m.verified is not None
-                and (not bounded or m.cutoff_ms < last)
-            ):
-                raise ValueError("missing acknowledged cycle at cutoff")
-            if m.basis in parts:
-                population = (m.view, m.subject, m.cutoff_ms)
-                partitions.setdefault(population, {})[m.basis] = m
-            if gross is not None and m.verified is not None:
-                if m.basis == Basis.GROSS and m.verified != gross:
-                    raise ValueError("gross differs from cycle boundaries")
-                if m.basis == Basis.CLOSED_GAP and m.verified != gross - window_ms:
-                    raise ValueError("closed gap differs from cycle boundaries")
-        for (_, _, cutoff), group in partitions.items():
-            amounts = [
-                m.verified if m.verified is not None else m.observed
-                for m in group.values()
-            ]
-            total = sum(amount for amount in amounts if amount is not None)
-            actual = group.get(Basis.ACTUAL)
-            if actual is not None and actual.verified is not None:
+            if m.basis in clock_bases:
                 if (
-                    any(m.verified is None for m in group.values())
-                    or total != window_ms
+                    m.view != "inclusive"
+                    or m.subject is not None
+                    or m.cutoff_ms != self.cutoff_ms
                 ):
-                    raise ValueError("verified delivery requires reconciled exclusions")
-            elif total > self._possible_window(cutoff):
-                raise ValueError("observed time exceeds possible cycle windows")
+                    raise ValueError(
+                        "delivery clock must cover the report scope at its cutoff"
+                    )
+                if m.verified is not None and not bounded:
+                    raise ValueError("missing acknowledged cycle at cutoff")
+                if m.basis in parts:
+                    clock[m.basis] = m
+                elif gross is not None:
+                    expected = gross if m.basis == Basis.GROSS else gross - window_ms
+                    if (
+                        m.verified is not None and m.verified != expected
+                    ) or _lower_bound(m) > expected:
+                        raise ValueError(
+                            "calendar duration differs from cycle boundaries"
+                        )
+            if m.basis in (Basis.EFFORT, Basis.ENGAGED_WALL, Basis.OVERLAP):
+                work.setdefault((m.view, m.subject, m.cutoff_ms), {})[m.basis] = m
+
+        actual = clock.get(Basis.ACTUAL)
+        if actual is not None and actual.verified is not None:
+            if (
+                clock.keys() != parts
+                or any(m.verified is None for m in clock.values())
+                or sum(m.verified for m in clock.values()) != window_ms
+            ):
+                raise ValueError(
+                    "verified delivery requires both exclusions and exact reconciliation"
+                )
+        available = self._possible_window(self.cutoff_ms)
+        excluded = sum(
+            _lower_bound(m) for basis, m in clock.items() if basis != Basis.ACTUAL
+        )
+        if excluded + _lower_bound(actual) > available:
+            raise ValueError("observed time exceeds possible cycle windows")
+        for (_, _, cutoff), population in work.items():
+            limit = min(available - excluded, self._possible_window(cutoff))
+            _check_work(population, limit)
+            inclusive = work.get(("inclusive", None, cutoff), {})
+            for basis, amount in population.items():
+                whole = inclusive.get(basis)
+                if (
+                    whole
+                    and whole.verified is not None
+                    and _lower_bound(amount) > whole.verified
+                ):
+                    raise ValueError("attribution exceeds inclusive total")
         for ratio in self.measures:
             if ratio.basis != Basis.CONCURRENCY or ratio.verified is None:
                 continue
