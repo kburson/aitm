@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1202
 title: "[Metrics 03] Enroll delivery sessions at pickup and recover missed boundaries"
 kind: "story"
-state: "review"
+state: "done"
+linked-pr: "https://github.com/kburson/aitm/pull/1218"
 issue: "https://github.com/kburson/aitm/issues/1202"
 parent: 1199
 children: []
 blocking: [1203]
 blocked-by: [1200]
 created: "2026-12-16T03:03:42Z"
-updated: "2026-12-16T17:05:30.179Z"
+updated: "2026-12-16T17:18:25.897Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,23 +23,25 @@ trips: []
 
 # [Metrics 03] Enroll delivery sessions at pickup and recover missed boundaries
 
-[GitHub issue #1202](https://github.com/kburson/aitm/issues/1202) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · In review
+[GitHub issue #1202](https://github.com/kburson/aitm/issues/1202) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Done
 
 [Delivery checklist](plan/delivery-checklist.md)
+
+[Linked PR #1218](https://github.com/kburson/aitm/pull/1218) · [Delivery, activity and signoff](retro/delivery.md)
 
 ## Outcome
 
 Capture the first accepted work request before research, delegation or implementation. Extend session-owned capture from #468 and the delivery recorder from #1141.
 
-Parent #1199 · In review · P2 · M · Preliminary estimate of 4 implementation agent-hours.
+Parent #1199 · Done · P2 · M · Preliminary estimate of 4 implementation agent-hours.
 
 **Blocked by** #1200
 
 ## Acceptance criteria
 
-- [ ] Bind project, story, session, attempt, actor and clock origin before the first scoped action. Respect existing enrollment and privacy settings. An unavailable observer reports a capture gap.
-- [ ] Record requests for approval, responses, work continuing during a pause, terminal delivery notification and durable acknowledgments. Separate issue closure from final communication.
-- [ ] Restart after a lost acknowledgment and replay without duplicating or re-dating events. Detect missing starts, terminal flushes, clock reversal and a session switching stories.
+- [x] Bind project, story, session, attempt, actor and clock origin before the first scoped action. Respect existing enrollment and privacy settings. An unavailable observer reports a capture gap.
+- [x] Record requests for approval, responses, work continuing during a pause, terminal delivery notification and durable acknowledgments. Separate issue closure from final communication.
+- [x] Restart after a lost acknowledgment and replay without duplicating or re-dating events. Detect missing starts, terminal flushes, clock reversal and a session switching stories.
 
 ## Verification and handoff
 
