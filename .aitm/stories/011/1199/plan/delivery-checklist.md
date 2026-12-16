@@ -10,3 +10,5 @@ Use the dependency waves in the accepted plan. Each worker receives a private co
 
 After scope review retain 43.5 implementation agent-hours as the initial forecast, excluding coordination, review and external waits. Refine each assignment before dispatch. Customer clock starts at the session pickup above. Interval evidence is partial during bootstrap. Count distinct workers additively, count the coordinator once and exclude passive waits. Keep board and acknowledgment endpoints separate.
 - 2026-12-16T12:44:32.533Z **Dev** — Ordinary native admission clear. Primary target trunk at 0b66a462ae215f620148d3623d87ef32c203718f. Release #1200 only.
+
+[Live activity and coverage](activity.md)
