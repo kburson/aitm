@@ -10,7 +10,7 @@ children: []
 blocking: [260]
 blocked-by: [230, 252, 258]
 created: "2026-11-12T00:33:03Z"
-updated: "2026-12-14T04:13:53Z"
+updated: "2026-12-16T03:05:34Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -26,7 +26,7 @@ trips: []
 
 Proposed implementation estimate **3.5 agent-hours**. Internal predecessors: #252, #258.
 
-Native prerequisites are #252, #258 and live Core Cost receiver qualification #230. #230 uses the delivered #459 producer and awaits Core #51. The M2 Cost field/readback contract and authorized scope remain required.
+Native prerequisites are #252, #258 and live Core Cost receiver qualification #230. #230 uses the delivered #459 producer and Core #51. The M2 Cost field/readback contract and authorized scope remain required.
 
 ## Acceptance criteria
 
@@ -39,3 +39,12 @@ Require an independently reviewed and accepted item-specific JIT implementation 
 ## Deferred scope
 
 [Parent #1171](../../011/1171/story.md) supersedes the original parent. Keep private builds. No deployment or public distribution is authorized. #260 is the last, optional decision.
+
+## Cost parity after #522
+
+Use #1199 accounting rules, #1206 provider receipts and #1208–#1210 reporting evidence for the selected M6 path. Keep #1171 restrictions and existing prerequisites. Recheck the preliminary estimate at pickup.
+
+- [ ] Reconcile unique invocations per actor, assignment and attempt. Compare direct, shared and inclusive subtotals. Count shared reviews once, genuine retries separately and duplicate exports once. A shared PR gives no basis for equal child allocations.
+- [ ] Compare cached input, new input, output, provider duration and coverage against independent receipts. Separate currency, rate version, API estimate, provider amount and verified bill. Never derive dollar cost from elapsed hours or token counts without a valid rate basis.
+- [ ] Replay missing Codex quantities alongside known reviewer usage as in #522. Show a partial subtotal with a reason and hold the unsupported total. Distinguish unknown from evidenced zero. Exercise a late price correction without changing timing, effort or the frozen prior report.
+- [ ] Retain sanitized comparison evidence across pinned source, board and viewer. Confirm private IDs and raw provider material are absent. Local fixtures leave separately authorized hosted parity pending.

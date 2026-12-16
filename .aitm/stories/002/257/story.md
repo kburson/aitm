@@ -10,7 +10,7 @@ children: []
 blocking: [260]
 blocked-by: [252, 258]
 created: "2026-11-12T00:33:01Z"
-updated: "2026-12-14T04:13:53Z"
+updated: "2026-12-16T03:05:34Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -39,3 +39,12 @@ Require an independently reviewed and accepted item-specific JIT implementation 
 ## Deferred scope
 
 [Parent #1171](../../011/1171/story.md) supersedes the original parent. Keep private builds. No deployment or public distribution is authorized. #260 is the last, optional decision.
+
+## Timing parity after #522
+
+Use the versioned #1199 contract and the private evidence from #1208, #1209 and #1210 when qualifying the selected M6 path. Keep #1171 hosting restrictions and the existing prerequisites. Recheck the preliminary estimate at pickup.
+
+- [ ] Compare Actual in delivery hours and Agent Effort in agent-hours separately at the same cutoff. Show gross request-to-report time, documented user-only pauses, parked and reopened gaps, final validation after issue closure and overlapping CI. Compare elapsed time once across concurrent work and sum verified engagement per actor.
+- [ ] Replay six sequential one-hour workers, six concurrent workers and a concurrent half-hour coordinator. Verify 6 h / 6 agent-hours, 1 h / 6 agent-hours and 1 h / 6.5 agent-hours respectively. Include staged handoffs and a shared #522-style batch with unknown child attribution.
+- [ ] Verify unit, basis, coverage, freshness and four-decimal rounding per measure across source, board and viewer. Preserve historical Delivery v1, reconstructed windows and placeholders with distinct labels. Hold invalid comparisons and zero-denominator concurrency. Missing pricing must leave timing intact.
+- [ ] Retain sanitized side-by-side readback and explain every discrepancy. Local fixture replay does not satisfy the separately authorized hosted parity check.
