@@ -18,3 +18,7 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 - [viewer](https://github.com/kburson/aitm/actions/runs/49908870005)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49908869944)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49908870928)
+
+2026-12-16T21:40:14.784Z · [Independent Claude review](reviews/claude-e28386f461e2.md) · [receipt](reviews/claude-e28386f461e2.json) · **FAIL** on `e28386f461e24577fcb4d6e74d1b13e1c78bd9c9` by claude-sonnet-5-5. Direct off-platform assessment. Native GitHub approval absent. The coordinator separately verified hosted CI.
+
+- 2026-12-16T21:40:21.721Z **Dev** — Resolve rollback of a step-zero intent and billed cutoff validity. Preserve independent pinned evidence and test recovery.

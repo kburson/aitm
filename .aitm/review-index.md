@@ -106,6 +106,7 @@ Add a story or folder here when its first review is recorded.
 | [#1205](stories/012/1205/story.md) | [plan and delivery](stories/012/1205/plan/reviews/) |
 | [#1206](stories/012/1206/story.md) | [plan and delivery](stories/012/1206/plan/reviews/) |
 | [#1207](stories/012/1207/story.md) | [plan and delivery](stories/012/1207/plan/reviews/) |
+| [#1208](stories/012/1208/story.md) | [plan and delivery](stories/012/1208/plan/reviews/) |
 
 ## Relocated review bundles
 

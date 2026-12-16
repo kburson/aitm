@@ -1,12 +1,12 @@
 # Epic #1199 live activity
 
-Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T21:38:07.313Z · partial coverage
+Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T21:40:31.743Z · partial coverage
 
-Gross elapsed 8.9283 h · cumulative observed effort 4.1094 agent-hours · engaged wall 3.1898 h · overlap 0.9195 agent-hours
+Gross elapsed 8.9684 h · cumulative observed effort 4.1471 agent-hours · engaged wall 3.2275 h · overlap 0.9195 agent-hours
 
 | Scope | Actor | First task UTC | Task envelope s | Observed agent s | Tool waits s | Cached input | New input | Output |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 30599.575 | 3875.28 | 26723.993 | 99126903 | 466959 | 108069 |
+| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 30755.951 | 3889.376 | 26866.558 | 99758723 | 468929 | 108479 |
 | 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 4111.232 | 1116.769 | 2994.463 | 13332509 | 139976 | 36031 |
 | 1201 | worker-1201 | 2026-12-16T16:07:18.296Z | 668.943 | 638.475 | 30.468 | 4924540 | 180018 | 24179 |
 | 1202 | worker-1202 | 2026-12-16T16:07:28.199Z | 879.356 | 815.814 | 63.542 | 6863153 | 100432 | 30847 |
@@ -15,7 +15,7 @@ Gross elapsed 8.9283 h · cumulative observed effort 4.1094 agent-hours · engag
 | 1205 | worker-1205 | 2026-12-16T18:00:04.344Z | 2258.879 | 460.091 | 1798.788 | 5171143 | 64330 | 14793 |
 | 1206 | worker-1206 | 2026-12-16T18:00:12.259Z | 559.643 | 506.669 | 52.974 | 4164969 | 150092 | 17683 |
 | 1207 | worker-1207 | 2026-12-16T20:10:43.901Z | 1559.023 | 1361.044 | 197.979 | 19979148 | 216731 | 52347 |
-| 1208 | worker-1208 | 2026-12-16T21:21:14.212Z | 286.706 | 261.172 | 25.534 | 1288313 | 55218 | 10648 |
+| 1208 | worker-1208 | 2026-12-16T21:21:14.212Z | 287.077 | 261.172 | 25.534 | 1288313 | 55218 | 10648 |
 | 1209 | worker-1209 | 2026-12-16T21:21:22.165Z | 458.748 | 410.808 | 47.94 | 3130809 | 68875 | 16384 |
 | 1211 | worker-1211 | 2026-12-16T21:21:30.511Z | 224.205 | 203.159 | 21.046 | 1017206 | 36489 | 8049 |
 | 1200 | review-1200-1 | 2026-12-16T13:53:49.331Z | 4.826 | 1.408 | 0.0 | 1536 | 42977 | 222 |
@@ -36,6 +36,7 @@ Gross elapsed 8.9283 h · cumulative observed effort 4.1094 agent-hours · engag
 | 1206 | claude-1206-f982b377c05c | 2026-12-16T19:58:38.577Z | 244.59 | 242.575 | 0.0 | 658 | 76444 | 33606 |
 | 1207 | claude-1207-b68b9d1a1145 | 2026-12-16T20:43:12.890Z | 240.724 | 239.204 | 0.0 | 658 | 92726 | 31978 |
 | 1207 | claude-1207-e2cf77b8d013 | 2026-12-16T21:08:09.215Z | 384.673 | 382.593 | 0.0 | 658 | 104839 | 53593 |
+| 1208 | claude-1208-e28386f461e2 | 2026-12-16T21:38:11.762Z | 123.022 | 121.572 | 0.0 | 658 | 44665 | 15728 |
 
 Gross elapsed runs from the owner-request task start to the cutoff, including waits. Final delivery acknowledgment remains open. Each Codex session contributes bounded harness response intervals from task start or last tool return to tool invocation or task completion. Tool round trips, inter-turn gaps and unfinished response intervals contribute no effort. These observed intervals can include model scheduling latency. Missing intervals stay unclassified.
 
