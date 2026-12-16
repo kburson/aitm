@@ -21,3 +21,5 @@ The full locked file-check command passed locally after the wording fix and the 
 - 2026-12-16T12:57:40.560Z **Test** — Replacement [PR #1212](https://github.com/kburson/aitm/pull/1212) into trunk. Head `abd2807e879093aac69a3581e776378759716c54`, tree `b1f373ee2676fb827624f29113dca0859b442669`, base `0b66a462ae215f620148d3623d87ef32c203718f`. Kept separate Core v1 refusal and dashboard v1 behavior assertions. 4413 isolated Core and 7 dashboard delivery tests passed.
 
 The corrected local Darwin installed-wheel run passed the 4,413 unit cases and the performance phase. The same candidate is undergoing [hosted Core validation](https://github.com/kburson/aitm/actions/runs/49801956396). This checkpoint leaves the integration and review gates open.
+
+[Coverage attempt 1](https://github.com/kburson/aitm/actions/runs/49801956370/attempts/1) could not acquire a hosted macOS runner. GitHub cancelled inventory collection before any test ran there. Retried failed jobs on unchanged abd2807e8. All four Core Git integration shards passed.
