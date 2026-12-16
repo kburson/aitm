@@ -23,3 +23,5 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 
 - 2026-12-16T21:40:21.721Z **Dev** — Resolve rollback of a step-zero intent and billed cutoff validity. Preserve independent pinned evidence and test recovery.
 - 2026-12-16T21:42:54.816Z **Test** — Replacement [PR #1224](https://github.com/kburson/aitm/pull/1224) into trunk. Head `7de9db0d3d85e15f19cc35280453e6ca91566416`, tree `1613d197b2c2cae2c80ca8cd1b004c6be2975b06`, base `dff49a53ee15022f213ae160bc7c1841fce10970`. Reproduced and corrected both review findings. Rollback now releases the initial intent, mismatched bill cutoffs stay blank, equal-cutoff bills publish. Simulated interruption at each forward and reverse step through republish. 108 source tests, 66 installed legacy and 31 v2 tests passed. Projection coverage 156/156 statements and 58/58 branches. Updated mapping and readback evidence.
+
+Verified [installed provider on candidate Core](https://github.com/kburson/aitm/actions/runs/49912136242/job/153827924561) on 7de9db0d3d85e15f19cc35280453e6ca91566416. The named candidate Core metrics step passed.
