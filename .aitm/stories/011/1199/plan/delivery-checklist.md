@@ -24,3 +24,5 @@ The workers agreed on pickup, channel_ack, handoff_ack, reopen and approval_gran
 #1207 handoff from [#1202 review](../../../012/1202/plan/reviews/claude-e9e80e53b168.md). Require deterministic operation identity per delivery generation and lookup before retries. Test a timeout followed by an attempted new operation. Keep only sanitized conflict evidence. Use dedicated private journal storage, independently authorized final checkpoints and fail closed on missing producer coverage or conflicting heads. Check post-ack activity in reduction.
 
 - 2026-12-16T17:18:25.899Z · [#1202 delivered](../../../012/1202/retro/delivery.md) via [PR #1218](https://github.com/kburson/aitm/pull/1218).
+
+#1205 and #1207 handoff from [#1201 review](../../../012/1201/plan/reviews/claude-63b16e15c184.md). Carry unallocated_shared to affected child effort even when the child has independent clocks and engagement. Require designated endpoint receipts and authenticated producer inventory. Supply timing gaps for incomplete pause coverage.

@@ -1,12 +1,12 @@
 # Epic #1199 live activity
 
-Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T17:27:30.568Z · partial coverage
+Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T17:33:53.498Z · partial coverage
 
-Gross elapsed 4.7514 h · cumulative observed effort 2.0436 agent-hours · engaged wall 1.5808 h · overlap 0.4628 agent-hours
+Gross elapsed 4.8578 h · cumulative observed effort 2.1511 agent-hours · engaged wall 1.6846 h · overlap 0.4665 agent-hours
 
 | Scope | Actor | First task UTC | Task envelope s | Observed agent s | Tool waits s | Cached input | New input | Output |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 17093.986 | 2549.611 | 14544.374 | 57465628 | 321283 | 74122 |
+| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 17487.823 | 2577.758 | 14910.063 | 58029370 | 325836 | 74870 |
 | 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 4111.232 | 1116.769 | 2994.463 | 13332509 | 139976 | 36031 |
 | 1201 | worker-1201 | 2026-12-16T16:07:18.296Z | 629.619 | 600.267 | 29.352 | 4502979 | 92986 | 22848 |
 | 1202 | worker-1202 | 2026-12-16T16:07:28.199Z | 879.356 | 815.814 | 63.542 | 6863153 | 100432 | 30847 |
@@ -18,6 +18,7 @@ Gross elapsed 4.7514 h · cumulative observed effort 2.0436 agent-hours · engag
 | 1200 | review-1200-5 | 2026-12-16T15:38:28.787Z | 232.072 | 228.472 | 0.0 | 8832 | 36136 | 17127 |
 | 1200 | claude-1200-f7fca23dc46f | 2026-12-16T15:57:56.305Z | 232.664 | 230.445 | 0.0 | 658 | 54525 | 31541 |
 | 1201 | claude-1201-5c4e61783d6a | 2026-12-16T16:46:41.345Z | 344.632 | 338.704 | 0.0 | 658 | 47618 | 46001 |
+| 1201 | claude-1201-63b16e15c184 | 2026-12-16T17:27:35.244Z | 360.419 | 359.047 | 0.0 | 658 | 55493 | 48759 |
 | 1202 | claude-1202-e9e80e53b168 | 2026-12-16T17:05:34.820Z | 344.62 | 343.413 | 0.0 | 658 | 66144 | 47046 |
 | 1202 | claude-1202-f2c204e970fa | 2026-12-16T16:31:35.739Z | 263.558 | 262.069 | 0.0 | 658 | 46813 | 35323 |
 

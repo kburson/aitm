@@ -41,3 +41,7 @@ Correction 39e916e80 accepts unstamped plan-bound host receipts and still requir
 - [viewer](https://github.com/kburson/aitm/actions/runs/49856097782)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49856097578)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49856097701)
+
+2026-12-16T17:33:35.663Z · [Independent Claude review](reviews/claude-63b16e15c184.md) · [receipt](reviews/claude-63b16e15c184.json) · **PASS** on `63b16e15c18470d1b624ab2c7eefbc787bc8ae18` by claude-sonnet-5-5. Direct off-platform assessment. Native GitHub approval absent. The coordinator separately verified hosted CI.
+
+[Reproduction scripts for the oracle and v1 replay](reproduction.md)
