@@ -136,8 +136,15 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: core-wheel-report-*
-          path: ${{ runner.temp }}/wheel-reports
+          name: core-wheel-report-linux
+          path: ${{ runner.temp }}/wheel-reports/core-wheel-report-linux
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: core-wheel-report-darwin
+          path: ${{ runner.temp }}/wheel-reports/core-wheel-report-darwin
+          digest-mismatch: error
       - name: Verify the selected reports against the source and profile
         run: |
           options=()
