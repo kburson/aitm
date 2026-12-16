@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from hashlib import sha256
 from itertools import pairwise
-from typing import Literal
+from typing import Literal, Protocol, get_args
 
 import rfc8785
 
@@ -278,6 +278,112 @@ class Observations(Record):
     shared_children: tuple[Story, ...] = ()
 
 
+type Scenario = Literal["sequential", "isolated_parallel", "shared_batch"]
+type Control = Literal[
+    "concurrent_approval",
+    "ci_delay",
+    "independent_review",
+    "interruption",
+    "post_merge_retry",
+]
+
+
+class Registration(Record):
+    """Verified enrollment joined by the trusted host to post-run evidence."""
+
+    run: Ref
+    registered_ms: Nat
+    scenario: Scenario
+    assignments: tuple[tuple[Ref, Ref, Story], ...]
+    case_digest: Digest
+    scenario_receipt: Digest
+    controls: tuple[tuple[Control, Digest], ...]
+    suite_receipt: Digest
+    isolation: Digest | None = None
+    handoff: Digest | None = None
+
+
+class Authority(Protocol):
+    def verified(self, run: str) -> Registration | None:
+        """Only return independently authenticated live evidence.
+
+        Require pre-pickup authority, observer, scope, actor roster and routes.
+        Bind the terminal inventory and both fresh readbacks to case_digest.
+        Verify scenario receipts (including isolated workspaces and dependency
+        handoff for parallel), each external control receipt and the prior
+        passing F matrix, replay and negative controls for this build.
+        Never accept a self-supplied registration or a historical replay.
+        """
+        ...
+
+
+def case_digest(observations, report, board, viewer):
+    """Bind exact typed readbacks, source bytes and the full observer record."""
+    fields = {
+        k: ["decimal", str(v)] if type(v) is Decimal else ["text", v]
+        for k, v in board.items()
+    }
+    data = dict(
+        observations=observations.model_dump(mode="json"),
+        report=sha256(report).hexdigest(),
+        board=fields,
+        viewer=viewer,
+    )
+    return sha256(rfc8785.dumps(data)).hexdigest()
+
+
+def _verify(authority, o, report, board, viewer, values, reasons):
+    if authority is None:
+        reasons.append("missing_authority")
+        return None
+    try:
+        reg = Registration.model_validate(authority.verified(o.run))
+        digest = case_digest(o, report, board, viewer)
+    except (ValueError, TypeError, OSError):
+        reasons.append("authority_unavailable")
+        return None
+    if reg.run != o.run or reg.case_digest != digest:
+        reasons.append("unauthorized_evidence")
+    if reg.registered_ms >= o.evidence.cycles[0].pickup_ms:
+        reasons.append("late_registration")
+    spans = _unique(o.evidence.spans)
+    assignments = tuple(
+        (r.id, r.actor, r.story) for r in spans if r.kind == "assignment"
+    )
+    if (
+        sorted(assignments) != sorted(reg.assignments)
+        or not o.evidence.usage
+        or all(values[key] is None for key in ("new", "cached", "output", "total"))
+    ):
+        reasons.append("inventory_gap")
+    if reg.scenario == "isolated_parallel":
+        if not values["overlap"]:
+            reasons.append("no_parallel_work")
+        if not reg.isolation or not reg.handoff or reg.handoff == reg.isolation:
+            reasons.append("missing_isolation_or_handoff")
+    if reg.scenario == "sequential" and values["overlap"]:
+        reasons.append("unexpected_parallel_work")
+    if reg.scenario == "shared_batch" and len(set(o.shared_children)) < 2:
+        reasons.append("no_shared_batch")
+    for key, _ in reg.controls:
+        if (
+            key == "ci_delay"
+            and not values.get("ci")
+            or key == "independent_review"
+            and not values.get("review")
+        ):
+            reasons.append("missing_control_span")
+        if key == "concurrent_approval" and not any(
+            max(block.start, work.start) < min(block.end, work.end)
+            for block in spans
+            if block.kind == "owner" and block.story == o.pin.story
+            for work in spans
+            if work.kind == "engagement"
+        ):
+            reasons.append("no_concurrent_approval")
+    return reg
+
+
 @dataclass(frozen=True)
 class Verdict:
     run: str
@@ -286,12 +392,12 @@ class Verdict:
     pins: dict[str, str]
     deltas: dict[str, Decimal]
     unsupported: tuple[str, ...]
-    # There is no registered live host or authenticated scenario registry.
-    live: Literal["HOLD"] = "HOLD"
+    live: Literal["PASS", "HOLD"] = "HOLD"
+    registration: Registration | None = None
 
 
 def _check_registration(o, report, reasons):
-    if o.origin != "controlled":
+    if o.origin not in ("controlled", "live"):
         reasons.append("unqualified_origin")
     if not o.observer or o.precision_ms != 1 or not o.ordered:
         reasons.append("observer_gap")
@@ -470,11 +576,16 @@ def _check_board(o, board, values, reasons, deltas):
 
 
 def compare(
-    observations: Observations, report: bytes, board: dict, viewer: dict
+    observations: Observations,
+    report: bytes,
+    board: dict,
+    viewer: dict,
+    *,
+    authority: Authority | None = None,
 ) -> Verdict:
     """Compare sealed bytes, fresh current() fields and project() timeline.
 
-    Only controlled cases can pass. Never treat a supplied origin as authority.
+    Only qualify() can accept a whole suite. A label cannot authorize a run.
     """
     o = observations
     pins = dict(report=o.pin.digest, manifest=o.manifest, receipts=o.receipt_digest)
@@ -507,6 +618,15 @@ def compare(
                 _check_viewer(o, decoded, viewer, lanes, reasons)
         except (AttributeError, TypeError, ValueError, KeyError, ArithmeticError):
             reasons.append("malformed_display")
+    registration = None
+    if o.origin == "live" and not reasons:
+        registration = _verify(authority, o, report, board, viewer, values, reasons)
+        if registration:
+            pins.update(
+                case=registration.case_digest,
+                scenario=registration.scenario_receipt,
+                suite=registration.suite_receipt,
+            )
     return Verdict(
         o.run,
         "HOLD" if reasons else "PASS",
@@ -514,4 +634,54 @@ def compare(
         pins,
         deltas,
         unsupported,
+        "PASS" if registration and not reasons else "HOLD",
+        registration,
     )
+
+
+@dataclass(frozen=True)
+class Qualification:
+    live: Literal["PASS", "HOLD"]
+    cases: tuple[Verdict, ...]
+    reasons: tuple[str, ...]
+
+
+def qualify(cases, *, authority: Authority | None = None) -> Qualification:
+    """Recheck original inputs. Caller-constructed verdicts are not evidence."""
+    results = tuple(compare(*case, authority=authority) for case in cases)
+    reasons = set()
+    seen = set()
+    scenarios = set()
+    controls = set()
+    suites = set()
+    for result in results:
+        reg = result.registration
+        if result.live != "PASS" or reg is None:
+            reasons.add("unqualified_case")
+            continue
+        evidence = [
+            result.pins[key]
+            for key in ("report", "manifest", "receipts", "scenario", "case")
+        ]
+        evidence.extend(pin for pin in (reg.isolation, reg.handoff) if pin)
+        for pin in evidence:
+            if pin in seen:
+                reasons.add("reused_evidence")
+            seen.add(pin)
+        if result.run in seen:
+            reasons.add("reused_run")
+        seen.add(result.run)
+        scenarios.add(reg.scenario)
+        suites.add(reg.suite_receipt)
+        for control, pin in reg.controls:
+            if pin in seen:
+                reasons.add("reused_control")
+            seen.add(pin)
+            controls.add(control)
+    if len(suites) != 1 or suites & seen:
+        reasons.add("unverified_suite")
+    reasons.update(
+        "missing_" + k for k in set(get_args(Scenario.__value__)) - scenarios
+    )
+    reasons.update("missing_" + k for k in set(get_args(Control.__value__)) - controls)
+    return Qualification("HOLD" if reasons else "PASS", results, tuple(sorted(reasons)))

@@ -511,3 +511,187 @@ def test_root_deductions_are_clipped_across_reopen():
             v,
         ).reasons
     )
+
+
+class FakeRegistry:
+    """In-memory authenticated boundary double, never a real host."""
+
+    def __init__(self):
+        self.entries = {}
+
+    def verified(self, run):
+        return self.entries.get(run)
+
+
+def synthetic_run(scenario, registry):
+    # Independent hand calculation. [100,640) is a 540 ms engaged window.
+    obs, raw, board, viewer = controlled()
+    report = json.loads(raw)["report"]
+    parallel = scenario == "isolated_parallel"
+    shared = scenario == "shared_batch"
+    actors = ("worker", "peer") if parallel else ("worker",)
+    children = (2, 3) if shared else ()
+    if shared:
+        report["scope"]["parents"] = [[2, 1], [3, 1]]
+    report.update(
+        cycles=[cycle(640, 100).model_dump()],
+        cutoff_ms=640,
+        manifest=("d" if parallel else "e" if shared else "f") * 64,
+    )
+    spans = tuple(r for actor in actors for r in worker(100, 640, actor))
+    controls = ()
+    if parallel:
+        controls = (
+            "concurrent_approval",
+            "ci_delay",
+            "independent_review",
+            "interruption",
+            "post_merge_retry",
+        )
+        spans += tuple(span(k, 150, 180) for k in ("owner", "review", "ci"))
+        for key in ("ci", "review"):
+            report["measures"].append(
+                dict(unit="ms", basis=key, coverage="complete", verified=30)
+            )
+        for row in report["measures"]:
+            if row["basis"] in ("occupancy", "effort") and "subject" not in row:
+                row.update(verified=1080)
+            if row["basis"] == "overlap":
+                row.update(verified=540)
+            if row["basis"] == "concurrency":
+                row.update(verified="2")
+        report["measures"].append(
+            dict(
+                unit="agent_ms",
+                basis="effort",
+                subject="peer",
+                coverage="complete",
+                verified=540,
+            )
+        )
+        board["Agent Effort"] = D(".0003")
+    for row in report["measures"]:
+        row.update(cutoff_ms=640)
+    model = Report.model_validate_json(json.dumps(report))
+    raw = encode(model)
+    digest = json.loads(raw)["digest"]
+    board["Report revision"] = digest
+    viewer.update(digest=digest, manifest=model.manifest, cutoff_ms=640, measures=[])
+    for m in model.measures:
+        row = m.model_dump(mode="json", exclude={"subject"})
+        if m.subject:
+            row["subject"] = f"Actor {actors.index(m.subject) + 1}"
+        viewer["measures"].append(row)
+    if parallel:
+        viewer["intervals"].update({"engagement:Actor 2": [], "occupancy:Actor 2": []})
+    viewer["intervals"] = {k: [[100, 640]] for k in viewer["intervals"]}
+    if parallel:
+        viewer["intervals"].update(ci=[[150, 180]], review=[[150, 180]])
+    ev = q.Evidence(
+        cycles=model.cycles, spans=spans, usage=(Usage(id=scenario, new=10),)
+    )
+    obs = obs.model_copy(
+        update=dict(
+            run=scenario,
+            origin="live",
+            pin=obs.pin.model_copy(update=dict(digest=digest)),
+            manifest=model.manifest,
+            actors=actors,
+            stories=(1, *children),
+            shared_children=children,
+            evidence=ev,
+            receipt_digest=ev.digest(),
+            cutoff_ms=640,
+            usage_cutoff=640,
+        )
+    )
+    case = (obs, raw, board, viewer)
+    registry.entries[scenario] = q.Registration(
+        run=scenario,
+        registered_ms=90,
+        scenario=scenario,
+        case_digest=q.case_digest(*case),
+        assignments=tuple(
+            (r.id, r.actor, r.story) for r in spans if r.kind == "assignment"
+        ),
+        controls=tuple((name, str(i) * 64) for i, name in enumerate(controls)),
+        scenario_receipt=("5" if parallel else "6" if shared else "7") * 64,
+        suite_receipt="a" * 64,
+        isolation="8" * 64 if parallel else None,
+        handoff="9" * 64 if parallel else None,
+    )
+    return case
+
+
+def test_only_a_complete_independently_registered_suite_can_qualify():
+    registry = FakeRegistry()
+    cases = [
+        synthetic_run(s, registry)
+        for s in ("sequential", "isolated_parallel", "shared_batch")
+    ]
+    assert q.qualify(cases).live == "HOLD"
+    assert q.qualify(cases, authority=FakeRegistry()).live == "HOLD"
+    outcome = q.qualify(cases, authority=registry)
+    assert outcome.live == "PASS" and not outcome.reasons
+    assert len(outcome.cases) == 3
+    assert q.qualify(cases[:-1], authority=registry).live == "HOLD"
+    assert q.qualify(cases + [cases[1]], authority=registry).live == "HOLD"
+    assert q.qualify([controlled(), *cases], authority=registry).live == "HOLD"
+    name = "isolated_parallel"
+    saved = registry.entries[name]
+    for update in (
+        dict(run="wrong"),
+        dict(isolation=None),
+        dict(handoff=None),
+        dict(handoff=saved.isolation),
+        dict(registered_ms=100),
+        dict(assignments=saved.assignments[:1]),
+        dict(controls=()),
+        dict(suite_receipt="b" * 64),
+        dict(scenario="sequential"),
+        dict(case_digest="0" * 64),
+    ):
+        registry.entries[name] = saved.model_copy(update=update)
+        assert q.qualify(cases, authority=registry).live == "HOLD"
+    registry.entries[name] = saved
+    obs, raw, b, v = cases[1]
+    for change in (
+        dict(observer="other"),
+        dict(usage_cutoff=639),
+        dict(actors=obs.actors[::-1]),
+        dict(origin="controlled"),
+        dict(origin="historical"),
+    ):
+        assert (
+            q.qualify(
+                [cases[0], (obs.model_copy(update=change), raw, b, v), cases[2]],
+                authority=registry,
+            ).live
+            == "HOLD"
+        )
+    for changed in (
+        (obs, raw, dict(b, Estimate=D(42)), v),
+        (obs, raw, b, dict(v, gaps=[])),
+    ):
+        assert (
+            q.qualify([cases[0], changed, cases[2]], authority=registry).live == "HOLD"
+        )
+
+
+def test_registry_unavailable_and_wrong_scenario():
+    class Offline:
+        def verified(self, run):
+            raise OSError("private details")
+
+    r = FakeRegistry()
+    case = synthetic_run("sequential", r)
+    assert q.compare(*case, authority=Offline()).reasons == ("authority_unavailable",)
+    saved = r.entries["sequential"]
+    for update in (
+        dict(scenario="isolated_parallel"),
+        dict(scenario="shared_batch"),
+        dict(controls=(("ci_delay", "b" * 64),)),
+        dict(controls=(("concurrent_approval", "d" * 64),)),
+    ):
+        r.entries["sequential"] = saved.model_copy(update=update)
+        assert q.compare(*case, authority=r).verdict == "HOLD"
