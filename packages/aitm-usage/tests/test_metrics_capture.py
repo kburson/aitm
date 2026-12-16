@@ -1,0 +1,492 @@
+"""Controlled callback traces, private journal and independently pinned records."""
+
+import json
+from hashlib import sha256
+
+import pytest
+
+from aitm_usage.effort.metrics_host import MetricsHost
+from aitm_usage.effort.metrics_journal import MetricsJournal
+from aitm_usage.sqlite_storage import SQLiteStorage
+
+
+def wire(kind, /, **record):
+    return json.dumps(
+        dict(version="aitm.metrics/v2", kind=kind, record=record),
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+
+
+def body(raw):
+    return json.loads(raw)["record"]
+
+
+def plan(story=1, revision="a", **extra):
+    return wire(
+        "PlanRevision",
+        scope=dict(project="p", root=story, story=story, tree="f" * 64),
+        cycle="c",
+        revision=revision * 64,
+        effective_ms=story * 10,
+        acknowledgment="b" * 64,
+        clock="utc",
+        producers=["desktop"],
+        routes=["channel"],
+        integration_owner="worker",
+        assignments=[
+            dict(
+                assignment="a", story=story, actor="worker", role="lead", attempt="try1"
+            )
+        ],
+        **extra,
+    )
+
+
+P = plan()
+SESSION = "/private/native/session"
+
+
+def fact(kind="pickup", previous=None, p=P, **changes):
+    r = body(p)
+    seq = body(previous)["sequence"] + 1 if previous else 1
+    identity = f"s{r['scope']['story']}_{seq}"
+    row = dict(
+        scope=r["scope"],
+        plan=r["revision"],
+        cycle="c",
+        attempt="try1",
+        producer="desktop",
+        sequence=seq,
+        previous=sha256(previous).hexdigest() if previous else None,
+        event=identity,
+        occurrence=identity,
+        source="1" * 64,
+        payload="2" * 64,
+        kind=kind,
+        at_ms=r["effective_ms"] + seq - 1,
+        clock="utc",
+        precision="ms",
+        actor="worker",
+        assignment="a",
+        route="channel",
+        operation="send",
+    )
+    return wire("Fact", **(row | changes))
+
+
+class Pins:
+    def __init__(self):
+        self.allowed = {P}
+        self.expected = None
+
+    def authorize(self, record):
+        return record in self.allowed
+
+    def checkpoint(self, plan, producer):
+        return self.expected
+
+
+class Endpoint:
+    def __init__(self):
+        self.records = {}
+        self.flush = None
+
+    def observe(self, plan, occurrence):
+        return self.records.get(occurrence)
+
+    def terminal(self, plan, producer):
+        return self.flush
+
+
+@pytest.fixture
+def trace():
+    with SQLiteStorage.memory() as db:
+        pins = Pins()
+        observer = Endpoint()
+
+        def host(enabled=True, endpoint=observer):
+            return MetricsHost(
+                MetricsJournal(db, pins),
+                endpoint,
+                lambda p: {"desktop": SESSION} if enabled else None,
+            )
+
+        def supply(row):
+            pins.allowed.add(row)
+            key = body(row)["occurrence"]
+            observer.records[key] = row
+            return key
+
+        supply(fact())
+        yield host, pins, observer, supply
+
+
+def accept(h, p=P, session=SESSION):
+    return h.accept(
+        p,
+        {"desktop": session},
+        f"s{body(p)['scope']['story']}_1",
+        body(p)["effective_ms"],
+    )
+
+
+def test_opt_in_and_missing_pickup(trace):
+    host, pins, observer, supply = trace
+    assert accept(host(False)) == "disabled"
+    assert accept(host(), session="unrelated") == "disabled"
+    assert accept(host(endpoint=None)) == "observer_gap"
+    observer.records.clear()
+    assert accept(host()) == "missing_pickup"
+    assert host().journal.read(P, "desktop", 0) == ()
+
+
+def test_lost_receipt_restarts_without_resending_or_redating(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    assert accept(h) == "stored"
+    chain = [fact()]
+    for kind in (
+        "approval_request",
+        "owner_block_start",
+        "tool_start",
+        "tool_end",
+        "approval_grant",
+        "owner_block_end",
+        "issue_close",
+        "verification",
+    ):
+        chain.append(fact(kind, chain[-1]))
+        assert h.capture(P, supply(chain[-1])) == "stored"
+    assert "missing_ack" in h.gaps(P)
+    intent = fact("notification", chain[-1])
+    key = supply(intent)
+    calls = []
+
+    def send():
+        assert host().journal.read(P, "desktop", len(chain)) == (intent,)
+        calls.append(key)
+        raise TimeoutError
+
+    with pytest.raises(TimeoutError):
+        h.dispatch(P, key, send)
+    assert host().dispatch(P, key, send) == "duplicate"
+    assert calls == [key]
+    assert host().capture(P, "s1_11") == "observer_gap"
+    ack = fact("channel_ack", intent, causes=["s1_10"], at_ms=57)
+    assert host().capture(P, supply(ack)) == "stored"
+    assert host().capture(P, supply(ack)) == "duplicate"
+    assert host().journal.read(P, "desktop", 10) == (ack,)
+    assert host().gaps(P) == ("missing_flush",)
+    pins.expected = observer.flush = wire(
+        "Checkpoint",
+        scope=body(P)["scope"],
+        cycle="c",
+        producer="desktop",
+        plan="a" * 64,
+        sequence=11,
+        head=sha256(ack).hexdigest(),
+        cutoff_ms=60,
+    )
+    assert host().gaps(P) == ()
+    observer.flush = None
+    assert host().gaps(P) == ("missing_flush",)
+    observer.flush = pins.expected = wire(
+        "Checkpoint", **(body(pins.expected) | dict(sequence=14))
+    )
+    assert "checkpoint_conflict" in host().gaps(P)
+
+
+def test_forks_shifts_and_private_payloads(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    assert accept(h) == "stored"
+    assert accept(h) == "duplicate"
+    assert h.journal.append(fact("issue_close", fact())) == "quarantined"
+    for row in [
+        fact(at_ms=11),
+        fact(event="fork"),
+        fact("issue_close", fact(), at_ms=9),
+        fact("issue_close", fact(), previous_invalid="canary"),
+        fact("channel_ack", fact()),
+        fact("tool_start", fact(), occurrence="s1_1"),
+        fact("tool_start", fact(), actor=SESSION),
+    ]:
+        pins.allowed.add(row)
+        assert h.journal.append(row) == "quarantined"
+    assert "quarantined" in host().gaps(P)
+    assert h.journal.read(P, "desktop", 0) == (fact(),)
+    assert SESSION.encode() not in fact()
+
+
+def test_session_switch_is_prospective_only(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    assert accept(h) == "stored"
+    b = plan(2, "b")
+    pins.allowed.add(b)
+    supply(fact(p=b))
+    assert accept(h, b) == "switch_gap"
+    assert accept(host(), b) == "switch_gap"
+    assert host().gaps(b).count("switch_gap") == 1
+    assert h.capture(P, supply(fact("tool_start", fact(), at_ms=20))) == "quarantined"
+    corrected = plan(2, "c", predecessor="a" * 64)
+    pins.allowed.add(corrected)
+    supply(fact(p=corrected))
+    assert accept(host(), corrected) == "switch_gap"
+    assert h.journal.read(b, "desktop", 0) == ()
+
+
+def test_acknowledged_switch(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    assert accept(h) == "stored"
+    b = plan(2, "b", predecessor="a" * 64)
+    pins.allowed.add(b)
+    supply(fact(p=b))
+    assert accept(h, b) == "stored"
+    assert h.journal.read(b, "desktop", 0) == (fact(p=b),)
+
+
+def test_revocation_and_wrong_observer_response(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    key = supply(fact("tool_start", fact()))
+    assert host(False).capture(P, key) == "disabled"
+    assert host(endpoint=None).capture(P, key) == "observer_gap"
+    assert host().dispatch(P, key, pytest.fail) == "quarantined"
+    observer.records[key] = fact()
+    assert host().capture(P, key) == "quarantined"
+    assert host().journal.read(P, "desktop", 1) == ()
+
+
+def test_unpinned_switch_closes_previous_binding(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    b = plan(2, "b", predecessor="a" * 64)
+    supply(fact(p=b))
+    assert accept(host(), b) == "switch_gap"
+    pins.allowed.add(b)
+    assert accept(host(), b) == "switch_gap"
+    assert (
+        host().capture(P, supply(fact("tool_start", fact(), at_ms=20))) == "quarantined"
+    )
+
+
+def test_different_occurrence_cannot_resend_intent_or_substitute_receipt(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    intent = fact("notification", fact())
+    assert host().dispatch(P, supply(intent), lambda: None) == "stored"
+    assert (
+        host().dispatch(P, supply(fact("notification", intent)), pytest.fail)
+        == "quarantined"
+    )
+    assert (
+        host().capture(P, supply(fact("channel_ack", intent, causes=["wrong"])))
+        == "quarantined"
+    )
+
+
+def test_terminal_fork_and_missing_range_survive_restart(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    pins.expected = observer.flush = wire(
+        "Checkpoint",
+        scope=body(P)["scope"],
+        cycle="c",
+        producer="desktop",
+        plan="a" * 64,
+        sequence=3,
+        head="d" * 64,
+        cutoff_ms=60,
+    )
+    assert "desktop_2_3" in host().gaps(P)
+    observer.flush = None
+    assert "desktop_2_3" in host().gaps(P)
+    observer.flush = pins.expected = wire(
+        "Checkpoint",
+        **(body(pins.expected) | dict(sequence=1, head=sha256(fact()).hexdigest())),
+    )
+    assert "checkpoint_conflict" in host().gaps(P)
+
+
+def test_noncanonical_enrollment_and_wrong_scope(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    for raw in (
+        P + b"\n",
+        plan(2, "b"),
+        wire(
+            "PlanRevision",
+            **(
+                body(P)
+                | {"assignments": [body(P)["assignments"][0] | dict(exclusive=True)]}
+            ),
+        ),
+    ):
+        with pytest.raises(ValueError):
+            h.journal.enroll(raw)
+    assert accept(h) == "stored"
+    for row in [
+        fact("tool_start", fact(), actor="wrong"),
+        fact("tool_start", fact(), precision="sec"),
+        fact("tool_start", fact(), clock="other"),
+        fact("tool_start", fact(), route="other"),
+        fact("tool_start", fact(), sequence=True),
+    ]:
+        pins.allowed.add(row)
+        assert h.journal.append(row) == "quarantined"
+
+
+def test_switch_clock_reversal_preserves_old_trace(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    assert accept(h) == "stored"
+    b = plan(2, "b", predecessor="a" * 64)
+    pins.allowed.add(b)
+    assert h.accept(b, {"desktop": SESSION}, "s2_1", 9) == "switch_gap"
+    assert h.capture(P, supply(fact("tool_start", fact()))) == "stored"
+    assert "clock_reversal" in host().gaps(P)
+
+
+def test_malformed_observation_is_held_without_leaking_content(trace):
+    host, pins, observer, supply = trace
+    journal = host().journal
+    journal.enroll(P)
+    assert accept(host()) == "stored"
+    observer.records["extra"] = fact(
+        "tool_start", fact(), occurrence="extra", message="canary", path=SESSION
+    )
+    assert host().capture(P, "extra") == "quarantined"
+    assert "quarantined" in host().gaps(P)
+    assert host(False).gaps(P) == ("disabled",)
+    export = journal.read(P, "desktop", 0)
+    assert export == (fact(),)
+    assert b"canary" not in b"".join(export) and SESSION.encode() not in b"".join(
+        export
+    )
+
+
+def test_session_watch_selection_requires_current_generation_and_consent():
+    from contextlib import nullcontext
+    from uuid import UUID
+
+    from aitm_usage.effort.metrics_host import SessionSelection
+    from aitm_usage.effort.session import SessionStore
+
+    with SQLiteStorage.memory() as db:
+        db.executescript("""
+        CREATE TABLE session_project(remote TEXT);
+        INSERT INTO session_project VALUES (NULL);
+        CREATE TABLE session_selections(session TEXT PRIMARY KEY, story INTEGER, epic INTEGER);
+        CREATE TABLE session_selection_generations(session TEXT PRIMARY KEY, generation INTEGER);
+        """)
+        session = UUID(int=1)
+        store = SessionStore.__new__(SessionStore)
+        store._transaction = lambda: nullcontext(db)
+        enabled = True
+        selected = SessionSelection(
+            store, P, {"desktop": (session, 1)}, lambda: enabled
+        )
+        assert selected(P) is None
+        store._select(db, session, 1, "local", epic=None)
+        assert selected(P) == {"desktop": str(session)}
+        assert selected(plan(2, "b")) is None
+        enabled = False
+        assert selected(P) is None
+        enabled = True
+        store._select(db, session, 2, "local", epic=None)
+        store._select(db, session, 1, "local", epic=None)
+        assert selected(P) is None
+
+
+def test_child_pickup_and_handoff_are_distinct_from_root(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    scope = body(P)["scope"] | dict(parents=[[2, 1]])
+    roster = body(P)["assignments"]
+    p = wire(
+        "PlanRevision",
+        **(
+            body(P)
+            | dict(
+                scope=scope,
+                assignments=roster
+                + [roster[0] | dict(story=2, assignment="child", exclusive=False)],
+            )
+        ),
+    )
+    pins.allowed.add(p)
+    first = fact(p=p)
+    supply(first)
+    assert accept(h, p) == "stored"
+
+    def child(kind, previous, **extra):
+        return fact(
+            kind,
+            previous,
+            p=p,
+            scope=scope | dict(story=2),
+            assignment="child",
+            **extra,
+        )
+
+    pickup = child("pickup", first)
+    intent = child("notification", pickup)
+    receipt = child("handoff_ack", intent, causes=["s1_3"])
+    for event in (pickup, intent, receipt):
+        assert h.capture(p, supply(event)) == "stored"
+    assert "missing_ack" in h.gaps(p)
+
+
+def test_root_cannot_end_on_consumer_receipt(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    intent = fact("notification", fact())
+    assert host().dispatch(P, supply(intent), lambda: None) == "stored"
+    wrong = fact("handoff_ack", intent, causes=["s1_2"])
+    assert host().capture(P, supply(wrong)) == "quarantined"
+    assert "missing_ack" in host().gaps(P)
+
+
+def test_producer_and_effective_start_are_bound_before_work(trace):
+    host, pins, observer, supply = trace
+    h = host()
+    assert h.capture(P, supply(fact("tool_start", fact()))) == "disabled"
+    assert h.accept(P, {"desktop": SESSION}, "s1_1", 15) == "quarantined"
+    assert "missing_pickup" in h.gaps(P)
+    for row in (fact(at_ms=12), fact(producer="another"), fact("tool_start", at_ms=15)):
+        pins.allowed.add(row)
+        assert h.journal.append(row) == "quarantined"
+    assert h.journal.read(P, "desktop", 0) == ()
+
+
+def test_missing_observer_cannot_leave_prior_session_open(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    b = plan(2, "b", predecessor="a" * 64)
+    pins.allowed.add(b)
+    assert accept(host(endpoint=None), b) == "observer_gap"
+    assert (
+        host().capture(P, supply(fact("tool_start", fact(), at_ms=21))) == "quarantined"
+    )
+    delayed = fact(p=b, at_ms=25)
+    assert host().capture(b, supply(delayed)) == "quarantined"
+    assert "missing_pickup" in host().gaps(b)
+
+
+def test_offline_endpoint_defers_recovery(trace):
+    host, pins, observer, supply = trace
+
+    class Offline:
+        def observe(self, plan, occurrence):
+            raise TimeoutError
+
+        def terminal(self, plan, producer):
+            raise TimeoutError
+
+    h = host(endpoint=Offline())
+    assert accept(h) == "observer_gap"
+    assert "missing_flush" in h.gaps(P)
+    assert accept(host()) == "stored"
