@@ -4,10 +4,13 @@ The caller authenticates chains, checkpoint coverage and designated routes, and
 passes any unresolved inventory gaps. Facts already retain precision and carry
 once-truncated UTC ms. Contributions are authorized, clock-normalized slices
 from the roster/allocator. Supply raw actor pairs OR their normalized slices.
+With a roster keyed by plan revision, supply original joined contributions
+instead. Validation and exclusive checks precede allocation. Supply only
+independently approved Split digests. The allocator propagates coverage gaps.
 """
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from graphlib import CycleError, TopologicalSorter
@@ -23,6 +26,8 @@ from .contract import (
     Scope,
 )
 from .intervals import Spans, difference, duration, union
+from .roster import Roster
+from .shared import Split, allocate
 
 _CLOCK = "clock_uncertain"
 _PAIR = "incomplete_pair"
@@ -429,6 +434,8 @@ class _Projection:
             else:
                 self.spans[kind].append(span)
         for x in rows:
+            if x.kind in _FLIGHT and self.contains(x.cycle, x.start_ms, x.end_ms):
+                self.spans[x.kind].append((x.start_ms, x.end_ms))
             if x.kind in _ACTOR and self.contains(x.cycle, x.start_ms, x.end_ms):
                 if x.kind == "engagement":
                     self.engaged.add((x.cycle, x.assignment))
@@ -583,6 +590,9 @@ def reduce_scope(
     plans: Iterable[PlanRevision] = (),
     timing_gaps: Iterable[str] = (),
     effort_gaps: Iterable[str] = (),
+    roster: Mapping[str, Roster] | None = None,
+    splits: Iterable[Split] = (),
+    approved: Set[str] = frozenset(),
 ) -> Reduction:
     scope = Scope.model_validate(scope)
     facts = tuple(sorted(set(facts), key=lambda f: (f.event, f.model_dump_json())))
@@ -609,6 +619,12 @@ def reduce_scope(
     error = error or _validate_streams(facts)
     conflict = not error and _exclusive_conflict(scope, plans, rows, facts)
     duplicate = len({x.occurrence for x in rows}) != len(rows)
+    if roster is not None:
+        allocation = allocate(plans, roster, rows, splits=splits, approved=approved)
+        rows = allocation.slices
+        duplicate = False  # originals already resolved before partitioning
+        effort_gaps = (*effort_gaps, *allocation.gaps.get(scope.story, ()))
+        timing_gaps = (*timing_gaps, *allocation.timing_gaps)
     facts = tuple(
         f
         for f in facts
