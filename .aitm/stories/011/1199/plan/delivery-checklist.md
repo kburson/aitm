@@ -44,3 +44,5 @@ The workers agreed on pickup, channel_ack, handoff_ack, reopen and approval_gran
 ## Recurring validation failure
 
 The Usage test test_native_inventory_rejects_raced_membership_and_replaced_inode reported Metadata inventory file changed during hosted checks on [#1203](https://github.com/kburson/aitm/actions/runs/49860921112/job/153645173348), [#1204](https://github.com/kburson/aitm/actions/runs/49883668871/job/153725726945) and [#1207](https://github.com/kburson/aitm/actions/runs/49902744150/job/153794056491). All three passed isolated reruns. Preserve the failure evidence for a separate Usage investigation. Do not classify unattended CI time as agent effort.
+
+- 2026-12-16T21:20:31.242Z · [#1207 delivered](../../../012/1207/retro/delivery.md) via [PR #1223](https://github.com/kburson/aitm/pull/1223).
