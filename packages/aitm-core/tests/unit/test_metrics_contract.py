@@ -47,9 +47,17 @@ def golden(name="zero"):
 def test_pinned_report_is_lossless(name, expected):
     raw = golden(name)
     report = decode(raw, pin(raw))
-    assert [m.verified for m in report.measures] == (
-        expected if name == "pause" else [*expected, 0, 0]
-    )
+    if name != "pause":
+        expected = [*expected, 0, 0]
+    if name in ("sequential", "pairs", "parallel"):
+        expected.extend(
+            {
+                "sequential": [21600000, "1"],
+                "pairs": [10800000, "2"],
+                "parallel": [3600000, "6"],
+            }[name]
+        )
+    assert [m.verified for m in report.measures] == expected
     assert encode(report) == raw
 
 
@@ -178,11 +186,23 @@ def test_additive_delivery_v1_is_rejected_by_v2():
         decode(wire(legacy), pin(golden()))
 
 
+def parallel_without_derived_measures():
+    body = json.loads(golden("parallel"))["report"]
+    body["measures"] = [
+        m for m in body["measures"] if m["basis"] not in ("engaged_wall", "concurrency")
+    ]
+    return body
+
+
 @pytest.mark.parametrize(
     ("name", "ratio"), [("zero", "0"), ("parallel", "5"), ("pause", "1")]
 )
 def test_ratio_requires_matching_complete_positive_delivery_and_effort(name, ratio):
-    body = json.loads(golden(name))["report"]
+    body = (
+        parallel_without_derived_measures()
+        if name == "parallel"
+        else json.loads(golden(name))["report"]
+    )
     body["measures"].append(
         dict(
             basis="concurrency",
@@ -336,7 +356,7 @@ def test_estimate_is_bound_to_report_pricing(pricing):
     ],
 )
 def test_mismatched_effort_cannot_support_ratio(changes):
-    body = json.loads(golden("parallel"))["report"]
+    body = parallel_without_derived_measures()
     body["measures"][1].update(changes)
     body["measures"].append(
         dict(
@@ -681,7 +701,7 @@ def test_positive_effort_cannot_fit_a_zero_delivery():
 
 
 def test_second_exclusion_cannot_hide_in_another_view():
-    body = json.loads(golden("parallel"))["report"]
+    body = parallel_without_derived_measures()
     body["measures"].append(
         dict(
             basis="parked",
@@ -743,7 +763,7 @@ def test_attribution_cannot_exceed_verified_inclusive_total(basis):
     ("effort", "overlap", "partial"), [(1, 1, False), (1, 1, True), (3600002, 1, False)]
 )
 def test_implied_wall_is_positive_and_fits_delivery(effort, overlap, partial):
-    body = json.loads(golden("parallel"))["report"]
+    body = parallel_without_derived_measures()
     body["measures"][1]["verified"] = effort
     amount = (
         dict(coverage="partial", observed=overlap, reasons=["gap"])
@@ -778,7 +798,7 @@ def test_partial_effort_fits_complete_wall_plus_overlap():
 
 
 def test_complete_overlap_bounds_partial_effort_even_without_wall():
-    body = json.loads(golden("parallel"))["report"]
+    body = parallel_without_derived_measures()
     effort = body["measures"][1]
     del effort["verified"]
     effort.update(coverage="partial", observed=3600002, reasons=["gap"])
@@ -808,5 +828,89 @@ def test_coordinator_cannot_have_zero_overlap_without_a_wall_row():
     body["measures"].append(overlap)
     assert Report.model_validate_json(wire(body)).measures[-1].verified == 19800000
     overlap["verified"] = 0
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def partial_clock(cycles, basis, observed):
+    body = json.loads(golden("zero"))["report"]
+    body["cycles"] = cycles
+    body["cutoff_ms"] = 60000
+    body["measures"] = [
+        dict(
+            basis=basis,
+            unit="ms",
+            coverage="partial",
+            cutoff_ms=60000,
+            observed=observed,
+            reasons=["missing-boundary"],
+        )
+    ]
+    return body
+
+
+@pytest.mark.parametrize(
+    "basis", ["actual", "parked", "user_only", "gross", "closed_gap"]
+)
+@pytest.mark.parametrize("observed", [0, 60000])
+@pytest.mark.parametrize(
+    "cycle", [{"cycle": "first"}, {"cycle": "first", "ack_ms": 60000}]
+)
+def test_missing_pickup_supports_no_clock_number(basis, observed, cycle):
+    body = partial_clock([cycle], basis, observed)
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+    del body["measures"][0]["observed"]
+    assert Report.model_validate_json(wire(body)).measures[0].observed is None
+
+
+@pytest.mark.parametrize("basis", ["actual", "parked", "user_only", "gross"])
+@pytest.mark.parametrize(
+    "incomplete",
+    [
+        {"cycle": "first", "ack_ms": 20000},
+        {"cycle": "first", "pickup_ms": 10000},
+        {"cycle": "first"},
+    ],
+)
+def test_only_independently_bounded_cycles_contribute_before_a_successor(
+    basis, incomplete
+):
+    body = partial_clock(
+        [incomplete, {"cycle": "second", "pickup_ms": 30000, "ack_ms": 40000}],
+        basis,
+        10000,
+    )
+    assert Report.model_validate_json(wire(body)).measures[0].observed == 10000
+    body["measures"][0]["observed"] += 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize(
+    ("basis", "limit"), [("actual", 20000), ("gross", 30000), ("closed_gap", 10000)]
+)
+def test_only_final_open_cycle_can_extend_to_cutoff(basis, limit):
+    cycles = [
+        dict(cycle="one", pickup_ms=30000, ack_ms=40000),
+        dict(cycle="two", pickup_ms=50000),
+    ]
+    body = partial_clock(cycles, basis, limit)
+    assert Report.model_validate_json(wire(body)).measures[0].observed == limit
+    body["measures"][0]["observed"] += 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_no_gap_inferred_through_unknown_cycle():
+    body = partial_clock(
+        [
+            dict(cycle="one", pickup_ms=0, ack_ms=10000),
+            dict(cycle="two"),
+            dict(cycle="three", pickup_ms=40000, ack_ms=50000),
+        ],
+        "closed_gap",
+        1,
+    )
     with pytest.raises(ValueError):
         Report.model_validate_json(wire(body))

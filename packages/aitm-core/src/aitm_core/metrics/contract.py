@@ -330,18 +330,22 @@ class Report(Record):
     cycles: Annotated[tuple[Cycle, ...], Field(min_length=1)]
     measures: Annotated[tuple[Measure, ...], Field(min_length=1)]
 
-    def _possible_window(self, cutoff: int) -> int:
-        """Bound observed time by removing proven gaps before this cutoff."""
-        available = min(
-            cutoff,
-            self.cycles[-1].ack_ms if self.cycles[-1].ack_ms is not None else cutoff,
-        )
-        previous_end = 0
-        for cycle in self.cycles:
-            if previous_end is not None and cycle.pickup_ms is not None:
-                available -= min(cutoff, cycle.pickup_ms) - min(cutoff, previous_end)
-            previous_end = cycle.ack_ms
-        return available
+    def _windows(self, cutoff: int) -> tuple[int | None, int | None]:
+        """Return evidenced cycle and intervening gap budgets, preserving absence."""
+        window = gap = previous_end = None
+        for index, cycle in enumerate(self.cycles):
+            start, end = cycle.pickup_ms, cycle.ack_ms
+            if end is None and index == len(self.cycles) - 1:
+                end = cutoff
+            if start is not None and start <= cutoff and end is not None:
+                window = (window or 0) + min(end, cutoff) - start
+                if previous_end is not None:
+                    gap = (gap or 0) + start - previous_end
+                previous_end = end
+            else:
+                # Never bridge a missing boundary with the next cycle.
+                previous_end = None
+        return window, gap
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -357,12 +361,12 @@ class Report(Record):
                     raise ValueError("unordered or future cycle")
                 else:
                     last = endpoint
-        window_ms = sum(
-            c.ack_ms - c.pickup_ms
-            for c in self.cycles
-            if c.ack_ms is not None and c.pickup_ms is not None
-        )
-        gross = last - self.cycles[0].pickup_ms if bounded else None
+        available, gap = self._windows(self.cutoff_ms)
+        window_ms = available or 0
+        calendar = {
+            Basis.GROSS: None if available is None else available + (gap or 0),
+            Basis.CLOSED_GAP: 0 if bounded and len(self.cycles) == 1 else gap,
+        }
         keys = {}
         clock = {}
         work = {}
@@ -387,12 +391,16 @@ class Report(Record):
                 if m.verified is not None and not bounded:
                     raise ValueError("missing acknowledged cycle at cutoff")
                 if m.basis in parts:
+                    if m.observed is not None and available is None:
+                        raise ValueError("missing observed cycle window")
                     clock[m.basis] = m
-                elif gross is not None:
-                    expected = gross if m.basis == Basis.GROSS else gross - window_ms
+                elif m.verified is not None or m.observed is not None:
+                    expected = calendar[m.basis]
                     if (
-                        m.verified is not None and m.verified != expected
-                    ) or _lower_bound(m) > expected:
+                        expected is None
+                        or (m.verified is not None and m.verified != expected)
+                        or _lower_bound(m) > expected
+                    ):
                         raise ValueError(
                             "calendar duration differs from cycle boundaries"
                         )
@@ -409,14 +417,13 @@ class Report(Record):
                 raise ValueError(
                     "verified delivery requires both exclusions and exact reconciliation"
                 )
-        available = self._possible_window(self.cutoff_ms)
         excluded = sum(
             _lower_bound(m) for basis, m in clock.items() if basis != Basis.ACTUAL
         )
-        if excluded + _lower_bound(actual) > available:
+        if excluded + _lower_bound(actual) > window_ms:
             raise ValueError("observed time exceeds possible cycle windows")
         for (_, _, cutoff), population in work.items():
-            limit = min(available - excluded, self._possible_window(cutoff))
+            limit = min(window_ms - excluded, self._windows(cutoff)[0] or 0)
             _check_work(population, limit)
             inclusive = work.get(("inclusive", None, cutoff), {})
             for basis, amount in population.items():

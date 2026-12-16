@@ -96,6 +96,13 @@ verified parked and user-only durations, including zeros. The three values
 must sum to the duration of W. Missing, partial or unknown exclusions
 block verified Actual. Verified values and observed disjoint subtotals
 must fit the possible cycle time even when the clock is incomplete.
+A cycle missing pickup supports no clock number, including zero. An open
+final cycle can bound a partial subtotal from its known pickup through the
+cutoff. An earlier missing acknowledgment contributes no duration. Keep
+independently bounded cycles and count closed gaps only between adjacent
+supported cycles with an observed acknowledgment and next pickup. Partial
+gross is bounded by these durations plus these gaps. Never bridge a missing
+cycle, infer pickup from the epoch or certify an incomplete clock.
 Only the authorized host can certify that the underlying evidence is complete.
 
 Child-only pauses never deduct parent time. Approval-to-ack by grant, board
