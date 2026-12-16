@@ -10,3 +10,16 @@ Initial branch 91e064595 passed 47 targeted tests with all 291 statements and 10
 Refreshed on trunk after #1205 and #1204. Coordinator reran the 21 Usage invocation and 26 Agent Cost pricing cases on the combined checkout. All 47 passed.
 - 2026-12-16T19:41:58.446Z **Dev** — Agent Cost installed qualification [failed collection](https://github.com/kburson/aitm/actions/runs/49887011249/job/153737558054). The pinned legacy Core has no metrics module. Preserve the pinned legacy package while testing v2 capability.
 - 2026-12-16T19:44:33.073Z **Test** — Replacement [PR #1222](https://github.com/kburson/aitm/pull/1222) into trunk. Head `f982b377c05c82e235ae6ee797f8ce0b15737cef`, tree `b4d51f6f516f53448fdd4ccdaf3ac9847b540878`, base `f0ef06ed3959de557d4f419bfdea2dd3849c7682`. Legacy Core installation explicitly declines pricing v2. Separate required invocation uses candidate Core with installed Usage and Cost. All 88 installed qualification tests passed with original dependency pins on f982b377c, plus 47 focused tests and Ruff.
+- 2026-12-16T19:58:33.277Z **In review** — Hosted validation passed. Tested merge `9297cbc7a0027cfd78fe6b169db7e97acef313ff` from `f0ef06ed3959de557d4f419bfdea2dd3849c7682` and `f982b377c05c82e235ae6ee797f8ce0b15737cef`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49888124815)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49888125026)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49888124495)
+- [Effort fixtures (ubuntu-24.04)](https://github.com/kburson/aitm/actions/runs/49888124911)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49888125139)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49888124764)
+- [tia](https://github.com/kburson/aitm/actions/runs/49888124656)
+- [history](https://github.com/kburson/aitm/actions/runs/49888124826)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49888124576)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49888125080)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49888124821)
