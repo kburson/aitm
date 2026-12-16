@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1210
 title: "[Metrics 11] Qualify capture and reporting on representative deliveries"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1210"
 parent: 1199
 children: []
 blocking: []
 blocked-by: [1208, 1209]
 created: "2026-12-16T03:03:51Z"
-updated: "2026-12-16T03:05:34Z"
+updated: "2026-12-16T22:24:17.971Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,13 +22,15 @@ trips: []
 
 # [Metrics 11] Qualify capture and reporting on representative deliveries
 
-[GitHub issue #1210](https://github.com/kburson/aitm/issues/1210) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Backlog
+[GitHub issue #1210](https://github.com/kburson/aitm/issues/1210) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
+
+[Delivery checklist](plan/delivery-checklist.md)
 
 ## Outcome
 
 Demonstrate automatic capture from pickup through delivery on authorized real work, alongside repeatable controlled cases. Verify results independently of the reporting implementation.
 
-Parent #1199 · Backlog · P2 · M · Preliminary estimate of 4 implementation agent-hours.
+Parent #1199 · Dev · P2 · M · Preliminary estimate of 4 implementation agent-hours.
 
 **Blocked by** #1208, #1209
 
