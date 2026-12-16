@@ -4,3 +4,8 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 
 - 2026-12-16T16:06:55.878Z **Planning** — Verified #1200 on trunk. Retain 4 implementation agent-hours for Core intervals and scope reducers. Separate Codex owner metrics1201. Parallel with sibling, no shared edits.
 - 2026-12-16T16:06:57.963Z **Dev** — Isolated codex/1201-metrics from trunk 8d3c1f322ab745d3722d93552fe0c1c84eab9b39 targeting trunk. Clean baseline 4510 Core units passed. Admission clear. CI then independent review required.
+- 2026-12-16T16:14:33.443Z **Test** — [[Metrics 02] Calculate epic elapsed time and cumulative effort independently](https://github.com/kburson/aitm/pull/1217) into trunk. Head `8ee6160681f50126f19c40d93ad533baec58d257`, tree `a4fb493789eed1f83bbc4136a963dc914d394283`, base `8d3c1f322ab745d3722d93552fe0c1c84eab9b39`. Compute delivery from each story’s accepted boundaries and disjoint exclusions. Union intervals per independent actor before adding effort. Preserve separate elapsed and engagement measures with partial coverage when the evidence is insufficient.
+
+Local red to green. 32 focused cases and 4,542 Core unit tests passed. New modules covered 377/378 lines and 215/218 branches. Ruff check and format passed. The coordinator compared 1,000 seeded cases to a separate integer-set oracle. 119 balanced and 881 parking conflicts correctly held. Legacy arithmetic used a fixture.
+
+Parallel sample from 16:07:18.296 through 16:14:04.740 UTC. The #1201 and #1202 workers accumulated 758,415 ms in 405,166 ms of union engagement, leaving 353,249 ms of overlap. Excludes the coordinator and tool waits. See the [epic ledger](../../../011/1199/plan/activity.md).
