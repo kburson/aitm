@@ -177,6 +177,7 @@ def test_snapshot_repeats_then_restarts_on_new_pin(monkeypatch):
     first = local.snapshot(*args)
     assert first["commit"] == C and first["tree"] == T
     assert local.snapshot(*args) == first
+    assert local.snapshot(*args, Path("absent.pin"))["status"] == "unavailable"
     views.planning.observed_commit = "c" * 40
     assert local.snapshot(*args)["tree"] == "d" * 40
     assert first["tree"] == T

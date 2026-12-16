@@ -36,7 +36,7 @@ function mount(snapshot: Snapshot) {
   const states = [...new Set(stories.map(s => s.state))].sort((a, b) =>
     order.indexOf(a) - order.indexOf(b) || a.localeCompare(b));
   for (const state of states) lifecycle.add(new Option(readable(state), state));
-  const coverages = new Set(stories.flatMap(s => Object.values(s.metrics).map(m => m.coverage)));
+  const coverages = new Set(stories.flatMap(s => (s.timeline?.measures ?? Object.values(s.metrics)).map(m => m.coverage)));
   for (const level of coverages.add('unknown').add('held'))
     coverage.add(new Option(level === 'held' ? 'Held ancestry' : readable(level), level));
 
@@ -101,6 +101,7 @@ function mount(snapshot: Snapshot) {
         const meta = el('span', '', 'bar');
         meta.append(el('span', '#' + s.id), el('span', '↗'));
         card.append(meta, el('strong', s.title));
+        if (s.timeline) card.append(el("small", "Delivery timeline · v2"));
         if (held) card.append(el('small', 'Ancestry held', 'warn'));
         if (parents[0]) card.append(el('small', '↳ ' + identity(parents[0])));
         if (!parents.length && !held && parentIds.has(s.id)) card.append(el('small', 'Top level'));

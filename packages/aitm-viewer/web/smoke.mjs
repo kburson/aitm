@@ -41,6 +41,24 @@ try {
   await page.locator("#board-list button").first().waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(process.env.CAPTURE) await page.screenshot({path:process.env.CAPTURE+".mobile.png"});
+  await page.getByRole("button",{name:"#107 Map channel depths"}).press("Enter");
+  const dialog = page.locator("dialog");
+  assert.match(await dialog.textContent(),/1 agent-hour/);
+  assert.ok(await dialog.evaluate(node=>node.scrollWidth<=node.clientWidth));
+  const intervals=dialog.locator(".lane-time summary");
+  assert.equal(await intervals.count(),4);
+  await intervals.first().focus();
+  for (const item of await intervals.all()) {
+    assert.ok(await item.evaluate(node=>node===document.activeElement));
+    await page.keyboard.press("Enter");
+    assert.match(await item.evaluate(node=>node.parentElement.innerText),/→/);
+    await page.keyboard.press("Tab");
+  }
+  if(process.env.CAPTURE) {
+    await dialog.evaluate(node=>node.scrollTop=0);
+    await page.screenshot({path:process.env.CAPTURE+".timeline.png"});
+  }
+  await page.keyboard.press("Escape");
   for(const file of process.argv.slice(2)){
     const folder=dirname(file);
     const hash=name=>createHash("sha256").update(readFileSync(join(folder,name))).digest("hex");

@@ -33,7 +33,7 @@ export function selectStories(stories: Story[], filter: Filters) {
       return false;
     if (!filter.coverage) return true;
     if (filter.coverage === 'held') return held;
-    const metrics = Object.values(story.metrics);
+    const metrics = story.timeline?.measures ?? Object.values(story.metrics);
     return metrics.length ? metrics.some(m => m.coverage === filter.coverage)
       : filter.coverage === 'unknown' && !held;
   });
