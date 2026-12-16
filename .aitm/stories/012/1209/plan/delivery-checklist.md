@@ -10,3 +10,15 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 
 Correction 642605b7e routes all three inputs through Core regular non-symlink reads. Local guard, tracked files, 57 current-Core tests, 51 installed tests, 22 web tests, build and historical plus demo Chrome smoke checks passed.
 - 2026-12-16T22:00:08.699Z **Test** — Replacement [PR #1225](https://github.com/kburson/aitm/pull/1225) into trunk. Head `942ad693c30a326658ab21711801d0b14da7e829`, tree `4446757abc6d79c30d254b890487059b69c16496`, base `14c714efeba50eeb256dec5bb2438f13650aaa7c`. Merged updated trunk after #1208. Coordinator reran 57 viewer tests plus Chrome keyboard and historical preview smoke. File reads now use Core regular non-symlink checks.
+- 2026-12-16T22:12:58.866Z **In review** — Hosted validation passed. Tested merge `13feac7ec65de07f3dab2136d669985d081b8ebc` from `14c714efeba50eeb256dec5bb2438f13650aaa7c` and `942ad693c30a326658ab21711801d0b14da7e829`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49915479453)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49915479556)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49915479382)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49915479439)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49915479391)
+- [tia](https://github.com/kburson/aitm/actions/runs/49915479502)
+- [history](https://github.com/kburson/aitm/actions/runs/49915479303)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49915479489)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49915479519)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49915479681)

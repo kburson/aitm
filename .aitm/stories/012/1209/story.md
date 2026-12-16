@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1209
 title: "[Metrics 10] Show elapsed time, agent activity and cost in the local viewer"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1209"
 parent: 1199
 children: []
 blocking: [1210]
 blocked-by: [1207]
 created: "2026-12-16T03:03:50Z"
-updated: "2026-12-16T22:00:08.699Z"
+updated: "2026-12-16T22:12:58.866Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,7 +22,7 @@ trips: []
 
 # [Metrics 10] Show elapsed time, agent activity and cost in the local viewer
 
-[GitHub issue #1209](https://github.com/kburson/aitm/issues/1209) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Test
+[GitHub issue #1209](https://github.com/kburson/aitm/issues/1209) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · In review
 
 [Delivery checklist](plan/delivery-checklist.md)
 
@@ -30,7 +30,7 @@ trips: []
 
 Present the metrics side by side with an inspectable timeline that explains where wall time went. Keep implementation local and private.
 
-Parent #1199 · Test · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
+Parent #1199 · In review · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
 
 **Blocked by** #1207
 
