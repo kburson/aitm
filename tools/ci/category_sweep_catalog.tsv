@@ -3179,6 +3179,8 @@ tools/story_dashboard/tests/test_board_delivery.py::test_paired_update_resumes_e
 tools/story_dashboard/tests/test_board_delivery.py::test_paired_update_resumes_each_lost_ack_without_repeating_mutation[3]	fast-unit	yes	yes
 tools/story_dashboard/tests/test_board_delivery.py::test_rollback_restores_the_archived_pair_after_interruption	fast-unit	yes	yes
 tools/story_dashboard/tests/test_board_delivery.py::test_rounded_board_hours_and_unknown_live_drift	fast-unit	yes	yes
+tools/story_dashboard/tests/test_board_delivery.py::test_v2_or_unresolved_ownership_refuses_legacy_projection_and_rollback[False]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_board_delivery.py::test_v2_or_unresolved_ownership_refuses_legacy_projection_and_rollback[None]	fast-unit	yes	yes
 tools/story_dashboard/tests/test_delivery_actual.py::test_actual_subtracts_only_parked_or_exclusive_user_wait	fast-unit	yes	yes
 tools/story_dashboard/tests/test_delivery_actual.py::test_open_pause_or_parking_conflict_withholds_actual	fast-unit	yes	yes
 tools/story_dashboard/tests/test_delivery_actual.py::test_reopen_preserves_closed_periods_without_counting_the_gap	fast-unit	yes	yes

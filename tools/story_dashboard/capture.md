@@ -123,3 +123,134 @@ The cost table uses the latest dated direct `*-agent-cost.md` snapshot for each 
 Publish the existing `aitm-effort story-report-build` output with the story’s effort evidence. Epic closeout uses committed `attachments/effort/reports/<report-id>.json` artifacts directly. No new rate card or token receipt format is required for closeout. The Usage producer applies the pinned API rate basis at the request or turn boundary where that provider’s pricing rules can be verified.
 
 The rollup groups estimated subtotals by provider and model, shows the priced and recorded turn counts, and links the report that pins the rate evidence. It selects the latest revision of a repeated turn and excludes conflicting attribution or counts. Missing prices, unresolved turns, and gaps in captured usage remain visible. These estimates are useful for calibration. Billed cost stays Unknown until independent billing can be attributed to the same scope.
+
+## Private metrics v2 close and recovery
+
+Use this path only from an authorized local host. Core never loads an adapter from
+CLI arguments. An ordinary standalone `aitm metrics reconcile` returns
+`unsupported_timing` without a host. Existing native Close and Delivery v1 keep
+their original meanings. No metrics operation writes planning, closes an issue,
+sends a second report to stop a clock, or writes the board.
+
+### Before work
+
+1. Prepare a private, access-controlled SQLite database for
+   `aitm_core.metrics.store.Store`. Use one dedicated connection per caller,
+   separate from the observer journal. Retain it across restarts. Bind
+   `Authority`, `Journal`, `Observer` and an idempotent `Sender` from
+   `aitm_core.metrics.ports`. The host owns independent source verification,
+   identity mapping, chronological UTC conversion, session selection, transport
+   and permission to send. Keep provider keys, paths, user messages and native
+   identities outside the exchange.
+2. At scoped acceptance supply `close.Binding` with the active
+   `strategy.Strategy`, pinned pickup, generation, attempt, currency and one
+   designated endpoint. The proof can be absent and the reviews and validations
+   empty at enrollment. Authorize exact `binding.pin` bytes and each
+   `encode_record(plan)` from independent enrollment and policy evidence.
+   Never approve a digest simply because it was read from the journal. Call
+   `service.enroll()` before dispatch. Capture pickup through the host.
+   With Usage, call `MetricsHost.accept` with its selected roster and pickup
+   occurrence before work. An independent observer with its own journal works
+   without Usage. Do not reuse that journal for unrelated chats.
+3. Supply only active revisions through each observation. Enroll the extended
+   lineage at its effective boundary before new assignments. Carry prior owners,
+   release and abandon facts forward and give retries a fresh assignment and
+   attempt. Call `service.dispatch(occurrence)` with the observed assignment
+   before forwarding work. Forward only a newly admitted assignment. If the
+   host crashes after admission, check the worker independently before taking
+   further action. A duplicate admission cannot authorize another dispatch.
+4. Capture bounded activity, releases, explicit waits and in-flight intervals.
+   For each review, validation and rerun use a separate operation and matched
+   start/end. At the verification gate authorize the updated binding including
+   every required operation and its independently verified passing payload
+   digest, native proof digest and explicit `accept_gaps` bases. Bind
+   `verification.payload` to the same native digest. Include durable capture
+   gaps, including quarantines and missing pause coverage, in `capture_gaps`.
+   The host must refuse a clean checkpoint when a source is disputed. Use
+   `consumers` keyed by the original engagement start occurrence and only
+   independently approved split digests.
+
+### Verify and notify
+
+The host supplies a fresh native reader returning `service.Native(raw, fact)`
+from the admitted delivery record for a story, or the active `Installation`
+for an epic. For an epic pin SHA-256 of the verified aggregate Close content.
+The native aggregate has no implementation attempt. Its metrics attempt is the
+separately enrolled pseudonym. A board state, merge or issue close is insufficient.
+
+The following host calls use the independently authorized objects above.
+
+```python
+from dataclasses import replace
+from aitm_core.cli.app import build_cli
+from aitm_core.metrics.service import Service
+from aitm_core.metrics.store import Store
+
+capture = Service(enrollment, Store(connection), authority, journal,
+                  observer, sender, native_reader)
+capture.enroll()
+# Host records pickup, admits assignments and records work and gates.
+close = replace(capture, binding=verified_binding, usage=read_usage)
+preview = close.prepare()
+# Check expected and observed assignments, releases, streams and dispositions.
+result = close.reconcile()
+if result.state == "sealed":
+    envelope, manifest = close.export(result.digest)
+app = build_cli(metrics=close)
+```
+
+The host may expose the equivalent `metrics enroll`, `metrics dispatch OCCURRENCE`,
+`metrics reconcile`, `metrics recover` and `metrics export DIGEST` commands via
+the injected app. Enrollment and verification use the respective bindings above.
+Review the preview before authorizing notification. Each listed gap needs its
+owner and recovery route. Pending timing awaits an actual endpoint receipt.
+
+Omit the usage callback for unsupported provider coverage. Otherwise return
+`close.Usage` with the expected occurrence and invocation digest pairs,
+pricing digest, cutoff and receipt digests from the independently authenticated
+price result. Each row is a tuple of canonical original Contribution bytes,
+the matching invocation bytes and the tuple of canonical Quantity bytes.
+Use the original engagement occurrence when it is the same contribution.
+A separately bounded invocation uses kind `invocation` and must be within
+the assignment. Never submit a slice as another original. Authorize exact
+`usage.pin(binding)` and each joined Contribution with its quantities through
+the trusted pricing adapter. Estimates and verified bills remain separate.
+
+The sender looks up the deterministic key before effects and must guarantee
+idempotency. Persist one notification Fact before forwarding. Both notification
+and receipt use the key as operation, designated route, plan, scope, cycle,
+attempt and SHA-256 of the frozen bytes as payload. A receipt names the
+notification event in its causes. Require independent observer authentication
+of `channel_ack` for a root or `handoff_ack` from the designated consumer for
+a child. The sender's lookup returns the original canonical receipt, and the
+host drains original facts to the journal. The observer and independent authority
+must agree on every terminal producer checkpoint through its effective cutoff.
+
+### Restart and verify readback
+
+- Reopen the same store, authority, journal and original authorized close
+  binding. Run `recover()` by the same identity. If no intent was committed,
+  run `reconcile()` again. After a lost response, use authoritative lookup.
+  Only proven absence permits an idempotent send. Reuse any recorded matching
+  notification. Keep ambiguous lookups and missing terminal receipts pending.
+  Never substitute the current time or create a new operation to retry.
+- For a hold, compare native proof, gate receipts, scope, route, producer
+  sequences, chain heads, missing ranges and original acknowledgment against
+  independent sources. Restore missing bytes and repeat recovery. Quarantine
+  contradictions. New work after acknowledgment needs a recorded reopen,
+  fresh pickup and a new cycle appended to the original lineage.
+- Sealed indicates delivery acknowledgment. Inspect each measure's coverage,
+  reason and observed subtotal separately. Corrected prices or delayed sources
+  use fresh authenticated inputs and the same key. Recovery appends a linked
+  report without resending. Retain earlier pins.
+- Save the returned report digest independently. Export by that pin and verify
+  the canonical envelope with `codec.decode` and a `TrustedPin` from the
+  expected project, root, story, membership tree, version and saved digest.
+  Compare SHA-256 of the second returned byte string with `report.manifest`.
+  Check its producer heads, receipt digest and cutoffs against independent
+  readback, including the original channel time. Reject mixed or stale pins.
+- For board ownership, `Store.owns(project, story)` is true from enrollment.
+  Map the repository and project to the independently trusted namespace.
+  The standalone v1 writer must explicitly confirm `owns_v1(identity)` under
+  exclusive authority at each read, including rollback. Refuse v2 ownership
+  and unresolved ownership. Never assume a missing database gives permission.

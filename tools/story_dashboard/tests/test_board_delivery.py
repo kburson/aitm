@@ -43,6 +43,9 @@ class Writer:
     interrupt: int = 0
     writes: int = 0
 
+    def owns_v1(self, identity):
+        return identity == ITEM
+
     def read(self, identity):
         return ItemObservation(identity, "Done", self.value)
 
@@ -114,3 +117,17 @@ def test_final_field_drift_reinstates_pending_coverage():
         apply_item(row, manifest_digest=DIGEST, writer=writer)
     assert writer.value.actual == 9
     assert "Pending verification" in writer.value.coverage
+
+
+@pytest.mark.parametrize("ownership", [None, False])
+def test_v2_or_unresolved_ownership_refuses_legacy_projection_and_rollback(ownership):
+    class Held(Writer):
+        def owns_v1(self, identity):
+            return ownership
+
+    row = manifest(DeliveryMeasure())
+    for rollback in [False, True]:
+        writer = Held(ItemValue(**row["after" if rollback else "before"]))
+        with pytest.raises(ValueError, match="ownership"):
+            apply_item(row, manifest_digest=DIGEST, writer=writer, rollback=rollback)
+        assert writer.writes == 0

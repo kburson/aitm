@@ -63,6 +63,7 @@ REQUIRED_ROUTES = (
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
+    _expect("metrics", (), 5, "unavailable", "unsupported_timing"),
     _expect(
         "doctor",
         (),
@@ -483,6 +484,12 @@ POSITIVE_WITNESSES: dict[str, tuple[CliWitness, ...]] = {
         (
             "in_process_cli",
             "unit/test_c11_workflow.py::test_reconfigure_continuity_preserves_history_and_refuses_a_forged_anchor",
+        ),
+    ),
+    "metrics": (
+        (
+            "in_process_cli",
+            "unit/test_metrics_close.py::test_metrics_cli_host_commands",
         ),
     ),
     "doctor": (
@@ -1289,8 +1296,8 @@ def _inspect_cli_surface(root, required):
         )
 
     actual = {" ".join(path): adapter for path, adapter in catalog.ROUTES.items()}
-    if len(required) != 57:
-        mismatches.append(f"Expected 57 independent routes, received {len(required)}")
+    if len(required) != 58:
+        mismatches.append(f"Expected 58 independent routes, received {len(required)}")
 
     # C87 uses a separate versioned command/result contract. Keep every
     # original C67 parser probe and also audit the additive installed help.
@@ -1922,7 +1929,7 @@ def test_cli_surface(tmp_path, monkeypatch, policy_inputs):
         SurfaceRequirements(tmp_path, monkeypatch, policy_inputs, REQUIRED_ROUTES)
     )
     assert not report.mismatches, "\n".join(report.mismatches)
-    assert len(report.routes) == 57
+    assert len(report.routes) == 58
 
     repeated = (*REQUIRED_ROUTES, REQUIRED_ROUTES[0])
     with pytest.raises(ValueError, match="Duplicate route declaration: init"):

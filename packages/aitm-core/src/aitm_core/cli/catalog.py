@@ -9,6 +9,7 @@ MANAGED_MODULE = "aitm_core.cli.managed_lifecycle"
 _FIXED_ROUTES = MappingProxyType(
     {
         ("managed",): MANAGED_MODULE,
+        ("metrics",): "aitm_core.cli.metrics",
         ("init",): "aitm_core.cli.setup",
         ("doctor",): "aitm_core.cli.doctor",
         ("planning", "validate"): "aitm_core.cli.planning",

@@ -107,3 +107,8 @@ def handle(
     except (ValueError, argparse.ArgumentError, GitCommandError) as error:
         outcome, reason = LocalOutcome.REFUSED, str(error)
     return CommandResult(operation_id=uuid4().hex, local=outcome, evidence=(reason,))
+
+
+def metrics_close(service, *, recover=False):
+    """Opt-in verification reads native proof independently of v1 delivery effects."""
+    return service.recover() if recover else service.reconcile()
