@@ -107,3 +107,12 @@ The 40db3ef9d review identified a cross-population failure. Changing only view, 
 - [viewer](https://github.com/kburson/aitm/actions/runs/49832766673)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49832766531)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49832766442)
+
+2026-12-16T15:42:22.876Z · [Independent Grok 4.7 review](reviews/pr-084fd6994cb1-5.md) · [scope and usage](reviews/pr-084fd6994cb1-5.json) · **FAIL** on `084fd6994cb1bb56d8cc0c8ed2d754afacba377a`. Direct off-platform review. No native GitHub approval supplied.
+
+- 2026-12-16T15:42:42.796Z **Dev** — Resolve findings from review 5, then rerun exact candidate gates.
+
+Owner-authorized Grok review on 084fd6994 completed with FAIL. No further review authorized for this story.
+
+1. The nullable genesis finding is factually incorrect. Fact.model_fields["previous"].is_required() returned true on this head. Executing test_event_wire_is_independent_of_core_python_types passed both the byte-identical explicit null and rejection after deleting the key. No behavior change justified.
+2. Reproduced missing pickup with cycle first lacking both endpoints, cutoff 60000 and observed partial Actual 60000. The report accepted the subtotal without any observed cycle. Limit incomplete windows to cycles with evidenced pickups. This is a material defect even though the total is partial.
