@@ -32,3 +32,5 @@ Correction b6b791945 preserves the authenticated pickup across prospective revis
 
 Cross-story correction e9e80e53b accepts authenticated host boundaries without an invented worker identity. Actor events require a valid identity. The nine-packet Core fixture covers a plan, root and child pickup, approval, notifications, acknowledgments and a checkpoint. The final targeted run passed 137 cases, covering all 417 statements and 148 branches. Ruff passed.
 - 2026-12-16T16:54:44.437Z **Test** — Replacement [PR #1218](https://github.com/kburson/aitm/pull/1218) into trunk. Head `e9e80e53b168c1484b46eb5bb2957d57eab115e0`, tree `7cf409e83191b9469aed7f4cecb76456ff9aca12`, base `436d24b9654fdb31e9bde24e63720e7949013f7a`. Preserve verified pickup across revisions and host-only boundaries. Correct acknowledgment replay and validate canonical Core fixtures. 137 tests passed locally.
+
+The coordinator sent Core-encoded pickup (10 ms), notification (19 ms) and acknowledgment (57 ms) through the Usage journal and decoded the stored facts in #1201. Reduction showed 47 ms elapsed and unknown worker effort. These synthetic receipts do not supply production terminal authority.
