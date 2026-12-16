@@ -19,11 +19,20 @@ def viewer(
     approve: list[str] = typer.Option(
         [], "--approve", help="Approved ID=NAME, repeat per story"
     ),
+    metrics_pin: Path | None = typer.Option(
+        None, "--metrics-pin", help="Trusted private metrics authority (.pin)"
+    ),
     demo: bool = typer.Option(False, "--demo"),
     launch: bool = typer.Option(False, "--open"),
 ):
     """Serve one read-only local snapshot until interrupted."""
-    if demo and (approve or anchor or installation or repository != Path(".")):
+    if demo and (
+        metrics_pin or approve or anchor or installation or repository != Path(".")
+    ):
         raise typer.BadParameter("The demo cannot take local data options.")
-    data = sample() if demo else snapshot(repository, anchor, installation, approve)
+    data = (
+        sample()
+        if demo
+        else snapshot(repository, anchor, installation, approve, metrics_pin)
+    )
     serve(data, launch)

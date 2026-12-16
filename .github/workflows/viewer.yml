@@ -62,9 +62,13 @@ jobs:
           uv pip install --python "$VIEWER_PYTHON" --no-deps "$RUNNER_TEMP"/aitm_viewer-*.whl
           uv pip check --python "$VIEWER_PYTHON"
           uv pip install --python "$VIEWER_PYTHON" -c "$RUNNER_TEMP/requirements.txt" pytest==9.2.0
-          "$VIEWER_PYTHON" -m pytest -q packages/aitm-viewer/tests tools/story_dashboard/tests/test_preview*.py
+          "$VIEWER_PYTHON" -m pytest -q packages/aitm-viewer/tests --ignore=packages/aitm-viewer/tests/test_metrics_read.py tools/story_dashboard/tests/test_preview*.py
           file=$("$VIEWER_PYTHON" -m tools.story_dashboard.preview --planning-repo "$PWD" \
             --planning-sha "$GITHUB_SHA" --builder-sha "$GITHUB_SHA" --visibility synthetic \
             --as-of 2026-11-12T00:17:40Z --built-at 2026-11-13T00:00:00Z --reader historical \
             --freshness-hours 24 --output "$RUNNER_TEMP/pilot")
           CHROME_PATH="$(command -v google-chrome)" node packages/aitm-viewer/web/smoke.mjs "$file"
+      - name: Verify trusted metrics against current Core
+        env:
+          PYTHONPATH: packages/aitm-viewer/src
+        run: uv run --locked --package aitm-core python -m pytest -q packages/aitm-viewer/tests/test_metrics_read.py

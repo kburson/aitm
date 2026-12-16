@@ -48,4 +48,18 @@ jobs:
           sha256sum "$RUNNER_TEMP"/aitm_github-*.whl
           uv pip install --python "$py" --offline --no-index "$RUNNER_TEMP"/aitm_github-*.whl
           uv pip check --python "$py"
-          "$py" -m pytest -q packages/aitm-github/tests
+          metrics=packages/aitm-github/tests/test_metrics_projection.py
+          "$py" -m pytest -q packages/aitm-github/tests --ignore="$metrics"
+          "$py" -I - <<'PYTHON'
+          from aitm_github.project import metrics_preview
+          try:
+              metrics_preview(None, None, None)
+          except RuntimeError as exc:
+              assert str(exc) == "Metrics projection requires Core metrics v2"
+          else:
+              raise AssertionError("legacy Core unexpectedly admitted v2")
+          PYTHON
+      - name: Verify installed provider against candidate Core metrics
+        run: |
+          export PYTHONPATH="$PWD/packages/aitm-core/src"
+          "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/aitm-github/tests/test_metrics_projection.py

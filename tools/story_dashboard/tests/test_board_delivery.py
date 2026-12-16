@@ -176,3 +176,20 @@ def test_github_writer_requires_current_explicit_ownership_before_each_mutation(
     with pytest.raises(ValueError, match="ownership"):
         racing.set_actual(ITEM, 4, expected=before)
     assert len(calls) == 1
+
+
+def test_legacy_writer_losing_ownership_during_read_cannot_mutate():
+    class Lost(Writer):
+        def owns_v1(self, identity):
+            return self.enabled
+
+        def read(self, identity):
+            self.enabled = False
+            return super().read(identity)
+
+    row = manifest(DeliveryMeasure())
+    writer = Lost(ItemValue(**row["before"]))
+    writer.enabled = True
+    with pytest.raises(ValueError, match="ownership"):
+        apply_item(row, manifest_digest=DIGEST, writer=writer)
+    assert writer.writes == 0

@@ -181,6 +181,7 @@ def snapshot(
     anchor: Path | None,
     installation: Path | None,
     approved: list[str],
+    metrics_pin: Path | None = None,
 ) -> dict:
     try:
         check_contract()
@@ -201,7 +202,12 @@ def snapshot(
             view = IndexView(
                 repo.read_tree(commit), repo, Path(directory) / "private.sqlite"
             )
-            return read(view, views, scope)
+            data = read(view, views, scope)
+            if metrics_pin is not None:
+                from .metrics_read import attach
+
+                attach(data, metrics_pin)
+            return data
     except Exception:
         # Core diagnostics can contain private paths, titles and identifiers.
         return dict(

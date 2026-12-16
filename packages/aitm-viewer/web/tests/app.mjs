@@ -60,3 +60,17 @@ test('orders every local workflow lane from backlog through done', async ()=>{
     stories:states.map((state,i)=>({...base,id:i+1,state})).reverse()});
   expect(Array.from(document.querySelectorAll('.lane'),lane=>lane.dataset.state)).toEqual(states);
 });
+
+test('v2 coverage and card follow the approved snapshot',async ()=>{
+  const timeline={digest:tree,manifest:tree,estimate_basis:'unknown',cutoff_ms:20,intervals:{},gaps:[],
+    measures:[{basis:'effort',view:'inclusive',coverage:'partial',observed:10,unit:'agent_ms',cutoff_ms:20,reasons:['missing_assignment']}]};
+  const dialog=await setup({version:1,mode:'local',status:'ready',tree,commit:tree,freshness:'Cached',
+    stories:[{...base,metrics:{},timeline}]});
+  const coverage=document.querySelector('#coverage');
+  coverage.value='partial';
+  coverage.dispatchEvent(new Event('change'));
+  const card=document.querySelector('.card');
+  expect(card.textContent).toContain('Delivery timeline');
+  card.click();
+  expect(dialog.textContent).toContain('Missing assignment');
+});

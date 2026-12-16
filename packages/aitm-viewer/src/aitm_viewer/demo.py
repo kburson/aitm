@@ -123,6 +123,8 @@ def demo() -> dict:
                 discuss=None if held else command,
             )
         )
+        if i == 107:
+            stories[-1]["timeline"] = demo_timeline()
     return dict(
         version=1,
         status="ready",
@@ -131,4 +133,60 @@ def demo() -> dict:
         tree=TREE,
         freshness="Fictional data · 9 Oct 2026",
         stories=stories,
+    )
+
+
+def demo_timeline():
+    """Synthetic projection for the pinned v1 wheel and offline keyboard smoke."""
+    start = 1791108000000
+    hour = 3600000
+    cutoff = start + 2 * hour
+
+    def row(basis, value, unit="ms", **fields):
+        return dict(
+            basis=basis,
+            verified=value,
+            unit=unit,
+            cutoff_ms=cutoff,
+            coverage="complete",
+            reasons=[],
+            view=fields.pop("view", "inclusive"),
+            **fields,
+        )
+
+    return dict(
+        digest="1" * 64,
+        manifest="2" * 64,
+        pricing="3" * 64,
+        estimate_basis="agent_hours",
+        cutoff_ms=cutoff,
+        measures=[
+            row("gross", 2 * hour),
+            row("actual", 2 * hour),
+            row("closed_gap", 0),
+            row("parked", 0),
+            row("user_only", 0),
+            row("engaged_wall", hour),
+            row("effort", hour, "agent_ms"),
+            row("concurrency", "0.5", "ratio"),
+            row("overlap", 0, "agent_ms"),
+            row("effort", hour, "agent_ms", view="direct"),
+            row("occupancy", hour, "agent_ms"),
+            row("idle", 0, "agent_ms"),
+            row("unclassified", 0, "agent_ms"),
+            row("approval", 2 * hour, subject="G1"),
+            row("ci", hour),
+            row("cached", 200, "tokens"),
+            row("new", 800, "tokens"),
+            row("output", 250, "tokens"),
+            row("estimated", "0.0470", "money", currency="USD"),
+            row("billed", "0.0500", "money", currency="USD"),
+        ],
+        intervals={
+            "actual": [[start, cutoff]],
+            "engagement:Actor 1": [[start, start + hour]],
+            "ci": [[start + hour, cutoff]],
+            "approval:G1": [[start, cutoff]],
+        },
+        gaps=[],
     )

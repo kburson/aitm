@@ -19,6 +19,7 @@ export interface Story extends Pick<IndexRow, 'title'> {
   events: Transition[];
   discuss: string | null;
   evidence: Evidence[];
+  timeline?: Timeline;
   metrics: Record<string, Metric>;
 }
 
@@ -45,4 +46,29 @@ export interface Metric {
   pending: boolean;
   evidence_through_utc: string | null;
   last_verified_at_utc: string | null;
+}
+
+export interface Measure {
+  basis: string;
+  view: string;
+  unit: 'ms' | 'agent_ms' | 'tokens' | 'money' | 'ratio';
+  currency?: string;
+  subject?: string;
+  verified?: number | string | null;
+  observed?: number | string | null;
+  coverage: string;
+  reasons: string[];
+  cutoff_ms: number;
+}
+
+export interface Timeline {
+  digest: string;
+  manifest: string;
+  predecessor?: string;
+  pricing?: string;
+  estimate_basis: string;
+  cutoff_ms: number;
+  intervals: Record<string, [number, number][]>;
+  measures: Measure[];
+  gaps: {basis: string; reasons: string[]; recovery: string}[];
 }

@@ -64,3 +64,40 @@ browser check set CHROME_PATH to a Chrome executable and run
 `VIEWER_PYTHON="$py" node packages/aitm-viewer/web/smoke.mjs` with optional
 pilot index.html paths. Keep wheels and snapshots local. Hosting, live board
 parity and any eventual public release are deferred under #1171.
+
+## Private metrics v2
+
+Open **#107 Map channel depths** in the synthetic demo. It shows a two-hour
+delivery with one agent-hour followed by one hour of unattended CI. Average
+concurrency is 0.5. Tab to a timeline interval and press Enter for UTC endpoints
+and exact milliseconds. The scope selector filters measurement rows while
+the summary and common time axis stay inclusive. The fictional projection in
+`demo_timeline()` and sequential, staged and parallel cases in
+`web/tests/metrics.mjs` are offline parity fixtures for #257 and #259.
+The preview does not qualify live capture or publication.
+
+For a real export, use a private Core build with the v2 codec. Keep the
+original pinned wheel for the legacy check above. Add
+`--metrics-pin /private/run.pin` to the local repository command. The
+selected story must also be approved. Place the immutable Core report envelope
+at `/private/run.json` and canonical manifest at `/private/run.manifest.json`.
+Only use an independently trusted current authority file for a sealed export.
+Never create the authority by copying pins from untrusted input. The operator
+is responsible for selecting the current revision, including after repricing.
+The viewer has no live revision lookup.
+
+The authority is a JSON object with these fields.
+
+| Fields | Authority |
+| --- | --- |
+| `commit`, `planning_tree` | Exact planning snapshot commit and Git tree |
+| `project`, `root`, `story`, `tree` | Metrics project, numeric root and story, membership digest |
+| `version`, `digest`, `manifest`, `cutoff_ms` | `aitm.metrics/v2`, report digest, manifest digest and integer report cutoff |
+| Optional `grants` | Array of approved public-facing pseudonymous grant IDs. Other IDs receive local aliases |
+| Optional `estimate_basis` | `agent_hours`, `delivery_hours` or `unknown` (default) |
+
+The snapshot fails closed on mismatched pins or absent requested inputs.
+Without the option, the viewer needs no v2 imports. Actor aliases are local
+to the selected report. Unrecognized reasons display as other gaps. The
+timeline shows only evidenced intervals from the manifest. Attribution totals
+without interval evidence do not create synthetic actor spans.
