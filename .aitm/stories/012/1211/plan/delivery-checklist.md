@@ -10,3 +10,15 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 Updated on trunk after #1208 and #1209. All 69 history tests passed against installed pinned packages. Historical and synthetic evidence remain separate. No production estimator activation.
 - 2026-12-16T22:22:34.125Z **Dev** — Hosted [inventory race](https://github.com/kburson/aitm/actions/runs/49918835678/job/153851705962) in test_native_inventory_rejects_raced_membership_and_replaced_inode. Same pre-existing Usage metadata inventory error as #1203. Isolated retry passed.
 - 2026-12-16T22:22:37.745Z **Test** — Repeat the affected workflow on the unchanged revision. Retain original failure.
+- 2026-12-16T22:31:16.653Z **In review** — Hosted validation passed. Tested merge `88dda22dfad605cfde000a2d014c060564e900ee` from `083e544de584f0bddaca93f3b9c9e531a0060432` and `91229006a70bacfa013dd04bb7d312329c98d8b9`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49918835842)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49918835897)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49918835701)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49918835699)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49918835642)
+- [tia](https://github.com/kburson/aitm/actions/runs/49918835624)
+- [history](https://github.com/kburson/aitm/actions/runs/49918835629)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49918835669)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49918835678)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49918835832)
