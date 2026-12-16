@@ -1,0 +1,445 @@
+"""Consumer cases for the independent metrics v2 wire examples."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from aitm_core.metrics.codec import Rejected, TrustedPin, decode, encode
+from aitm_core.metrics.contract import Measure, Quantity, Report
+
+FIXTURES = Path(__file__).parents[1] / "fixtures" / "metrics"
+
+
+def wire(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+
+
+def pin(raw):
+    digest = hashlib.sha256(wire(json.loads(raw)["report"])).hexdigest()
+    return TrustedPin(
+        project="sample",
+        root=1,
+        story=1,
+        tree="a" * 64,
+        version="aitm.metrics/v2",
+        digest=digest,
+    )
+
+
+def golden(name="zero"):
+    return (FIXTURES / f"{name}.json").read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("zero", [0]),
+        ("sequential", [6 * 3600000, 6 * 3600000]),
+        ("pairs", [3 * 3600000, 6 * 3600000]),
+        ("parallel", [3600000, 6 * 3600000]),
+        ("coordinator", [3600000, 3600000, 6 * 3600000 + 1800000]),
+        ("pause", [70 * 60000, 10 * 60000, 20 * 60000]),
+        ("reopen", [20 * 60000, 10 * 60000]),
+    ],
+)
+def test_pinned_report_is_lossless(name, expected):
+    raw = golden(name)
+    report = decode(raw, pin(raw))
+    assert [m.verified for m in report.measures] == expected
+    assert encode(report) == raw
+
+
+def test_missing_ack_cannot_prove_zero():
+    raw = golden("missing-end")
+    with pytest.raises(Rejected):
+        decode(raw, pin(raw))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"project": "other"},
+        {"story": 2},
+        {"root": 2},
+        {"tree": "b" * 64},
+        {"version": "aitm.metrics/v1"},
+        {"digest": "d" * 64},
+    ],
+)
+def test_independent_authority_is_required(change):
+    raw = golden()
+    with pytest.raises(Rejected):
+        decode(raw, pin(raw).model_copy(update=change))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"unit": "hours"},
+        {"unit": "agent_ms"},
+        {"verified": True},
+        {"verified": -1},
+        {"verified": 2**53},
+        {"coverage": "partial", "reasons": ["gap"]},
+        {"coverage": "unknown", "reasons": ["gap"]},
+        {"verified": None},
+        {"observed": 0},
+        {"private": "canary"},
+        {"cutoff_ms": 1},
+    ],
+)
+def test_even_correctly_hashed_malformed_claims_fail(change):
+    doc = json.loads(golden())
+    doc["report"]["measures"][0].update(change)
+    authority = pin(wire(doc))
+    doc["digest"] = authority.digest
+    with pytest.raises(Rejected):
+        decode(wire(doc), authority)
+
+
+@pytest.mark.parametrize(
+    "parents", [[[2, 1], [2, 3], [3, 1]], [[2, 3], [3, 2]], [[1, 2], [2, 1]], [[2, 3]]]
+)
+def test_membership_must_be_one_rooted_tree(parents):
+    body = json.loads(golden())["report"]
+    body["scope"]["parents"] = parents
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize("start", ["2026-01-02T12:00:00", 1, False])
+def test_naive_or_reversed_window_fails(start):
+    body = json.loads(golden())["report"]
+    body["cycles"][0]["pickup_ms"] = start
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_noncanonical_or_self_inconsistent_bytes_fail():
+    raw = golden()
+    for bad in (
+        raw + b" ",
+        raw.replace(b'"root":1', b'"root":2,"root":1'),
+        raw.replace(pin(raw).digest.encode(), b"a" * 64),
+        b"invalid",
+    ):
+        with pytest.raises(Rejected):
+            decode(bad, pin(raw))
+
+
+def test_partial_keeps_only_observed_work():
+    m = Measure.model_validate_json(
+        b'{"basis":"effort","unit":"agent_ms","coverage":"partial","reasons":["gap"],"observed":15,"cutoff_ms":30,"view":"shared"}'
+    )
+    assert m.verified is None and m.observed == 15
+
+
+def test_exact_cost_survives_round_trip():
+    q = Quantity.model_validate_json(
+        b'{"basis":"estimated","unit":"money","currency":"USD","value":"0.000020","price":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}'
+    )
+    assert q.value == "0.000020"
+
+
+@pytest.mark.parametrize("value", ["-1", "1e2", "0.5", "9" * 39, 5])
+def test_token_quantities_require_bounded_integer_strings(value):
+    with pytest.raises(ValueError):
+        Quantity.model_validate_json(
+            wire(dict(basis="output", unit="tokens", value=value))
+        )
+
+
+def test_additive_delivery_v1_stays_v1():
+    from tools.story_dashboard.delivery import CloseKey, VerifiedCycle, project_delivery
+
+    keys = [CloseKey("sample", i, "close") for i in (1, 2, 3)]
+    records = {
+        key: (
+            VerifiedCycle(
+                key,
+                "first",
+                0,
+                10,
+                children=tuple(keys[1:]) if key.story == 1 else None,
+            ),
+        )
+        for key in keys
+    }
+    legacy = project_delivery(records, {1: keys[0]})[1].wire()
+    assert (legacy["version"], legacy["actual_ms"], legacy["calendar_ms"]) == (
+        "aitm.delivery-time/v1",
+        20,
+        10,
+    )
+    with pytest.raises(Rejected):
+        decode(wire(legacy), pin(golden()))
+
+
+@pytest.mark.parametrize(
+    ("name", "ratio"), [("zero", "0"), ("parallel", "5"), ("pause", "1")]
+)
+def test_ratio_requires_matching_complete_positive_delivery_and_effort(name, ratio):
+    body = json.loads(golden(name))["report"]
+    body["measures"].append(
+        dict(
+            basis="concurrency",
+            unit="ratio",
+            coverage="complete",
+            verified=ratio,
+            cutoff_ms=body["cutoff_ms"],
+        )
+    )
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_exact_ratio_and_independent_missing_and_partial_cost():
+    body = json.loads(golden("coordinator"))["report"]
+    body["pricing"] = "d" * 64
+    body["measures"].extend(
+        [
+            dict(
+                basis="concurrency",
+                unit="ratio",
+                coverage="complete",
+                verified="6.5",
+                cutoff_ms=body["cutoff_ms"],
+            ),
+            dict(
+                basis="estimated",
+                unit="money",
+                currency="USD",
+                coverage="partial",
+                observed="0.000020",
+                price="d" * 64,
+                reasons=["missing-price"],
+                cutoff_ms=15,
+            ),
+            dict(
+                basis="billed",
+                unit="money",
+                currency="USD",
+                coverage="unknown",
+                reasons=["missing-bill"],
+                cutoff_ms=15,
+            ),
+        ]
+    )
+    report = Report.model_validate_json(wire(body))
+    assert decode(encode(report), pin(encode(report))).measures[-1].verified is None
+
+
+@pytest.mark.parametrize("changes", [{"story": 8}, {"actor": "private/path"}])
+def test_plan_rejects_outside_assignment_or_native_path(changes):
+    from aitm_core.metrics.contract import PlanRevision
+
+    assignment = dict(
+        assignment="w", story=2, actor="a", role="worker", attempt="first"
+    )
+    plan = dict(
+        scope=json.loads(golden())["report"]["scope"],
+        cycle="first",
+        revision="a" * 64,
+        effective_ms=0,
+        acknowledgment="b" * 64,
+        clock="utc",
+        producers=["host"],
+        routes=["internal"],
+        assignments=[assignment],
+        integration_owner="a",
+    )
+    accepted = PlanRevision.model_validate_json(wire(plan))
+    assert accepted.assignments[0].actor == "a"
+    assignment.update(changes)
+    with pytest.raises(ValueError):
+        PlanRevision.model_validate_json(wire(plan))
+
+
+def test_reversed_shared_slice_fails():
+    from aitm_core.metrics.contract import Contribution
+
+    item = dict(
+        scope=json.loads(golden())["report"]["scope"],
+        occurrence="shared",
+        source="a" * 64,
+        cycle="first",
+        attempt="first",
+        plan="b" * 64,
+        kind="review",
+        start_ms=1,
+        end_ms=1,
+        consumers=[2, 3],
+    )
+    assert Contribution.model_validate_json(wire(item)).consumers == (2, 3)
+    with pytest.raises(ValueError):
+        Contribution.model_validate_json(wire(item | {"end_ms": 0}))
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"basis": "estimated", "unit": "money", "currency": "USD", "value": "1"},
+        {"basis": "reported", "unit": "money", "value": "1"},
+        {"basis": "actual", "unit": "ms", "value": "1"},
+    ],
+)
+def test_invalid_amounts_fail(fields):
+    with pytest.raises(ValueError):
+        Quantity.model_validate_json(wire(fields))
+
+
+def test_missing_clock_stays_unknown():
+    body = json.loads(golden("missing-end"))["report"]
+    body["measures"] = [
+        dict(
+            basis="actual",
+            unit="ms",
+            coverage="unknown",
+            reasons=["no-ack"],
+            cutoff_ms=0,
+        )
+    ]
+    report = Report.model_validate_json(wire(body))
+    assert report.measures[0].verified is None
+
+
+@pytest.mark.parametrize("pricing", [None, "c" * 64])
+def test_estimate_is_bound_to_report_pricing(pricing):
+    body = json.loads(golden())["report"]
+    body["measures"].append(
+        dict(
+            basis="estimated",
+            unit="money",
+            currency="USD",
+            price="d" * 64,
+            coverage="complete",
+            verified="0",
+            cutoff_ms=0,
+        )
+    )
+    if pricing:
+        body["pricing"] = pricing
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"cutoff_ms": 0},
+        {"view": "direct"},
+        {"subject": "other"},
+        {"coverage": "partial", "verified": None, "reasons": ["gap"]},
+    ],
+)
+def test_mismatched_effort_cannot_support_ratio(changes):
+    body = json.loads(golden("parallel"))["report"]
+    body["measures"][1].update(changes)
+    body["measures"].append(
+        dict(
+            basis="concurrency",
+            unit="ratio",
+            coverage="complete",
+            verified="6",
+            cutoff_ms=body["cutoff_ms"],
+        )
+    )
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_event_wire_is_independent_of_core_python_types():
+    from aitm_core.metrics.codec import decode_record, encode_record
+    from aitm_core.metrics.contract import Fact
+
+    event = dict(
+        scope=json.loads(golden())["report"]["scope"],
+        plan="a" * 64,
+        cycle="first",
+        attempt="first",
+        producer="observer",
+        sequence=1,
+        previous=None,
+        event="pickup",
+        occurrence="r1",
+        source="b" * 64,
+        payload="c" * 64,
+        kind="pickup",
+        at_ms=0,
+        clock="utc",
+        precision="ms",
+    )
+    raw = wire(dict(version="aitm.metrics/v2", kind="Fact", record=event))
+    fact = decode_record(raw, Fact)
+    assert fact.at_ms == 0 and encode_record(fact) == raw
+    for bad in (
+        raw + b" ",
+        raw.replace(b"Fact", b"Checkpoint"),
+        raw.replace(b"v2", b"v1"),
+        raw.replace(b'"utc"', b'"/private/canary"'),
+    ):
+        with pytest.raises(Rejected):
+            decode_record(bad, Fact)
+
+
+def test_unpriced_usage_can_be_explicitly_unknown():
+    m = Measure.model_validate_json(
+        wire(
+            dict(
+                basis="estimated",
+                unit="money",
+                currency="USD",
+                coverage="unknown",
+                reasons=["no-price"],
+                cutoff_ms=0,
+            )
+        )
+    )
+    assert m.price is None and m.verified is None
+
+
+def test_unsupported_ratio_cannot_have_an_observed_subtotal():
+    with pytest.raises(ValueError):
+        Measure.model_validate_json(
+            wire(
+                dict(
+                    basis="concurrency",
+                    unit="ratio",
+                    observed="1",
+                    coverage="partial",
+                    reasons=["gap"],
+                    cutoff_ms=0,
+                )
+            )
+        )
+
+
+@pytest.mark.parametrize("name,value", [("zero", 1), ("reopen", 1800000)])
+def test_actual_cannot_exceed_accepted_cycles(name, value):
+    doc = json.loads(golden(name))["report"]
+    doc["measures"][0]["verified"] = value
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(doc))
+
+
+@pytest.mark.parametrize("bad", [{"value": 2**53}, {"value": float("inf")}])
+def test_invalid_wire_numbers_receive_typed_rejection(bad):
+    from aitm_core.metrics.codec import decode_record
+
+    with pytest.raises(Rejected):
+        decode_record(wire({"record": bad}), Quantity)
+
+
+@pytest.mark.parametrize(
+    ("basis", "correct"), [("gross", 1800000), ("closed_gap", 600000)]
+)
+def test_calendar_claims_match_acknowledged_endpoints(basis, correct):
+    doc = json.loads(golden("reopen"))["report"]
+    metric = doc["measures"][-1]
+    metric.update(basis=basis, verified=correct)
+    assert Report.model_validate_json(wire(doc)).measures[-1].verified == correct
+    metric["verified"] += 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(doc))
