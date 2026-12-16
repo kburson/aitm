@@ -87,7 +87,7 @@ def _fields(row, required, optional=""):
                 )
             )
         elif key == "assignments":
-            require(isinstance(value, list) and value)
+            require(isinstance(value, list))
             for assignment in value:
                 _fields(
                     assignment,
@@ -100,8 +100,8 @@ def _fields(row, required, optional=""):
 
 _FIELDS = {
     "Fact": (
-        "scope plan cycle attempt producer sequence previous event occurrence source payload kind at_ms clock precision actor assignment",
-        "route operation causes",
+        "scope plan cycle attempt producer sequence previous event occurrence source payload kind at_ms clock precision",
+        "actor assignment route operation causes",
     ),
     "Checkpoint": ("scope plan cycle producer sequence head cutoff_ms",),
     "PlanRevision": (
@@ -139,11 +139,24 @@ def decode(raw: bytes, kind: str) -> dict:
         raise ValueError("invalid metrics record") from None
 
 
+def selected_stories(scope):
+    """Host observations follow the selected subtree, independent of worker assignments."""
+    children = {}
+    for child, parent in scope.get("parents", []):
+        children.setdefault(parent, []).append(child)
+    pending = [scope["story"]]
+    selected = set()
+    while pending:
+        node = pending.pop()
+        selected.add(node)
+        pending.extend(children.get(node, []))
+    return selected
+
+
 def matches(row, plan):
     return (
         row["scope"] == (plan["scope"] | {"story": row["scope"]["story"]})
-        and row["scope"]["story"]
-        in {plan["scope"]["root"], *dict(plan["scope"].get("parents", []))}
+        and row["scope"]["story"] in selected_stories(plan["scope"])
         and row["cycle"] == plan["cycle"]
         and row["plan"] == plan["revision"]
         and row["producer"] in plan["producers"]
@@ -155,13 +168,21 @@ def validate(row, plan):
     require(row["clock"] == plan["clock"] and row["precision"] in {"ms", "us", "ns"})
     require(row["at_ms"] >= plan["effective_ms"])
     require("route" not in row or row["route"] in plan["routes"])
-    require(
-        any(
-            a["story"] == row["scope"]["story"]
-            and all(a[k] == row[k] for k in ("assignment", "actor", "attempt"))
-            for a in plan["assignments"]
+    # Host and owner boundaries authenticate through producer authority.
+    # Any claim about a worker must bind both identifiers to one assignment.
+    activity = row["kind"].removesuffix("_start").removesuffix("_end")
+    if (
+        activity in {"engagement", "idle", "occupancy", "assignment", "release"}
+        or "actor" in row
+        or "assignment" in row
+    ):
+        require(
+            any(
+                a["story"] == row["scope"]["story"]
+                and all(a[k] == row.get(k) for k in ("assignment", "actor", "attempt"))
+                for a in plan["assignments"]
+            )
         )
-    )
     if row["kind"] in ACK:
         require(
             (row["kind"] == "channel_ack")

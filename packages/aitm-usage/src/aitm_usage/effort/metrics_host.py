@@ -9,7 +9,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from uuid import UUID
 
-from .metrics_capture import ACK, Observer, decode, digest, matches, require, validate
+from .metrics_capture import (
+    ACK,
+    Observer,
+    decode,
+    digest,
+    matches,
+    require,
+    selected_stories,
+    validate,
+)
 from .metrics_journal import MetricsJournal
 from .session import SessionStore
 
@@ -28,7 +37,7 @@ class SessionSelection:
             return None
         p = decode(plan, "PlanRevision")
         scope = p["scope"]
-        eligible = {a["story"] for a in p["assignments"]}
+        eligible = selected_stories(scope)
         with self.store._transaction() as db:
             for session, generation in self.sessions.values():
                 row = db.execute(
@@ -147,7 +156,7 @@ class MetricsHost:
                         kinds.setdefault(f["scope"]["story"], set()).add(f["kind"])
         except (ValueError, OSError):
             return tuple(sorted(gaps | {"authority_gap"}))
-        for story in {p["scope"]["story"], *(a["story"] for a in p["assignments"])}:
+        for story in selected_stories(p["scope"]):
             suffix = "" if story == p["scope"]["story"] else f"_{story}"
             observed = kinds.get(story, set())
             if "pickup" not in observed:

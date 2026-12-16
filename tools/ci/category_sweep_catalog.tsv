@@ -1303,10 +1303,12 @@ packages/aitm-usage/tests/test_metrics_capture.py::test_authorized_but_invalid_t
 packages/aitm-usage/tests/test_metrics_capture.py::test_child_pickup_and_handoff_are_distinct_from_root	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_closed_plan_replay_never_reopens_or_poisons_lineage	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_continuation_preserves_authentic_pickup_across_revisions	fast-unit	yes	yes
+packages/aitm-usage/tests/test_metrics_capture.py::test_core_host_trace_without_worker_assignments	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_core_roundtripped_exchange_fixture	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_different_occurrence_cannot_resend_intent_or_substitute_receipt	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_failed_admission_does_not_bind_bad_boundary_or_unknown_plan	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_forks_shifts_and_private_payloads	fast-unit	yes	yes
+packages/aitm-usage/tests/test_metrics_capture.py::test_host_only_child_scope_does_not_enroll_siblings	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_invalid_continuation_cannot_close_valid_successor	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_lost_receipt_restarts_without_resending_or_redating	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_malformed_observation_is_held_without_leaking_content	fast-unit	yes	yes
@@ -1329,6 +1331,7 @@ packages/aitm-usage/tests/test_metrics_capture.py::test_terminal_fork_and_missin
 packages/aitm-usage/tests/test_metrics_capture.py::test_unauthenticated_pickup_cannot_lock_in_boundary	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_unpinned_switch_closes_previous_binding	fast-unit	yes	yes
 packages/aitm-usage/tests/test_metrics_capture.py::test_unrelated_plan_cannot_reuse_occurrence_or_event	fast-unit	yes	yes
+packages/aitm-usage/tests/test_metrics_capture.py::test_unstamped_host_does_not_bypass_assignment_or_producer_policy	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_adapters.py::test_claude_aggregate_retraction_has_no_revision_witness	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_adapters.py::test_claude_held_startup_replays_after_checkout_proof	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_adapters.py::test_claude_holds_linked_receipt_until_adjoining_request	fast-unit	yes	yes

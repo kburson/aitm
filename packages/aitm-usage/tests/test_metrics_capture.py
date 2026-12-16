@@ -740,3 +740,84 @@ def test_rejected_pickup_identity_does_not_enroll_session(trace):
     assert not host().journal.registered(b, {"desktop": SESSION})
     supply(fact(p=b))
     assert accept(host(), b) == "stored"
+
+
+def test_core_host_trace_without_worker_assignments(trace):
+    """Core encode_record bytes for a producer observing a root and child."""
+    from pathlib import Path
+
+    packets = json.loads(
+        (Path(__file__).parent / "fixtures" / "metrics-host-v2.json").read_text()
+    )
+    plan, *events, checkpoint = (s.encode() for s in packets)
+    host, pins, observer, supply = trace
+    pins.allowed.add(plan)
+    pins.expected = observer.flush = checkpoint
+    assert host().accept(plan, {"desktop": SESSION}, supply(events[0]), 10) == "stored"
+    assert "missing_pickup_2" in host().gaps(plan)
+    for row in events[1:]:
+        assert host().capture(plan, supply(row)) == "stored"
+    assert host().journal.read(plan, "desktop", 0) == tuple(events)
+    assert host().gaps(plan) == ()
+
+
+def test_unstamped_host_does_not_bypass_assignment_or_producer_policy(trace):
+    host, pins, observer, supply = trace
+
+    def unstamped(kind, **changes):
+        data = body(fact(kind, fact()))
+        del data["actor"], data["assignment"]
+        return wire("Fact", **(data | changes))
+
+    assert accept(host()) == "stored"
+    rows = [
+        unstamped(k)
+        for k in (
+            "idle_start",
+            "occupancy_end",
+            "engagement_start",
+            "engagement_end",
+            "assignment",
+            "release",
+        )
+    ]
+    rows.extend(
+        [
+            unstamped("approval_grant", producer="foreign"),
+            unstamped("merge", actor="worker"),
+            unstamped("merge", assignment="a"),
+            unstamped("merge", route="private"),
+            unstamped("merge", actor="worker", assignment="a", attempt="foreign"),
+        ]
+    )
+    for row in rows:
+        assert host().capture(P, supply(row)) == "quarantined"
+    assert host().capture(P, supply(unstamped("owner_block_start"))) == "stored"
+    assert host().journal.read(P, "desktop", 1) == (unstamped("owner_block_start"),)
+
+
+def test_host_only_child_scope_does_not_enroll_siblings(trace):
+    host, pins, observer, supply = trace
+    scope = body(P)["scope"] | dict(story=2, parents=[[2, 1], [3, 1]])
+    plan = wire("PlanRevision", **(body(P) | dict(scope=scope, assignments=[])))
+    pins.allowed.add(plan)
+    row = body(fact(p=plan))
+    del row["actor"], row["assignment"]
+    supply(wire("Fact", **row))
+    assert accept(host(), plan) == "stored"
+    assert "missing_pickup_3" not in host().gaps(plan)
+    sibling = wire(
+        "Fact",
+        **(
+            row
+            | dict(
+                scope=scope | dict(story=3),
+                event="other",
+                occurrence="other",
+                at_ms=11,
+                sequence=2,
+                previous=sha256(wire("Fact", **row)).hexdigest(),
+            )
+        ),
+    )
+    assert host().capture(plan, supply(sibling)) == "quarantined"
