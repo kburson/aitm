@@ -26,3 +26,5 @@ The workers agreed on pickup, channel_ack, handoff_ack, reopen and approval_gran
 - 2026-12-16T17:18:25.899Z · [#1202 delivered](../../../012/1202/retro/delivery.md) via [PR #1218](https://github.com/kburson/aitm/pull/1218).
 
 #1205 and #1207 handoff from [#1201 review](../../../012/1201/plan/reviews/claude-63b16e15c184.md). Carry unallocated_shared to affected child effort even when the child has independent clocks and engagement. Require designated endpoint receipts and authenticated producer inventory. Supply timing gaps for incomplete pause coverage.
+
+- 2026-12-16T17:41:57.520Z · [#1201 delivered](../../../012/1201/retro/delivery.md) via [PR #1217](https://github.com/kburson/aitm/pull/1217).

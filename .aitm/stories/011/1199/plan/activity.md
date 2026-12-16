@@ -1,12 +1,12 @@
 # Epic #1199 live activity
 
-Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T17:40:44.027Z · partial coverage
+Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T17:41:57.695Z · partial coverage
 
-Gross elapsed 4.9719 h · cumulative observed effort 2.1788 agent-hours · engaged wall 1.7066 h · overlap 0.4722 agent-hours
+Gross elapsed 4.9923 h · cumulative observed effort 2.1817 agent-hours · engaged wall 1.7095 h · overlap 0.4722 agent-hours
 
 | Scope | Actor | First task UTC | Task envelope s | Observed agent s | Tool waits s | Cached input | New input | Output |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 17890.074 | 2639.157 | 15250.889 | 59050616 | 330432 | 76696 |
+| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 17960.62 | 2649.499 | 15311.104 | 59314080 | 331466 | 76882 |
 | 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 4111.232 | 1116.769 | 2994.463 | 13332509 | 139976 | 36031 |
 | 1201 | worker-1201 | 2026-12-16T16:07:18.296Z | 668.943 | 638.475 | 30.468 | 4924540 | 180018 | 24179 |
 | 1202 | worker-1202 | 2026-12-16T16:07:28.199Z | 879.356 | 815.814 | 63.542 | 6863153 | 100432 | 30847 |

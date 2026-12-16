@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1201
 title: "[Metrics 02] Calculate epic elapsed time and cumulative effort independently"
 kind: "story"
-state: "review"
+state: "done"
+linked-pr: "https://github.com/kburson/aitm/pull/1217"
 issue: "https://github.com/kburson/aitm/issues/1201"
 parent: 1199
 children: []
 blocking: [1205]
 blocked-by: [1200]
 created: "2026-12-16T03:03:41Z"
-updated: "2026-12-16T17:27:30.424Z"
+updated: "2026-12-16T17:41:57.518Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,23 +23,25 @@ trips: []
 
 # [Metrics 02] Calculate epic elapsed time and cumulative effort independently
 
-[GitHub issue #1201](https://github.com/kburson/aitm/issues/1201) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · In review
+[GitHub issue #1201](https://github.com/kburson/aitm/issues/1201) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Done
 
 [Delivery checklist](plan/delivery-checklist.md)
+
+[Linked PR #1217](https://github.com/kburson/aitm/pull/1217) · [Delivery, activity and signoff](retro/delivery.md)
 
 ## Outcome
 
 Implement the contract in the timing reducers and shared reporting projection. Prevent overlapping child delivery windows from inflating parent elapsed time.
 
-Parent #1199 · In review · P2 · M · Preliminary estimate of 4 implementation agent-hours.
+Parent #1199 · Done · P2 · M · Preliminary estimate of 4 implementation agent-hours.
 
 **Blocked by** #1200
 
 ## Acceptance criteria
 
-- [ ] Compute one parent delivery window per cycle. Keep queue, approval and reopened gaps independently auditable. A parent starting before its children and reporting after them retains both boundaries.
-- [ ] Merge overlaps per actor across nested membership and sum distinct actors. De-duplicate receipt IDs. Reject contradictory attribution and repeated or cyclic membership. Keep missing child allocation separate from verified parent activity.
-- [ ] Prove three waves of two one-hour workers yield 3 h elapsed and 6 agent-hours. Six simultaneous workers plus a concurrent half-hour coordinator yield 1 h and 6.5 agent-hours. Cover empty, partial and zero-duration cases.
+- [x] Compute one parent delivery window per cycle. Keep queue, approval and reopened gaps independently auditable. A parent starting before its children and reporting after them retains both boundaries.
+- [x] Merge overlaps per actor across nested membership and sum distinct actors. De-duplicate receipt IDs. Reject contradictory attribution and repeated or cyclic membership. Keep missing child allocation separate from verified parent activity.
+- [x] Prove three waves of two one-hour workers yield 3 h elapsed and 6 agent-hours. Six simultaneous workers plus a concurrent half-hour coordinator yield 1 h and 6.5 agent-hours. Cover empty, partial and zero-duration cases.
 
 ## Verification and handoff
 
