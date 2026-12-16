@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1213
 title: "Keep ordinary story CI on Linux and defer native qualification to independent sweeps"
 kind: "story"
-state: "develop"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1213"
 parent: null
 children: []
 blocking: []
 blocked-by: []
 created: "2026-12-16T14:46:05Z"
-updated: "2026-12-16T14:47:49.267524Z"
+updated: "2026-12-16T14:50:31.142579Z"
 last-branch: "planning"
 priority: "P1"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
