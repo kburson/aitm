@@ -18,3 +18,7 @@ Local results include 4,598 Core unit tests and 13 focused strategy cases. New c
 - [viewer](https://github.com/kburson/aitm/actions/runs/49867258291)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49867258496)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49867258544)
+
+2026-12-16T18:17:35.505Z · [Independent Claude review](reviews/claude-2a5eac677b89.md) · [receipt](reviews/claude-2a5eac677b89.json) · **FAIL** on `2a5eac677b89e89ae23f10ef5b209bc6b1c03189` by claude-sonnet-5-5. Direct off-platform assessment. Native GitHub approval absent. The coordinator separately verified hosted CI.
+
+- 2026-12-16T18:17:41.839Z **Dev** — Resolve shared checkout eligibility and verified handoff across revisions. Recheck pins and scope.
