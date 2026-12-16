@@ -1,13 +1,13 @@
 # Epic #1199 live activity
 
-Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T12:53:18.394Z · partial coverage
+Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T12:56:28.012Z · partial coverage
 
-Gross elapsed 0.1814 h · cumulative observed effort 0.2494 agent-hours · engaged wall 0.1631 h · overlap 0.0863 agent-hours
+Gross elapsed 0.2341 h · cumulative observed effort 0.2742 agent-hours · engaged wall 0.1879 h · overlap 0.0863 agent-hours
 
 | Scope | Actor | First task UTC | Task envelope s | Observed agent s | Tool waits s | Cached input | New input | Output |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 646.399 | 479.971 | 166.407 | 7548854 | 117693 | 15826 |
-| 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 446.41 | 417.767 | 28.643 | 2601455 | 73773 | 14642 |
+| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 842.409 | 569.349 | 273.032 | 10027430 | 126293 | 18165 |
+| 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 451.955 | 417.767 | 28.643 | 2601455 | 73773 | 14642 |
 
 Gross elapsed runs from the owner-request task start to the cutoff, including waits. Final delivery acknowledgment remains open. Each Codex session contributes bounded harness response intervals from task start or last tool return to tool invocation or task completion. Tool round trips, inter-turn gaps and unfinished response intervals contribute no effort. These observed intervals can include model scheduling latency. Missing intervals stay unclassified.
 
