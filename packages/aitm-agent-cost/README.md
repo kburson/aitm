@@ -27,3 +27,5 @@ Use `report.inclusive` for the selected member set. Check `complete` before show
 ## Private qualification
 
 From the repository root, run `bash packages/aitm-agent-cost/qualify.sh /absolute/core-checkout /absolute/empty-scratch` with uv 0.10.6, Python 3.13.9 and Core commit `ad86ece8ca4d7158a35603cf4da48c64007eaecb`. The script checks Core and dependency pins, prints each wheel digest, tests installation combinations and runs the installed producer and receiver suites. The scratch folder retains the wheels. Publication requires separate authorization.
+
+The pinned Core supports v1 only. Qualification checks that importing the optional `metrics_prices` module on this installation raises an explicit unsupported-version error. A separate required run exercises every v2 pricing test with Core from the candidate checkout and the same installed Usage and Agent Cost wheels. The candidate commit and tree identify the tested Core source.

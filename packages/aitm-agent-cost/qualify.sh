@@ -61,6 +61,33 @@ assert Path(test_c44.__file__).resolve() == (
     Path(sys.argv[1]).resolve() / "packages/aitm-core/tests/unit/test_c44.py"
 )
 PYTHON
-"$python" -m pytest -q packages/aitm-agent-cost/tests
+# Prove the optional v2 adapter fails closed on the unchanged legacy wheel.
+"$python" -I - <<'PYTHON'
+try:
+    import aitm_agent_cost.metrics_prices
+except RuntimeError as error:
+    assert str(error) == "Agent Cost requires Core metrics v2 for pricing"
+else:
+    raise AssertionError("legacy Core unexpectedly admitted v2 pricing")
+PYTHON
+
+# Run each suite against its own Core version in a separate interpreter.
+prices=packages/aitm-agent-cost/tests/test_metrics_prices.py
+"$python" -m pytest -q packages/aitm-agent-cost/tests --ignore="$prices"
 "$python" -m pytest -q packages/aitm-usage/tests/test_effort_core_export.py
 "$python" -m pytest -q "$core/packages/aitm-core/tests/unit/test_c44.py"
+
+# Only Core changes. Usage and Agent Cost must still come from installed wheels.
+export PYTHONPATH="$PWD/packages/aitm-core/src"
+"$python" - <<'PYTHON'
+import sys
+from pathlib import Path
+import aitm_agent_cost.metrics_prices as pricing
+import aitm_core.metrics.codec as codec
+import aitm_usage.effort.metrics_invocations as usage
+
+assert Path(codec.__file__).resolve() == Path("packages/aitm-core/src/aitm_core/metrics/codec.py").resolve()
+for module in (pricing, usage):
+    assert Path(module.__file__).resolve().is_relative_to(Path(sys.prefix).resolve() / "lib")
+PYTHON
+"$python" -m pytest -q "$prices"
