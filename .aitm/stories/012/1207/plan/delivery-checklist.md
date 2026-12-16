@@ -6,3 +6,15 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 - 2026-12-16T20:10:25.972Z **Dev** — Dedicated metrics1207 actor in isolated codex/1207-metrics worktree from ea38ac97c852d55b192f2d24fa0d00e0a1542971, separate PR to trunk. No native holds.
 - 2026-12-16T20:28:14.442Z **Test** — [[Metrics 08] Reconcile delivery metrics at close and after recovery](https://github.com/kburson/aitm/pull/1223) into trunk. Head `b68b9d1a11454206c83298af5d8fb4f41afa3dca`, tree `71f972dbd498fdb3df6bb729003d1eee4d58d928`, base `ea38ac97c852d55b192f2d24fa0d00e0a1542971`. Integrate authenticated enrollment, strategy, roster, allocation, pricing and native proof with opt-in Core close, immutable receipts, replay and recovery. Preserve v1 and protect v2-owned scopes.
 4,694 Core units, 55 installed Core-only close tests and 9 dashboard tests passed. 58 routes passed the non-editable installed CLI audit with 262 matching source files. New modules covered 603/607 statements and 133/138 branches. Ruff passed. Private 2x2 journal and price adapter checks passed. Coordinator replayed through the Usage SQLite journal with synthetic proof, lost response, lookup and repeated recovery. One send for each case. Root 18,000,000 ms, child 3,600,000 ms. Four independently pinned exports verified and altered manifests were rejected. No live qualification or board activation claimed.
+- 2026-12-16T20:43:08.448Z **In review** — Hosted validation passed. Tested merge `a38593b4900192fddc1d7dc7b5ea134a97115918` from `ea38ac97c852d55b192f2d24fa0d00e0a1542971` and `b68b9d1a11454206c83298af5d8fb4f41afa3dca`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49897228096)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49897228336)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49897228100)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49897228123)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49897228107)
+- [tia](https://github.com/kburson/aitm/actions/runs/49897228381)
+- [history](https://github.com/kburson/aitm/actions/runs/49897228010)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49897228098)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49897228174)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49897228450)
