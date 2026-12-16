@@ -6,3 +6,15 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 - 2026-12-16T22:24:17.971Z **Dev** — Dedicated metrics1210 actor in isolated codex/1210-metrics worktree from 083e544de584f0bddaca93f3b9c9e531a0060432, separate PR to trunk. No native holds.
 - 2026-12-16T22:39:40.129Z **Test** — [[Metrics 11] Qualify capture and reporting on representative deliveries](https://github.com/kburson/aitm/pull/1227) into trunk. Head `38338f8a47bf45bc0687f0052d6da1a3de41a2e6`, tree `5bc178c7f0e935fb68183d11d0121e81f5ef9b53`, base `3c599d54ed2d3e126e676d466020821120fcbb9f`. Compare independent observer arithmetic against pinned reports, controlled board and private viewer with explicit holds for missing live qualification evidence.
 [Qualification evidence](qualification.md). Live HOLD, zero authenticated scenarios. Controlled checks passed. 26 focused cases, 390/391 statements and 186/188 branches. All 4,738 Core unit tests passed on combined candidate. Coordinator repeated board and viewer parity on all four synthetic receipts. Source delivery alone cannot close the issue.
+- 2026-12-16T22:52:26.161Z **In review** — Hosted validation passed. Tested merge `b6d79645f5d08402c3fa5d47830c4c0394c03ed5` from `3c599d54ed2d3e126e676d466020821120fcbb9f` and `38338f8a47bf45bc0687f0052d6da1a3de41a2e6`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49923119928)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49923119924)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49923119901)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49923119908)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49923119895)
+- [tia](https://github.com/kburson/aitm/actions/runs/49923119903)
+- [history](https://github.com/kburson/aitm/actions/runs/49923120007)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49923119777)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49923119800)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49923119836)
