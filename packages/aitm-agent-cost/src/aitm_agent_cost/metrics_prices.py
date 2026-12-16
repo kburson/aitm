@@ -13,19 +13,30 @@ from fractions import Fraction
 from hashlib import sha256
 from typing import Literal
 
-from aitm_core.metrics.codec import decode_record, encode_record
-from aitm_core.metrics.contract import (
-    Basis,
-    Currency,
-    DecimalText,
-    Digest,
-    Nat,
-    Quantity,
-    Record,
-    Ref,
-    Unit,
-)
-from aitm_usage.effort.metrics_invocations import Invocation, decode
+_UNSUPPORTED = "Agent Cost requires Core metrics v2 for pricing"
+
+try:
+    from aitm_core.metrics.codec import decode_record, encode_record
+    from aitm_core.metrics.contract import (
+        VERSION,
+        Basis,
+        Currency,
+        DecimalText,
+        Digest,
+        Nat,
+        Quantity,
+        Record,
+        Ref,
+        Unit,
+    )
+    from aitm_usage.effort.metrics_invocations import Invocation, decode
+except ModuleNotFoundError as error:
+    if error.name != "aitm_core.metrics":
+        raise
+    raise RuntimeError(_UNSUPPORTED) from None
+
+if VERSION != "aitm.metrics/v2":
+    raise RuntimeError(_UNSUPPORTED)
 
 _SCALE = 10**12
 
