@@ -85,3 +85,25 @@ def test_target_manifest_refuses_a_same_size_replacement():
 
     with pytest.raises(ValueError, match="pinned #1045 inventory"):
         _protected_paths(substitute)
+
+
+def test_story_charges_native_integration_without_unverified_unit_credit():
+    from tools.ci import suite_regression as gate
+
+    groups = {
+        "catalog": ["test.py::shared"],
+        "core": [],
+        "core-tooling": [],
+        "boundary": [],
+    }
+    catalogs = {
+        "linux": {"test.py::shared": "fast-unit"},
+        "darwin": {
+            "test.py::shared": "fast-unit",
+            "test.py::extra": "fast-unit",
+            "test.py::native": "systems-integration",
+        },
+    }
+    assert gate.story_counts(groups, catalogs, {}) == (1, 2)
+    with pytest.raises(ValueError, match="collection drift"):
+        gate.story_counts({**groups, "catalog": []}, catalogs, {})

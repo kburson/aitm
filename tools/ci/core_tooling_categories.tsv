@@ -57,3 +57,4 @@ packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_w
 packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_windows_observation_refuses[unobserved-child]	fast-unit
 packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_selected_windows_git_helper_and_late_descendant_preserve_origin_phase	fast-unit
 packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_windows_git_wrapper_pins_installed_engine	fast-unit
+packages/aitm-core/tests_tooling/test_story_runners.py::test_story_jobs_only_use_linux	fast-unit

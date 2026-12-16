@@ -1,6 +1,9 @@
 name: Publish code coverage
 
 on:
+  schedule:
+    - cron: '11 7 * * *'
+  workflow_dispatch:
   pull_request:
     branches: [trunk]
   workflow_run:
@@ -21,7 +24,7 @@ jobs:
   measure:
     name: Measure ${{ matrix.component }} coverage
     if: >-
-      github.event_name == 'pull_request' ||
+      github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.workflow_id == 412848571 &&
        github.event.workflow_run.event == 'push' &&
@@ -32,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component: ${{ fromJSON(github.event_name == 'pull_request' && '["core","tooling","usage"]' || '["core","tooling"]') }}
+        component: ${{ fromJSON(github.event_name != 'workflow_run' && '["core","tooling","usage"]' || '["core","tooling"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -136,26 +139,22 @@ jobs:
           uv run --locked coverage json -o "$out/coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: measured-${{ matrix.component }}-${{ env.SOURCE_SHA }}-${{ github.event_name == 'pull_request' && 'pr' || format('a{0}', github.run_attempt) }}
-          overwrite: ${{ github.event_name == 'pull_request' }}
+          name: measured-${{ matrix.component }}-${{ env.SOURCE_SHA }}-${{ github.event_name != 'workflow_run' && 'pr' || format('a{0}', github.run_attempt) }}
+          overwrite: ${{ github.event_name != 'workflow_run' }}
           path: ${{ runner.temp }}/coverage-measurement/coverage.json
           if-no-files-found: error
           retention-days: 7
 
   inventory:
     name: Collect full test inventory (${{ matrix.host }})
-    if: github.event_name == 'pull_request'
+    if: github.event_name != 'workflow_run'
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - host: linux
-            runner: ubuntu-24.04
-          - host: darwin
-            runner: macos-26
-    runs-on: ${{ matrix.runner }}
+        host: ${{ fromJSON(github.event_name == 'pull_request' && '["linux"]' || '["linux","darwin"]') }}
+    runs-on: ${{ matrix.host == 'linux' && 'ubuntu-24.04' || 'macos-26' }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -208,7 +207,7 @@ jobs:
 
   suite-regression:
     name: "Integration cap and #1045 coverage floor"
-    if: always() && !cancelled() && github.event_name == 'pull_request'
+    if: always() && !cancelled() && github.event_name != 'workflow_run'
     needs: [measure, inventory]
     permissions:
       contents: read
@@ -242,12 +241,16 @@ jobs:
         run: |
           test "$CHECKED_OUT" = "$SOURCE_SHA"
           inputs="$RUNNER_TEMP/suite-regression"
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            options+=(--story)
+          fi
           git ls-files -z > "$inputs/inventory"
           uv run --no-project --python "$PYTHON_VERSION" python -m tools.ci.suite_regression \
             --inventory "$inputs/inventory" --targets tools/ci/coverage_1045_targets.csv \
             --catalog tools/ci/category_sweep_catalog.tsv \
             --core-tooling tools/ci/core_tooling_categories.tsv \
-            --collections "$inputs" --source "$SOURCE_SHA" \
+            "${options[@]}" --collections "$inputs" --source "$SOURCE_SHA" \
             --core "$inputs/measured-core-$SOURCE_SHA-pr/coverage.json" \
             --usage "$inputs/measured-usage-$SOURCE_SHA-pr/coverage.json" \
             --tooling "$inputs/measured-tooling-$SOURCE_SHA-pr/coverage.json" \

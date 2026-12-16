@@ -647,7 +647,20 @@ def validate_result(result, host, reference_laptop):
         and DIGEST.fullmatch(installed["harness_sha256"]),
         "installed report identity differs",
     )
-    groups = {"guarded_contracts", "transition", "performance", "native", host, "smoke"}
+    if "profile" in installed:
+        # Harnesses that record a profile must run the full installed profile.
+        _require(installed["profile"] == "full", "installed report is not full")
+        groups = {
+            "guarded_contracts",
+            "transition",
+            "performance",
+            "native",
+            "installed_cli",
+        }
+    else:
+        # Releases built before profiles did not record the CLI group.
+        groups = {"guarded_contracts", "transition", "performance", "native"}
+    groups |= {host, "smoke"}
     if reference_laptop:
         groups.add("reference_legacy")
     _require(
