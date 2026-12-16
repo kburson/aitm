@@ -4,3 +4,5 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 
 - 2026-12-16T17:59:37.115Z **Planning** — Verified prerequisite delivery. Retain initial estimate for bounded implementation and controlled tests. Preserve shared work once at the proven common owner, reconcile explicit allocations and report missing child evidence.
 - 2026-12-16T17:59:38.919Z **Dev** — Dedicated metrics1205 actor in isolated codex/1205-metrics worktree from 7b38980b7d39aea278f59d60becf2874c8524a04, separate PR to trunk. No native holds.
+
+#1205 may touch the reducer narrowly to preserve original assignment validation while passing authenticated allocated slices. Require linkage to the original and reject incomplete or forged allocations.
