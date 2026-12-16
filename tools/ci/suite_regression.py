@@ -50,10 +50,10 @@ def _verify_ids(actual, expected, label):
         )
 
 
-def suite_counts(collections, catalogs, core_tooling):
+def suite_counts(collections, catalogs, core_tooling, *, hosts=HOSTS):
     suite = {}
     tooling_seen = set()
-    for host in HOSTS:
+    for host in hosts:
         groups = collections[host]
         catalog = catalogs[host]
         _verify_ids(set(groups["catalog"]), set(catalog), host)
@@ -87,6 +87,16 @@ def suite_counts(collections, catalogs, core_tooling):
     if not suite:
         raise ValueError("full suite is empty")
     return sum(category in INTEGRATION for category in suite.values()), len(suite)
+
+
+def story_counts(linux, catalogs, core_tooling):
+    """Charge native-only integration tests without unverified denominator credit."""
+    integration, total = suite_counts(
+        {"linux": linux}, catalogs, core_tooling, hosts=("linux",)
+    )
+    native = catalogs["darwin"].keys() - catalogs["linux"].keys()
+    additional = sum(catalogs["darwin"][node] in INTEGRATION for node in native)
+    return integration + additional, total + additional
 
 
 def _classifications(raw, *, catalog):
@@ -124,8 +134,8 @@ def _protected_paths(raw):
     ]
 
 
-def _collections(directory, source, read):
-    results = {host: dict.fromkeys(GROUPS, ()) for host in HOSTS}
+def _collections(directory, source, read, hosts=HOSTS):
+    results = {host: dict.fromkeys(GROUPS, ()) for host in hosts}
     for host, groups in results.items():
         for name, group in (
             ("product", "catalog"),
@@ -166,6 +176,7 @@ def main(argv=None, *, read: Callable[[Path], bytes] | None = None):
     ):
         parser.add_argument(f"--{option}", type=Path, required=True)
     parser.add_argument("--source", required=True)
+    parser.add_argument("--story", action="store_true")
     args = parser.parse_args(argv)
     if read is None:
         read = ReportFilesystem().input
@@ -181,20 +192,25 @@ def main(argv=None, *, read: Callable[[Path], bytes] | None = None):
         failures = coverage_failures(targets, reports)
         catalog = _classifications(read(args.catalog), catalog=True)
         tooling = _classifications(read(args.core_tooling), catalog=False)
-        integration, total = suite_counts(
-            _collections(args.collections, args.source, read),
-            {
-                host: {
-                    node: row["category"]
-                    for node, row in catalog.items()
-                    if row[host] == "yes"
-                }
-                for host in HOSTS
-            },
-            {node: row["category"] for node, row in tooling.items()},
-        )
+        catalogs = {
+            host: {
+                node: row["category"]
+                for node, row in catalog.items()
+                if row[host] == "yes"
+            }
+            for host in HOSTS
+        }
+        categories = {node: row["category"] for node, row in tooling.items()}
+        hosts = ("linux",) if args.story else HOSTS
+        receipts = _collections(args.collections, args.source, read, hosts)
+        if args.story:
+            integration, total = story_counts(receipts["linux"], catalogs, categories)
+            label = "Story"
+        else:
+            integration, total = suite_counts(receipts, catalogs, categories)
+            label = "Full-suite"
         print(
-            f"Full-suite integration: {integration}/{total} ({100 * integration / total:.2f}%)"
+            f"{label} integration: {integration}/{total} ({100 * integration / total:.2f}%)"
         )
         cap = integration_failure(integration, total)
         if cap:

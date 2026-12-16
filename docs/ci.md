@@ -33,10 +33,17 @@ requirements behind these checks and the supported package boundaries.
 ## Integration and per-file coverage checks
 
 Pull requests targeting trunk run **Integration cap and #1045 coverage floor**
-against GitHub's tested merge tree. Linux and macOS supply pytest collection
-receipts for the category catalog, Core, Core developer tooling, and standalone
-platform, linter, and observer cases. CI reconciles the receipts with the
-classifications and counts each node ID once across platforms. Update the
+against GitHub's tested merge tree on Linux. The PR counts each collected
+node ID once across the category catalog, Core, Core developer tooling and
+boundary cases. It charges Darwin-only catalog integration cases to both
+counts and gives no credit for unverified Darwin-only units. Core, tooling
+and boundary cases must collect on Linux even when execution requires a
+native host. Use runtime skips for those cases.
+
+At 07:11 UTC daily, **Publish code coverage** repeats the thresholds with
+the actual union of Linux and Darwin collections on trunk. Manual dispatch
+also checks both hosts. Only successful CI push runs feed Pages publication.
+Update the
 [category catalog](../tools/ci/category_sweep_catalog.tsv) and
 [Core tooling classifications](../tools/ci/core_tooling_categories.tsv) when
 their test inventories change. The check fails above 8% integration, using the
@@ -47,6 +54,19 @@ Every applicable line and branch metric for the
 [162 files from #1045](../tools/ci/coverage_1045_targets.csv) must exceed 90%.
 Missing coverage fails the check. A metric with zero eligible lines or branches
 is inapplicable. Coverage publication continues from successful trunk CI.
+
+## Installed Core validation
+
+Core CI calls **Core installed wheel** with the ten-minute Linux PR profile.
+It checks wheel identity, containment, CLI command availability and smoke tests.
+At 07:17 UTC daily and on manual dispatch the full profile also checks
+transition and performance budgets, guarded contracts and installed native
+integration on Linux and macOS. Full qualification compares the artifact and
+harness across both hosts. Release qualification requires full evidence.
+
+For either independent check, link the run, attempt and tested trunk SHA.
+Triage a confirmed failure and track repair separately from a runner delay.
+The filesystem and Windows receipt selectors below cover a different sweep.
 
 ## Browse Linux code coverage
 

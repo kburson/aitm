@@ -23,11 +23,17 @@ GROUPS = (
     "reference_legacy",
     "performance",
     "native",
+    "installed_cli",
     "darwin",
     "linux",
     "smoke",
 )
 ROOT_CONFIG = "tests/packaging/harness-pytest.ini"
+# The wheel job proves the built CLI installs and every command is reachable.
+# Full qualification also retains the installed native integration group.
+# "pr" fits the 10-minute CI budget; "full" adds the installed performance
+# budgets and runs nightly and on demand.
+PROFILES = {"pr", "full"}
 IDENTITY_PROBE = """
 from hashlib import sha256
 from importlib.metadata import distribution
@@ -88,6 +94,7 @@ class PackageReport:
     machine: str
     python: str
     reference_laptop: bool
+    profile: str
     installed: dict
     suites: dict
 
@@ -388,7 +395,10 @@ def run_installed_suites(
     host: str,
     *,
     reference_laptop: bool = False,
+    profile: str = "full",
 ) -> PackageReport:
+    if profile not in PROFILES:
+        raise QualificationError(f"unknown qualification profile: {profile}")
     if not re.fullmatch(r"[a-f0-9]{64}", artifact.sha256) or (
         _digest(artifact.path) != artifact.sha256
     ):
@@ -443,8 +453,10 @@ def run_installed_suites(
         installed = json.loads(_run(identity, cwd=root, env=env))
         opt_in = {**env, "AITM_C59_PREINSTALLED": str(interpreter.parent)}
         _verify_harness(interpreter, harness, env, root)
-        reports = {
-            "guarded_contracts": {
+        reports = {}
+        groups = (host, "installed_cli")
+        if profile == "full":
+            reports["guarded_contracts"] = {
                 "nodes": _collect_suite(
                     interpreter,
                     harness,
@@ -455,16 +467,10 @@ def run_installed_suites(
                 ),
                 "executed_in": "performance: complete guarded unit suite",
             }
-        }
-        groups = ("transition", "performance", host, "native")
+            groups = ("transition", "performance", *groups, "native")
         if reference_laptop:
             groups += ("reference_legacy",)
         for group in (*groups, "smoke"):
-            workers = (
-                2
-                if host == "darwin" and group == "native" and not reference_laptop
-                else 0
-            )
             reports[group] = _execute_suite(
                 interpreter,
                 harness,
@@ -472,7 +478,9 @@ def run_installed_suites(
                 root,
                 group,
                 manifest[group],
-                workers=workers,
+                workers=2
+                if host == "darwin" and group == "native" and not reference_laptop
+                else 0,
             )
             print(f"Installed suite passed: {group}", flush=True)
             if group in {"transition", "performance"}:
@@ -493,16 +501,21 @@ def run_installed_suites(
             machine(),
             python_version(),
             reference_laptop,
+            profile,
             installed,
             reports,
         )
 
 
 def qualify_wheel(
-    artifact: WheelArtifact, host: str, *, reference_laptop: bool = False
+    artifact: WheelArtifact,
+    host: str,
+    *,
+    reference_laptop: bool = False,
+    profile: str = "full",
 ) -> PackageReport:
     return run_installed_suites(
-        artifact, MANIFEST, host, reference_laptop=reference_laptop
+        artifact, MANIFEST, host, reference_laptop=reference_laptop, profile=profile
     )
 
 
@@ -555,31 +568,48 @@ def prepare_candidate(destination: Path, source: str) -> Path:
     return manifest
 
 
-def verify_matrix_reports(root: Path, source: str) -> None:
+def verify_matrix_reports(
+    root: Path, source: str, profile: str | None = None, *, story: bool = False
+) -> None:
+    if story and profile != "pr":
+        raise QualificationError("story qualification requires the pr profile")
+    hosts = ("linux",) if story else ("linux", "darwin")
     reports = [
         json.loads((root / f"core-wheel-report-{host}" / "report.json").read_text())
-        for host in ("linux", "darwin")
+        for host in hosts
     ]
-    fields = (
-        "source",
+    digests = (
         "wheel_sha256",
         "requirements_sha256",
         "suite_manifest_sha256",
         "harness_sha256",
     )
-    if any(reports[0][field] != reports[1][field] for field in fields):
+    for report in reports:
+        for field in digests:
+            value = report.get(field)
+            if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+                raise QualificationError(f"invalid wheel report digest: {field}")
+    fields = ("source", "profile", *digests)
+    if any(
+        reports[0].get(field) != report.get(field)
+        for report in reports[1:]
+        for field in fields
+    ):
         raise QualificationError("wheel matrix reports disagree on artifact or harness")
-    for host, report in zip(("linux", "darwin"), reports, strict=True):
-        if report["source"] != source or set(report["suites"]) != {
-            "guarded_contracts",
-            "transition",
-            "performance",
-            "native",
-            host,
-            "smoke",
-        }:
+    if profile is not None and reports[0].get("profile") != profile:
+        raise QualificationError(f"wheel matrix reports are not the {profile} profile")
+    for host, report in zip(hosts, reports, strict=True):
+        expected = {"installed_cli", host, "smoke"}
+        if report.get("profile") == "full":
+            expected |= {"guarded_contracts", "transition", "performance", "native"}
+        elif report.get("profile") != "pr":
+            raise QualificationError(f"wheel matrix report has no profile for {host}")
+        if report["source"] != source or set(report["suites"]) != expected:
             raise QualificationError(f"wheel matrix report is incomplete for {host}")
-    print("Core installed wheel passed the same C5 manifest on macOS and Linux")
+    print(
+        f"Core installed wheel passed the same C5 manifest ({reports[0]['profile']}"
+        f" profile) on {hosts}"
+    )
 
 
 def main() -> None:
@@ -597,9 +627,12 @@ def main() -> None:
     supplied.add_argument("--source", required=True)
     supplied.add_argument("--report", type=Path, required=True)
     supplied.add_argument("--reference-laptop", action="store_true")
+    supplied.add_argument("--profile", choices=sorted(PROFILES), default="full")
     verify = subcommands.add_parser("verify-matrix")
     verify.add_argument("--source", required=True)
     verify.add_argument("--reports", type=Path, required=True)
+    verify.add_argument("--story", action="store_true")
+    verify.add_argument("--profile", choices=sorted(PROFILES))
     options = parser.parse_args()
     if options.command == "prepare":
         print(_digest(prepare_candidate(options.destination, options.source)))
@@ -608,11 +641,16 @@ def main() -> None:
     elif options.command == "qualify":
         artifact = read_artifact(options.manifest, source=options.source)
         report = qualify_wheel(
-            artifact, sys.platform, reference_laptop=options.reference_laptop
+            artifact,
+            sys.platform,
+            reference_laptop=options.reference_laptop,
+            profile=options.profile,
         )
         options.report.write_text(report.to_json() + "\n", encoding="utf-8")
     else:
-        verify_matrix_reports(options.reports, options.source)
+        verify_matrix_reports(
+            options.reports, options.source, options.profile, story=options.story
+        )
 
 
 if __name__ == "__main__":
