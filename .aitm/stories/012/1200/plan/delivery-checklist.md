@@ -52,3 +52,15 @@ All 17 local macOS installed qualification tests passed, including the isolated 
 [Coverage attempt 1 on 5c3aa8dc0](https://github.com/kburson/aitm/actions/runs/49814123348/attempts/1) exhausted the GitHub macOS runner queue without executing the inventory job. Retried the failed jobs only, on the same candidate.
 
 [Attempt 2](https://github.com/kburson/aitm/actions/runs/49814123348/attempts/2) also ended before GitHub assigned a macOS runner. [Attempt 3](https://github.com/kburson/aitm/actions/runs/49814123348/attempts/3) passed the inventory and coverage gate on unchanged 5c3aa8dc0. The Linux wheel passed too.
+- 2026-12-16T14:56:50.321Z **In review** — Hosted validation passed. Tested merge `2624da58d9e9f989246aaaa3d6d01e43bb41d6c7` from `0b66a462ae215f620148d3623d87ef32c203718f` and `5c3aa8dc0c92f86aa9e48f0ea283a64f1a44a18f`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49814123330)
+- [Core test plan, Core wheel artifact, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core installed wheel (linux), Core installed wheel (darwin), Core Python, Core wheel qualification](https://github.com/kburson/aitm/actions/runs/49814123176)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49814123254)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49814122984)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49814123206)
+- [tia](https://github.com/kburson/aitm/actions/runs/49814123181)
+- [history](https://github.com/kburson/aitm/actions/runs/49814123800)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49814123162)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Collect full test inventory (darwin), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49814123348)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49814123284)
