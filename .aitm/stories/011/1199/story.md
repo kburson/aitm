@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1199
 title: "[Epic] Reliable delivery metrics and agent accounting"
 kind: "epic"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1199"
 parent: 1
 children: [1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 1211]
 blocking: [523]
 blocked-by: []
 created: "2026-12-16T03:02:21Z"
-updated: "2026-12-16T04:47:19Z"
+updated: "2026-12-16T12:44:32.533Z"
 last-branch: "planning"
 estimate: {"agent-hours": 43.5, "size": "Epic", "scope": "sum of preliminary child implementation estimates"}
 priority: "P2"
@@ -22,9 +22,11 @@ trips: []
 
 # [Epic] Reliable delivery metrics and agent accounting
 
-[GitHub issue #1199](https://github.com/kburson/aitm/issues/1199) · [Parent #1](https://github.com/kburson/aitm/issues/1) · Backlog
+[GitHub issue #1199](https://github.com/kburson/aitm/issues/1199) · [Parent #1](https://github.com/kburson/aitm/issues/1) · Dev
 
 Grok 4.7 passed the [specification](design/metrics.md) and [implementation plan](plan/implementation.md). [Review evidence and dispositions](plan/acceptance.md)
+
+[Delivery checklist](plan/delivery-checklist.md)
 
 ## Outcome
 

@@ -1,0 +1,12 @@
+# Delivery checklist for #1199
+
+Attempt 1. Codex coordinator owns closure and integration. See [accepted scope and evidence](../../../011/1199/plan/acceptance.md). Each implementer signs after remote verification. Target trunk through a story PR. Require exact-head applicable CI and subsequent independent review.
+
+- 2026-12-16T12:44:04.957Z **Planning** — Accepted plan 054670dab and specification d09288615 verified. Owner requested isolated worker delivery. Session pickup 2026-12-16T12:42:25.358Z.
+
+## Execution strategy
+
+Use the dependency waves in the accepted plan. Each worker receives a private codex/NUMBER-metrics branch and worktree off verified trunk, then hands off by reviewed PR. No concurrent shared edits. Coordinator owns board transitions, CI, integration, shared validation and the activity ledger. External reviewers have separate read-only assignments. Gate #523 on all twelve verified deliveries and real qualification.
+
+After scope review retain 43.5 implementation agent-hours as the initial forecast, excluding coordination, review and external waits. Refine each assignment before dispatch. Customer clock starts at the session pickup above. Interval evidence is partial during bootstrap. Count distinct workers additively, count the coordinator once and exclude passive waits. Keep board and acknowledgment endpoints separate.
+- 2026-12-16T12:44:32.533Z **Dev** — Ordinary native admission clear. Primary target trunk at 0b66a462ae215f620148d3623d87ef32c203718f. Release #1200 only.
