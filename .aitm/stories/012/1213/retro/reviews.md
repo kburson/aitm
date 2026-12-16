@@ -20,3 +20,12 @@ SHA-256 digests. Accept both findings as fixed.
   test deferred to hosted CI. Injection verified the inclusive 8% cap, rejection
   of 8.01%, conservative PR denominator and actual scheduled union. The reviewer
   confirmed the Linux story path and two-host full and release requirements.
+
+## Recheck at 3964d93631c94dbd1e7b4f2a37ea3138e049a046
+
+The Linux wheel ran in 115 seconds. The [comparison job](https://github.com/kburson/aitm/actions/runs/49824908002)
+failed because a single pattern match extracted directly to the parent folder.
+Each host now has an explicit artifact name and destination. Both independent
+reviewers passed tree c9fc2344ff1d55f3c3c234936232bddb627460f7. XPR replayed
+the prior hosted report without modification and a two-host full fixture.
+Accept the corrections subject to hosted confirmation.
