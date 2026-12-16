@@ -95,7 +95,7 @@ TEST_STEPS = {
 FAILURE = re.compile(
     r"\bFAILED [^\r\n ]+\.py::|\b[1-9]\d* failed(?:,| in )|"
     r"Integration share exceeds 8%|(?:line|branch) coverage \d+/\d+|"
-    r"collection drift\. Missing|has no measured coverage|QualificationError:"
+    r"collection drift\. Missing|has no measured coverage"
 )
 
 
@@ -127,6 +127,7 @@ class Observation:
     run: dict
     state: str
     passed: set[str]
+    admission: str | None = None
 
     @property
     def link(self):
@@ -137,7 +138,28 @@ class Observation:
         return timestamp(self.run["updated_at"])
 
 
-def inspect(scope, run, jobs, logs):
+def fast_admission(run, receipt):
+    if not receipt or receipt.get("mode") != "selected":
+        return None
+    result = receipt.get("result") or {}
+    selected = result.get("selected") or []
+    revision = receipt.get("planning_commit", "")
+    if (
+        receipt.get("schema") == "aitm.ci-fast-story-shadow/v1"
+        and receipt.get("repository_id") == REPO_ID
+        and receipt.get("run_id") == run["id"]
+        and receipt.get("attempt") == run["run_attempt"]
+        and receipt.get("subject", {}).get("base") == run["head_sha"]
+        and re.fullmatch("[0-9a-f]{40}", revision)
+        and selected
+        and sorted(selected) == result.get("mandatory")
+        and result.get("outcomes") == dict.fromkeys(selected, "passed")
+    ):
+        return revision
+    return None
+
+
+def inspect(scope, run, jobs, logs, receipt=None):
     by_name = {job["name"]: job for job in jobs}
     if len(by_name) != len(jobs):
         raise ValueError("ambiguous sweep jobs")
@@ -177,6 +199,13 @@ def inspect(scope, run, jobs, logs):
         passed.discard("Windows")
     if run["status"] != "completed":
         return Observation(scope, run, "pending", set())
+    admission = None
+    if scope == "fast" and passed:
+        admission = fast_admission(run, receipt)
+        if not admission:
+            passed.clear()
+            if receipt and receipt.get("mode") == "full-required":
+                return Observation(scope, run, "full-required", passed)
     state = "investigate"
     if run["conclusion"] == "success" and passed == set(required):
         state = "pass"
@@ -192,10 +221,19 @@ def inspect(scope, run, jobs, logs):
             s["conclusion"] == "failure" and s["name"] in TEST_STEPS
             for s in job["steps"]
         ):
-            if FAILURE.search(logs(job["id"])):
+            text = logs(job["id"])
+            if scope == "wheel":
+                # The outer pytest case also fails for failed environment setup.
+                text = re.sub(
+                    r"FAILED [^\s]*test_wheel\.py::test_installed_matrix[^\n]*",
+                    "",
+                    text,
+                )
+                text = re.sub(r"\b[1-9]\d* failed(?:,| in )", "", text)
+            if FAILURE.search(text):
                 state = "defect"
                 break
-    return Observation(scope, run, state, passed)
+    return Observation(scope, run, state, passed, admission)
 
 
 def retry(result):
@@ -216,10 +254,6 @@ def last_pass(history):
 
 def incident(history, now, scope=None):
     scope = scope or history[0].scope
-    if history and history[0].state == "defect":
-        return None
-    if history and history[0].state == "investigate":
-        return "investigate"
     if stale(scope, last_pass(history), now):
         return "stale"
     return None
@@ -244,7 +278,24 @@ def repair_for(number, pulls, after):
     return max(candidates, key=lambda p: p["merged_at"], default=None)
 
 
+def repair_pass(items, pr, ancestor):
+    # A retried run retains its original creation date. A later confirmed
+    # failure invalidates an older pass even if listed after it by GitHub.
+    for item in sorted(
+        items, key=lambda o: (o.time, o.state == "defect"), reverse=True
+    ):
+        if item.state == "defect":
+            return None
+        if validates(item, pr, ancestor):
+            return item
+    return None
+
+
 def validates(observation, pr, ancestor):
+    if observation.scope == "fast":
+        admission = re.search(r"(?im)^Admission ([a-f0-9]{40})\s*$", pr["body"] or "")
+        if not admission or admission[1] != observation.admission:
+            return False
     return (
         observation.state == "pass"
         and timestamp(observation.run["created_at"]) >= timestamp(pr["merged_at"])

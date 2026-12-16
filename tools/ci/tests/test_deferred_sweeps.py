@@ -226,7 +226,13 @@ def test_defect_notifies_once_dispatches_once_and_requires_repaired_pass():
     bad = monitor.Observation("inventory", run(), "defect", set())
 
     def sync(observations):
-        reconcile(api, "inventory", observations, api.tickets, NOW)
+        reconcile(
+            api,
+            "inventory",
+            observations,
+            api.tickets,
+            monitor.ACTIVATION + timedelta(hours=23),
+        )
 
     sync([bad])
     sync([bad])
@@ -282,7 +288,8 @@ def test_retry_is_bounded_and_never_assigns_a_defect_for_capacity():
 
 
 def test_replay_updates_only_the_bot_comment_and_never_mutates_advisory_body():
-    from tools.ci.sweep_monitor import BOARD, monitor as publish
+    from tools.ci.sweep_monitor import BOARD
+    from tools.ci.sweep_monitor import monitor as publish
 
     class Repo(Inbox):
         def get(self, path):
@@ -354,3 +361,123 @@ def test_temporary_outage_cannot_clear_a_defect_or_mask_stale_evidence():
     )
     reconcile(api, "native", [good], api.tickets, NOW)
     assert api.tickets[0]["state"] == "closed"
+
+
+def test_fast_requires_executed_receipt_and_matching_repair_admission():
+    source = run(conclusion="success")
+    jobs = [
+        job(
+            "bounded-fast-story-shadow",
+            step="Verify reviewed input and run bounded shadow",
+        )
+    ]
+    assert monitor.inspect("fast", source, jobs, None).state != "pass"
+    receipt = dict(
+        schema="aitm.ci-fast-story-shadow/v1",
+        repository_id=1450406435,
+        run_id=12,
+        attempt=1,
+        subject={"base": "a" * 40},
+        planning_commit="d" * 40,
+        mode="full-required",
+        result=None,
+    )
+    assert monitor.inspect("fast", source, jobs, None, receipt).state != "pass"
+    receipt.update(
+        mode="selected",
+        result=dict(
+            selected=["check"], mandatory=["check"], outcomes={"check": "passed"}
+        ),
+    )
+    selected = monitor.inspect("fast", source, jobs, None, receipt)
+    assert selected.state == "pass"
+    pr = dict(
+        merged_at="2026-12-17T16:00:00Z", merge_commit_sha="b" * 40, body="Repairs #51"
+    )
+    for admission in ("", "\nAdmission " + "c" * 40):
+        assert not monitor.validates(
+            selected, dict(pr, body=pr["body"] + admission), lambda a, b: True
+        )
+    assert monitor.validates(
+        selected, dict(pr, body="Admission " + "d" * 40), lambda a, b: True
+    )
+    receipt["result"]["outcomes"]["check"] = "skipped"
+    assert monitor.inspect("fast", source, jobs, None, receipt).state != "pass"
+
+
+def test_wheel_setup_wrapper_is_not_a_confirmed_product_failure():
+    jobs = [
+        job(
+            "Core installed wheel (linux)",
+            "failure",
+            "Run the common suites against the supplied wheel",
+        )
+    ]
+    wrapper = "QualificationError: uv returned 1\nFAILED packages/aitm-core/tests/packaging/test_wheel.py::test_installed_matrix\n1 failed in 2s"
+    assert (
+        monitor.inspect("wheel", run(), jobs, lambda _: wrapper).state == "investigate"
+    )
+    assert (
+        monitor.inspect(
+            "wheel",
+            run(),
+            jobs,
+            lambda _: "FAILED tests/integration/test_cli.py::test_install\n" + wrapper,
+        ).state
+        == "defect"
+    )
+
+
+def test_stale_and_defect_have_independent_notifications():
+    from tools.ci.sweep_monitor import reconcile
+
+    api = Inbox()
+    bad = monitor.Observation("native", run(), "defect", set())
+    reconcile(api, "native", [bad], api.tickets, NOW)
+    assert len(api.tickets) == 2
+    assert any("Infrastructure" in ticket["title"] for ticket in api.tickets)
+
+
+def test_late_failed_retry_overrides_earlier_pass_on_repaired_tree():
+    good = monitor.Observation(
+        "native", run(updated_at="2026-12-17T17:25:00Z"), "pass", {"macOS", "Windows"}
+    )
+    bad = monitor.Observation(
+        "native",
+        run(
+            id=11,
+            run_attempt=2,
+            created_at="2026-12-17T16:00:00Z",
+            updated_at="2026-12-17T17:27:00Z",
+        ),
+        "defect",
+        set(),
+    )
+    assert (
+        monitor.repair_pass(
+            [good, bad],
+            dict(merged_at="2026-12-17T15:00:00Z", merge_commit_sha="a" * 40),
+            lambda a, b: True,
+        )
+        is None
+    )
+
+
+def test_binary_receipts_and_colored_logs_are_captured_without_terminal_output(
+    monkeypatch, capsys
+):
+    from types import SimpleNamespace
+
+    from tools.ci import sweep_monitor
+
+    def execute(command, **kwargs):
+        assert "--allow-escape-sequences" in command
+        return SimpleNamespace(
+            returncode=0, stdout=b"\x1b[31mFAILED sample.py::test_error\x1b[0m"
+        )
+
+    monkeypatch.setattr(sweep_monitor, "run_bounded", execute)
+    api = sweep_monitor.GitHub(False)
+    assert "FAILED sample.py" in api.logs(12)
+    assert api.request("GET", "actions/artifacts/1/zip")
+    assert capsys.readouterr().out == ""

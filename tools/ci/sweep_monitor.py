@@ -8,7 +8,10 @@ import shutil
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from hashlib import sha256
+from io import BytesIO
 from urllib.parse import urlencode
+from zipfile import BadZipFile, ZipFile
 
 from tools.ci import deferred_sweeps as policy
 from tools.ci.github_transport import GitHubTransportError, run_bounded
@@ -32,6 +35,9 @@ class GitHub:
             method,
             f"repos/{policy.REPO}/{path}",
         )
+        # Raw output stays in bounded memory, never in the terminal or comment.
+        if path.endswith(("/logs", "/zip")):
+            command += ("--allow-escape-sequences",)
         if body is not None:
             command += ("--input", "-")
         output = run_bounded(
@@ -76,6 +82,31 @@ class GitHub:
             print(f"Cannot confirm test output for job {job}")
             return ""
 
+    def fast_receipt(self, attempt):
+        name = f"aitm-fast-shadow-a{attempt['run_attempt']}"
+        route = f"actions/runs/{attempt['id']}/artifacts?name={name}"
+        rows = [
+            r
+            for r in self.pages(route, "artifacts")
+            if not r["expired"] and r["name"] == name
+        ]
+        if len(rows) != 1:
+            return None
+        row = rows[0]
+        try:
+            raw = self.request("GET", f"actions/artifacts/{row['id']}/zip")
+            if row.get("digest") != "sha256:" + sha256(raw).hexdigest():
+                return None
+            with ZipFile(BytesIO(raw)) as archive:
+                if (
+                    archive.namelist() != ["receipt.json"]
+                    or archive.infolist()[0].file_size > 16 * 1024 * 1024
+                ):
+                    return None
+                return json.loads(archive.read("receipt.json"))
+        except (RuntimeError, GitHubTransportError, ValueError, BadZipFile):
+            return None
+
     @lru_cache(maxsize=256)
     def ancestor(self, base, head):
         return base == head or self.get(f"compare/{base}...{head}?per_page=1")[
@@ -117,7 +148,12 @@ def history(api, now):
                     for j in jobs
                 ):
                     raise ValueError("unrelated sweep job")
-                item = policy.inspect(scope, attempt, jobs, api.logs)
+                receipt = (
+                    api.fast_receipt(attempt)
+                    if scope == "fast" and attempt["conclusion"] == "success"
+                    else None
+                )
+                item = policy.inspect(scope, attempt, jobs, api.logs, receipt)
                 groups[item.scope].append(item)
     for items in groups.values():
         items.sort(
@@ -137,7 +173,7 @@ def ticket(api, issues, scope, kind, evidence, now):
     current = next((i for i in matching if i["state"] == "open"), None)
     if current or not evidence:
         return current
-    if any(
+    if kind != "stale" and any(
         i.get("closed_at") and policy.timestamp(i["closed_at"]) >= evidence.time
         for i in matching
     ):
@@ -229,12 +265,10 @@ def repair(api, issue, scope, items):
     marker = (
         f"Requested {scope} validation for #{pr['number']} at {pr['merge_commit_sha']}."
     )
-    for item in items:
-        if item.state == "defect":
-            break
-        if policy.validates(item, pr, api.ancestor):
-            close(api, issue, item)
-            return True
+    passed = policy.repair_pass(items, pr, api.ancestor)
+    if passed:
+        close(api, issue, passed)
+        return True
     if any(bot(n) and n["body"] == marker for n in notes):
         return
     key = "native" if scope in {"diagnostic", "qualification"} else scope
@@ -261,10 +295,14 @@ def reconcile(api, scope, items, issues, now):
     current = items[0] if items else None
 
     links = []
-    failure = next((o for o in items if o.state == "defect"), None)
+    failure = max(
+        (o for o in items if o.state == "defect"), key=lambda o: o.time, default=None
+    )
     alert = policy.incident(items, now, scope)
     for kind in ("defect", "investigate", "stale"):
         evidence = failure if kind == "defect" else current if alert == kind else None
+        if kind == "investigate" and current and current.state == "investigate":
+            evidence = current
         if kind == "stale" and alert == kind and current is None:
             # There may be no run at all for a missed slot.
             evidence = Missing(scope, now)
