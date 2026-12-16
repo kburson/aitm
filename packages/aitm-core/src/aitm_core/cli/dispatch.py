@@ -31,3 +31,8 @@ def resolve(
     installation: Installation, operation_id: str, resolution: Resolution
 ) -> CommandResult:
     return reconcile(installation, operation_id, resolution).command
+
+
+def metrics_dispatch(service, occurrence):
+    """Only a newly persisted, admitted assignment permits host dispatch."""
+    return service.dispatch(occurrence)

@@ -100,7 +100,7 @@ def _require(condition, reason):
 
 
 def _before(a: Fact, b: Fact) -> bool:
-    if a.producer == b.producer:
+    if (a.plan, a.producer) == (b.plan, b.producer):
         return a.sequence < b.sequence and a.at_ms <= b.at_ms
     return a.at_ms < b.at_ms or (a.at_ms == b.at_ms and a.event in b.causes)
 
@@ -296,10 +296,21 @@ def roster(
 ) -> Roster:
     """Return observed histories. Any gap prevents certification of attribution."""
     gaps = set()
-    owners = {a.assignment: a for a in plan.assignments}
+    try:
+        ordered = _verify(plan, facts, authority, gaps)
+    except _Gap as e:
+        return Roster(gaps=(str(e),))
+    except ValueError:
+        return Roster(gaps=("invalid_record",))
+    return _assemble(plan.assignments, ordered, gaps)
+
+
+def _assemble(assignments, ordered, gaps):
+    """Build one cycle after authentication and causal ordering of all revisions."""
+    owners = {a.assignment: a for a in assignments}
     rows = defaultdict(list)
     try:
-        for f in _verify(plan, facts, authority, gaps):
+        for f in ordered:
             _require(f.kind in _WORKER or f.kind in _HOST, "unsupported_event")
             if f.kind in _HOST and not (f.actor or f.assignment):
                 continue

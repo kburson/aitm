@@ -37,6 +37,7 @@ class ItemObservation:
 
 
 class BoardWriter(Protocol):
+    def owns_v1(self, identity: ItemIdentity) -> bool: ...
     def read(self, identity: ItemIdentity) -> ItemObservation: ...
     def set_actual(
         self, identity: ItemIdentity, value: float | None, *, expected: ItemValue
@@ -157,6 +158,9 @@ def apply_item(
     }
 
     def current_value():
+        check = getattr(writer, "owns_v1", None)
+        if check is None or check(identity) is not True:
+            raise ValueError("Legacy delivery ownership unverified")
         live = writer.read(identity)
         if live.identity != identity or live.status != "Done":
             raise ValueError("Project item identity or completion drifted")

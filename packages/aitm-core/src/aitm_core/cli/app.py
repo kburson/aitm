@@ -22,6 +22,7 @@ def _execute(
     prefix: str,
     routes: Mapping[tuple[str, ...], str],
     ports: "ServicePorts | None" = None,
+    metrics=None,
 ) -> None:
     from aitm_core.models.common import CommandResult, LocalOutcome
 
@@ -59,6 +60,8 @@ def _execute(
             local=LocalOutcome.UNAVAILABLE,
             evidence=(f"Core route is unavailable: {' '.join(path)}",),
         )
+    elif module == "aitm_core.cli.metrics":
+        result = handle(path, tuple(arguments), service=metrics)
     elif module == MANAGED_MODULE:
         result = handle(
             path,
@@ -155,6 +158,7 @@ def build_cli(
     routes: Mapping[tuple[str, ...], str] = ROUTES,
     *,
     ports: "ServicePorts | None" = None,
+    metrics=None,
 ) -> typer.Typer:
     app = typer.Typer(
         name="aitm",
@@ -172,7 +176,7 @@ def build_cli(
 
     def route_callback(prefix: str):
         def run(ctx: typer.Context) -> None:
-            _execute(ctx, prefix, routes, ports)
+            _execute(ctx, prefix, routes, ports, metrics)
 
         return run
 
