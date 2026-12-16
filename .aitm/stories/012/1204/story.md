@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1204
 title: "[Metrics 05] Declare execution strategy and verify story attribution"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1204"
 parent: 1199
 children: []
 blocking: [1207]
 blocked-by: [1203]
 created: "2026-12-16T03:03:44Z"
-updated: "2026-12-16T18:05:16.282Z"
+updated: "2026-12-16T18:15:03.215Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": "S", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,7 +22,7 @@ trips: []
 
 # [Metrics 05] Declare execution strategy and verify story attribution
 
-[GitHub issue #1204](https://github.com/kburson/aitm/issues/1204) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Test
+[GitHub issue #1204](https://github.com/kburson/aitm/issues/1204) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · In review
 
 [Delivery checklist](plan/delivery-checklist.md)
 
@@ -30,7 +30,7 @@ trips: []
 
 Make each epic plan declare its execution order and isolation boundaries. Compare the planned assignments with the observed delivery record at close.
 
-Parent #1199 · Test · P2 · S · Preliminary estimate of 3 implementation agent-hours.
+Parent #1199 · In review · P2 · S · Preliminary estimate of 3 implementation agent-hours.
 
 **Blocked by** #1203
 
