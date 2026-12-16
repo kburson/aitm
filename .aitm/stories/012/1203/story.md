@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1203
 title: "[Metrics 04] Track worker assignments, handoffs and releases"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1203"
 parent: 1199
 children: []
 blocking: [1204, 1205, 1206]
 blocked-by: [1202]
 created: "2026-12-16T03:03:43Z"
-updated: "2026-12-16T03:05:34Z"
+updated: "2026-12-16T17:18:46.526Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,13 +22,15 @@ trips: []
 
 # [Metrics 04] Track worker assignments, handoffs and releases
 
-[GitHub issue #1203](https://github.com/kburson/aitm/issues/1203) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Backlog
+[GitHub issue #1203](https://github.com/kburson/aitm/issues/1203) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
+
+[Delivery checklist](plan/delivery-checklist.md)
 
 ## Outcome
 
 Give the coordinator a durable roster of who owned each piece of work and when. Bind isolated worktrees where present and represent shared or worktree-free activity explicitly.
 
-Parent #1199 · Backlog · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
+Parent #1199 · Dev · P2 · S · Preliminary estimate of 3.5 implementation agent-hours.
 
 **Blocked by** #1202
 
