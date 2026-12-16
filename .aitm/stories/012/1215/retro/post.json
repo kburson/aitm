@@ -1,0 +1,121 @@
+{
+  "observed": "2026-12-16T16:23:31.178126+00:00",
+  "runs": [
+    {
+      "id": 49845205888,
+      "name": "Reconcile deferred sweeps",
+      "event": "workflow_run",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49845205888",
+      "updated_at": "2026-12-16T16:23:25Z"
+    },
+    {
+      "id": 49844655105,
+      "name": "Reconcile deferred sweeps",
+      "event": "workflow_dispatch",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844655105",
+      "updated_at": "2026-12-16T16:20:53Z"
+    },
+    {
+      "id": 49844436841,
+      "name": "Reconcile deferred sweeps",
+      "event": "workflow_dispatch",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844436841",
+      "updated_at": "2026-12-16T16:19:55Z"
+    },
+    {
+      "id": 49844404819,
+      "name": "Private GitHub provider",
+      "event": "push",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844404819",
+      "updated_at": "2026-12-16T16:19:31Z"
+    },
+    {
+      "id": 49844404868,
+      "name": "Private Agent Cost",
+      "event": "push",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844404868",
+      "updated_at": "2026-12-16T16:19:43Z"
+    },
+    {
+      "id": 49844404699,
+      "name": "Private history",
+      "event": "push",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844404699",
+      "updated_at": "2026-12-16T16:19:41Z"
+    },
+    {
+      "id": 49844404743,
+      "name": "Private TIA",
+      "event": "push",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844404743",
+      "updated_at": "2026-12-16T16:19:38Z"
+    },
+    {
+      "id": 49844404907,
+      "name": "Private viewer",
+      "event": "push",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844404907",
+      "updated_at": "2026-12-16T16:20:02Z"
+    },
+    {
+      "id": 49844404700,
+      "name": "CI",
+      "event": "push",
+      "head_sha": "436d24b9654fdb31e9bde24e63720e7949013f7a",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/49844404700",
+      "updated_at": "2026-12-16T16:22:50Z"
+    }
+  ],
+  "inventory": {
+    "id": 49828244623,
+    "name": "Publish code coverage",
+    "event": "workflow_dispatch",
+    "head_sha": "870a499af9562c4242d9a0b172f2930bcf4d0ab2",
+    "run_attempt": 2,
+    "status": "queued",
+    "conclusion": null,
+    "html_url": "https://github.com/kburson/aitm/actions/runs/49828244623",
+    "updated_at": "2026-12-16T16:19:54Z"
+  },
+  "advisory": {
+    "id": 7777701720,
+    "html_url": "https://github.com/kburson/aitm/issues/418#issuecomment-7777701720",
+    "updated_at": "2026-12-16T16:20:50Z",
+    "body": "<!-- aitm-deferred-v1 dashboard -->\n## Independent validation on trunk\n\nSweep | Platform | Last verified pass (UTC) | Latest attempt | Follow-up\n--- | --- | --- | --- | ---\ncategory | Linux | [2026-12-16 10:15](https://github.com/kburson/aitm/actions/runs/49772480590/attempts/1) | [pass](https://github.com/kburson/aitm/actions/runs/49772480590/attempts/1) | \u2014\ninventory | Linux | [2026-12-16 15:22](https://github.com/kburson/aitm/actions/runs/49828244623/attempts/1) | [pending](https://github.com/kburson/aitm/actions/runs/49828244623/attempts/2) | \u2014\ninventory | macOS | None in 7 days | [pending](https://github.com/kburson/aitm/actions/runs/49828244623/attempts/2) | \u2014\ninventory | Combined | None in 7 days | [pending](https://github.com/kburson/aitm/actions/runs/49828244623/attempts/2) | \u2014\nnative | macOS | [2026-12-16 10:17](https://github.com/kburson/aitm/actions/runs/49773099522/attempts/1) | [pass](https://github.com/kburson/aitm/actions/runs/49773099522/attempts/1) | \u2014\nnative | Windows | [2026-12-16 10:17](https://github.com/kburson/aitm/actions/runs/49773099522/attempts/1) | [pass](https://github.com/kburson/aitm/actions/runs/49773099522/attempts/1) | \u2014\nwheel | Linux | [2026-12-16 15:51](https://github.com/kburson/aitm/actions/runs/49828251330/attempts/1) | [pass](https://github.com/kburson/aitm/actions/runs/49828251330/attempts/1) | \u2014\nwheel | macOS | [2026-12-16 15:51](https://github.com/kburson/aitm/actions/runs/49828251330/attempts/1) | [pass](https://github.com/kburson/aitm/actions/runs/49828251330/attempts/1) | \u2014\nwheel | Combined | [2026-12-16 15:51](https://github.com/kburson/aitm/actions/runs/49828251330/attempts/1) | [pass](https://github.com/kburson/aitm/actions/runs/49828251330/attempts/1) | \u2014\n\nDaily checks alert after 24 hours without a complete pass. Manual shadows and special Git modes have no daily deadline. Capacity delays never gate delivery.\n\n[Monitor history](https://github.com/kburson/aitm/actions/workflows/deferred-sweeps.yml)"
+  }
+}
