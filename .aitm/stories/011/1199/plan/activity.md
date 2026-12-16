@@ -1,12 +1,12 @@
 # Epic #1199 live activity
 
-Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T18:49:15.889Z · partial coverage
+Pickup 2026-12-16T12:42:25.358Z · cutoff 2026-12-16T18:53:11.742Z · partial coverage
 
-Gross elapsed 6.1140 h · cumulative observed effort 2.7848 agent-hours · engaged wall 2.1184 h · overlap 0.6664 agent-hours
+Gross elapsed 6.1796 h · cumulative observed effort 2.8478 agent-hours · engaged wall 2.1814 h · overlap 0.6664 agent-hours
 
 | Scope | Actor | First task UTC | Task envelope s | Observed agent s | Tool waits s | Cached input | New input | Output |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 21997.887 | 2991.861 | 19006.002 | 67419554 | 368465 | 85698 |
+| 1199 | coordinator | 2026-12-16T12:42:25.358Z | 22243.808 | 3001.268 | 19242.491 | 67540239 | 369790 | 85940 |
 | 1200 | worker-1200 | 2026-12-16T12:44:46.561Z | 4111.232 | 1116.769 | 2994.463 | 13332509 | 139976 | 36031 |
 | 1201 | worker-1201 | 2026-12-16T16:07:18.296Z | 668.943 | 638.475 | 30.468 | 4924540 | 180018 | 24179 |
 | 1202 | worker-1202 | 2026-12-16T16:07:28.199Z | 879.356 | 815.814 | 63.542 | 6863153 | 100432 | 30847 |
@@ -26,6 +26,7 @@ Gross elapsed 6.1140 h · cumulative observed effort 2.7848 agent-hours · engag
 | 1202 | claude-1202-f2c204e970fa | 2026-12-16T16:31:35.739Z | 263.558 | 262.069 | 0.0 | 658 | 46813 | 35323 |
 | 1203 | claude-1203-13a0ecb03021 | 2026-12-16T17:48:26.155Z | 221.274 | 220.065 | 0.0 | 658 | 41648 | 29272 |
 | 1204 | claude-1204-2a5eac677b89 | 2026-12-16T18:15:08.168Z | 147.337 | 144.036 | 0.0 | 658 | 43698 | 19681 |
+| 1204 | claude-1204-31da6199d547 | 2026-12-16T18:49:20.070Z | 219.614 | 217.391 | 0.0 | 658 | 48475 | 29414 |
 | 1205 | claude-1205-bd2182ffc2de | 2026-12-16T18:30:16.939Z | 238.354 | 236.974 | 0.0 | 658 | 56441 | 31642 |
 
 Gross elapsed runs from the owner-request task start to the cutoff, including waits. Final delivery acknowledgment remains open. Each Codex session contributes bounded harness response intervals from task start or last tool return to tool invocation or task completion. Tool round trips, inter-turn gaps and unfinished response intervals contribute no effort. These observed intervals can include model scheduling latency. Missing intervals stay unclassified.
