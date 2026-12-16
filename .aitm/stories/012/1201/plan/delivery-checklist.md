@@ -29,3 +29,15 @@ Parallel sample from 16:07:18.296 through 16:14:04.740 UTC. The #1201 and #1202 
 
 Correction 39e916e80 accepts unstamped plan-bound host receipts and still requires worker assignment on actor events. The coordinator independently executed v1 project_delivery and compared its full wire output to the captured six-child fixture. It produced 25,980,000 ms Actual for a 4,330,000 ms calendar span. The new Core test verifies a single 4,330,000 ms root window. It exercises root engagement around child work, independent clock dimensions, partial subtotals and explicit shared-allocation gaps. Both synthetic host-only traces preserve unknown effort. The 1,000-case oracle passed again. The worker ran 39 focused tests, 4,549 Core unit tests and Ruff, covering 421/423 statements and 231/236 branches.
 - 2026-12-16T17:12:42.409Z **Test** — Replacement [PR #1217](https://github.com/kburson/aitm/pull/1217) into trunk. Head `63b16e15c18470d1b624ab2c7eefbc787bc8ae18`, tree `966ccb5b52ec357d9e1beffa320a3e26370e8ddd`, base `038a875c433607beea835d96415065338cade132`. Integrated #1202 from trunk, reran Core units and seeded oracle and verified actorless host receipt interoperability with Usage.
+- 2026-12-16T17:27:30.424Z **In review** — Hosted validation passed. Tested merge `16866cefa0987682b61a7def13fa7fd68029871b` from `038a875c433607beea835d96415065338cade132` and `63b16e15c18470d1b624ab2c7eefbc787bc8ae18`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49856097723)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49856097797)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49856097663)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49856097735)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49856097815)
+- [tia](https://github.com/kburson/aitm/actions/runs/49856097635)
+- [history](https://github.com/kburson/aitm/actions/runs/49856097658)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49856097782)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49856097578)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49856097701)
