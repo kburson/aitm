@@ -22,3 +22,7 @@ Updated on trunk after #1208 and #1209. All 69 history tests passed against inst
 - [viewer](https://github.com/kburson/aitm/actions/runs/49918835669)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49918835678)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49918835832)
+
+2026-12-16T22:34:15.022Z · [Independent Claude review](reviews/claude-91229006a70b.md) · [receipt](reviews/claude-91229006a70b.json) · **PASS** on `91229006a70bacfa013dd04bb7d312329c98d8b9` by claude-sonnet-5-5. Direct off-platform assessment. Native GitHub approval absent. The coordinator separately verified hosted CI.
+
+Historical schema Date enforces whole-second UTC ending in Z. The pinned #522 cutoff is 2026-12-15T12:56:55Z. The fractional or local timestamp caveat cannot apply to this schema. Preserve conservative shared actor grouping and keep #523 blocked.
