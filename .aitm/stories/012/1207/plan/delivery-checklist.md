@@ -18,3 +18,7 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 - [viewer](https://github.com/kburson/aitm/actions/runs/49897228098)
 - [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49897228174)
 - [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49897228450)
+
+2026-12-16T20:47:13.614Z · [Independent Claude review](reviews/claude-b68b9d1a1145.md) · [receipt](reviews/claude-b68b9d1a1145.json) · **FAIL** on `b68b9d1a11454206c83298af5d8fb4f41afa3dca` by claude-sonnet-5-5. Direct off-platform assessment. Native GitHub approval absent. The coordinator separately verified hosted CI.
+
+- 2026-12-16T20:47:22.238Z **Dev** — Resolve pre-send dispositions, recovery of amended evidence and dimension-specific coverage. Add positive post-merge rerun and independently pinned controls.
