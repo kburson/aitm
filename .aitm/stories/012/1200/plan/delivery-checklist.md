@@ -117,3 +117,17 @@ Owner-authorized Grok review on 084fd6994 completed with FAIL. No further review
 1. The nullable genesis finding is factually incorrect. Fact.model_fields["previous"].is_required() returned true on this head. Executing test_event_wire_is_independent_of_core_python_types passed both the byte-identical explicit null and rejection after deleting the key. No behavior change justified.
 2. Reproduced missing pickup with cycle first lacking both endpoints, cutoff 60000 and observed partial Actual 60000. The report accepted the subtotal without any observed cycle. Limit incomplete windows to cycles with evidenced pickups. This is a material defect even though the total is partial.
 - 2026-12-16T15:45:14.706Z **Test** — Replacement [PR #1212](https://github.com/kburson/aitm/pull/1212) into trunk. Head `f7fca23dc46f8ba72248e6c5a77cb5734143418f`, tree `58b355e2f1f70b5fc88b8c3708117faf7c456d41`, base `870a499af9562c4242d9a0b172f2930bcf4d0ab2`. Require evidenced pickup for partial delivery, gross and closed gaps. 164 focused and 4510 isolated unit tests passed. Coordinator checked 168 boundary controls, 1178 delivery and 1000 work controls. Metrics 97.16% statements and 95.97% branches. Whole Core 85.40% and 76.89%. Ruff, format, file checks and diff clean. One independent Claude review authorized after passing CI.
+
+[Coverage attempt 1](https://github.com/kburson/aitm/actions/runs/49836817358/attempts/1) encountered the same unchanged inventory test failure on f7fca23dc. The isolated case passed locally. Rerunning that workflow without changing the candidate.
+- 2026-12-16T15:57:51.442Z **In review** — Hosted validation passed. Tested merge `1cfd74cc4a96a3dee4b17b9b459b8e76f343116b` from `870a499af9562c4242d9a0b172f2930bcf4d0ab2` and `f7fca23dc46f8ba72248e6c5a77cb5734143418f`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49836817005)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49836817014)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49836816985)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49836817069)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49836817300)
+- [tia](https://github.com/kburson/aitm/actions/runs/49836817462)
+- [history](https://github.com/kburson/aitm/actions/runs/49836817063)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49836817967)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49836817358)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49836817203)
