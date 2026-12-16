@@ -23,3 +23,15 @@ Local results include 4,598 Core unit tests and 13 focused strategy cases. New c
 
 - 2026-12-16T18:17:41.839Z **Dev** — Resolve shared checkout eligibility and verified handoff across revisions. Recheck pins and scope.
 - 2026-12-16T18:35:27.709Z **Test** — Replacement [PR #1220](https://github.com/kburson/aitm/pull/1220) into trunk. Head `31da6199d5477e503dff7967d833c13def6af555`, tree `814d23f59120b240e8df3fc93823c11517d30bd3`, base `bc5d3d5051a6e69ecedca0252e08edb96a7c7ac7`. Integrated #1205. Single-actor shared checkout now holds all consumers under full and partial evidence. Validate predecessor receipts against historical pins. Test prospective changes, scoped descendants, causal ties and shared gate declarations. The 23 strategy tests cover all 182 statements and 90 branches. Full refreshed Core units passed.
+- 2026-12-16T18:49:15.700Z **In review** — Hosted validation passed. Tested merge `3f047dbaff7264d40f130f520c82a049e9849555` from `bc5d3d5051a6e69ecedca0252e08edb96a7c7ac7` and `31da6199d5477e503dff7967d833c13def6af555`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49873664325)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49873664137)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49873664148)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49873663969)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49873663623)
+- [tia](https://github.com/kburson/aitm/actions/runs/49873663862)
+- [history](https://github.com/kburson/aitm/actions/runs/49873663739)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49873663716)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49873664302)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49873663629)
