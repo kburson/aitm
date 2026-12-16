@@ -43,3 +43,15 @@ Local results include 4,598 Core unit tests and 13 focused strategy cases. New c
 - 2026-12-16T19:23:09.678Z **Test** — Replacement [PR #1220](https://github.com/kburson/aitm/pull/1220) into trunk. Head `bf99c195543ed2322940019ea7a128b015d636c8`, tree `12ce2cd80e07f3a37b2ce8907f821cfe2fcf928a`, base `bc5d3d5051a6e69ecedca0252e08edb96a7c7ac7`. Use the plan effective at dispatch. Share retry checks across roster and dispatch. Require matching story, role and a different attempt. Exercise authenticated roster, late release, causal ties and isolated versus shared checkout receipts. See [158 coordinator checks](replay.md). All passed, along with 66 focused tests, all 4,639 Core units and Ruff. Targeted coverage 394/394 statements and 158/158 branches. The older installed run is separate from this commit.
 - 2026-12-16T19:25:37.393Z **Dev** — Hosted [inventory race](https://github.com/kburson/aitm/actions/runs/49883668871/job/153725726945) in test_native_inventory_rejects_raced_membership_and_replaced_inode. Same pre-existing Usage test and metadata inventory error as #1203. Isolated retry passed, no changes to this subsystem.
 - 2026-12-16T19:25:41.199Z **Test** — Repeat the affected workflow on unchanged bf99c1955. Retain original failure.
+- 2026-12-16T19:34:16.745Z **In review** — Hosted validation passed. Tested merge `13c9e0c7e983f03abf83999e55dc04356c7b2457` from `bc5d3d5051a6e69ecedca0252e08edb96a7c7ac7` and `bf99c195543ed2322940019ea7a128b015d636c8`.
+
+- [python-base, python, quality, file-checks, collect-evidence, aitm-ci](https://github.com/kburson/aitm/actions/runs/49883668871)
+- [Core test plan, Core wheel / Core wheel artifact, Core wheel / Core installed wheel (linux), Core wheel / Core wheel qualification, Core tests (unit), Core tests (git-1), Core tests (git-2), Core tests (git-3), Core tests (git-4), Core Linux containment, Core Python](https://github.com/kburson/aitm/actions/runs/49883669118)
+- [Core release candidate](https://github.com/kburson/aitm/actions/runs/49883668999)
+- [agent-cost](https://github.com/kburson/aitm/actions/runs/49883668907)
+- [github-provider](https://github.com/kburson/aitm/actions/runs/49883669053)
+- [tia](https://github.com/kburson/aitm/actions/runs/49883669177)
+- [history](https://github.com/kburson/aitm/actions/runs/49883669005)
+- [viewer](https://github.com/kburson/aitm/actions/runs/49883668933)
+- [Measure core coverage, Measure tooling coverage, Measure usage coverage, Collect full test inventory (linux), Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/49883669033)
+- [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/49883669115)
