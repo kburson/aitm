@@ -128,6 +128,8 @@ def decode(raw: bytes, kind: str) -> dict:
         require(type(raw) is bytes)
         record = json.loads(raw)["record"]
         _fields(record, *_FIELDS[kind])
+        if kind == "PlanRevision":
+            _membership(record)
         envelope = {"kind": kind, "version": "aitm.metrics/v2", "record": record}
         require(
             json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode() == raw
@@ -167,3 +169,21 @@ def validate(row, plan):
         )
     if row["kind"] in ACK | {"notification"}:
         require("operation" in row and "route" in row)
+
+
+def _membership(plan):
+    scope = plan["scope"]
+    edges = scope.get("parents", [])
+    parents = dict(edges)
+    require(len(edges) == len(parents) and scope["root"] not in parents)
+    reached = {scope["root"]}
+    for node in (scope["story"], *parents):
+        path = set()
+        while node not in reached:
+            require(node not in path and node in parents)
+            path.add(node)
+            node = parents[node]
+        reached.update(path)
+    assignments = plan["assignments"]
+    require(all(a["story"] in reached for a in assignments))
+    require(len({a["assignment"] for a in assignments}) == len(assignments))

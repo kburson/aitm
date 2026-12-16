@@ -1,4 +1,9 @@
-"""Private, installation-owned SQLite journal. One dedicated connection per writer."""
+"""Private, installation-owned SQLite journal. One dedicated connection per writer.
+
+Event and occurrence IDs must be globally unique, including across projects
+and revisions. Core resolves causes by bare event ID over the entire lineage.
+Producer sequence numbers and previous hashes restart per revision.
+"""
 
 from sqlite3 import Connection
 from typing import Literal
@@ -8,6 +13,7 @@ from .metrics_capture import ACK, Authority, decode, digest, natural, require, v
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS plans(revision TEXT PRIMARY KEY, raw BLOB UNIQUE);
+CREATE TABLE IF NOT EXISTS lineage(revision TEXT PRIMARY KEY, prior TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS bindings(
   session TEXT, revision TEXT, producer TEXT, start INTEGER, stop INTEGER,
   PRIMARY KEY(revision,producer), UNIQUE(session,start));
@@ -36,7 +42,60 @@ class MetricsJournal:
             )
             require(db.execute("SELECT 1 FROM plans WHERE raw=?", (plan,)).fetchone())
 
+    def lineage(self, plan: bytes) -> tuple[bytes, ...]:
+        """Newest first. Only verified continuations share the original cycle."""
+        result = []
+        while plan:
+            require(self.authority.authorize(plan) is True and plan not in result)
+            result.append(plan)
+            row = self.db.execute(
+                "SELECT raw FROM plans JOIN lineage ON plans.revision=lineage.prior WHERE lineage.revision=?",
+                (decode(plan, "PlanRevision")["revision"],),
+            ).fetchone()
+            plan = row[0] if row else None
+        return tuple(result)
+
+    def _prior(self, p, boundary):
+        if "predecessor" not in p:
+            return None
+        prior = p["predecessor"]
+        row = self.db.execute(
+            "SELECT raw FROM plans JOIN bindings USING(revision) WHERE revision=?",
+            (prior,),
+        ).fetchone()
+        require(row and self.authority.authorize(row[0]) is True)
+        old = decode(row[0], "PlanRevision")
+        require(old["effective_ms"] < boundary == p["effective_ms"])
+        if old["cycle"] != p["cycle"] or any(
+            old["scope"][key] != p["scope"][key] for key in ("project", "root", "story")
+        ):
+            return None
+        require(old["clock"] == p["clock"])
+        require(
+            not self.db.execute(
+                "SELECT 1 FROM lineage WHERE prior=?", (prior,)
+            ).fetchone()
+        )
+        require(
+            not self.db.execute(
+                "SELECT 1 FROM facts WHERE revision=? AND at_ms>=?", (prior, boundary)
+            ).fetchone()
+        )
+        require(self._pickup(self.lineage(row[0]), p["scope"]["story"], boundary))
+        return prior
+
     def bind(self, plan: bytes, roster: dict[str, str], boundary: int) -> bool:
+        return self.admit(plan, roster, boundary) in {"stored", "duplicate"}
+
+    def admit(
+        self,
+        plan: bytes,
+        roster: dict[str, str],
+        boundary: int,
+        *,
+        continuation=None,
+        observation=None,
+    ) -> str:
         """Atomically close old sessions even when a new revision is refused."""
         p = decode(plan, "PlanRevision")
         require(natural(boundary) and roster.keys() == set(p["producers"]))
@@ -50,14 +109,44 @@ class MetricsJournal:
                 self.authority.authorize(plan) is True and boundary >= p["effective_ms"]
             )
             existing = db.execute(
-                "SELECT producer,session,start,stop FROM bindings WHERE revision=?",
+                "SELECT producer,session,start FROM bindings WHERE revision=?",
                 (rev,),
             ).fetchall()
             if existing:
-                return allowed and set(existing) == {
-                    (key, digest(value.encode()), boundary, None)
-                    for key, value in roster.items()
-                }
+                linked = db.execute(
+                    "SELECT 1 FROM lineage WHERE revision=?", (rev,)
+                ).fetchone()
+                if (
+                    allowed
+                    and (continuation is None or continuation == bool(linked))
+                    and set(existing)
+                    == {
+                        (key, digest(value.encode()), boundary)
+                        for key, value in roster.items()
+                    }
+                    and db.execute(
+                        "SELECT 1 FROM plans WHERE raw=?", (plan,)
+                    ).fetchone()
+                ):
+                    if isinstance(observation, bytes):
+                        return self._append(observation)
+                    return observation or "duplicate"
+                db.execute(
+                    "INSERT OR IGNORE INTO gaps VALUES (?, 'switch_gap')", (rev,)
+                )
+                return "switch_gap"
+            try:
+                prior_revision = self._prior(p, boundary)
+                if continuation is not None:
+                    require(continuation == (prior_revision is not None))
+            except ValueError:
+                prior_revision = None
+                allowed = False
+            if continuation and not allowed:
+                db.execute(
+                    "INSERT OR IGNORE INTO gaps VALUES (?, 'switch_gap')", (rev,)
+                )
+                return "switch_gap"
             pending = []
             for producer, native in roster.items():
                 session = digest(native.encode())
@@ -97,17 +186,35 @@ class MetricsJournal:
                 pending.append((session, rev, producer, boundary))
             if not allowed:
                 db.executemany(
+                    "INSERT OR IGNORE INTO gaps SELECT revision, 'switch_gap' FROM bindings WHERE session=? AND stop=?",
+                    [(s, boundary) for s, *_ in pending],
+                )
+                db.executemany(
                     "INSERT OR IGNORE INTO switches VALUES (?,?)",
                     [(s, boundary) for s, *_ in pending],
                 )
                 db.execute(
                     "INSERT OR IGNORE INTO gaps VALUES (?, 'switch_gap')", (rev,)
                 )
-                return False
+                return "switch_gap"
+            if observation is not None and not isinstance(observation, bytes):
+                return observation
             db.execute("INSERT OR IGNORE INTO plans VALUES (?,?)", (rev, plan))
             require(db.execute("SELECT 1 FROM plans WHERE raw=?", (plan,)).fetchone())
+            if prior_revision:
+                db.execute("INSERT INTO lineage VALUES (?,?)", (rev, prior_revision))
+                db.execute(
+                    "UPDATE bindings SET stop=? WHERE revision=? AND stop IS NULL",
+                    (boundary, prior_revision),
+                )
             db.executemany("INSERT INTO bindings VALUES (?,?,?,?,NULL)", pending)
-            return True
+            if observation is not None:
+                result = self._append(observation)
+                if result == "quarantined":
+                    # Keep the prior stop and the gap, never a half-enrolled pickup.
+                    db.execute("DELETE FROM bindings WHERE revision=?", (rev,))
+                return result
+            return "stored"
 
     def hold(self, plan, reason):
         with SQLiteStorage.transaction(self.db, write=True) as db:
@@ -117,53 +224,74 @@ class MetricsJournal:
             )
 
     def append(self, fact: bytes) -> Literal["stored", "duplicate", "quarantined"]:
+        with SQLiteStorage.transaction(self.db, write=True):
+            return self._append(fact)
+
+    def _append(self, fact: bytes) -> Literal["stored", "duplicate", "quarantined"]:
+        db = self.db
         try:
             f = decode(fact, "Fact")
         except ValueError:
             return "quarantined"
         rev = f["plan"]
-        with SQLiteStorage.transaction(self.db, write=True) as db:
-            try:
-                stored = db.execute(
-                    "SELECT raw FROM plans WHERE revision=?", (rev,)
-                ).fetchone()
-                require(
-                    stored
-                    and self.authority.authorize(stored[0]) is True
-                    and self.authority.authorize(fact) is True
-                )
-                validate(f, decode(stored[0], "PlanRevision"))
-                existing = db.execute(
-                    "SELECT raw FROM facts WHERE event=? OR occurrence=?",
-                    (f["event"], f["occurrence"]),
-                ).fetchall()
-                if existing:
-                    require(existing == [(fact,)])
-                    return "duplicate"
-                self._admit(f, decode(stored[0], "PlanRevision")["scope"]["story"])
-            except ValueError:
-                db.execute(
-                    "INSERT OR IGNORE INTO gaps VALUES (?, 'quarantined')", (rev,)
-                )
+        try:
+            stored = db.execute(
+                "SELECT raw FROM plans WHERE revision=?", (rev,)
+            ).fetchone()
+            if not stored:
                 return "quarantined"
-            db.execute(
-                "INSERT INTO facts VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (
-                    rev,
-                    f["producer"],
-                    f["sequence"],
-                    f["event"],
-                    f["occurrence"],
-                    f["at_ms"],
-                    f["kind"],
-                    f["scope"]["story"],
-                    f.get("operation"),
-                    fact,
-                ),
+            require(
+                self.authority.authorize(stored[0]) is True
+                and self.authority.authorize(fact) is True
             )
-            return "stored"
+            validate(f, decode(stored[0], "PlanRevision"))
+            existing = db.execute(
+                "SELECT raw FROM facts WHERE event=? OR occurrence=?",
+                (f["event"], f["occurrence"]),
+            ).fetchall()
+            if existing:
+                require(existing == [(fact,)])
+                return "duplicate"
+            self._admit(f, stored[0])
+        except ValueError:
+            db.execute("INSERT OR IGNORE INTO gaps VALUES (?, 'quarantined')", (rev,))
+            return "quarantined"
+        db.execute(
+            "INSERT INTO facts VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (
+                rev,
+                f["producer"],
+                f["sequence"],
+                f["event"],
+                f["occurrence"],
+                f["at_ms"],
+                f["kind"],
+                f["scope"]["story"],
+                f.get("operation"),
+                fact,
+            ),
+        )
+        return "stored"
 
-    def _admit(self, f, selected):
+    def _pickup(self, plans, story, when):
+        for plan in plans:
+            rev = decode(plan, "PlanRevision")["revision"]
+            row = self.db.execute(
+                "SELECT raw FROM facts WHERE revision=? AND story=? AND kind='pickup'",
+                (rev, story),
+            ).fetchone()
+            if row:
+                require(
+                    self.authority.authorize(row[0]) is True
+                    and decode(row[0], "Fact")["at_ms"] <= when
+                )
+                return True
+        return False
+
+    def _admit(self, f, plan):
+        selected = decode(plan, "PlanRevision")["scope"]["story"]
+        plans = self.lineage(plan)
+        revisions = {decode(raw, "PlanRevision")["revision"] for raw in plans}
         db = self.db
         key = f["plan"], f["producer"]
         when = f["at_ms"]
@@ -178,49 +306,48 @@ class MetricsJournal:
             key,
         ).fetchone()
         if last:
-            require(
-                f["sequence"] == last[0] + 1
-                and when >= last[1]
-                and f["previous"] == digest(last[2])
-            )
+            if when < last[1]:
+                db.execute(
+                    "INSERT OR IGNORE INTO gaps VALUES (?, 'clock_reversal')",
+                    (f["plan"],),
+                )
+                raise ValueError("clock reversal")
+            require(f["sequence"] == last[0] + 1 and f["previous"] == digest(last[2]))
         else:
             require(f["sequence"] == 1 and f["previous"] is None)
         story = f["scope"]["story"]
         if story != selected:
-            require(
-                db.execute(
-                    "SELECT 1 FROM facts WHERE revision=? AND story=? AND kind='pickup' AND at_ms<=?",
-                    (f["plan"], selected, when),
-                ).fetchone()
-            )
-        pickup = db.execute(
-            "SELECT at_ms FROM facts WHERE revision=? AND story=? AND kind='pickup'",
-            (f["plan"], story),
-        ).fetchone()
+            require(self._pickup(plans, selected, when))
+        pickup = self._pickup(plans, story, when)
         if f["kind"] == "pickup":
             require(not pickup and (story != selected or when == binding[0]))
         else:
-            require(pickup and pickup[0] <= when)
-        if f["kind"] == "notification":
-            require(
-                not db.execute(
-                    "SELECT 1 FROM facts WHERE revision=? AND kind='notification' AND operation=?",
-                    (f["plan"], f["operation"]),
-                ).fetchone()
-            )
+            require(pickup)
+        if f["kind"] == "notification" or f["kind"] in ACK:
+            for revision in revisions:
+                require(
+                    not db.execute(
+                        "SELECT 1 FROM facts WHERE revision=? AND story=? AND operation=? AND kind=?",
+                        (revision, story, f["operation"], f["kind"]),
+                    ).fetchone()
+                )
         if f["kind"] in ACK:
-            require(any(self._intent(f, event) for event in f.get("causes", [])))
+            require(
+                any(self._intent(f, event, revisions) for event in f.get("causes", []))
+            )
 
-    def _intent(self, f, event):
+    def _intent(self, f, event, revisions):
         row = self.db.execute(
-            "SELECT raw FROM facts WHERE event=? AND kind='notification' AND revision=? AND at_ms<=?",
-            (event, f["plan"], f["at_ms"]),
+            "SELECT raw FROM facts WHERE event=? AND kind='notification' AND at_ms<=?",
+            (event, f["at_ms"]),
         ).fetchone()
-        if not row:
+        if not row or self.authority.authorize(row[0]) is not True:
             return False
         intent = decode(row[0], "Fact")
-        return all(
-            f[k] == intent[k] for k in ("route", "operation", "attempt", "scope")
+        return (
+            intent["plan"] in revisions
+            and intent["scope"]["story"] == f["scope"]["story"]
+            and all(f[k] == intent[k] for k in ("route", "operation", "attempt"))
         )
 
     def registered(self, plan, roster):

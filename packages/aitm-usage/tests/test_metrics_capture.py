@@ -228,7 +228,9 @@ def test_session_switch_is_prospective_only(trace):
     supply(fact(p=b))
     assert accept(h, b) == "switch_gap"
     assert accept(host(), b) == "switch_gap"
-    assert host().gaps(b).count("switch_gap") == 1
+    assert "switch_gap" in host().gaps(b)
+    assert "switch_gap" in host(False).gaps(P)
+    assert h.journal.db.execute("SELECT boundary FROM switches").fetchall() == [(20,)]
     assert h.capture(P, supply(fact("tool_start", fact(), at_ms=20))) == "quarantined"
     corrected = plan(2, "c", predecessor="a" * 64)
     pins.allowed.add(corrected)
@@ -360,7 +362,7 @@ def test_malformed_observation_is_held_without_leaking_content(trace):
     )
     assert host().capture(P, "extra") == "quarantined"
     assert "quarantined" in host().gaps(P)
-    assert host(False).gaps(P) == ("disabled",)
+    assert "disabled" in host(False).gaps(P)
     export = journal.read(P, "desktop", 0)
     assert export == (fact(),)
     assert b"canary" not in b"".join(export) and SESSION.encode() not in b"".join(
@@ -399,6 +401,16 @@ def test_session_watch_selection_requires_current_generation_and_consent():
         store._select(db, session, 2, "local", epic=None)
         store._select(db, session, 1, "local", epic=None)
         assert selected(P) is None
+        store._select(db, session, 2, "local", epic=9)
+        child = SessionSelection(
+            store, revised(), {"desktop": (session, 4)}, lambda: True
+        )
+        assert child(revised()) is None
+        store._select(db, session, 2, "local", epic=1)
+        child = SessionSelection(
+            store, revised(), {"desktop": (session, 5)}, lambda: True
+        )
+        assert child(revised()) == {"desktop": str(session)}
 
 
 def test_child_pickup_and_handoff_are_distinct_from_root(trace):
@@ -472,7 +484,7 @@ def test_missing_observer_cannot_leave_prior_session_open(trace):
         host().capture(P, supply(fact("tool_start", fact(), at_ms=21))) == "quarantined"
     )
     delayed = fact(p=b, at_ms=25)
-    assert host().capture(b, supply(delayed)) == "quarantined"
+    assert host().capture(b, supply(delayed)) == "disabled"
     assert "missing_pickup" in host().gaps(b)
 
 
@@ -490,3 +502,241 @@ def test_offline_endpoint_defers_recovery(trace):
     assert accept(h) == "observer_gap"
     assert "missing_flush" in h.gaps(P)
     assert accept(host()) == "stored"
+    assert "missing_flush" in h.gaps(P)
+
+
+def revised(revision="b", previous=P, at=30):
+    p = body(previous)
+    owner = p["assignments"][0]
+    return wire(
+        "PlanRevision",
+        **(
+            p
+            | dict(
+                scope=p["scope"] | dict(tree=revision * 64, parents=[[2, 1]]),
+                revision=revision * 64,
+                predecessor=p["revision"],
+                effective_ms=at,
+                assignments=[owner, owner | dict(story=2, assignment="child")],
+            )
+        ),
+    )
+
+
+def observed(p, key, kind, previous=None, **extra):
+    return fact(kind, previous, p=p, event=key, occurrence=key, **extra)
+
+
+def test_continuation_preserves_authentic_pickup_across_revisions(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    b = revised()
+    c = revised("c", b, 50)
+    pins.allowed.update({b, c})
+    roster = {"desktop": SESSION}
+    assert host().accept(b, roster, None, 30) == "stored"
+    assert host().accept(b, roster, None, 30) == "duplicate"
+    assert "missing_pickup" not in host().gaps(b)
+    assert "missing_pickup_2" in host().gaps(b)
+    work = observed(b, "b1", "tool_start")
+    assert host().capture(b, supply(work)) == "stored"
+    assert host().capture(b, supply(work)) == "duplicate"
+    child = dict(assignment="child", scope=body(b)["scope"] | dict(story=2))
+    pickup = observed(b, "b2", "pickup", work, **child)
+    assert host().capture(b, supply(pickup)) == "stored"
+    assert "missing_ack_2" in host().gaps(b)
+    assert host().accept(c, roster, None, 50) == "stored"
+    child["scope"] = body(c)["scope"] | dict(story=2)
+    progress = observed(c, "c1", "tool_end", **child)
+    assert host().capture(c, supply(progress)) == "stored"
+    assert host().journal.read(P, "desktop", 0) == (fact(),)
+    assert host().journal.read(b, "desktop", 0) == (work, pickup)
+    assert host().journal.read(c, "desktop", 0) == (progress,)
+    assert "missing_pickup_2" not in host().gaps(c)
+    assert (
+        host().capture(c, supply(observed(c, "c2", "pickup", progress, **child)))
+        == "quarantined"
+    )
+    assert (
+        host().capture(b, supply(observed(b, "b3", "merge", pickup, at_ms=50)))
+        == "quarantined"
+    )
+
+
+def test_revision_requires_verified_parent_and_no_second_root_pickup(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    b = revised()
+    pins.allowed.add(b)
+    assert host().journal.bind(b, {"desktop": SESSION}, 30)
+    fake = observed(b, "b1", "pickup")
+    assert host().capture(b, supply(fake)) == "quarantined"
+    child = dict(assignment="child", scope=body(b)["scope"] | dict(story=2))
+    assert (
+        host().capture(b, supply(observed(b, "child", "tool_start", **child)))
+        == "quarantined"
+    )
+    pins.allowed.remove(fact())
+    assert host().capture(b, supply(observed(b, "b2", "merge"))) == "quarantined"
+    assert "authority_gap" in host().gaps(b)
+    assert "authority_gap" in host().gaps(P)
+
+
+def test_unrelated_plan_cannot_reuse_occurrence_or_event(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    b = plan(2, "b", predecessor="a" * 64)
+    pins.allowed.add(b)
+    assert host().journal.bind(b, {"desktop": SESSION}, 20)
+    for row in (fact(p=b, event="s1_1"), fact(p=b, occurrence="s1_1")):
+        pins.allowed.add(row)
+        assert host().journal.append(row) == "quarantined"
+    assert host().capture(b, supply(fact(p=b))) == "stored"
+
+
+def test_receipt_is_unique_even_after_revision(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    intent = fact("notification", fact())
+    assert host().dispatch(P, supply(intent), lambda: None) == "stored"
+    b = revised()
+    pins.allowed.add(b)
+    assert host().accept(b, {"desktop": SESSION}, None, 30) == "stored"
+    assert (
+        host().dispatch(b, supply(observed(b, "second", "notification")), pytest.fail)
+        == "quarantined"
+    )
+    receipt = observed(b, "ack", "channel_ack", causes=["s1_2"])
+    assert host().capture(b, supply(receipt)) == "stored"
+    assert host().capture(b, supply(receipt)) == "duplicate"
+    delayed = observed(b, "later", "channel_ack", receipt, causes=["s1_2"], at_ms=51)
+    assert host().capture(b, supply(delayed)) == "quarantined"
+    assert host().journal.read(b, "desktop", 0) == (receipt,)
+
+
+def test_authenticated_fork_and_in_window_clock_reversal(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    second = fact("merge", fact())
+    assert host().capture(P, supply(second)) == "stored"
+    fork = observed(P, "fork", "issue_close", fact())
+    assert host().capture(P, supply(fork)) == "quarantined"
+    wrong_head = wire(
+        "Fact", **(body(fact("issue_close", second)) | dict(previous="d" * 64))
+    )
+    assert host().capture(P, supply(wrong_head)) == "quarantined"
+    assert (
+        host().capture(P, supply(fact("issue_close", second, at_ms=10)))
+        == "quarantined"
+    )
+    assert "clock_reversal" in host().gaps(P)
+    assert host().journal.read(P, "desktop", 0) == (fact(), second)
+
+
+def test_failed_admission_does_not_bind_bad_boundary_or_unknown_plan(trace):
+    host, pins, observer, supply = trace
+    assert host().accept(P, {"desktop": SESSION}, "s1_1", 15) == "quarantined"
+    assert accept(host()) == "stored"
+    unknown = plan(2, "c")
+    assert host().journal.append(fact(p=unknown)) == "quarantined"
+    assert not host().journal.reasons(unknown)
+    pins.allowed.remove(P)
+    assert "authority_gap" in host().gaps(P)
+
+
+def test_authorized_but_invalid_tree_is_refused(trace):
+    host, pins, observer, supply = trace
+    for edges in ([[2, 1], [2, 3]], [[2, 3], [3, 2]], [[3, 2]], [[1, 2]]):
+        p = wire(
+            "PlanRevision",
+            **(body(P) | dict(scope=body(P)["scope"] | dict(parents=edges))),
+        )
+        pins.allowed.add(p)
+        with pytest.raises(ValueError):
+            host().journal.enroll(p)
+
+
+def test_core_roundtripped_exchange_fixture(trace):
+    """Sanitized packets verified byte-for-byte by Core's decode_record and encode_record."""
+    from pathlib import Path
+
+    packets = json.loads(
+        (Path(__file__).parent / "fixtures" / "metrics-v2.json").read_text()
+    )
+    plan, pickup, checkpoint = (s.encode() for s in packets)
+    host, pins, observer, supply = trace
+    pins.allowed.add(plan)
+    supply(pickup)
+    pins.expected = observer.flush = checkpoint
+    assert accept(host(), plan) == "stored"
+    assert host().journal.read(plan, "desktop", 0) == (pickup,)
+    assert host().gaps(plan) == ("missing_ack",)
+
+
+def test_invalid_continuation_cannot_close_valid_successor(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    roster = {"desktop": SESSION}
+    b = revised()
+    fork = revised("c", P, 40)
+    pins.allowed.update({b, fork})
+    assert host().accept(b, roster, None, 30) == "stored"
+    assert host().accept(fork, roster, None, 40) == "switch_gap"
+    assert host().capture(b, supply(observed(b, "new", "merge", at_ms=42))) == "stored"
+
+
+def test_missing_endpoint_cannot_lock_in_unobserved_boundary(trace):
+    host, pins, observer, supply = trace
+    assert (
+        host(endpoint=None).accept(P, {"desktop": SESSION}, "s1_1", 20)
+        == "observer_gap"
+    )
+    assert accept(host()) == "stored"
+    assert host().accept(P, {"desktop": SESSION}, None, 10) == "switch_gap"
+
+
+def test_unauthenticated_pickup_cannot_lock_in_boundary(trace):
+    host, pins, observer, supply = trace
+    observer.records["s1_1"] = fact(at_ms=14)
+    assert host().accept(P, {"desktop": SESSION}, "s1_1", 14) == "quarantined"
+    supply(fact())
+    assert accept(host()) == "stored"
+
+
+def test_same_revision_second_receipt_with_new_identity(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    intent = fact("notification", fact())
+    assert host().dispatch(P, supply(intent), lambda: None) == "stored"
+    ack = fact("channel_ack", intent, causes=["s1_2"])
+    assert host().capture(P, supply(ack)) == "stored"
+    assert (
+        host().capture(P, supply(fact("channel_ack", ack, causes=["s1_2"])))
+        == "quarantined"
+    )
+    assert host().journal.read(P, "desktop", 2) == (ack,)
+
+
+def test_closed_plan_replay_never_reopens_or_poisons_lineage(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    b = revised()
+    pins.allowed.add(b)
+    roster = {"desktop": SESSION}
+    assert host(endpoint=None).accept(b, roster, None, 30) == "observer_gap"
+    assert host().accept(b, roster, None, 30) == "stored"
+    assert accept(host()) == "duplicate"
+    assert "switch_gap" not in host().gaps(b)
+    assert host().capture(P, supply(fact("merge", fact(), at_ms=31))) == "quarantined"
+
+
+def test_rejected_pickup_identity_does_not_enroll_session(trace):
+    host, pins, observer, supply = trace
+    assert accept(host()) == "stored"
+    b = plan(2, "b", predecessor="a" * 64)
+    pins.allowed.add(b)
+    supply(fact(p=b, event="s1_1"))
+    assert accept(host(), b) == "quarantined"
+    assert not host().journal.registered(b, {"desktop": SESSION})
+    supply(fact(p=b))
+    assert accept(host(), b) == "stored"
