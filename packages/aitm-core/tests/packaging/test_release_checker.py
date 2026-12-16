@@ -391,7 +391,7 @@ def test_reports_reject_same_bytes_from_other_receipt(published, tmp_path):
     assert validate_matrix([first, second])["status"] == "hosted-qualified"
     for report in (first, second):
         suites = report["installed"]["suites"]
-        suites["installed_cli"] = suites.pop("native")
+        suites["installed_cli"] = suites["native"]
         report["installed"]["profile"] = "full"
     assert validate_matrix([first, second])["status"] == "hosted-qualified"
     second["installed"]["profile"] = "pr"

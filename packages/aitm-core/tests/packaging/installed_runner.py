@@ -22,6 +22,7 @@ GROUPS = (
     "guarded_contracts",
     "reference_legacy",
     "performance",
+    "native",
     "installed_cli",
     "darwin",
     "linux",
@@ -29,7 +30,7 @@ GROUPS = (
 )
 ROOT_CONFIG = "tests/packaging/harness-pytest.ini"
 # The wheel job proves the built CLI installs and every command is reachable.
-# Integration scenarios run from source in the Core test shards, not here.
+# Full qualification also retains the installed native integration group.
 # "pr" fits the 10-minute CI budget; "full" adds the installed performance
 # budgets and runs nightly and on demand.
 PROFILES = {"pr", "full"}
@@ -466,12 +467,20 @@ def run_installed_suites(
                 ),
                 "executed_in": "performance: complete guarded unit suite",
             }
-            groups = ("transition", "performance", *groups)
+            groups = ("transition", "performance", *groups, "native")
         if reference_laptop:
             groups += ("reference_legacy",)
         for group in (*groups, "smoke"):
             reports[group] = _execute_suite(
-                interpreter, harness, opt_in, root, group, manifest[group]
+                interpreter,
+                harness,
+                opt_in,
+                root,
+                group,
+                manifest[group],
+                workers=2
+                if host == "darwin" and group == "native" and not reference_laptop
+                else 0,
             )
             print(f"Installed suite passed: {group}", flush=True)
             if group in {"transition", "performance"}:
@@ -559,10 +568,15 @@ def prepare_candidate(destination: Path, source: str) -> Path:
     return manifest
 
 
-def verify_matrix_reports(root: Path, source: str, profile: str | None = None) -> None:
+def verify_matrix_reports(
+    root: Path, source: str, profile: str | None = None, *, story: bool = False
+) -> None:
+    if story and profile != "pr":
+        raise QualificationError("story qualification requires the pr profile")
+    hosts = ("linux",) if story else ("linux", "darwin")
     reports = [
         json.loads((root / f"core-wheel-report-{host}" / "report.json").read_text())
-        for host in ("linux", "darwin")
+        for host in hosts
     ]
     fields = (
         "source",
@@ -572,21 +586,25 @@ def verify_matrix_reports(root: Path, source: str, profile: str | None = None) -
         "harness_sha256",
         "profile",
     )
-    if any(reports[0].get(field) != reports[1].get(field) for field in fields):
+    if any(
+        reports[0].get(field) != report.get(field)
+        for report in reports[1:]
+        for field in fields
+    ):
         raise QualificationError("wheel matrix reports disagree on artifact or harness")
     if profile is not None and reports[0].get("profile") != profile:
         raise QualificationError(f"wheel matrix reports are not the {profile} profile")
-    for host, report in zip(("linux", "darwin"), reports, strict=True):
+    for host, report in zip(hosts, reports, strict=True):
         expected = {"installed_cli", host, "smoke"}
         if report.get("profile") == "full":
-            expected |= {"guarded_contracts", "transition", "performance"}
+            expected |= {"guarded_contracts", "transition", "performance", "native"}
         elif report.get("profile") != "pr":
             raise QualificationError(f"wheel matrix report has no profile for {host}")
         if report["source"] != source or set(report["suites"]) != expected:
             raise QualificationError(f"wheel matrix report is incomplete for {host}")
     print(
         f"Core installed wheel passed the same C5 manifest ({reports[0]['profile']}"
-        " profile) on macOS and Linux"
+        f" profile) on {hosts}"
     )
 
 
@@ -609,6 +627,7 @@ def main() -> None:
     verify = subcommands.add_parser("verify-matrix")
     verify.add_argument("--source", required=True)
     verify.add_argument("--reports", type=Path, required=True)
+    verify.add_argument("--story", action="store_true")
     verify.add_argument("--profile", choices=sorted(PROFILES))
     options = parser.parse_args()
     if options.command == "prepare":
@@ -625,7 +644,9 @@ def main() -> None:
         )
         options.report.write_text(report.to_json() + "\n", encoding="utf-8")
     else:
-        verify_matrix_reports(options.reports, options.source, options.profile)
+        verify_matrix_reports(
+            options.reports, options.source, options.profile, story=options.story
+        )
 
 
 if __name__ == "__main__":

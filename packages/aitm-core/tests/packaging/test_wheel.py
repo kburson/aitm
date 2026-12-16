@@ -264,10 +264,12 @@ def test_parallel_native_workers_execute_the_complete_inventory(tmp_path):
 
 
 def _matrix_reports(root, profiles):
-    for host, profile in zip(("linux", "darwin"), profiles, strict=True):
+    for host, profile in zip(
+        ("linux", "darwin")[: len(profiles)], profiles, strict=True
+    ):
         suites = {"installed_cli", host, "smoke"}
         if profile == "full":
-            suites |= {"guarded_contracts", "transition", "performance"}
+            suites |= {"guarded_contracts", "transition", "performance", "native"}
         report = {
             "source": "a" * 40,
             "wheel_sha256": "b" * 64,
@@ -341,3 +343,14 @@ def test_installed_matrix():
     output = os.environ.get("AITM_C59_REPORT")
     assert output, "exact wheel report destination is required"
     Path(output).write_text(report.to_json() + "\n")
+
+
+def test_story_requires_complete_linux_report_and_full_still_needs_darwin(tmp_path):
+    _matrix_reports(tmp_path, ("pr",))
+    verify_matrix_reports(tmp_path, "a" * 40, "pr", story=True)
+    with pytest.raises(FileNotFoundError):
+        verify_matrix_reports(tmp_path, "a" * 40, "full")
+    with pytest.raises(QualificationError, match="story"):
+        verify_matrix_reports(tmp_path, "a" * 40, "full", story=True)
+    with pytest.raises(QualificationError, match="incomplete"):
+        verify_matrix_reports(tmp_path, "b" * 40, "pr", story=True)

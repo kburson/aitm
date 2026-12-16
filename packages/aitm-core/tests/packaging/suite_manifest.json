@@ -13,6 +13,19 @@
     "tests/performance/c52_performance_budgets.py::test_workers_preserve_unit_guards",
     "tests/performance/c52_performance_budgets.py::test_installed_distribution_and_test_only_xdist"
   ],
+  "native": [
+    "tests/integration/test_core_walk.py",
+    "tests/integration/test_c61.py",
+    "tests/integration/test_cli_surface.py",
+    "tests/integration/test_lifecycle_recovery.py",
+    "tests/integration/test_shared_store.py",
+    "tests/integration/test_execution_races.py",
+    "tests/integration/test_delivery_races.py",
+    "tests/integration/test_v0_cutover.py",
+    "tests/integration/test_review_import.py",
+    "tests/integration/test_deliverable_verification.py::test_real_check_runs_under_current_branchless_spike_binding",
+    "tests/integration/test_preflight_consumers.py"
+  ],
   "installed_cli": [
     "tests/integration/test_cli_surface.py"
   ],

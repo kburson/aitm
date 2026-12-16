@@ -650,9 +650,15 @@ def validate_result(result, host, reference_laptop):
     if "profile" in installed:
         # Harnesses that record a profile must run the full installed profile.
         _require(installed["profile"] == "full", "installed report is not full")
-        groups = {"guarded_contracts", "transition", "performance", "installed_cli"}
+        groups = {
+            "guarded_contracts",
+            "transition",
+            "performance",
+            "native",
+            "installed_cli",
+        }
     else:
-        # Releases built before profiles also ran the native integration group.
+        # Releases built before profiles did not record the CLI group.
         groups = {"guarded_contracts", "transition", "performance", "native"}
     groups |= {host, "smoke"}
     if reference_laptop:

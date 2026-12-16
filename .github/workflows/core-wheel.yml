@@ -4,7 +4,7 @@ name: Core installed wheel
 # reachable from the installed entry point, on Linux and macOS. Pull requests
 # call the "pr" profile, which fits the 10-minute CI budget. The "full" profile
 # adds the installed performance budgets and runs nightly and on demand.
-# Integration scenarios run from source in Core CI's test shards, not here.
+# Full sweeps also exercise native integration against the installed artifact.
 
 on:
   workflow_call:
@@ -14,12 +14,6 @@ on:
         type: string
         required: true
   workflow_dispatch:
-    inputs:
-      profile:
-        description: Installed-suite profile
-        type: choice
-        options: [full, pr]
-        default: full
   schedule:
     - cron: '17 7 * * *'
 
@@ -64,17 +58,13 @@ jobs:
   wheel-qualify:
     name: Core installed wheel (${{ matrix.host }})
     needs: wheel-artifact
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.host == 'linux' && 'ubuntu-24.04' || 'macos-26' }}
     # The PR profile must finish inside the 10-minute CI budget.
     timeout-minutes: ${{ inputs.profile == 'pr' && 10 || (matrix.host == 'darwin' && 65 || 35) }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - host: linux
-            runner: ubuntu-24.04
-          - host: darwin
-            runner: macos-26
+        host: ${{ fromJSON(github.event_name == 'pull_request' && '["linux"]' || '["linux","darwin"]') }}
     env:
       AITM_REQUIRE_C59_WHEEL: '1'
       AITM_C59_MANIFEST_SHA256: ${{ needs.wheel-artifact.outputs.manifest-sha256 }}
@@ -136,7 +126,7 @@ jobs:
       MATRIX_RESULT: ${{ needs.wheel-qualify.result }}
       AITM_C59_PROFILE: ${{ inputs.profile || 'full' }}
     steps:
-      - name: Require the exact artifact and both platform results
+      - name: Require the artifact and all selected platform results
         run: |
           test "$BUILD_RESULT" = success
           test "$MATRIX_RESULT" = success
@@ -148,8 +138,12 @@ jobs:
         with:
           pattern: core-wheel-report-*
           path: ${{ runner.temp }}/wheel-reports
-      - name: Check both reports used identical artifact and suite bytes
+      - name: Verify the selected reports against the source and profile
         run: |
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            options+=(--story)
+          fi
           python3 packages/aitm-core/tests/packaging/installed_runner.py verify-matrix \
             --source "$GITHUB_SHA" --reports "$RUNNER_TEMP/wheel-reports" \
-            --profile "$AITM_C59_PROFILE"
+            --profile "$AITM_C59_PROFILE" "${options[@]}"
