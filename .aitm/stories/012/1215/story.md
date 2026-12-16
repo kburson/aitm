@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1215
 title: "Track and remediate every deferred CI sweep without blocking on runner capacity"
 kind: "story"
-state: "develop"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1215"
 parent: null
 children: []
 blocking: []
 blocked-by: []
 created: "2026-12-16T15:52:27Z"
-updated: "2026-12-16T15:53:55.220794Z"
+updated: "2026-12-16T16:03:58.273061Z"
 last-branch: "planning"
 priority: "P1"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
