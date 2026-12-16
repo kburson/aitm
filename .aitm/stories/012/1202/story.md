@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1202
 title: "[Metrics 03] Enroll delivery sessions at pickup and recover missed boundaries"
 kind: "story"
-state: "develop"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1202"
 parent: 1199
 children: []
 blocking: [1203]
 blocked-by: [1200]
 created: "2026-12-16T03:03:42Z"
-updated: "2026-12-16T16:36:05.734Z"
+updated: "2026-12-16T16:54:44.437Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
@@ -22,7 +22,7 @@ trips: []
 
 # [Metrics 03] Enroll delivery sessions at pickup and recover missed boundaries
 
-[GitHub issue #1202](https://github.com/kburson/aitm/issues/1202) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Dev
+[GitHub issue #1202](https://github.com/kburson/aitm/issues/1202) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Test
 
 [Delivery checklist](plan/delivery-checklist.md)
 
@@ -30,7 +30,7 @@ trips: []
 
 Capture the first accepted work request before research, delegation or implementation. Extend session-owned capture from #468 and the delivery recorder from #1141.
 
-Parent #1199 · Dev · P2 · M · Preliminary estimate of 4 implementation agent-hours.
+Parent #1199 · Test · P2 · M · Preliminary estimate of 4 implementation agent-hours.
 
 **Blocked by** #1200
 
