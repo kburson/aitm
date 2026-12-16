@@ -162,6 +162,8 @@ def apply_item(
         if check is None or check(identity) is not True:
             raise ValueError("Legacy delivery ownership unverified")
         live = writer.read(identity)
+        if check(identity) is not True:
+            raise ValueError("Legacy delivery ownership unverified")
         if live.identity != identity or live.status != "Done":
             raise ValueError("Project item identity or completion drifted")
         return live.value
