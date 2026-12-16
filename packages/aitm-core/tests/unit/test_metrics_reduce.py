@@ -1,7 +1,9 @@
 """Independent timing and effort examples for metrics v2."""
 
+import json
 from datetime import datetime, timedelta, timezone
 from itertools import permutations
+from pathlib import Path
 
 import pytest
 
@@ -290,21 +292,24 @@ def test_ties_and_clock():
 
 def test_missing_pair_and_bad_endpoints():
     f = window(10)
-    for bad in (
-        pair("ci", 1, 2)[:1],
-        pair("owner_block", 5, 4),
-        pair("validation", 2, 11, 2),
-        [event("pickup", 2, op="dup")],
+    for bad, reason in (
+        (pair("ci", 1, 2)[:1], "incomplete_pair"),
+        (pair("owner_block", 5, 4), "incomplete_pair"),
+        (pair("validation", 2, 11, 2), "outside_cycle"),
+        ([event("pickup", 2, op="dup")], "ambiguous_boundary"),
     ):
-        assert run(f + bad).actual_ms is None
-    for changes in (
-        dict(causes=()),
-        dict(causes=("missing",)),
-        dict(clock="other"),
-        dict(kind="handoff_ack"),
-        dict(plan="c" * 64),
+        assert reason in run(f + bad).get("actual").reasons
+    for changes, reason in (
+        (dict(causes=()), "invalid_ack"),
+        (dict(causes=("missing",)), "invalid_cause"),
+        (dict(clock="other"), "clock_uncertain"),
+        (dict(kind="handoff_ack"), "missing_boundary"),
+        (dict(plan="c" * 64), "plan_mismatch"),
     ):
-        assert run(f[:-1] + [f[-1].model_copy(update=changes)]).actual_ms is None
+        assert (
+            reason
+            in run(f[:-1] + [f[-1].model_copy(update=changes)]).get("actual").reasons
+        )
     assert run(f + f).actual_ms == 10
     assert run(f + [f[0].model_copy(update=dict(payload="d" * 64))]).actual_ms is None
     assert run(f, [work("a", 1, 11, n=2)]).actual_ms is None
@@ -345,23 +350,29 @@ def test_issued_plan_binds_roster_clock_and_tree():
         assignments=assignments,
         integration_owner="w",
     )
-    f = [
-        e.model_copy(update=dict(actor="w", assignment="w", route="r"))
-        for e in window(10)
-    ]
+    f = [e.model_copy(update=dict(route="r")) for e in window(10)]
     rows = [work("a", 1, 5, assignment="w")]
     r = run(f, rows, plans=[plan])
     assert r.effort_ms is None and r.get("effort").observed == 4
     rows.append(work("b", 2, 6, "v", assignment="v"))
     assert run(f, rows, plans=[plan]).effort_ms == 8
-    for change in (
-        dict(clock="other"),
-        dict(effective_ms=5),
-        dict(producers=("unknown",)),
+    for change, reason in (
+        (dict(clock="other"), "authority_mismatch"),
+        (dict(effective_ms=5), "inactive_plan"),
+        (dict(producers=("unknown",)), "authority_mismatch"),
+        (dict(routes=("other",)), "authority_mismatch"),
     ):
-        assert run(f, rows, plans=[plan.model_copy(update=change)]).actual_ms is None
+        assert (
+            reason
+            in run(f, rows, plans=[plan.model_copy(update=change)])
+            .get("actual")
+            .reasons
+        )
     assert (
-        run(f, [work("a", 0, 10, "v", assignment="w")], plans=[plan]).effort_ms is None
+        "assignment_mismatch"
+        in run(f, [work("a", 0, 10, "v", assignment="w")], plans=[plan])
+        .get("effort")
+        .reasons
     )
     assert (
         run(
@@ -464,10 +475,7 @@ def test_prospective_membership():
     new = plan.model_copy(
         update=dict(scope=ROOT, revision="d" * 64, predecessor=PIN, effective_ms=5)
     )
-    start, *rest = [
-        e.model_copy(update=dict(actor="w", assignment="w", route="r"))
-        for e in window(10)
-    ]
+    start, *rest = [e.model_copy(update=dict(route="r")) for e in window(10)]
     f = [start.model_copy(update=dict(scope=old))] + [
         e.model_copy(update=dict(plan=new.revision)) for e in rest
     ]
@@ -486,12 +494,25 @@ def test_prospective_membership():
 
 
 def test_legacy_shared_board_windows_cannot_supply_child_effort():
-    # Historical v1 additive replay: 6 x 4,330 seconds = 25,980 seconds.
+    # Captured from tools.story_dashboard.delivery.project_delivery in a
+    # separate checkout process. Reproduce using VerifiedCycle(CloseKey("p",
+    # n, f"close-{n}"), f"cycle-{n}", pickup=0, done=4330000) for n=2..7,
+    # then n=1 with children=tuple(x.key for x in children), and serialize
+    # project_delivery({x.key:(x,) for x in [*children,parent]}, {1:parent.key})[1].wire().
+    legacy = json.loads(
+        (Path(__file__).parents[1] / "fixtures" / "legacy-shared-v1.json").read_text()
+    )
+    assert (
+        legacy["version"],
+        legacy["coverage"],
+        legacy["actual_ms"],
+        legacy["calendar_ms"],
+    ) == ("aitm.delivery-time/v1", "complete", 25980000, 4330000)
     f = window(4330000)
     for n in range(2, 8):
         f += pair("board", 0, 4330000, n)
     r = run(f)
-    assert r.actual_ms == 4330000
+    assert r.actual_ms == legacy["calendar_ms"] != legacy["actual_ms"]
     assert r.effort_ms is None
     assert all(run(f, n=n).actual_ms is None for n in range(2, 8))
 
@@ -533,10 +554,7 @@ def test_exclusive_conflict_only_invalidates_attribution():
         assignments=roster,
         integration_owner="1",
     )
-    f = [
-        e.model_copy(update=dict(actor="w", assignment=str(e.scope.story), route="r"))
-        for e in window(20) + window(10, n=2)
-    ]
+    f = [e.model_copy(update=dict(route="r")) for e in window(20) + window(10, n=2)]
     rows = [work("a", 5, 15, assignment="1"), work("b", 0, 10, n=2, assignment="2")]
     r = run(f, rows, plans=[plan])
     assert r.effort_ms == 15 and r.actual_ms == 20
@@ -604,10 +622,7 @@ def test_guard_attempt_and_revision_integrity():
         assignments=(assignment,),
         integration_owner="w",
     )
-    f = [
-        e.model_copy(update=dict(actor="w", assignment="w", route="r"))
-        for e in window(10)
-    ]
+    f = [e.model_copy(update=dict(route="r")) for e in window(10)]
     wrong_tree = ROOT.model_copy(update=dict(tree="e" * 64))
     assert (
         run(f, plans=[plan.model_copy(update=dict(scope=wrong_tree))]).actual_ms is None
@@ -634,3 +649,134 @@ def test_guard_attempt_and_revision_integrity():
         run(f, plans=[plan.model_copy(update=dict(predecessor="e" * 64))]).actual_ms
         is None
     )
+
+
+def test_host_observations_without_assignment_under_enrolled_plan():
+    owner = Assignment(assignment="a", actor="w", story=1, role="dev", attempt="a")
+    plan = PlanRevision(
+        scope=ROOT,
+        cycle="first",
+        revision=PIN,
+        effective_ms=0,
+        acknowledgment=PIN,
+        clock="utc",
+        producers=("host",),
+        routes=("r",),
+        assignments=(owner,),
+        integration_owner="a",
+    )
+    f = (
+        window(20)
+        + window(10, 5, n=2)
+        + pair("owner_block", 11, 14)
+        + [event("approval_grant", 14)]
+    )
+    rows = [work("before", 0, 4, assignment="a"), work("after", 16, 20, assignment="a")]
+    r = run(f, rows, plans=[plan])
+    assert (r.actual_ms, r.effort_ms, r.get("approval", subject="op").verified) == (
+        17,
+        8,
+        6,
+    )
+    assert r.intervals["engagement:w"] == ((0, 4), (16, 20))
+    assert run(f, rows, n=2, plans=[plan]).actual_ms == 5
+    for bad in (
+        event("assignment", 3),
+        event("release", 3),
+        event("engagement_start", 2),
+        event("approval_request", 4, actor="w"),
+    ):
+        assert (
+            "assignment_mismatch"
+            in run(f + [bad], rows, plans=[plan]).get("actual").reasons
+        )
+    with pytest.raises(KeyError):
+        r.get("ci")
+
+
+def test_child_allocation_gap_keeps_own_effort_observed_only():
+    f = window(20) + window(10, n=2)
+    rows = [work("shared", 0, 5, consumers=(2, 3)), work("own", 5, 10, "v", n=2)]
+    parent = run(f, rows)
+    assert parent.effort_ms == 10
+    assert parent.get("effort", view="shared").verified == 5
+    child = run(f, rows, n=2, effort_gaps=("unallocated_shared",))
+    assert child.actual_ms == 10 and child.effort_ms is None
+    assert child.get("effort").observed == 5 and child.get("effort").reasons == (
+        "unallocated_shared",
+    )
+
+
+def test_clock_uncertainty_is_scoped_to_affected_measures():
+    f = window(20) + pair("ci", 3, 8, n=2) + pair("owner_block", 2, 12)
+    f[3] = f[3].model_copy(update=dict(precision="s"))
+    r = run(f, [work("w", 13, 17)])
+    assert r.get("gross").verified == 20 and r.effort_ms == 4
+    assert "clock_uncertain" in r.get("actual").reasons
+    assert r.get("actual").observed == 4
+    assert r.get("user_only").observed is None
+    bad_board = pair("board", 0, 8)
+    bad_board[0] = bad_board[0].model_copy(update=dict(clock="other"))
+    r = run(window(10) + bad_board)
+    assert r.actual_ms == 10 and "clock_uncertain" in r.get("board").reasons
+
+
+def test_partial_exclusions_retain_only_evidenced_subtotals():
+    f = (
+        window(20)
+        + pair("ready", 0, 4)
+        + pair("owner_block", 5, 10)
+        + pair("tool", 12, 15)
+        + pair("backlog", 16, 17)[:1]
+    )
+    r = run(f)
+    assert r.actual_ms is None and r.get("actual").observed == 3
+    assert r.get("parked").observed == 4
+    assert r.get("user_only").observed is None
+
+
+def test_open_second_request_does_not_erase_observed_first_wait():
+    r = run(
+        window(20)
+        + pair("owner_block", 1, 4)
+        + pair("owner_block", 7, 9, op="second")[:1]
+    )
+    assert r.actual_ms is None and r.get("user_only").observed == 3
+
+
+def test_superseded_before_pickup_is_not_expected_in_this_window():
+    owner = Assignment(assignment="a", actor="w", story=1, role="dev", attempt="a")
+    old = owner.model_copy(update=dict(assignment="old", actor="former"))
+    first = PlanRevision(
+        scope=ROOT,
+        cycle="first",
+        revision=PIN,
+        effective_ms=0,
+        acknowledgment=PIN,
+        clock="utc",
+        producers=("host",),
+        routes=("r",),
+        assignments=(owner, old),
+        integration_owner="a",
+    )
+    new = first.model_copy(
+        update=dict(
+            revision="d" * 64, predecessor=PIN, effective_ms=5, assignments=(owner,)
+        )
+    )
+    f = [e.model_copy(update=dict(plan=new.revision)) for e in window(20, 5)]
+    row = work("w", 6, 10, assignment="a").model_copy(update=dict(plan=new.revision))
+    assert run(f, [row], plans=[first, new]).effort_ms == 4
+    f[0] = event("pickup", 1)
+    assert run(f, [row], plans=[first, new]).get("effort").reasons == (
+        "missing_assignment",
+    )
+
+
+def test_uncertain_approval_and_child_pickup_leave_root_calendar_intact():
+    grant = event("approval_grant", 2).model_copy(update=dict(precision="s"))
+    pickup = event("pickup", 1, n=2).model_copy(update=dict(clock="peer"))
+    r = run(window(10) + [grant, pickup])
+    assert r.get("approval", subject="op").reasons == ("clock_uncertain",)
+    assert r.get("gross").verified == 10
+    assert r.get("actual").reasons == ("clock_uncertain",)
