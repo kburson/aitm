@@ -91,3 +91,28 @@ code { display: block; white-space: pre-wrap; padding: .9rem; background: #edf3e
 .point { padding-block: .75rem; font-size: .9rem; border-top: 1px solid var(--line) }
 .point svg { display: block; width: 100%; height: 1.25rem; margin-block: .4rem; border-radius: .25rem; background: #f1f5f2 }
 li { padding: .4rem 0 .4rem .5rem; border-left: .15rem solid var(--line); font-size: .9rem }
+.delivery { font-variant-numeric: tabular-nums }
+.delivery h4 { margin-block: 1.4rem .4rem; color: var(--pine); font-size: 1rem }
+.delivery select { margin-bottom: .8rem }
+.delivery details { border-bottom: 1px solid var(--line); padding-block: .2rem }
+.delivery p + p { margin-top: .5rem }
+.delivery summary { scroll-margin-top: 6rem }
+.totals {
+  display: grid; gap: .45rem; grid-template-columns: repeat(3,minmax(0,1fr));
+  margin-block: 1rem; font-size: .8rem; color: var(--pine);
+}
+.totals div { background: #edf4ee; border-radius: .6rem; padding: .75rem }
+.totals strong { display: block; font-size: 1rem; margin-block: .25rem }
+.time-chart { margin-block: .5rem; font-size: .85rem }
+.time-chart .bar { margin-bottom: .8rem }
+.lane-time { margin-bottom: .8rem; color: var(--pine) }
+.lane-time svg {
+  display: block; margin-top: .25rem; width: 100%; height: .65rem; fill: #24755e;
+  border-radius: .2rem; background: repeating-linear-gradient(90deg,#d2dcd6 0 1px,#eff3f0 1px 25%);
+}
+:is([data-kind=ci],[data-kind=review],[data-kind=validation],[data-kind=tool]) svg { fill: #355ea4 }
+:is([data-kind=parked],[data-kind=idle],[data-kind=user_only],[data-kind=unclassified]) svg { fill: #a25a17 }
+.lane-time summary { padding-block: .25rem; font-size: .8rem }
+@media (max-width: 36rem) {
+  .totals { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
