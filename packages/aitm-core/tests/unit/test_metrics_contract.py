@@ -737,3 +737,76 @@ def test_attribution_cannot_exceed_verified_inclusive_total(basis):
     )
     with pytest.raises(ValueError):
         Report.model_validate_json(wire(body))
+
+
+@pytest.mark.parametrize(
+    ("effort", "overlap", "partial"), [(1, 1, False), (1, 1, True), (3600002, 1, False)]
+)
+def test_implied_wall_is_positive_and_fits_delivery(effort, overlap, partial):
+    body = json.loads(golden("parallel"))["report"]
+    body["measures"][1]["verified"] = effort
+    amount = (
+        dict(coverage="partial", observed=overlap, reasons=["gap"])
+        if partial
+        else dict(coverage="complete", verified=overlap)
+    )
+    body["measures"].append(
+        dict(basis="overlap", unit="agent_ms", cutoff_ms=3600000, **amount)
+    )
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_partial_effort_fits_complete_wall_plus_overlap():
+    body = json.loads(golden("coordinator"))["report"]
+    effort = body["measures"][2]
+    del effort["verified"]
+    effort.update(coverage="partial", observed=3600001, reasons=["gap"])
+    body["measures"].append(
+        dict(
+            basis="overlap",
+            unit="agent_ms",
+            cutoff_ms=3600000,
+            coverage="complete",
+            verified=1,
+        )
+    )
+    assert Report.model_validate_json(wire(body)).measures[2].observed == 3600001
+    effort["observed"] += 1
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_complete_overlap_bounds_partial_effort_even_without_wall():
+    body = json.loads(golden("parallel"))["report"]
+    effort = body["measures"][1]
+    del effort["verified"]
+    effort.update(coverage="partial", observed=3600002, reasons=["gap"])
+    body["measures"].append(
+        dict(
+            basis="overlap",
+            unit="agent_ms",
+            cutoff_ms=3600000,
+            coverage="complete",
+            verified=1,
+        )
+    )
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))
+
+
+def test_coordinator_cannot_have_zero_overlap_without_a_wall_row():
+    body = json.loads(golden("coordinator"))["report"]
+    body["measures"] = [m for m in body["measures"] if m["basis"] != "engaged_wall"]
+    overlap = dict(
+        basis="overlap",
+        unit="agent_ms",
+        cutoff_ms=3600000,
+        coverage="complete",
+        verified=19800000,
+    )
+    body["measures"].append(overlap)
+    assert Report.model_validate_json(wire(body)).measures[-1].verified == 19800000
+    overlap["verified"] = 0
+    with pytest.raises(ValueError):
+        Report.model_validate_json(wire(body))

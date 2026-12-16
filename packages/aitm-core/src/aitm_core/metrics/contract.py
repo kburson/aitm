@@ -300,23 +300,22 @@ def _check_work(population: dict[Basis, Measure], limit: int) -> None:
     wall = population.get(Basis.ENGAGED_WALL)
     effort = population.get(Basis.EFFORT)
     overlap = population.get(Basis.OVERLAP)
-    if _lower_bound(wall) > limit or (
-        limit == 0 and (_lower_bound(effort) or _lower_bound(overlap))
-    ):
-        raise ValueError("engagement exceeds possible delivery time")
-    if wall and wall.verified == 0 and (_lower_bound(effort) or _lower_bound(overlap)):
-        raise ValueError("positive effort requires engagement")
+    # Effort = wall + overlap. Missing and partial values give lower
+    # bounds only. Positive work must occupy at least one millisecond.
+    minimum_wall = _lower_bound(wall)
+    if _lower_bound(effort) or _lower_bound(overlap):
+        minimum_wall = max(1, minimum_wall)
+    maximum_wall = limit
+    if wall and wall.verified is not None:
+        maximum_wall = min(limit, wall.verified)
+    if minimum_wall > maximum_wall:
+        raise ValueError("engagement exceeds possible wall time")
     if effort and effort.verified is not None:
-        if _lower_bound(wall) + _lower_bound(overlap) > effort.verified:
+        if minimum_wall + _lower_bound(overlap) > effort.verified:
             raise ValueError("engagement and overlap exceed effort")
-        if (
-            wall
-            and wall.verified is not None
-            and overlap
-            and overlap.verified is not None
-            and wall.verified + overlap.verified != effort.verified
-        ):
-            raise ValueError("inconsistent overlap")
+    if overlap and overlap.verified is not None:
+        if maximum_wall + overlap.verified < _lower_bound(effort):
+            raise ValueError("effort requires more wall time than available")
 
 
 class Report(Record):

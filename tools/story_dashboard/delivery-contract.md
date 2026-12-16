@@ -106,7 +106,10 @@ Within occupancy, engagement takes precedence over explicit idle waits.
 Leave residual time unclassified. Unattended jobs alone contribute no
 effort. Union engagement across actors for engaged wall. Overlap is effort
 minus engaged wall. Engaged wall fits inside delivery and cannot exceed
-the same population's effort. At a matching cutoff an attributed component
+the same population's effort. Positive effort requires at least one ms
+of wall time. Even without a wall row, effort minus overlap must fit the
+delivery window. Partial amounts constrain the minimum possible totals.
+At a matching cutoff an attributed component
 cannot exceed its verified inclusive total. Keep subjects and views for attributed work,
 and grant identifiers for approval diagnostics. Direct includes shared work once at its narrowest
 supported owner. Link consumers by occurrence. Derive descendant and
