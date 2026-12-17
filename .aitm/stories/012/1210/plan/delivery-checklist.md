@@ -23,3 +23,5 @@ Attempt 1. Codex coordinator owns closure and integration. See [accepted scope a
 
 Replayed four pinned cases at the exact head and documented the extra nine direct measures, the manual adapter check and the equal-cutoff Cost coverage gap in [qualification](qualification.md). Live qualification remains HOLD.
 - 2026-12-16T23:03:32.288Z **Dev** — Trunk 0edce47af26f6db957664cc97a36cd3062af9ca2 verified, post-merge checks passed and worker signed. Live qualification remains on HOLD pending authenticated deliveries. [Delivery record](../retro/delivery.md).
+
+- 2026-12-17T15:04:46Z **Dev** · [Private capture checkpoint](operational-capture.md). Installed six wheels. Two live probes, four controlled runs, zero authenticated deliveries. Live HOLD.
