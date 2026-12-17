@@ -302,6 +302,7 @@ def terminal_writer(monkeypatch):
         raw=b"parent journal\n",
     )
     monkeypatch.setattr(signoff, "_load", Mock(return_value=view))
+    monkeypatch.setattr(signoff, "load_profile", lambda _: profile)
     monkeypatch.setattr(signoff, "_workflow", lambda _: (profile, edge, destination))
     monkeypatch.setattr(signoff, "inspect_close_evidence", lambda _: CloseEvidence())
     guards_read = Mock(return_value=())

@@ -154,10 +154,17 @@ def test_close_receipt_can_pin_epic_report_without_changing_old_wire_shape():
     assert field.default is None and field.exclude_if(None)
 
 
-def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(context, monkeypatch):
+@pytest.mark.parametrize("enabled", [True, False])
+def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(
+    context, monkeypatch, enabled
+):
     from contextlib import nullcontext
+    from dataclasses import replace
 
     from aitm_core import signoff
+    from aitm_core.housekeeping import routes
+    from aitm_core.housekeeping.model import Observation, Target
+    from aitm_core.housekeeping.operations import Journal
     from aitm_core.machine.guards import GuardDecision
     from aitm_core.models.attempts import BindingPurpose
     from aitm_core.models.common import LocalOutcome
@@ -166,6 +173,8 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(context, monkey
     from aitm_core.reviews.source_record import SourceReviewRefusal
     from aitm_core.services import ServicePorts
     from tests.unit.test_c71_split import seeded, with_history
+    from tests.unit.test_housekeeping_routes import Board, traversal
+    from tests.unit.test_housekeeping_rules import BASE, IDS, OBS, S
 
     request = seeded(context, initial="review", kind="epic")
     root = story_event_path(request.story).removesuffix("/events.jsonl")
@@ -175,6 +184,30 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(context, monkey
         request.backend.snapshot(), (story_event_path(request.story),)
     )[story_event_path(request.story)]
     request = with_history(request, raw, **{metrics: prior_metrics})
+    if enabled:
+        wf = request.profile
+        states = tuple(
+            s.model_copy(update={"on_enter": (*s.on_enter, *IDS)})
+            if s.id == wf.lifecycle.terminal
+            else s
+            for s in wf.states
+        )
+        request = replace(request, profile=wf.model_copy(update={"states": states}))
+
+        def route(view, profile, edge, identity, *args):
+            b = Board()
+            b.values = {
+                Target(S.repo, 1, k): Observation(v, "1") for k, v in OBS.items()
+            }
+            s = replace(
+                S, kind="epic", policy=request.policy_digest, workflow=wf.source.digest
+            )
+            j = Journal(request.backend, view.snapshot, request.owner)
+            t = traversal(IDS, b, j, s, base=BASE)
+            t.intent = replace(t.intent, operation=identity)
+            return t
+
+        monkeypatch.setattr(routes, "close_route", route)
     repo = Mock()
     repo.scoped_tree_path_names.return_value = ()
     repo.read_blobs.side_effect = lambda tree, paths: request.backend.read(
@@ -184,13 +217,19 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(context, monkey
     monkeypatch.setattr(signoff, "evaluate_kind_guard", guard, raising=False)
     monkeypatch.setattr(signoff, "load_profile", lambda policy: request.profile)
     monkeypatch.setattr(signoff, "load_extensions", lambda *a, **kw: request.registry)
-    monkeypatch.setattr(
-        signoff,
-        "mutate",
-        lambda installation, op, expected, ports: request.backend.transact(
-            op, expected
-        ),
-    )
+    captured = []
+
+    def commit(installation, op, expected, ports):
+        result = request.backend.transact(op, expected)
+        captured.append((op, expected, result))
+        repo.record_origin.return_value = result.snapshot
+        repo.parent.return_value = expected.revision
+        repo.read_tree.side_effect = lambda revision: (
+            expected if revision == expected.revision else result.snapshot
+        )
+        return result
+
+    monkeypatch.setattr(signoff, "mutate", commit)
     binding = SimpleNamespace(
         identity="plan-1",
         generation=1,
@@ -283,6 +322,10 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(context, monkey
     assert replayed.snapshot == result.snapshot
     assert guard.call_count == 1
 
+    assert len(captured) == 1
+    _verify_native_aggregate(
+        monkeypatch, request, repo, authority, captured[0], enabled
+    )
     underlying = repo.read_blobs.side_effect
 
     def tampered(tree, paths):
@@ -409,3 +452,93 @@ def test_legacy_timing_uses_the_retained_revision_and_ignores_malformed_rows():
     assert effort == timedelta(seconds=110)
     assert len(spans) == 1 and spans[0][1] - spans[0][0] == timedelta(seconds=10)
     assert paths == [f"{base}/{new}"]
+
+
+def _verify_native_aggregate(monkeypatch, request, repo, authority, captured, enabled):
+    from aitm_core.delivery import aggregate_source as source
+    from aitm_core.housekeeping.routes import manifest_path
+    from aitm_core.machine.guards import GuardDecision
+    from aitm_core.providers.housekeeping import Hold
+    from aitm_core.store.git_backend import _Record, _record_path
+
+    op, parent, result = captured
+    current = result.snapshot
+    record = _Record(
+        request_digest=op.request_digest,
+        base=parent.revision,
+        command=result.command,
+        reason=None,
+        guards=op.guards,
+        preflight=None,
+        authorization=result.authorization,
+    )
+    assert len(record.guards) == 1
+    path = _record_path(op.operation_id)
+    manifest = manifest_path(request.story, op.operation_id)
+    assert all("housekeeping" not in r.path for r in op.change.read_set)
+    assert all("housekeeping" not in w.path for w in op.change.writes)
+    raw = request.backend.read(parent, (manifest,))[manifest]
+    assert bool(raw) == enabled
+    terminal = next(
+        e
+        for e in source._events(
+            request.backend.read(current, (story_event_path(request.story),))[
+                story_event_path(request.story)
+            ]
+        )
+        if e.type == "core.state.changed" and e.operation_id == op.operation_id
+    )
+    done = SimpleNamespace(
+        policy=request.policy_digest,
+        operation=op.operation_id,
+        event=terminal.id,
+        phase="done",
+        sequence=terminal.sequence,
+    )
+    inventory = SimpleNamespace(
+        commit=current.revision,
+        cycle_first_sequence=1,
+        boundaries=[done],
+        policy=request.policy_digest,
+        lifecycle_state=request.profile.lifecycle.terminal,
+    )
+    admitted = source.DeliverySourceResult.model_construct(
+        inventory=inventory,
+        workflow_digest=request.profile.source.digest,
+        store_uuid=current.store,
+    )
+    monkeypatch.setattr(source, "_read_installed", lambda *a, **kw: admitted)
+    monkeypatch.setattr(
+        source, "aggregate_children", lambda call: GuardDecision("pass", source.CURRENT)
+    )
+    monkeypatch.setattr(
+        source, "pin_aggregate_scope", lambda call: source.PinnedScope({}, {}, {}, ())
+    )
+    monkeypatch.setattr(source, "delivery_evidence_paths", lambda *args: ())
+    missing = False
+
+    def read(tree, paths):
+        snap = current if tree == current.tree else parent
+        blobs = dict(request.backend.read(snap, paths))
+        if path in paths and tree == current.tree:
+            blobs[path] = record.model_dump_json().encode()
+        if missing and manifest in paths:
+            blobs[manifest] = None
+        return blobs
+
+    repo.read_blobs.side_effect = read
+    repo.has_regular_blob.return_value = True
+    install = SimpleNamespace(repository=repo)
+    native = source.read_aggregate_close(install, request.story)
+    build = Mock(wraps=source.build_report)
+    monkeypatch.setattr(source, "build_report", build)
+    source.verify_aggregate_close_request(install, native, authority.owner)
+    assert build.call_args.args[-1] == (
+        datetime.fromtimestamp(5400, UTC)
+        if enabled
+        else datetime.fromisoformat(terminal.ts)
+    )
+    if enabled:
+        missing = True
+        with pytest.raises(Hold):
+            source.read_aggregate_close(install, request.story)

@@ -422,7 +422,7 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         assert row.result is None
     retained = next(row for row in actions.values() if row.pending.owner == "core")
     _assert_expansion_replay_requires_related_facts(
-        repo, landed, restarted, graph, binding, retro
+        repo, landed, restarted, graph, binding, retro, policy
     )
     retro.write_text("A later edit is a different closeout.\n")
     assert cli(root, "signoff", *args)["local"] == "refused"
@@ -472,7 +472,7 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
 
 
 def _assert_expansion_replay_requires_related_facts(
-    repo, landed, result, graph, binding, retro
+    repo, landed, result, graph, binding, retro, policy
 ):
     from types import SimpleNamespace
     from unittest.mock import Mock
@@ -507,6 +507,7 @@ def _assert_expansion_replay_requires_related_facts(
             return repo.read_blobs(tree, paths)
 
         view = SimpleNamespace(
+            policy=policy,
             story=16,
             repo=SimpleNamespace(read_blobs=Mock(side_effect=read)),
             snapshot=landed,
