@@ -13,3 +13,7 @@ The [first-day account](../plan/activity.md) recorded 10.3520 gross hours, 4.756
 ## Retrospective
 
 Binding source scope before pickup exposed two early enrollment mistakes. Retain incomplete attempts with their reasons. Separate assignment occupancy from generation and distinguish concurrent decisions from owner-only delay. Check executed hosted cases when dependencies are optional. Keep the observer and independent signing authority private. The operational adapter needs its own review before wider use. Retain worktrees and original receipts for reproducibility. #523 must independently establish sample sufficiency and held-out performance.
+
+## Gross calendar through GitHub close
+
+2026-12-16T12:42:25.358Z to 2026-12-17T18:03:14Z = 105648.642 seconds / 3600 = 29.346845 hours. This includes overnight gaps and time awaiting decisions. Issue close has second precision. This is not verified Actual.
