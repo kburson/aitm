@@ -43,6 +43,93 @@ printf 'Open %s\n' "$output/dashboard.html"
 
 Match the digest to `snapshot_sha256` in `validation.json`. The report records source and coverage gaps. Open `dashboard.html` directly from disk. Use the epic, state and Actual coverage filters, then expand **Timing and evidence** on an epic or child. A link opens the corresponding GitHub issue or commit-pinned source when selected.
 
+## Generate an epic dependency map
+
+After hydrating the plan, read back the children and prerequisites at the exact
+planning commit. From the source checkout, use Python 3.13+, Git, Graphviz
+`dot` on PATH and a complete local planning repository. The example uses the
+second #133 qualification pin. Replace the repository path before running it.
+
+```sh
+(
+set -e
+repo=/path/to/planning-repo
+pin=ea4a8384255e6ad8f28c69ffbd54f5399be0e78c
+parent="$(mktemp -d "${TMPDIR:-/tmp}/aitm-dependencies.XXXXXX")"
+python3.13 -m tools.story_dashboard.dependency_map \
+  --repo "$repo" --commit "$pin" --epic 133 \
+  --visibility-profile private-local-v1 --output "$parent/$pin"
+printf 'Open %s\n' "$parent/$pin/dependency-map.md"
+)
+```
+
+Choose an existing private parent outside the checkout and a new directory
+name. The command stages and checks the files together, then publishes by
+exclusive directory rename. An occupied destination or unsupported exclusive
+rename fails closed. It reads local Git objects without fetching, uses the
+commit's UTC committer timestamp as the lifecycle cutoff and leaves issues and
+planning records unchanged. Each file records the full pin, cutoff, profile
+key and SHA-256 digest.
+
+* Open `dependency-map.md` in a Mermaid-capable reader for the overview and
+  story list. Open `dependency-map.svg` for the Graphviz view. Arrows run
+  from prerequisite to dependent. The dependent's `blocked-by` is authoritative.
+* Read `dependency-audit.md` for omitted declarations, their shortest paths
+  through displayed child arrows and discrepancies in reverse `blocking` fields.
+  Boundary dependencies and explicit epic gates remain distinct. A nested
+  boundary names the actual endpoint and its containing child when known.
+* The map covers direct children. Cycle checks include admitted declarations
+  touching a direct child or the selected epic. Chains elsewhere can go
+  unchecked. Missing required records, invalid containment, unreadable required
+  blockers or an incident cycle prevent generation.
+* An incomplete scan can mark **all** outgoing coverage partial, even when no
+  links are known. Uncertain nested ancestry leaves the affected direction
+  partial without guessing the containing child. Unresolved allowed endpoints
+  remain visible. Restricted coverage describes only the admitted scope.
+  Unknown state and incomplete coverage provide no assurance of readiness.
+  Use the normal pickup checks.
+
+### Review and attachment
+
+Keep `private-local-v1` output local. It cannot be attached. This CLI has no
+trusted owner approval registry and rejects attachment requests. A pinned
+profile file or `--attachment-destination` alone cannot grant approval.
+
+When the owning project supplies an independent binding for the repository,
+pin, approval reference and exact profile digest, regenerate for the approved
+audience and matching destination. Confirm source pin access and review the
+exact Markdown, SVG including metadata, links, audit and diagnostics against
+that scope. Record the pin, UTC cutoff, versioned profile, digest and
+authorized destination. In a separate planning commit place only the approved
+bundle under the epic's
+`plan/dependency-maps/<source-planning-commit>/<visibility-profile>/` and link
+`dependency-map.md` from the plan or story. Retain earlier evidence. Generate
+and review a fresh pin after membership, prerequisite or gate changes.
+State-only refreshes are on demand.
+
+### Replay the #133 qualification
+
+The static replay passed with the local `github.com/kburson/aitm` planning
+objects and Graphviz 15.1.1. Both pins reproduced the receipt's 41 children
+and 64 internal declarations, 55 displayed internal arrows, nine audited paths
+and the separate #133 → #2 gate. Neither included #160 → #162. Story #142
+changed from Plan at `05d33307c0164557359cb605e78158fc73d177d5` to Develop
+at `ea4a8384255e6ad8f28c69ffbd54f5399be0e78c` with the same edges and paths.
+The test checks both renderings and preserves the first bundle byte for byte
+while generating the second. Compare SVG graph content across renderer and
+font versions.
+
+```sh
+python3.13 -m unittest discover -s tools/story_dashboard/tests -p 'test_*.py'
+AITM_DEPENDENCY_REPLAY_REPO=/path/to/planning-repo \
+  python3.13 -m unittest discover -s tools/story_dashboard/tests \
+  -p 'test_dependency_map_replay.py' -v
+```
+
+The default suite skips the replay when the variable is unset. Only the
+explicit replay qualifies the historical result. A requested replay fails
+if Git, either commit or Graphviz is unavailable.
+
 ## Read the numbers
 
 - **Actual** is verified delivery time. Tool, CI and review waits remain in elapsed delivery. Backlog, Ready for Planning and user-only pauses are excluded. The versioned delivery contract describes epic aggregation and evidence admission. [M6 delivery timing contract](delivery-contract.md)
