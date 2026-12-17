@@ -3148,8 +3148,10 @@ tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::te
 tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_dependency_source_replays_plan_to_develop	fast-unit	yes	yes
 tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_disabled_fields_and_superseded_claims	fast-unit	yes	yes
 tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_gaps_preserve_valid_edges_and_distinguish_empty	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_hidden_lifecycle_omits_journal_diagnostics	fast-unit	yes	yes
 tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_invalid_pin_or_object	fast-unit	yes	yes
 tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_profile_checks_pinned_approval_and_destination	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_reverse_duplicates_preserve_authoritative_links	fast-unit	yes	yes
 tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_reverse_hints_never_supply_edges_or_drive_coverage	fast-unit	yes	yes
 tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_unavailable_external_and_unresolved_link	fast-unit	yes	yes
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_ancestry_cycles_and_dependency_are_not_edges	fast-unit	yes	yes

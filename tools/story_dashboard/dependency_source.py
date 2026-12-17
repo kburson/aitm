@@ -12,6 +12,14 @@ from . import evidence as ev
 PRIVATE = "private-local-v1"
 _LOCAL = b"private-local-v1: all local stories, no attachment, no links"
 _PROFILES = ".aitm/visibility/dependency-map-profiles"
+_LIFECYCLE_GAPS = {
+    "invalid-state",
+    "missing-journal",
+    "invalid-journal",
+    "invalid-event",
+    "future-event",
+    "unbound-draft-event",
+}
 _REQUIRED = {"id", "title", "parent", "children", "blocked-by"}
 _FIELDS = _REQUIRED | {"state", "blocking"}
 _KEY = re.compile(r"[a-z][a-z0-9-]{0,80}-v[1-9][0-9]*")
@@ -254,7 +262,7 @@ def read_dependency_snapshot(
     codes = defaultdict(set)
     for gap in gaps:
         if gap.code != "invalid-estimate" and (
-            "state" in profile.fields or gap.code != "invalid-state"
+            "state" in profile.fields or gap.code not in _LIFECYCLE_GAPS
         ):
             codes[gap.story].add(gap.code)
     records = {}

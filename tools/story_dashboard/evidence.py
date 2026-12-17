@@ -672,6 +672,11 @@ def _header(raw, *, extra_fields=()):
     for line in rows[1 : rows.index("---", 1)]:
         key, sep, value = line.partition(":")
         if sep and key in fields:
+            if key == "blocking" and key in header:
+                # A conflicting reverse hint is unavailable. Never pick a winner
+                # or discard authoritative declarations on the same story.
+                header[key] = "null"
+                continue
             _check(key not in header, "duplicate frontmatter key")
             header[key] = value.strip()
     return header
