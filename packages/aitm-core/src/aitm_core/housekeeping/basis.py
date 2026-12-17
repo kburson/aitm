@@ -127,6 +127,8 @@ def local_basis(request, journal):
     )
     if delivered:
         at = epoch_ms(datetime.fromisoformat(delivered.ts))
+    if request.prior_scope:
+        at = request.prior_scope["cutoff"]
     begin = next(
         (
             e
@@ -218,8 +220,38 @@ def local_basis(request, journal):
             return Observation((), digest((scope.revision, scope.outcome)))
 
         observed[Target(scope.repo, story, "merged")] = local_delivery
-    if request.retro:
-        retro = request.retro
+    retro = request.retro
+    signer = request.owner.actor.session
+    approval = request.approval
+    if request.previous and selected.intersection(
+        {
+            "verify-retrospective",
+            "verify-signoff",
+            "verify-agent-cost",
+            "update-cost",
+            "verify-readback",
+        }
+    ):
+        from aitm_core.signoff import RetroInput
+
+        receipt = request.previous
+        content = journal.read(receipt.retro)
+        if not content or sha256(content).hexdigest() != receipt.retro_digest:
+            raise Hold("prior retrospective changed")
+        signer = receipt.author.session
+        retro = RetroInput(
+            story=story,
+            path=receipt.retro,
+            content=content,
+            by=receipt.author,
+            confidence=receipt.confidence,
+            advisory_unverified=receipt.disposition == "unverified",
+        )
+        # The original receipt and signer were authenticated by the terminal checkpoint.
+        approval = Observation(
+            ((signer, "approved", story, cycle, revision),), receipt.operation
+        )
+    if retro:
         if "verify-retrospective" in selected:
             record = authored(scope, retro)["retrospective"]
             accepted["retrospective"] = record
@@ -233,9 +265,9 @@ def local_basis(request, journal):
                 )
 
             observed[Target(scope.repo, story, "retrospective")] = current_retro
-        accepted["signers"] = (request.owner.actor.session,)
-        if request.approval:
-            observed[Target(scope.repo, story, "signoff")] = request.approval
+        accepted["signers"] = (signer,)
+        if approval:
+            observed[Target(scope.repo, story, "signoff")] = approval
         # Offline installations may explicitly attest no priced usage is available.
         if (
             "Usage: unknown (exclude from training)"
@@ -266,7 +298,7 @@ def local_basis(request, journal):
                 return Observation(
                     (
                         (
-                            request.owner.actor.session,
+                            signer,
                             str(story),
                             None,
                             None,
@@ -301,7 +333,11 @@ def local_basis(request, journal):
         from aitm_core.providers.local import LocalProjection
 
         accepted["dependencies"] = _dependencies(
-            graph, story, scope.outcome, LocalProjection(journal, {}), scope
+            graph,
+            story,
+            "reopened" if request.previous else scope.outcome,
+            LocalProjection(journal, {}),
+            scope,
         )
     if "verify-child-housekeeping" in selected:
         from .routes import child_records

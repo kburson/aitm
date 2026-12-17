@@ -384,7 +384,7 @@ def audit_installed(story, snapshot, installation, views):
 
     from aitm_core.events import core_reducers, fold
     from aitm_core.housekeeping.audit import audit
-    from aitm_core.housekeeping.routes import check_selection
+    from aitm_core.housekeeping.routes import retained
     from aitm_core.models.common import LocalOutcome
     from aitm_core.models.events import validate_envelope
     from aitm_core.models.operations import story_event_path
@@ -434,13 +434,7 @@ def audit_installed(story, snapshot, installation, views):
                     raise ValueError("foreign terminal receipt")
                 if close.content != repo.read_blobs(origin.tree, (path,))[path]:
                     raise ValueError("terminal receipt changed")
-                check_selection(
-                    repo,
-                    snapshot,
-                    close,
-                    load_profile(checked.policy),
-                    event.data["edge"]["source"],
-                )
+                retained(repo, snapshot, close)
         if installation.issuer.backlog == "local":
             return LocalOutcome.COMPLETED, (
                 "Local native state checked. No external board configured.",

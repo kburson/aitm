@@ -41,6 +41,18 @@ def verify_manifest(read, story, operation, pin, workflow, policy):
         raise Hold("missing or changed housekeeping manifest")
     record = json.loads(raw)
     scope = record["scope"]
+    slots = record["slots"]
+    if (
+        not slots
+        or len({tuple(slot) for slot in slots}) != len(slots)
+        or any(
+            phase not in ("onExit", "onEnter") or not key.startswith("core.closeout.")
+            for phase, key in slots
+        )
+        or [phase for phase, _ in slots]
+        != sorted((phase for phase, _ in slots), reverse=True)
+    ):
+        raise Hold("invalid retained slot order")
     if (
         (record["operation"], scope["story"], scope["workflow"], scope["policy"])
         != (operation, story, workflow, policy)
@@ -237,6 +249,8 @@ class Request:
     retro: object = None
     approval: object = None
     reversal: bool = False
+    previous: object = None
+    prior_scope: dict | None = None
 
 
 def start(request, journal, ports, registry, restricted=False):
@@ -270,6 +284,11 @@ def start(request, journal, ports, registry, restricted=False):
     else:
         raise Hold("trusted housekeeping source unavailable")
     s = basis.scope
+    if request.prior_scope and (s.cycle, s.cutoff) != (
+        request.prior_scope["cycle"],
+        request.prior_scope["cutoff"],
+    ):
+        raise Hold("prior cycle changed on reopen")
     if (s.story, s.policy, s.workflow, s.outcome, s.generation) != (
         request.life.story_id,
         request.policy,
@@ -301,17 +320,6 @@ def start(request, journal, ports, registry, restricted=False):
     if ports.housekeeping_basis:
         route.refresh = lambda: ports.housekeeping_basis(request)
     return route
-
-
-def check_selection(repo, snapshot, receipt, profile, source):
-    expected = selected(profile, source, receipt.workflow.state_id)
-    if bool(expected) != bool(receipt.housekeeping):
-        raise Hold("missing or unexpected housekeeping receipt")
-    if expected:
-        record = retained(repo, snapshot, receipt)
-        if tuple(map(tuple, record["slots"])) != expected:
-            raise Hold("different pinned housekeeping traversal")
-        return record
 
 
 def retained(repo, snapshot, receipt):
@@ -526,9 +534,11 @@ def reopen(installation, view, operation, basis, ports):
         stored["scope"]["revision"]
         if stored
         else receipt.delivery_digest or receipt.retro_digest,
-        "reopened",
+        stored["scope"]["outcome"] if stored else receipt.disposition,
         exit_slots,
         reversal=reverse,
+        previous=receipt,
+        prior_scope=stored["scope"] if stored else None,
     )
     proposed = (
         view.raw.rstrip(b"\n")
@@ -540,6 +550,9 @@ def reopen(installation, view, operation, basis, ports):
     next_request = replace(
         prior,
         raw=proposed,
+        outcome="reopened",
+        previous=None,
+        prior_scope=None,
         operation=op,
         generation=receipt.generation + 1,
         revision=digest((op, receipt.retro_digest, profile.source.digest)),
@@ -549,6 +562,8 @@ def reopen(installation, view, operation, basis, ports):
     # Resolve both phases before taking the first claim.
     outgoing = start(prior, journal, ports, registry, True)
     incoming = start(next_request, journal, ports, registry, True)
+    if incoming and stored and incoming.intent.scope.cycle == stored["scope"]["cycle"]:
+        raise RecoveryHold("reopen entry must use the proposed cycle")
     for route in (outgoing, incoming):
         if not route:
             continue

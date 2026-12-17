@@ -555,15 +555,9 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
     by_type = {row.type: row for row in ordinary}
     if not expected.issubset(by_type) or len(by_type) != len(ordinary):
         raise SignoffRefused("The exact closeout batch cannot be reconstructed.")
-    from aitm_core.housekeeping.routes import check_selection
+    from aitm_core.housekeeping.routes import retained
 
-    check_selection(
-        view.repo,
-        view.snapshot,
-        receipt,
-        load_profile(view.policy),
-        by_type["core.state.changed"].data["edge"]["source"],
-    )
+    retained(view.repo, view.snapshot, receipt)
     retained_actions = tuple(
         (row.id, ActionScope.model_validate_json(dumps(row.data)))
         for row in batch

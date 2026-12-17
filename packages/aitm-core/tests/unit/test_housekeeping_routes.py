@@ -328,6 +328,8 @@ def test_recovery_checkpoint_reopen_two_cycles(monkeypatch):
     seen = []
 
     def basis(req):
+        assert req.outcome == ("unverified" if req.generation == 3 else "reopened")
+        assert bool(req.previous) == (req.generation == 3)
         seen.append((req.generation, req.raw, req.revision, req.slots))
         s = replace(
             S,
@@ -346,7 +348,12 @@ def test_recovery_checkpoint_reopen_two_cycles(monkeypatch):
         routes,
         "retained",
         lambda *args: {
-            "scope": {"revision": "old"},
+            "scope": {
+                "revision": "old",
+                "cycle": "3",
+                "cutoff": S.cutoff,
+                "outcome": "unverified",
+            },
             "results": [{"decision": {"code": IDS[9]}}],
         },
     )
@@ -432,3 +439,51 @@ def test_external_audit_parser(monkeypatch):
         1,
         False,
     )
+
+
+def test_outgoing_approval_uses_authenticated_closed_cycle(context):
+    from hashlib import sha256
+
+    from aitm_core.housekeeping.basis import local_basis
+    from aitm_core.housekeeping.routes import Request
+    from aitm_core.models.lifecycle import SigningAgent
+    from aitm_core.models.operations import story_event_path
+    from tests.unit.test_c28_transitions import replay
+
+    life = replay(context).domains["lifecycle"]
+    path = story_event_path(life.story_id)
+    raw = context.backend.read(context.backend.snapshot(), (path,))[path]
+    retro = b"Date: 2026-12-17\nCycle: 1\nOutcome: unverified\nEvidence: close\nGaps: declared\nLessons: test\n"
+    previous = NS(
+        retro=path.replace("events.jsonl", "retro/prior.md"),
+        retro_digest=sha256(retro).hexdigest(),
+        author=SigningAgent(kind="agent", session="original"),
+        confidence=4,
+        operation="prior",
+        disposition="unverified",
+    )
+    install = NS(store=NS(store_uuid=S.installation), code_repository=S.repo)
+    request = Request(
+        install,
+        context.profile,
+        life,
+        raw,
+        None,
+        context.owner,
+        "exit",
+        S.policy,
+        1,
+        "prior-tree",
+        "unverified",
+        (("onExit", IDS[10]), ("onExit", IDS[11])),
+        previous=previous,
+    )
+    j = NS(read=lambda path: retro if path == previous.retro else None)
+    basis, obs = local_basis(request, j)
+    assert basis.accepted["retrospective"][2] == "unverified"
+    assert basis.accepted["signers"] == ("original",)
+    assert obs[Target(S.repo, life.story_id, "signoff")].value == (
+        ("original", "approved", life.story_id, "1", "prior-tree"),
+    )
+    with pytest.raises(Hold, match="prior retrospective"):
+        local_basis(request, NS(read=lambda p: None))
