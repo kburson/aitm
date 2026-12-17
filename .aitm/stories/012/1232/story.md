@@ -29,3 +29,15 @@ Parent #1230 · Shared batch component · P3 · 2.5 estimated implementation age
 Run the full dashboard suite and both #133 historical pins with Graphviz. Verify 41 children, 64 declarations, 55 displayed internal arrows, nine witnesses, the separate gate and the #142 transition. Document the private CLI and attachment controls.
 
 Use the [accepted #264 design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/design/dependency-maps.md) and [implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/dependency-maps-implementation-plan.md) section D4. Record pickup review, tests, exact candidate CI, independent review and trunk delivery. Use the private receipt inbox under #1210. Preserve gaps in timing and cost. No hosting, release or production migration.
+
+## Delivery and signoff · 2026-12-17
+
+[Linked PR #1236](https://github.com/kburson/aitm/pull/1236) merged to trunk at 34bfe4994817853fdcf930a6446b506b505dee48. [Shared checklist, review and explicit replay](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1230/plan/delivery-checklist.md). D4 at 365fd5c5c consumed D3. Both #133 pins preserved 55 internal arrows and nine witnesses while #142 changed state. Keep opt-in replay separate from default-suite skips. The coordinator verified the reviewed tree, 29 successful checks and the final independent CLI PASS. The hosted runner executed all eight CLI tests and the private explicit replay passed 168 tests and 121 subtests.
+
+## Agent Cost
+
+| Scope | Cached input | New input | Output | Effort | Billed |
+|---|---|---|---|---|---|
+| Shared component | Unknown | Unknown | Unknown | Unknown | Unknown |
+
+The shared batch has one pickup and acknowledgement. Both components use the same worktree, integration, CI and reviews. No independently attributable child receipt was enrolled. Child Actual, effort and price are unavailable. Use [#1230 delivery evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1230/retro/delivery.md) once. Enroll distinct assignments and endpoints before pickup if child-level measures are needed.
