@@ -4,3 +4,4 @@ Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with ind
 
 - 2026-12-17T15:22:57.955Z **Planning** · D1 pickup review. Confirmed accepted plan and pinned Git reader. No versioned project attachment approval registry at the source pin. Fail closed for unbound destinations. Historical pins readable. 3.75 h implementation, P3. Witness enrolled before pickup.
 - 2026-12-17T15:22:59.637Z **Dev** · Single implementer in codex/1228-snapshot against trunk 0edce47af. Private run1228a started. Require snapshot and legacy evidence tests, hosted CI and independent review.
+- 2026-12-17T15:28:23.343Z **Test** · [Draft PR](https://github.com/kburson/aitm/pull/1233) into trunk. Head 72008f553fb0db896cf6945bd24384d423a057cd. 10 snapshot and 11 evidence tests passed. Dashboard 147 tests and 103 subtests passed. Both historical pins matched 41 direct children and 64 declarations. Ruff clean.
