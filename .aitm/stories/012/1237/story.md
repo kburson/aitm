@@ -1,7 +1,7 @@
 ---
 schema: "aitm.story/v0"
 id: 1237
-title: "[Core] Require verified delivery housekeeping on entry to Done"
+title: "[Core] Configure five independent Done entry guards in config.toml"
 kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1237"
@@ -9,7 +9,7 @@ parent: 1
 children: []
 blocking: []
 created: "2026-12-17T20:03:43Z"
-updated: "2026-12-17T20:04:15.981Z"
+updated: "2026-12-17T20:10:18.876Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P1"
 origin: ".aitm/stories/011/1199/plan/housekeeping.md"
@@ -20,28 +20,47 @@ blocked-by: []
 last-branch: "planning"
 ---
 
-# [Core] Require verified delivery housekeeping on entry to Done
+# [Core] Configure five independent Done entry guards in config.toml
 
 ## Outcome
 
-As a delivery owner, I need Core to refuse Done until the required closeout records are present and verified. A completed issue should be ready for delivery review without a manual audit.
+As an AITM installation owner, I can configure each state's entry guards, state actions and exit guards independently. I can add, remove or reorder individual Done housekeeping checks without changing Core code. Done requires verified results for every enabled guard.
 
-Parent #1 · P1 · Rank 280 · L · Preliminary estimate 6 implementation agent-hours. Ready for refinement. Prioritize before the next delivery wave because every closeout can encounter this gap. No new dependency on #523 or hosting.
+Parent #1 · P1 · Rank 280 · L · Preliminary estimate 6 implementation agent-hours. Re-estimate at refinement for configuration migration and provider work. Prioritize before the next delivery wave.
 
 ## Incident
 
-#1199 and all twelve children reached Closed and Done with empty Project 24 Actual, Actual coverage and Linked pull requests fields. The manual checklist and issue text contained PR URLs. Neither established the native links. See the [readback and reconstruction](https://github.com/kburson/aitm/blob/5ac975b105c3fa495b0160662f1b97d560c06c08/.aitm/stories/011/1199/plan/housekeeping.md). This was a manual bootstrap closeout. Test that path separately from native Core transitions.
+#1199 and its twelve children reached Closed and Done with empty Project 24 Actual, Actual coverage and Linked pull requests fields. PR URLs in text did not populate native links. See the [housekeeping reconciliation](https://github.com/kburson/aitm/blob/5ac975b105c3fa495b0160662f1b97d560c06c08/.aitm/stories/011/1199/plan/housekeeping.md). Reproduce this manual bootstrap failure separately from native transitions.
 
-## Acceptance criteria
+## Installation contract
 
-- [ ] Register a built-in Core housekeeping guard, proposed ID `core.closeout.housekeeping-complete`. Add it to the terminal Done state's `onEnter` in the committed workflow selected by `workflow.file`. Preserve existing terminal disposition, signoff, review and delivery checks. Validate required placement, reject missing or misplaced configuration and document adoption for existing profiles.
-- [ ] Apply the guard to every supported route into Done, including leaf, epic, batch, recovery and reopened cycles. Validate each required child independently before epic completion. Check the current issue, project item, delivery cycle, target and merged revision. A prior cycle's evidence cannot satisfy a new close.
-- [ ] For GitHub and Project 24, read back the native Linked pull requests field and merged PR identity against the delivery ledger. Reject a URL alone, unrelated PR, wrong target or unmerged candidate. For an epic exceeding GitHub's ten manual links, reconcile the complete child-to-PR ledger, native child links and available parent links. Record any overflow explicitly. Require an evidenced disposition for work legitimately delivered without a PR.
-- [ ] Verify Size, Estimate, numeric Actual in hours and Actual coverage against accepted evidence, including estimate basis, timing formula, sources and gaps. Check issue-body delivery evidence, Agent Cost table, retrospective and signoff. Keep elapsed time separate from additive effort. Missing billing stays unknown. Reject placeholders, stale values, unsupported zeroes and copied shared totals. Allow Partial or unavailable measures only under an explicit policy with reason, remediation and training exclusion. Preserve legitimate shared-child exceptions.
-- [ ] Separate idempotent repair from guard evaluation. Stage required evidence and verify authoritative readback before committing Done or propagating completion. Resolve the current epic dependency on an existing Done event and any acknowledgement ordering without inventing a timestamp or temporarily setting Done. Keep Core provider-neutral through typed evidence and provider adapters.
-- [ ] Missing, stale, mismatched or unavailable evidence must hold closure with exact field, expected value, observed value and repair instructions. Recheck after repair. Retrying a timeout must not duplicate receipts, links, cost or timing. Detect external auto-close or manual drift and report incomplete reconciliation. Update the manual delivery checklist with the same field checks. Do not claim Core can intercept independent GitHub edits.
-- [ ] Prove the configured workflow blocks the original #1199 failure and a missing child field, then passes after repair. Cover a valid leaf, an epic with twelve PRs, shared work, unavailable provider, wrong revision, partial write, concurrent change and reopen. Use focused unit tests and a controlled provider round trip. Verify native links and board values after success and no premature Done on failure.
+- [ ] New installations provide `config.toml` defining the workflow states. Give every state three explicit ordered lists, `onEnter` for entry guards, `action` for state actions and `onExit` for exit guards. Support empty lists where allowed. Preserve edge guards, lifecycle destinations and existing required safety checks.
+- [ ] Reuse Core's existing workflow slots. Today `.aitm.toml` selects `aitm-workflow.toml` through `workflow.file`. Document and test migration, policy pinning and rollback. Preserve existing custom rules and order. Reject conflicting definitions, unknown identifiers, duplicates within a slot and invalid placements before any writes. Keep one authoritative workflow per installation.
+- [ ] Include all five guards below in the default Done entry list for this project's GitHub workflow, alongside existing mandatory terminal checks. Each guard has its own registered identifier and can be individually omitted or reordered. No umbrella switch or hidden invocation of disabled guards. Resolve the terminal state by configuration. Preserve provider-neutral Core and offline profiles.
 
-## Implementation references
+## Five separate Done entry guards
 
-Start with `aitm_core/machine/guards.py`, `machine/obligations.py`, `signoff.py`, `delivery/aggregate_source.py` and the #1199 metrics projection and readback contracts. Confirm the active profile and closeout ordering at pickup. Preserve offline workflows through explicit provider applicability. No historical rewrite, live rollout or automatic reopening is included.
+Proposed identifiers, in default housekeeping order. Each owns the indicated update and authoritative readback. A matching current value needs no write.
+
+| Guard | Required behavior |
+|---|---|
+| `core.closeout.update-linked-pr` | Reconcile native Linked pull requests against merged delivery evidence for the correct repository, target and revision. A URL in text alone fails. Verify child links and the complete epic ledger. Record overflow beyond GitHub's manual limit and explicit no-PR dispositions. |
+| `core.closeout.update-actual` | Reconcile Actual in delivery hours and Actual coverage from the accepted timing evidence. Preserve the formula, scope and gaps. Keep wall time separate from cumulative effort. Never copy a shared batch total to a child. |
+| `core.closeout.update-disposition` | Map the authoritative terminal outcome to the configured Disposition option and verify the selected value. Reject missing or ambiguous mappings. Never assume every closure was delivered. |
+| `core.closeout.update-cost` | Reconcile Cost to the applicable receipt, currency, scope, pricing basis and cutoff. Keep reported, estimated and billed amounts distinct. Prevent double counting and stale totals. Unknown cost must never become zero. |
+| `core.closeout.update-blocked` | Recompute Blocked-By for the closing story and affected dependents using the existing dependency projection. Retain unrelated blockers and planning declarations. Verify the resulting fields, including intentionally empty values. Reconcile on reopen. |
+
+## Transition and recovery
+
+- [ ] Separate repeatable provider writes from guard evaluation. Stage and reconcile updates through the existing operation and adapter boundaries. Guard decisions verify fresh evidence for the current issue, project item, cycle and revision. Dry runs and replay must not trigger writes. No disabled guard may perform reads or writes for its own check.
+- [ ] Resolve the ordering of Done, delivery acknowledgement, aggregation and dependency projection. Core currently reads a native Done event for epic delivery. Demonstrate successful closeout without requiring an event that the same guard prevents. Keep incomplete work pending and recoverable. Do not temporarily publish Done, invent a receipt or assume external systems update atomically.
+- [ ] Hold completion when any enabled guard fails or cannot verify required evidence. Identify the guard, field, expected and observed result, and repair action. Allow partial or unavailable data only through an explicit applicable policy with recorded reason and training exclusion. Retry partial writes safely, recheck for drift and preserve unrelated fields.
+- [ ] Cover leaf stories, epics, shared batches, recovery and reopened cycles. Verify children's applicable housekeeping before completing an epic. Retain existing estimate, review, signoff and retrospective requirements. Detect manual or GitHub auto-close drift and provide reconciliation steps for bootstrap operators. External GitHub edits can bypass Core.
+
+## Proof of completion
+
+- [ ] Load a real installation configuration and test all five enabled together, each alone, each removed, reordered execution and an empty optional list. Verify state actions and exit guards remain independent. Confirm one failing enabled guard blocks completion and removing that guard leaves the others active.
+- [ ] Test the original #1199 failure, twelve-PR overflow, missing child evidence, wrong or stale values, provider outage, partial writes, timeout after success, concurrent changes, remaining blockers and reopen. Include positive and negative unit tests plus a controlled provider round trip with field-by-field readback and safe retry.
+- [ ] Document installation, migration, guard configuration, troubleshooting and the matching manual checklist. Provide an example of adding a future guard without modifying the dispatcher.
+
+Backlog story-body updates are future extensions. This story adds no automatic body rewriting, historical backfill or production rollout.
