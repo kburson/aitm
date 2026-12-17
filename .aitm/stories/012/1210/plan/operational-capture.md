@@ -1,3 +1,5 @@
+**Superseded checkpoint** · [Final private qualification](live.md)
+
 # Private capture checkpoint · 2026-12-17
 
 **HOLD for live qualification.** No delivery was enrolled or counted. This checkpoint documents private installation, scoped real session probes and controlled acceptance tests for #1210. The [qualification procedure](qualification.md) still applies.

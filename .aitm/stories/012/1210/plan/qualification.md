@@ -1,3 +1,5 @@
+**Superseded checkpoint** · [Final private qualification](live.md)
+
 # #1210 controlled reconciliation and live qualification
 
 **Live HOLD.** Zero authenticated runs. The private checkout has no registered live host, independent channel observer or authenticated run inventory. Sequential delivery, isolated concurrent delivery with dependency handoff, and shared batch all remain unqualified. Live approval concurrent with work, independent review, CI delay, interruption, post-merge retry, receipt completeness and billing remain unproven. No hosted publication or training clearance. Keep #1199 acceptance and #523 blocked.

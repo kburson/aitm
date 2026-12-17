@@ -31,3 +31,7 @@ Linked follow-on to #247 outside the current M6 release. Design and Plan are acc
 ## Private static deliveries
 
 #1228 sequential, #1229 isolated parallel with fixture handoff, #1230 shared batch of #1231 then #1232. Preliminary effort 13.75 agent-hours, counting the batch once. Parent remains open for viewer scope.
+
+## Private static delivery · 2026-12-17
+
+D1 through D4 reached trunk in [#1233](https://github.com/kburson/aitm/pull/1233), [#1234](https://github.com/kburson/aitm/pull/1234), [#1235](https://github.com/kburson/aitm/pull/1235) and [#1236](https://github.com/kburson/aitm/pull/1236). All five scoped issues are Done. [Observed qualification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1210/plan/live.md) covers the D1 follow-up, parallel D2 and shared D3–D4. Keep #264 open for D5 onward. No publication or attachment approval.
