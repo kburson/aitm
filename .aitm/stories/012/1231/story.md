@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1231
 title: "[#264 D3] Render an atomic private dependency bundle"
 kind: "story"
-state: "test"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1231"
 parent: 1230
 children: []
 blocking: [1232]
 created: "2026-12-17T15:19:54Z"
-updated: "2026-12-17T17:12:15.133Z"
+updated: "2026-12-17T17:16:47.968Z"
 estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/story.md"
