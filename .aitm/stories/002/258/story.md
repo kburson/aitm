@@ -7,10 +7,10 @@ state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/258"
 parent: 1171
 children: []
-blocking: [257, 259, 260]
+blocking: [257, 259, 260, 1241]
 blocked-by: [256]
 created: "2026-11-12T00:33:02Z"
-updated: "2026-12-14T04:13:53Z"
+updated: "2026-12-17T22:37:05.071Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"

@@ -6,13 +6,13 @@ kind: epic
 state: backlog
 issue: https://github.com/kburson/aitm/issues/1171
 parent: 1
-children: [258, 257, 259, 260]
+children: [258, 257, 259, 260, 1241]
 blocking: []
 blocked-by: []
 created: "2026-12-14T04:11:08Z"
-updated: "2026-12-14T04:13:53Z"
+updated: "2026-12-17T22:37:05.071Z"
 last-branch: planning
-estimate: {"agent-hours":14,"scope":"preliminary deferred subtotal"}
+estimate: {"agent-hours": 17, "scope": "preliminary deferred subtotal including #1241"}
 priority: "P3"
 origin: ".aitm/stories/002/247/plan/2026-12-13-local/README.md"
 files: {"events":"events.jsonl","design":[],"plan":[],"attachments":[]}
@@ -33,3 +33,5 @@ Keep this work outside the local and CI completion of #247. No public launch is 
 Retain the original acceptance details in the [M6 decomposition](https://github.com/kburson/aitm/blob/c7608f69cc3ef9aa424a8e7370f5dc1b5a6e0051/.aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md).
 
 [Cloudflare options and conditions for a future synthetic service test](cloudflare.md)
+
+#1241 owns hosted dependency-map qualification after #258 and local #1240. No deployment is authorized.

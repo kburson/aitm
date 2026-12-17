@@ -59,3 +59,9 @@ engaged_wall 1105407 · overlap 149485 · idle 0 · unclassified 5610765
 Claude CLI reported USD 0.7178118 for review-390840eb9cea . Billing remains unverified.
 
 Claude CLI reported USD 0.6829938 for review-d88f90956c04 . Billing remains unverified.
+
+## Project 24 delivery review
+
+**Actual 0.8617 h** · Private receipt · delivery review only.
+
+Calculation `round((1797530415139 − 1797527313126) / 3600000, 4) = 0.8617 h`. Private receipt acknowledgement minus pickup in Unix milliseconds. No parked or owner-only deduction. See the [signed reconciliation](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1210/plan/live.md). Manual delivery-review entry only. Count this batch once. Never add its component windows.

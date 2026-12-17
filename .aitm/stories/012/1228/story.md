@@ -80,3 +80,9 @@ engaged_wall 393891 · overlap 0 · idle 0 · unclassified 1191935
 | reviewer | 1 | 49726 | 658 | 42273 | 42271 | 7093 | unknown |
 
 Claude CLI reported USD 0.2400838 for review-bc3337c938cb . Billing remains unverified.
+
+## Project 24 delivery review
+
+**Actual 1.1436 h** · Partial · Status reconstruction · delivery review only.
+
+Calculation `round(4117 seconds / 3600, 4) = 1.1436 h`. Project 24 Planning at 2026-12-17T15:22:58Z through GitHub closure at 2026-12-17T16:31:35Z. Includes CI, review, pauses and time awaiting closure. Individual owner-only waits could not be isolated. Use only for delivery review. Continuous enrollment and a separate acknowledged endpoint are required for verified delivery. Exclude from estimator training. The separate corrective and follow-up receipts do not cover the full original attempt.

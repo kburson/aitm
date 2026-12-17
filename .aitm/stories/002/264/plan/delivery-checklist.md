@@ -4,3 +4,5 @@ Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with ind
 
 - 2026-12-17T15:21:58.875Z **Planning** · Owner approved static deliveries #1228–#1230 and private receipt inbox. Design and plan accepted. No activation of D5 onward.
 - 2026-12-17T15:22:02.933Z **Dev** · Admission clear. Private static delivery only. Estimates confirmed at decomposition. Trunk target.
+
+- 2026-12-17T22:37:12.261Z Owner transferred remaining scope to #1239–#1241. [Static signoff](../retro/delivery.md) · [Viewer pickup](viewer-pickup.md).

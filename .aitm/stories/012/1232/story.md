@@ -40,4 +40,10 @@ Use the [accepted #264 design](https://github.com/kburson/aitm/blob/planning/.ai
 |---|---|---|---|---|---|
 | Shared component | Unknown | Unknown | Unknown | Unknown | Unknown |
 
-The shared batch has one pickup and acknowledgement. Both components use the same worktree, integration, CI and reviews. No independently attributable child receipt was enrolled. Child Actual, effort and price are unavailable. Use [#1230 delivery evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1230/retro/delivery.md) once. Enroll distinct assignments and endpoints before pickup if child-level measures are needed.
+The shared batch has one pickup and acknowledgement. Both components use the same worktree, integration, CI and reviews. No independently attributable child receipt was enrolled. Verified child Actual, effort and price are unavailable. Use [#1230 delivery evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1230/retro/delivery.md) once. Enroll distinct assignments and endpoints before pickup if child-level measures are needed.
+
+## Project 24 delivery review
+
+**Actual 0.8075 h** · Partial · Status reconstruction · delivery review only.
+
+Calculation `round(2907 seconds / 3600, 4) = 0.8075 h`. Project 24 Planning at 2026-12-17T17:12:33Z through GitHub closure at 2026-12-17T18:01:00Z. Includes CI, review, pauses and time awaiting closure. Individual owner-only waits could not be isolated. Use only for delivery review. Continuous enrollment and a separate acknowledged endpoint are required for verified delivery. Exclude from estimator training. This overlapping status window is a proxy only. Shared effort, verified child Actual and individual cost remain unallocated. Never add it to #1230 or the epic.
