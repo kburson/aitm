@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 264
 title: "Add epic dependency maps for planning and the story viewer"
 kind: "story"
-state: "planning"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/264"
 parent: null
 children: [1228, 1229, 1230]
 blocking: []
 blocked-by: []
 created: "2026-11-12T15:02:03Z"
-updated: "2026-12-17T15:21:58.875Z"
+updated: "2026-12-17T15:22:02.933Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: "P3"
