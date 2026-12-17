@@ -17,3 +17,9 @@ Observed subtotals include the earlier D1 attempts with incomplete attribution. 
 | #1228 | 1469977 | 23954999 | 253393 | 73756 | Unknown |
 | #1229 | 821246 | 7311335 | 151145 | 51456 | Unknown |
 | #1230 | 1254892 | 16415792 | 331703 | 79601 | Unknown |
+
+## Project 24 delivery review
+
+**Actual 7.2778 h** · Partial · Status reconstruction · delivery review only.
+
+Calculation `round(26200 seconds / 3600, 4) = 7.2778 h`. Project 24 Planning at 2026-12-17T15:20:49Z through GitHub closure at 2026-12-17T22:37:29Z. Includes CI, review, pauses and time awaiting closure. Individual owner-only waits could not be isolated. Use only for delivery review. Continuous enrollment and a separate acknowledged endpoint are required for verified delivery. Exclude from estimator training. Includes time between the static delivery and scope decision. The epic has no single enrolled end-to-end receipt. Parallel children count once.
