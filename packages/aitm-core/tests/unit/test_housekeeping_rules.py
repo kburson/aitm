@@ -71,7 +71,7 @@ FIELDS = (
     "size",
 )
 OBS = BASE | {
-    "merged": (PR,),
+    "merged": ((*PR, True),),
     "child-housekeeping": ((2, "cycle", "a" * 64, True, ("size",)),),
 }
 

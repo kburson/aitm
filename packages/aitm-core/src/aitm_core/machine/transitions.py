@@ -438,6 +438,8 @@ def _facts(
             local_prepare = phase == "prepare" and _local_preparation(
                 request, lifecycle, edge, slot
             )
+            if preparing and identifier in CHECKS:
+                continue
             if preparing and phase not in ("onExit", "edge") and not local_prepare:
                 continue
             if identifier == request.contract.binding_guard and lane.binding is None:
@@ -507,14 +509,27 @@ def _facts(
                 )
                 try:
                     if identifier in CHECKS:
-                        decision = (housekeeping or {}).get(
-                            (phase, identifier),
-                            GuardDecision(
-                                "unavailable",
+                        if housekeeping is None:
+                            from aitm_core.housekeeping.routes import preview
+
+                            decision = preview(request, call, raw)
+                        elif any(
+                            not row.ok
+                            and (
+                                row.guard in CHECKS
+                                or request.mode != "advisory"
+                                or edge.kind == "rework"
+                                or row.slot == "prepare"
+                            )
+                            for row in observations
+                        ):
+                            decision = GuardDecision(
+                                "blocked",
                                 identifier,
-                                "live housekeeping verification required",
-                            ),
-                        )
+                                "a prior guard failed before housekeeping",
+                            )
+                        else:
+                            decision = housekeeping.step(identifier, phase)
                     else:
                         decision = request.guard(call)
                 except UnavailablePort as error:
@@ -1100,52 +1115,43 @@ def _evaluate(
         from aitm_core.machine.housekeeping import CHECKS
         from aitm_core.providers.housekeeping import Hold
 
-        decisions = {}
-        if execute:
-            try:
-                route = stage(
-                    request, snapshot, lifecycle, raw, edge, preparing=bool(actions)
+        try:
+            route = (
+                stage(request, snapshot, lifecycle, raw, edge, preparing=bool(actions))
+                if execute
+                else None
+            )
+            reads, digest, observation, guards, generation, binding, local_hold = (
+                _facts(
+                    request,
+                    snapshot,
+                    lifecycle,
+                    edge,
+                    raw,
+                    path,
+                    attempt,
+                    custody,
+                    housekeeping=route,
+                    preparing=bool(actions),
+                    prepared=prepared,
+                    receipt=receipt,
                 )
-                if route:
-                    decision = route.run()
-                    if decision.status != "pass":
-                        return _Evaluation(
-                            TransitionExplanation(
-                                route.intent.journal.snapshot,
-                                edge.source,
-                                edge.target,
-                                edge.operation,
-                                outcome=LocalOutcome.REFUSED
-                                if decision.status == "blocked"
-                                else LocalOutcome.UNAVAILABLE,
-                                reason=decision.reason,
-                            ),
-                            edge,
-                        )
-                    if not actions:
-                        route.seal()
-                    snapshot = route.intent.journal.snapshot
-                    decisions = {
-                        (c.phase, c.identifier): row.decision
-                        for c, row in zip(route.intent.calls, route.results)
-                    }
-            except Hold as error:
-                raise UnavailablePort(str(error)) from error
-
-        reads, digest, observation, guards, generation, binding, local_hold = _facts(
-            request,
-            snapshot,
-            lifecycle,
-            edge,
-            raw,
-            path,
-            attempt,
-            custody,
-            housekeeping=decisions,
-            preparing=bool(actions),
-            prepared=prepared,
-            receipt=receipt,
-        )
+            )
+            if route:
+                if not actions and all(
+                    row.ok
+                    or (
+                        row.guard not in CHECKS
+                        and request.mode == "advisory"
+                        and edge.kind != "rework"
+                        and row.slot != "prepare"
+                    )
+                    for row in guards
+                ):
+                    route.seal()
+                snapshot = route.intent.journal.snapshot
+        except Hold as error:
+            raise UnavailablePort(str(error)) from error
         failed = next((g for g in guards if g.guard in CHECKS and not g.ok), None)
         if failed:
             return _Evaluation(
@@ -1647,7 +1653,7 @@ def transition(request: TransitionRequest) -> OperationResult:
                 prepared = evaluation.preparation
                 result = prepare_transition(
                     PreparationRequest(
-                        PreparationPin(snapshot, prepared),
+                        PreparationPin(evaluation.details.snapshot, prepared),
                         request.backend,
                         apply,
                         repin,

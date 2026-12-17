@@ -14,7 +14,13 @@ def measure(scope, timing, reason):
     )
     if not clipped:
         raise ValueError("missing intervals")
-    partial = reconstructed or bool(gaps)
+    if (
+        not gaps
+        and union((*clipped, *pauses))
+        and difference(((scope.start, scope.cutoff),), (*clipped, *pauses))
+    ):
+        raise ValueError("unexplained delivery gap")
+    partial = reconstructed or bool(gaps) or eligible is not True
     if partial and (not reason or eligible):
         raise ValueError("partial requires approval and training exclusion")
     hours = Decimal(duration(difference(clipped, pauses))) / 3600000

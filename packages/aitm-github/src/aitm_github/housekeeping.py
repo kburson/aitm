@@ -107,7 +107,10 @@ class Projection:
                 or target.authority != scope.repo
                 or scope.project != self.host.scope.project
                 or (target.story == scope.story and scope.item != binding.item)
-                or (target.story != scope.story and target.field != "blocked")
+                or (
+                    target.story != scope.story
+                    and target.field not in ("blocked", "child-links")
+                )
             ):
                 raise Hold("foreign projection")
             self.host.check()

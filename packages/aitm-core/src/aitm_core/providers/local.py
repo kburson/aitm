@@ -420,7 +420,7 @@ class LocalProjection:
     def _path(scope, target):
         from aitm_core.housekeeping.operations import digest, root
 
-        return f"{root(scope.story)}/local/{digest((scope.installation, target.story, target.field))}.json"
+        return f"{root(target.story)}/local/{digest((scope.installation, target.story, target.field))}.json"
 
     def observe(self, scope, target):
         from json import loads
@@ -434,7 +434,8 @@ class LocalProjection:
         if scope.mode != "local" or scope.repo != target.authority:
             raise Hold("local projection outside installation")
         if target in self.evidence:
-            return self.evidence[target]
+            source = self.evidence[target]
+            return source() if callable(source) else source
         raw = self.journal.read(self._path(scope, target))
         if raw is None:
             if target.field not in (

@@ -106,15 +106,24 @@ def test_overflow_child_is_read_only():
     basis = {
         "ledger": tuple((S.repo, i, "main", str(i)) for i in range(1, 13)),
         "native-limit": 10,
-        "child-links": tuple(range(1, 12)),
+        "children": (2,),
+        "child-links": ((2, tuple(range(1, 13))),),
     }
     call = SimpleNamespace(identifier="core.closeout.update-linked-pr", phase="onEnter")
 
+    child = Target(S.repo, 2, "child-links")
+    port.bindings[child] = Binding("other", "child", "links", "RELATION")
+    b.rows[child] = Page(
+        "other", "child", "links", "RELATION", "1", tuple(range(1, 12))
+    )
+
     def check():
-        return evaluate(call, Facts(scope, basis, {P: port.observe(scope, P)}))
+        return evaluate(
+            call, Facts(scope, basis, {t: port.observe(scope, t) for t in (P, child)})
+        )
 
     assert check().decision.status == "blocked" and not check().proposals
-    basis["child-links"] = tuple(range(1, 13))
+    b.rows[child] = replace(b.rows[child], values=tuple(range(1, 13)))
     assert check().decision.status == "pass" and not b.writes
 
 
@@ -198,7 +207,7 @@ def test_round_trip_partial_timeout_and_retry():
     assert not reconcile(i, ports).ok and b.writes == [P]
     b.rows[T] = replace(b.rows[T], complete=True)
     report = reconcile(i, ports)
-    assert report.ok, report.results[-1]
+    assert report.ok, report.results[-1].decision.reason
     assert len(report.results[-1].comparisons) == 7
     for name, (_, expected) in fields.items():
         assert port.observe(s, Target(s.repo, 1, name)).value == expected
@@ -235,3 +244,13 @@ def test_external_bootstrap_incident(story):
         with pytest.raises(ValueError):
             measure(s, (*timing[:-1], True), "manual reconstruction")
     assert not b.writes
+
+
+def test_controlled_audit_reader():
+    from aitm_github.backlog import Backlog
+
+    port, _, _ = fixture()
+    reader = Backlog(port.host, audit_reader=lambda n: (S, port))
+    assert reader.housekeeping_audit(1) == (S, port)
+    with pytest.raises(ValueError):
+        Backlog(port.host).housekeeping_audit(1)

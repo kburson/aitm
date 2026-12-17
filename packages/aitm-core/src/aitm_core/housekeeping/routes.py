@@ -11,13 +11,13 @@ from aitm_core.models.operations import story_event_path
 from aitm_core.providers.housekeeping import Hold
 from aitm_core.providers.local import LocalProjection
 
-from .basis import local_basis
+from .basis import Basis, local_basis
 from .operations import Intent, digest, encode, reconcile, root
 
 BLOCKED = "core.closeout.update-blocked"
 
 
-def selected(profile, source, target, *, reverse=False):
+def selected(profile, source, target):
     states = {s.id: s for s in profile.states}
     slots = tuple(
         (phase, key)
@@ -28,8 +28,6 @@ def selected(profile, source, target, *, reverse=False):
         for key in keys
         if key in CHECKS
     )
-    if reverse and not any(key == BLOCKED for _, key in slots):
-        return (("onExit", BLOCKED), *slots)
     return slots
 
 
@@ -47,6 +45,8 @@ def verify_manifest(read, story, operation, pin, workflow, policy):
         (record["operation"], scope["story"], scope["workflow"], scope["policy"])
         != (operation, story, workflow, policy)
         or not record["results"]
+        or [slot[1] for slot in record["slots"]]
+        != [r["decision"]["code"] for r in record["results"]]
         or any(r["decision"]["status"] != "pass" for r in record["results"])
     ):
         raise Hold("unbound housekeeping manifest")
@@ -101,6 +101,14 @@ def child_records(graph, children, journal, profile, policy):
                 policy,
             )
             confirmed = tuple(r["decision"]["code"] for r in record["results"])
+            if (
+                record["scope"]["mode"] != "local"
+                or receipt.operation != op
+                or receipt.story != child
+                or receipt.workflow != life.workflow_state
+                or confirmed != required
+            ):
+                raise Hold(f"child {child} foreign or incomplete local terminal proof")
             for result in record["results"]:
                 for delta in result["comparisons"]:
                     target = delta["target"]
@@ -113,7 +121,7 @@ def child_records(graph, children, journal, profile, policy):
                         "linked-pr",
                         "blocked",
                     ):
-                        path = f"{root(child)}/local/{digest((record['scope']['installation'], target['story'], field))}.json"
+                        path = f"{root(target['story'])}/local/{digest((record['scope']['installation'], target['story'], field))}.json"
                         value = journal.read(path)
                         actual = (
                             json.loads(value)
@@ -121,7 +129,9 @@ def child_records(graph, children, journal, profile, policy):
                             else ([] if field in ("blocked", "linked-pr") else None)
                         )
                         if actual != delta["desired"]:
-                            raise Hold(f"child {child} drifted {field}")
+                            raise Hold(
+                                f"child {child} failed {result['decision']['code']} drifted {field}"
+                            )
         nested = life.relationships.children if life.kind == "epic" else ()
         proofs.append((child, op, policy, required, nested))
         current.append((child, op, policy, True, confirmed))
@@ -144,6 +154,7 @@ class Traversal:
         )
         self.ports = ports
         self.results = []
+        self.refresh = None
 
     def step(self, identifier, phase):
         index = len(self.results)
@@ -172,8 +183,10 @@ class Traversal:
                 return decision
         return GuardDecision("pass", "housekeeping-current")
 
-    def seal(self):
+    def seal(self, *, extra=()):
         i = self.intent
+        if self.refresh and self.refresh() != Basis(i.scope, i.accepted):
+            raise Hold("source evidence changed before commitment")
         if len(self.results) != len(i.calls):
             raise Hold("incomplete housekeeping traversal")
         for result in self.results:
@@ -183,7 +196,15 @@ class Traversal:
                     != comparison.prior
                 ):
                     raise Hold(f"housekeeping drift: {comparison.target}")
+        for comparison in extra:
+            if (
+                self.ports.housekeeping.observe(i.scope, comparison.target)
+                != comparison.prior
+            ):
+                raise Hold("reversal drift")
         record = dict(
+            reversal=[asdict(d) for d in extra],
+            slots=[(c.phase, c.identifier) for c in i.calls],
             operation=i.operation,
             scope=asdict(i.scope),
             results=[asdict(r) for r in self.results],
@@ -214,18 +235,40 @@ class Request:
     proof: object = None
     aggregate: object = None
     retro: object = None
+    approval: object = None
+    reversal: bool = False
 
 
 def start(request, journal, ports, registry, restricted=False):
-    if not request.slots:
+    if not request.slots and not request.reversal:
         return None
     if ports.housekeeping_basis is not None:
         basis = ports.housekeeping_basis(request)
+        if request.installation:
+            proof = request.proof
+            revision = (
+                proof.result.commit if proof and proof.result else request.revision
+            )
+            if (
+                basis.scope.repo != request.installation.code_repository
+                or basis.scope.kind != request.life.kind
+                or basis.scope.revision != revision
+                or not all(
+                    (
+                        basis.scope.project,
+                        basis.scope.item,
+                        basis.scope.graph,
+                        basis.scope.cycle,
+                        basis.scope.evidence,
+                    )
+                )
+            ):
+                raise Hold("foreign or stale housekeeping basis")
     elif request.installation and request.installation.issuer.backlog == "local":
         basis, observed = local_basis(request, journal)
         ports = replace(ports, housekeeping=LocalProjection(journal, observed))
     else:
-        raise Hold(f"{request.slots[0][1]} trusted housekeeping source unavailable")
+        raise Hold("trusted housekeeping source unavailable")
     s = basis.scope
     if (s.story, s.policy, s.workflow, s.outcome, s.generation) != (
         request.life.story_id,
@@ -246,9 +289,29 @@ def start(request, journal, ports, registry, restricted=False):
         )
         for phase, key in request.slots
     )
-    return Traversal(
-        basis, calls, journal, request.operation, ports, registry, restricted
+    route = Traversal(
+        Basis(s, dict(basis.accepted)),
+        calls,
+        journal,
+        request.operation,
+        ports,
+        registry,
+        restricted,
     )
+    if ports.housekeeping_basis:
+        route.refresh = lambda: ports.housekeeping_basis(request)
+    return route
+
+
+def check_selection(repo, snapshot, receipt, profile, source):
+    expected = selected(profile, source, receipt.workflow.state_id)
+    if bool(expected) != bool(receipt.housekeeping):
+        raise Hold("missing or unexpected housekeeping receipt")
+    if expected:
+        record = retained(repo, snapshot, receipt)
+        if tuple(map(tuple, record["slots"])) != expected:
+            raise Hold("different pinned housekeeping traversal")
+        return record
 
 
 def retained(repo, snapshot, receipt):
@@ -268,7 +331,10 @@ def retained(repo, snapshot, receipt):
             receipt.workflow.revision,
             receipt.policy,
         )
-        if record["scope"]["generation"] != receipt.generation:
+        if (
+            record["scope"]["outcome"] != receipt.disposition
+            or record["scope"]["generation"] != receipt.generation
+        ):
             raise Hold("stale housekeeping generation")
     return record
 
@@ -349,7 +415,28 @@ def close_route(
         aggregate,
         retro,
     )
-    return start(request, journal, ports, registry, recovery)
+
+    def approval():
+        from aitm_core.signoff import _identity
+
+        from .model import Observation
+
+        if (
+            authority.require() != view.binding
+            or _identity(view, retro) != identity
+            or (retro.story, retro.by.session) != (authority.story, authority.session)
+        ):
+            raise Hold("unbound signing request")
+        s = route.intent.scope
+        return Observation(
+            ((authority.session, "approved", authority.story, s.cycle, s.revision),),
+            identity,
+        )
+
+    route = start(
+        replace(request, approval=approval), journal, ports, registry, recovery
+    )
+    return route
 
 
 def stage(context, snapshot, life, raw, edge, *, outcome="open", preparing=False):
@@ -359,7 +446,19 @@ def stage(context, snapshot, life, raw, edge, *, outcome="open", preparing=False
 
     slots = selected(context.profile, edge.source, edge.target)
     if preparing:
-        slots = tuple(entry for entry in slots if entry[0] == "onExit")
+        for phase, key in slots:
+            if (
+                context.registry.resolve(key, version=1, placement=phase).registration
+                is None
+            ):
+                raise Hold(f"{key} registration unavailable")
+        return None
+    if (
+        slots
+        and outcome == "open"
+        and edge.target == context.profile.lifecycle.terminal
+    ):
+        raise Hold("dedicated authorized closeout required")
     if not slots:
         return None
     ports = context.housekeeping_ports or ServicePorts()
@@ -395,8 +494,9 @@ def reopen(installation, view, operation, basis, ports):
     reverse = stored and any(
         r["decision"]["code"] == BLOCKED for r in stored["results"]
     )
-    slots = selected(profile, edge.source, edge.target, reverse=reverse)
-    if not slots:
+    slots = selected(profile, edge.source, edge.target)
+    reverse = bool(reverse and not any(key == BLOCKED for _, key in slots))
+    if not slots and not reverse:
         return view
     registry = load_extensions(
         policy, ports.extension_declarations, builtins=WORKFLOW_BUILTINS
@@ -408,25 +508,110 @@ def reopen(installation, view, operation, basis, ports):
         ports,
         lambda: installation.repository.tip() == journal.snapshot,
     )
-    req = Request(
+    from .operations import reverse_dependencies
+
+    exit_slots = tuple(pair for pair in slots if pair[0] == "onExit")
+    entry_slots = tuple(pair for pair in slots if pair[0] == "onEnter")
+    op = operation.operation_id
+    prior = Request(
         installation,
         profile,
         view.state.domains["lifecycle"],
         view.raw,
         edge,
         operation.owner,
-        operation.operation_id,
+        op + "-exit",
         policy.source.digest,
         receipt.generation,
-        receipt.delivery_digest or receipt.retro_digest,
+        stored["scope"]["revision"]
+        if stored
+        else receipt.delivery_digest or receipt.retro_digest,
         "reopened",
-        slots,
+        exit_slots,
+        reversal=reverse,
     )
-    route = start(req, journal, ports, registry, True)
-    decision = route.run()
-    if decision.status == "blocked":
-        raise _refused(decision.reason)
-    if decision.status != "pass":
-        raise RecoveryHold(decision.reason)
-    route.seal()
+    proposed = (
+        view.raw.rstrip(b"\n")
+        + b"\n"
+        + b"".join(
+            line.rstrip(b"\n") + b"\n" for line in operation.change.events[0].records
+        )
+    )
+    next_request = replace(
+        prior,
+        raw=proposed,
+        operation=op,
+        generation=receipt.generation + 1,
+        revision=digest((op, receipt.retro_digest, profile.source.digest)),
+        slots=entry_slots,
+        reversal=False,
+    )
+    # Resolve both phases before taking the first claim.
+    outgoing = start(prior, journal, ports, registry, True)
+    incoming = start(next_request, journal, ports, registry, True)
+    for route in (outgoing, incoming):
+        if not route:
+            continue
+        decision = route.run()
+        if decision.status == "blocked":
+            raise _refused(decision.reason)
+        if decision.status != "pass":
+            raise RecoveryHold(decision.reason)
+        restored = (
+            reverse_dependencies(route.intent, route.ports.housekeeping)
+            if route is outgoing and reverse
+            else ()
+        )
+        route.seal(extra=restored)
     return replace(view, snapshot=journal.snapshot)
+
+
+def preview(context, call, raw):
+    """Only use the pinned local tree. A match still needs live qualification."""
+    from .operations import Journal
+    from .rules import fields, targets
+
+    installation = context.housekeeping_installation
+    message = "live housekeeping verification required"
+    if installation and installation.issuer.backlog == "local":
+        try:
+            journal = Journal(context.backend, call.snapshot, context.owner)
+            request = Request(
+                installation,
+                context.profile,
+                call.story,
+                raw,
+                call.edge,
+                context.owner,
+                context.operation_id,
+                call.policy_digest,
+                context.owner.generation or 1,
+                sha256(raw).hexdigest(),
+                "open",
+                ((call.phase, call.identifier),),
+            )
+            basis, observed = local_basis(request, journal)
+            provider = LocalProjection(journal, observed)
+            names = fields(call.identifier, basis.accepted, ())
+            retained = {
+                t: provider.observe(basis.scope, t)
+                for t in targets(basis.scope, basis.accepted, names)
+            }
+            intent = Intent(
+                basis.scope,
+                context.operation_id,
+                (call,),
+                basis.accepted,
+                journal,
+                retained=retained,
+            )
+            result = reconcile(
+                intent, context.housekeeping_ports, preview=True
+            ).results[0]
+            if result.decision.reason:
+                message += f". Retained comparison: {result.decision.reason}"
+            if result.proposals:
+                message += f". Proposed: {[(d.target.field, d.desired) for d in result.proposals]}"
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            message += f". Missing evidence: {exc}"
+    return GuardDecision("unavailable", call.identifier, message)

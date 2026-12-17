@@ -71,3 +71,4 @@ class Result:
     proposals: tuple[Delta, ...] = ()
     evidence: tuple[str, ...] = ()
     exception: str | None = None
+    training_excluded: bool = False

@@ -18,6 +18,21 @@ def test_default():
     raw = loads(WORKFLOW)
     raw["source"] = profile()["source"]
     assert check(raw).available
+    from aitm_core.machine.profile import WorkflowProfile
+
+    states = (
+        "backlog",
+        "design",
+        "refine",
+        "ready-for-plan",
+        "plan",
+        "dev",
+        "review",
+        "done",
+    )
+    assert [
+        (e.source, e.target) for e in WorkflowProfile.model_validate(raw).ordinary_edges
+    ] == list(zip(states, states[1:]))
     review, terminal = raw["states"][-2:]
     assert review["onExit"] == ["core.closeout.complete"]
     assert terminal["action"] == ["core.backlog.project"]

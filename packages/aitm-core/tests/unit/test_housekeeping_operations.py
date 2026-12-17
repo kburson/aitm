@@ -145,3 +145,56 @@ def test_partial_dependent_and_unknown():
         ),
         b,
     ).ok
+
+
+def test_lost_send_cannot_be_repeated_by_new_operation():
+    j, b = journal(), Board()
+    i = intent(j, 4)
+    b.fail = "before"
+    assert not run(i, b).ok
+    b.fail = None
+    assert not run(replace(i, operation="replacement"), b).ok
+    assert b.calls.count(("write", ACTUAL)) == 1
+
+
+def test_retained_preview_delta_and_crash_adoption():
+    import json
+
+    from aitm_core.housekeeping.operations import effect_path
+
+    j, b = journal(), Board()
+    i = replace(intent(j, 4), retained=b.values.copy())
+    before = j.snapshot
+    report = run(i, b, preview=True)
+    assert report.results[0].proposals[0].desired == 1.5
+    assert not b.calls and before == j.snapshot
+    original = b.apply
+
+    def send(*args):
+        original(*args)
+        raise OSError("interrupted")
+
+    b.apply = send
+    assert not run(i, b).ok
+    path = effect_path(S, ACTUAL)
+    assert json.loads(j.read(path))["state"] == "claimed"
+    assert run(i, b).ok
+    assert json.loads(j.read(path))["state"] == "confirmed"
+    assert b.calls.count(("write", ACTUAL)) == 1
+
+
+def test_local_fields_read_fresh_authority():
+    from aitm_core.providers.housekeeping import Hold
+
+    j = journal()
+    local = replace(S, mode="local")
+    t = Target("repo", 1, "size")
+    fields = {t: Observation("S", "1")}
+    port = LocalProjection(j, fields)
+    assert not run(intent(j, 2, scope=local), port).ok
+    fields[t] = lambda: Observation("M", "2")
+    assert run(intent(j, 2, scope=local), port).ok
+    with pytest.raises(Hold):
+        port.observe(S, t)
+    with pytest.raises(Hold):
+        port.observe(local, Target("repo", 1, "missing"))

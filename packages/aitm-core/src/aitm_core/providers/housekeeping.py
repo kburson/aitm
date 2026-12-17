@@ -11,7 +11,7 @@ class Hold(ValueError):
     """The operation cannot safely continue with the current observations."""
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, frozen=True)
 class Claim:
     key: str
     scope: Scope
@@ -23,7 +23,7 @@ class Claim:
         with self._lock:
             if self._used or (self.scope, self.delta) != (scope, delta):
                 raise Hold("consumed or mismatched housekeeping claim")
-            self._used = True
+            object.__setattr__(self, "_used", True)
 
 
 class Projection(Protocol):

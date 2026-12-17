@@ -29,7 +29,8 @@ INVALID = (KeyError, TypeError, IndexError, AttributeError, ValueError)
 class Backlog:
     name = "github"
 
-    def __init__(self, host: Host, projector=None):
+    def __init__(self, host: Host, projector=None, *, audit_reader=None):
+        self._audit_reader = audit_reader
         self.host = host
         self.projector = projector
         self.issuer = BacklogIssuer(
@@ -37,6 +38,18 @@ class Backlog:
             backlog_repository=host.scope.repository,
             numbering_namespace=str(host.scope.repository_id),
         )
+
+    def housekeeping_audit(self, story):
+        if self._audit_reader is None:
+            raise ValueError("controlled audit reader unavailable")
+        scope, port = self._audit_reader(story)
+        if (
+            port.host is not self.host
+            or scope.repo != self.host.scope.repository
+            or scope.project != self.host.scope.project
+        ):
+            raise ValueError("foreign audit source")
+        return scope, port
 
     def issue_url(self, ref):
         if ref.issuer != self.issuer or not positive(ref.number):

@@ -124,6 +124,8 @@ class WorkflowProfile(_ProfileRecord):
 
     def evidence_reopen_edge(self, contract: "DeliveryContract") -> WorkflowEdge | None:
         """Return the narrowly configured evidence recovery edge."""
+        from .housekeeping import CHECKS
+
         if self.lifecycle.reopen_evidence != contract.review:
             return None
         target = next(
@@ -131,7 +133,8 @@ class WorkflowProfile(_ProfileRecord):
         )
         if (
             target is None
-            or target.on_enter != (contract.candidate_guard,)
+            or tuple(key for key in target.on_enter if key not in CHECKS)
+            != (contract.candidate_guard,)
             or target.action
         ):
             return None

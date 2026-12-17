@@ -326,6 +326,7 @@ def explain_installed(
         else None,
         deliverable_authority=(installation.store.store_uuid, repo.ref),
         latest_snapshot=lambda: snapshot,
+        housekeeping_installation=installation,
         local_pickup=observe_pickup if local_pickup else None,
     )
     details = explain(request)
@@ -383,7 +384,7 @@ def audit_installed(story, snapshot, installation, views):
 
     from aitm_core.events import core_reducers, fold
     from aitm_core.housekeeping.audit import audit
-    from aitm_core.housekeeping.routes import retained
+    from aitm_core.housekeeping.routes import check_selection
     from aitm_core.models.common import LocalOutcome
     from aitm_core.models.events import validate_envelope
     from aitm_core.models.operations import story_event_path
@@ -396,12 +397,30 @@ def audit_installed(story, snapshot, installation, views):
     life = fold(raw.splitlines(keepends=True), core_reducers()).domains["lifecycle"]
     terminal = life.workflow_state.terminal
     try:
+        checked = preflight_policy_observation(installation, views)
+        if checked.policy is None:
+            raise ValueError("unavailable policy")
         if terminal:
+            from aitm_core.store.git_backend import _Record, _record_path
+
             event = next(
                 e
                 for line in reversed(raw.splitlines(keepends=True))
                 if (e := validate_envelope(line)).type == "core.state.changed"
             )
+            op_path = _record_path(event.operation_id)
+            origin = repo.record_origin(snapshot, op_path)
+            op_raw = repo.read_blobs(origin.tree, (op_path,))[op_path]
+            op = _Record.model_validate_json(op_raw)
+            if (
+                op.command.operation_id != event.operation_id
+                or op.command.local != LocalOutcome.COMPLETED
+                or op.base != repo.parent(origin)
+                or not op.authorization
+                or not op.authorization.allowed
+                or op_raw != repo.read_blobs(snapshot.tree, (op_path,))[op_path]
+            ):
+                raise ValueError("terminal operation proof changed")
             if event.data["disposition"] == "delivered":
                 path = _close_path(story, event.operation_id)
                 close = CloseReceipt.model_validate_json(
@@ -413,14 +432,19 @@ def audit_installed(story, snapshot, installation, views):
                     or close.workflow != life.workflow_state
                 ):
                     raise ValueError("foreign terminal receipt")
-                retained(repo, snapshot, close)
+                if close.content != repo.read_blobs(origin.tree, (path,))[path]:
+                    raise ValueError("terminal receipt changed")
+                check_selection(
+                    repo,
+                    snapshot,
+                    close,
+                    load_profile(checked.policy),
+                    event.data["edge"]["source"],
+                )
         if installation.issuer.backlog == "local":
             return LocalOutcome.COMPLETED, (
                 "Local native state checked. No external board configured.",
             )
-        checked = preflight_policy_observation(installation, views)
-        if checked.policy is None:
-            raise ValueError("unavailable policy")
         registry = load_extensions(checked.policy)
         ext = registry.extension_status(installation.issuer.backlog).registration
         factory = getattr(ext, "backlog_factory", None)

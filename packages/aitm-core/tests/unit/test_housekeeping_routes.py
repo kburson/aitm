@@ -84,7 +84,7 @@ def test_authored_retro_and_signer():
         by=NS(session="me"),
     )
     assert authored(S, retro)["retrospective"] == BASE["retrospective"]
-    assert authored(S, retro)["signoff"] == BASE["signoff"]
+    assert "signoff" not in authored(S, retro)
     with pytest.raises(Hold):
         authored(replace(S, cycle="next"), retro)
 
@@ -94,13 +94,15 @@ def test_reopen_reverses_recorded_projection():
     raw["states"][-1]["onEnter"].append(IDS[9])
     wf = WorkflowProfile.model_validate(raw)
     assert not selected(wf, "complete", "design")
-    assert selected(wf, "complete", "design", reverse=True) == (("onExit", IDS[9]),)
+    from aitm_core.housekeeping.operations import reverse_dependencies
+
     b, j = Board(), journal()
     target = Target(S.repo, 1, "blocked")
     b.values[target] = Observation((), "0")
-    t = traversal((IDS[9],), b, j)
-    assert t.run().status == "pass"
-    t.seal()
+    t = traversal((), b, j)
+    restored = reverse_dependencies(t.intent, b)
+    assert not t.results and restored[0].desired == (3, 4)
+    t.seal(extra=restored)
     assert b.calls.count(("write", target)) == 1
 
 
@@ -211,3 +213,92 @@ def test_external_done_without_native_proof(native, closed, done, issues):
         for r in report.results
         if r.decision.status == "blocked"
     )
+
+
+@pytest.mark.parametrize(
+    "status", ["blocked", "unavailable", "pass", "missing", "hold", "drift"]
+)
+def test_signing_guard_and_manifest_failures(monkeypatch, status):
+    from unittest.mock import Mock
+
+    from aitm_core import signoff as api
+    from aitm_core.evidence import CloseEvidence
+    from aitm_core.housekeeping import routes
+    from aitm_core.machine.guards import GuardDecision
+    from aitm_core.models.events import EventActor
+    from aitm_core.models.operations import OperationOwner
+
+    profile = NS(
+        states=[NS(id="review", on_exit=(IDS[2],)), NS(id="done", on_enter=(IDS[3],))]
+    )
+    edge = NS(source="review", target="done", guards=())
+    view = NS(
+        story=1,
+        life=NS(workflow_state=NS(terminal=False), kind="story"),
+        attempt=None,
+        state=NS(domains={}),
+        snapshot=NS(tree="snapshot"),
+        repo=Mock(scoped_tree_path_names=Mock(return_value=())),
+        policy=NS(
+            config=NS(enforcement=NS(mode="advisory")), source=NS(digest=S.policy)
+        ),
+        authority=NS(
+            owner=OperationOwner(actor=EventActor(kind="agent", harness="fixture"))
+        ),
+    )
+    from dataclasses import make_dataclass
+
+    view = make_dataclass("SigningView", list(vars(view)))(**vars(view))
+    retro = NS(advisory_unverified=True, path="retro", content=b"lesson")
+    factory = Mock()
+    route = factory.return_value
+    route.intent.journal.snapshot = NS(tree="sealed")
+    route.intent.scope.cutoff = S.cutoff
+    route.step.return_value = GuardDecision(
+        status if status in ("blocked", "unavailable") else "pass", "test", "reason"
+    )
+    monkeypatch.setattr(api, "_workflow", lambda v: (profile, edge, None))
+    monkeypatch.setattr(api, "inspect_close_evidence", lambda v: CloseEvidence())
+    monkeypatch.setattr(api, "_coordinates", lambda v: (1, 1))
+    monkeypatch.setattr(routes, "close_route", factory)
+    if status == "missing":
+        with pytest.raises(api.ReviewUnavailable, match="trusted"):
+            api._guards(view, profile, edge, CloseEvidence(), "delivered", retro)
+        return
+    if status == "hold":
+        factory.side_effect = Hold("lost")
+    if status == "drift":
+        route.seal.side_effect = Hold("changed")
+    view.repo.read_blobs.return_value = {
+        api._close_path(1, "op"): None,
+        "retro": b"other",
+    }
+    with pytest.raises(
+        api.SignoffRefused if status in ("pass", "blocked") else api.ReviewUnavailable
+    ):
+        api._sign(view, retro, "op")
+    factory.assert_called_once()
+    if status in ("pass", "drift"):
+        assert route.step.call_count == 2
+        route.seal.assert_called_once()
+    else:
+        route.seal.assert_not_called()
+
+
+def test_native_pause_clip():
+    from aitm_core.housekeeping.basis import _timing
+    from aitm_core.housekeeping.timing import measure
+
+    events = [
+        NS(
+            type="core.attempt.clock.changed",
+            data={"to": mode, "observed_at": f"1970-01-01T{stamp}:00Z"},
+        )
+        for mode, stamp in [
+            ("expansion-paused", "00:15"),
+            ("active", "00:45"),
+            ("review-stopped", "01:00"),
+            ("expansion-paused", "02:00"),
+        ]
+    ]
+    assert measure(S, _timing(events, S), None) == (1.0, "Verified")

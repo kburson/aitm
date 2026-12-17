@@ -526,10 +526,6 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
             "The terminal story was closed by another request or its proof changed."
         )
     receipt = CloseReceipt.model_validate_json(blobs[path])
-    if receipt.housekeeping:
-        from aitm_core.housekeeping.routes import retained
-
-        retained(view.repo, view.snapshot, receipt)
     if receipt.epic_metrics_digest is not None:
         metrics_path = report_path(view.story)
         metrics = view.repo.read_blobs(view.snapshot.tree, (metrics_path,))[
@@ -559,6 +555,15 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
     by_type = {row.type: row for row in ordinary}
     if not expected.issubset(by_type) or len(by_type) != len(ordinary):
         raise SignoffRefused("The exact closeout batch cannot be reconstructed.")
+    from aitm_core.housekeeping.routes import check_selection
+
+    check_selection(
+        view.repo,
+        view.snapshot,
+        receipt,
+        load_profile(view.policy),
+        by_type["core.state.changed"].data["edge"]["source"],
+    )
     retained_actions = tuple(
         (row.id, ActionScope.model_validate_json(dumps(row.data)))
         for row in batch

@@ -10,6 +10,7 @@ from aitm_core.housekeeping.model import Observation, Scope, Target, Value
 from aitm_core.housekeeping.operations import digest, root
 from aitm_core.metrics.intervals import epoch_ms
 from aitm_core.models.events import validate_envelope
+from aitm_core.models.operations import story_event_path
 from aitm_core.providers.housekeeping import Hold
 from aitm_core.relationships import read_graph
 
@@ -35,22 +36,21 @@ def authored(scope, retro):
             items.get(label, "")
             for label in ("Date", "Cycle", "Outcome", "Evidence", "Gaps", "Lessons")
         ),
-        "signoff": (
-            (retro.by.session, "approved", scope.story, scope.cycle, scope.revision),
-        ),
     }
 
 
-def _dependencies(graph, story, outcome):
+def _dependencies(graph, story, outcome, projection, scope):
     def active(n):
         if n == story:
-            return outcome == "reopened"
+            return outcome in ("open", "reopened")
         return not graph.stories[n].workflow_state.terminal
 
     rows = []
     for n in (story, *graph.stories[story].relationships.blocking):
         declared = graph.stories[n].relationships.blocked_by
-        rows.append((n, declared, tuple(k for k in declared if active(k)), ()))
+        prior = projection.observe(scope, Target(scope.repo, n, "blocked")).value
+        external = tuple(k for k in prior if k not in graph.stories)
+        rows.append((n, declared, tuple(k for k in declared if active(k)), external))
     return tuple(rows)
 
 
@@ -59,8 +59,12 @@ def _timing(events, scope):
     pause = None
     for event in events:
         if event.type == "core.attempt.clock.changed":
-            at = epoch_ms(datetime.fromisoformat(event.ts))
-            if event.data.get("to") == "paused":
+            at = epoch_ms(datetime.fromisoformat(event.data["observed_at"]))
+            if at >= scope.cutoff:
+                continue
+            if event.data["to"] == "expansion-paused":
+                if pause is not None:
+                    raise Hold("ambiguous expansion pause")
                 pause = at
             elif pause is not None:
                 pauses.append((pause, at))
@@ -94,8 +98,10 @@ def local_basis(request, journal):
     cycle = str(events[0].sequence)
     selected = {name.split(".")[-1] for _, name in request.slots}
     graph = None
-    if selected.intersection(
-        {"update-blocked", "verify-child-housekeeping", "verify-readback"}
+    if (
+        request.reversal
+        or selected.intersection({"update-blocked", "verify-readback"})
+        or (life.kind == "epic" and "verify-child-housekeeping" in selected)
     ):
         graph = read_graph(request.installation.repository, journal.snapshot)
     estimate = life.estimates.get("refine")
@@ -164,9 +170,32 @@ def local_basis(request, journal):
     def retain(field, value):
         observed[Target(scope.repo, story, field)] = Observation(value, digest(value))
 
+    def live_field(field):
+        from aitm_core.events import core_reducers, fold
+
+        raw = journal.read(story_event_path(story))
+        current = fold(raw.splitlines(keepends=True), core_reducers()).domains[
+            "lifecycle"
+        ]
+        row = current.estimates["refine"]
+        value = (
+            row.size
+            if field == "size"
+            else (
+                row.agent_hours,
+                "agent-hours",
+                "implementation",
+                row.basis,
+                digest(row.model_dump(mode="json")),
+            )
+        )
+        return Observation(value, sha256(raw).hexdigest())
+
     for field in ("size", "estimate"):
         if field in accepted:
-            retain(field, accepted[field])
+            observed[Target(scope.repo, story, field)] = lambda field=field: live_field(
+                field
+            )
     if (
         proof
         or request.aggregate
@@ -178,15 +207,35 @@ def local_basis(request, journal):
                 "pr-free": "qualified local delivery or explicit non-delivery",
             }
         )
-        retain("merged", ())
+
+        def local_delivery():
+            if (
+                request.proof
+                and request.proof.result
+                and request.proof.result.commit != scope.revision
+            ):
+                raise Hold("delivery proof changed")
+            return Observation((), digest((scope.revision, scope.outcome)))
+
+        observed[Target(scope.repo, story, "merged")] = local_delivery
     if request.retro:
         retro = request.retro
         if "verify-retrospective" in selected:
             record = authored(scope, retro)["retrospective"]
             accepted["retrospective"] = record
-            retain("retrospective", record)
+
+            def current_retro():
+                raw = journal.read(retro.path)
+                if raw is not None and raw != retro.content:
+                    raise Hold("conflicting retrospective")
+                return Observation(
+                    authored(scope, retro)["retrospective"], retro.digest
+                )
+
+            observed[Target(scope.repo, story, "retrospective")] = current_retro
         accepted["signers"] = (request.owner.actor.session,)
-        retain("signoff", ((retro.by.session, "approved", story, cycle, revision),))
+        if request.approval:
+            observed[Target(scope.repo, story, "signoff")] = request.approval
         # Offline installations may explicitly attest no priced usage is available.
         if (
             "Usage: unknown (exclude from training)"
@@ -205,12 +254,39 @@ def local_basis(request, journal):
                     ),
                 }
             )
-            retain("agent-cost", row)
+
+            def usage():
+                if (
+                    retro.content.decode()
+                    .splitlines()
+                    .count("Usage: unknown (exclude from training)")
+                    != 1
+                ):
+                    raise Hold("ambiguous offline usage attestation")
+                return Observation(
+                    (
+                        (
+                            request.owner.actor.session,
+                            str(story),
+                            None,
+                            None,
+                            None,
+                            "unpriced",
+                            scope.cutoff,
+                        ),
+                    ),
+                    retro.digest,
+                )
+
+            observed[Target(scope.repo, story, "agent-cost")] = usage
     accepted["options"] = tuple(
         (k, k)
         for k in ("delivered", "duplicate", "abandoned", "superseded", "unverified")
     )
-    accepted["timing"] = _timing(events, scope)
+    if selected.intersection(
+        {"update-actual", "update-actual-coverage", "verify-readback"}
+    ):
+        accepted["timing"] = _timing(events, scope)
     accepted["readback"] = (
         "size",
         "estimate",
@@ -222,7 +298,11 @@ def local_basis(request, journal):
         "disposition",
     )
     if graph:
-        accepted["dependencies"] = _dependencies(graph, story, scope.outcome)
+        from aitm_core.providers.local import LocalProjection
+
+        accepted["dependencies"] = _dependencies(
+            graph, story, scope.outcome, LocalProjection(journal, {}), scope
+        )
     if "verify-child-housekeeping" in selected:
         from .routes import child_records
 

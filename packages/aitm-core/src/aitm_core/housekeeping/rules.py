@@ -31,11 +31,23 @@ def targets(scope, accepted, names):
                 raise ValueError("missing dependency subject")
         for story in stories:
             yield Target(scope.repo, story, name)
+        if (
+            name == "linked-pr"
+            and scope.kind == "epic"
+            and len(accepted["ledger"])
+            > accepted.get("native-limit", len(accepted["ledger"]))
+        ):
+            for child, _ in accepted["child-links"]:
+                if child == scope.story or child not in accepted["children"]:
+                    raise ValueError("foreign child link")
+                yield Target(scope.repo, child, "child-links")
 
 
 def _expected(facts, target, actual, reason):
     s, b = facts.scope, facts.accepted
     name = target.field
+    if name == "child-links":
+        return dict(b[name])[target.story]
     if name in ("merged", "linked-pr"):
         entries = b["ledger"]
         if not entries and not (
@@ -46,16 +58,18 @@ def _expected(facts, target, actual, reason):
         ids = tuple(sorted(row[1] for row in entries))
         if len(set(ids)) != len(entries):
             raise ValueError("duplicate PR")
+        for repo, number, branch, revision in entries:
+            if (
+                repo != s.repo
+                or not branch
+                or type(number) is not int
+                or number < 1
+                or not revision
+                or (s.kind != "epic" and revision != s.revision)
+            ):
+                raise ValueError("foreign or stale delivery")
         if name == "merged":
-            for repo, number, branch, revision in entries:
-                if (
-                    repo != s.repo
-                    or not branch
-                    or not number
-                    or (s.kind != "epic" and revision != s.revision)
-                ):
-                    raise ValueError("foreign or stale delivery")
-            return entries
+            return tuple((*entry, True) for entry in entries)
         if b.get("linked-pr", ids) != ids:
             raise ValueError("ledger differs from expected links")
         cap = b.get("native-limit")
@@ -64,7 +78,9 @@ def _expected(facts, target, actual, reason):
                 len(actual) != cap
                 or len(set(actual)) != cap
                 or not set(actual) < set(ids)
-                or tuple(sorted(b["child-links"])) != ids
+                or len(dict(b["child-links"])) != len(b["child-links"])
+                or tuple(sorted(pr for _, links in b["child-links"] for pr in links))
+                != ids
             ):
                 raise ValueError("repair native overflow child attribution separately")
             return actual
@@ -122,6 +138,16 @@ def _expected(facts, target, actual, reason):
     return b[name]
 
 
+def identical(expected, actual):
+    if type(expected) is not type(actual):
+        return False
+    if isinstance(expected, tuple):
+        return len(expected) == len(actual) and all(
+            identical(x, y) for x, y in zip(expected, actual)
+        )
+    return expected == actual
+
+
 def evaluate(call: GuardCall, facts: Facts) -> Result:
     identifier = call.identifier
     check = CHECKS[identifier]
@@ -129,15 +155,17 @@ def evaluate(call: GuardCall, facts: Facts) -> Result:
     proposals = []
     field = check.key
     reasons = []
+    ready = False
 
     def result(status, detail):
         message = f"{identifier} {call.phase} {field} expected accepted evidence, observed {detail}. repair: reconcile {field} and retry"
         return Result(
             GuardDecision(status, identifier, message if status != "pass" else None),
             tuple(comparisons),
-            tuple(proposals),
+            tuple(proposals) if ready else (),
             (facts.scope.evidence,),
             ", ".join(reasons) or None,
+            bool(reasons),
         )
 
     try:
@@ -153,14 +181,15 @@ def evaluate(call: GuardCall, facts: Facts) -> Result:
             expected = _expected(facts, target, obs.value, reason)
             delta = Delta(target, obs, expected)
             comparisons.append(delta)
-            if expected != obs.value or type(expected) is not type(obs.value):
-                if check.target is None:
+            if not identical(expected, obs.value):
+                if check.target is None or target.field != check.target:
                     return result("blocked", f"{obs.value!r}, expected {expected!r}")
                 proposals.append(delta)
     except KeyError as exc:
         return result("unavailable", f"missing {exc}")
     except (ValueError, TypeError, IndexError, AttributeError, ArithmeticError) as exc:
         return result("blocked", str(exc))
+    ready = True
     if proposals:
         return result(
             "blocked",
