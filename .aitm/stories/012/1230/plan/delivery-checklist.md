@@ -21,3 +21,4 @@ Skipped jobs include Publish verified Core release, Core released wheel (${{ mat
 
 **Conditional PASS held for hosted Graphviz.** The explicit replay passed on d88f90956 with 168 tests and 121 subtests, including all eight CLI tests and historical replay on git@github.com:kburson/aitm.git at 05d33307c0164557359cb605e78158fc73d177d5 and ea4a8384255e6ad8f28c69ffbd54f5399be0e78c using Graphviz 15.1.1. The hosted tooling report lacked executed renderer lines. Require the hosted job to provision Graphviz and show the named tests executing. Revalidate and review the revised head before acceptance.
 - 2026-12-17T17:37:50.066Z **Dev** · First review conditional PASS. Supply hosted Graphviz verification before acceptance.
+- 2026-12-17T17:38:08.881Z **Test** · PR #1236 390840eb9. YAML lint, guard and whitespace checks passed. Require hosted Graphviz evidence.
