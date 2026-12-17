@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1230
 title: "[#264 D3–D4] Deliver and qualify the private static dependency bundle"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1230"
 parent: 264
 children: [1231, 1232]
 blocking: []
 created: "2026-12-17T15:19:53Z"
-updated: "2026-12-17T17:48:39.700Z"
+updated: "2026-12-17T18:01:20.972Z"
 estimate: {"agent-hours": 6.25, "size": "L", "scope": "inclusive shared batch"}
 priority: "P3"
 origin: ".aitm/stories/002/264/story.md"

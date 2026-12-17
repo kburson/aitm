@@ -44,3 +44,4 @@ Local explicit AITM_DEPENDENCY_REPLAY_REPO run with Graphviz 15.1.1 on git@githu
 Skipped jobs include Publish verified Core release, Core released wheel (${{ matrix.host }}), Build and archive the HTML coverage report, Core hosted published-wheel qualification, Refresh GitHub Pages.
 
 - 2026-12-17T17:52:31.959Z **PASS** · Independent claude-sonnet-5-5 [off-platform source review](reviews/claude-390840eb9cea.md) on 390840eb9ceabd5b498d3925042c4e783743b919. [Receipt](reviews/claude-390840eb9cea.json). Native approval absent.
+- 2026-12-17T18:01:20.972Z **Done** · Both children Done. Shared delivery #1236 verified. Signed shared_batch PASS with separate unknown child allocations.
