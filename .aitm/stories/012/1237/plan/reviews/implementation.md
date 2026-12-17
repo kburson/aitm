@@ -13,3 +13,10 @@
 9. **Other observations.** Require explicit merged state and nonempty revision. Verify original operation and receipt in the explicit audit. The former signoff phase returned empty default ports. Preserve the narrow phase projection, including existing caller-supplied ports.
 
 The added aggregate test captures an actual signoff transaction, supplies isolated admitted inventory and aggregate-child fakes, then reads and verifies the exact request digest for both profiles. It checks the frozen measurement endpoint, legacy endpoint, original event schema and missing-manifest rejection.
+
+[Second review](grok-code-2.md) · [Historical proof correction](https://github.com/kburson/aitm/commit/d401b8261)
+
+Grok verified the first-round dispositions against the full diff and surrounding source. Two additional corrections follow.
+
+1. Replay and audit use the signed receipt to select historical proof. A legacy receipt remains valid without a manifest. A recorded digest requires immutable parent and current bytes, the original pinned workflow and policy, and the retained slot order. Loading the current workflow for the earlier decision could retroactively change it.
+2. Reopen exits use the original outcome, generation, cycle, cutoff, revision and authenticated signer. The local reader rechecks the original retrospective digest. Entry gets the proposed stream, a new generation and revision, and the open outcome. The proposed graph still drives dependency reconciliation. Tests distinguish the two phases, check original approval and refuse missing original bytes.
