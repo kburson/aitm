@@ -1,7 +1,7 @@
 ---
 schema: "aitm.story/v0"
 id: 1237
-title: "[Core] Compose independently assignable housekeeping guards in config.toml"
+title: "[Core] Add 14 independent housekeeping guards to the library and default Done state"
 kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1237"
@@ -9,7 +9,7 @@ parent: 1
 children: []
 blocking: []
 created: "2026-12-17T20:03:43Z"
-updated: "2026-12-17T20:11:42.798Z"
+updated: "2026-12-17T22:26:02.996Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P1"
 origin: ".aitm/stories/011/1199/plan/housekeeping.md"
@@ -20,23 +20,24 @@ blocked-by: []
 last-branch: "planning"
 ---
 
-# [Core] Compose independently assignable housekeeping guards in config.toml
+# [Core] Add 14 independent housekeeping guards to the library and default Done state
 
 ## Outcome
 
-As an AITM installation owner, I can configure each state's entry guards, state actions and exit guards independently. I can add, remove or reorder individual Done housekeeping checks without changing Core code. Done requires verified results for every enabled guard.
+As an AITM installation owner, I can select 14 built-in housekeeping guards from the Core guard library. The default Done state runs all 14 on entry. Every enabled guard must succeed before completion.
 
-Parent #1 · P1 · Rank 280 · L · Preliminary estimate 6 implementation agent-hours. Re-estimate at refinement for configuration migration and provider work. Prioritize before the next delivery wave.
+Parent #1 · P1 · Rank 280 · L · Preliminary estimate 6 implementation agent-hours. Re-estimate at refinement for guard and provider work. Prioritize before the next delivery wave.
 
 ## Incident
 
 #1199 and its twelve children reached Closed and Done with empty Project 24 Actual, Actual coverage and Linked pull requests fields. PR URLs in text did not populate native links. See the [housekeeping reconciliation](https://github.com/kburson/aitm/blob/5ac975b105c3fa495b0160662f1b97d560c06c08/.aitm/stories/011/1199/plan/housekeeping.md). Reproduce this manual bootstrap failure separately from native transitions.
 
-## Installation contract
+## Extend the existing workflow
 
-- [ ] New installations provide `config.toml` defining the workflow states. Give every state three explicit ordered lists, `onEnter` for entry guards, `action` for state actions and `onExit` for exit guards. Support empty lists where allowed. Preserve edge guards, lifecycle destinations and existing required safety checks.
-- [ ] Reuse Core's existing workflow slots. Today `.aitm.toml` selects `aitm-workflow.toml` through `workflow.file`. Document and test migration, policy pinning and rollback. Preserve existing custom rules and order. Reject conflicting definitions, unknown identifiers, duplicates within a slot and invalid placements before any writes. Keep one authoritative workflow per installation.
-- [ ] Include all guards below in the default Done entry list for this project's GitHub workflow, alongside existing mandatory terminal checks. Each guard has its own registered identifier and can be individually omitted or reordered. No umbrella switch or hidden invocation of disabled guards. Resolve the terminal state by configuration. Preserve provider-neutral Core and offline profiles.
+- [ ] Keep `.aitm.toml`, `workflow.file` and `aitm-workflow.toml` unchanged as the configuration mechanism. Reuse the existing configurable state graph, ordered `onEnter`, `action` and `onExit` lists, registry and dispatcher. No new configuration file, format migration or workflow redesign.
+- [ ] Implement and register all 14 guards below in the built-in guard library. Configure their IDs explicitly in the default Done state’s `onEnter` list in the order shown, preserving mandatory terminal checks, existing state actions and exit guards. Verify the actual default profile loaded by a fresh installation.
+- [ ] Allow installation owners to assign, remove and reorder guards individually within valid placements. Preserve custom profiles and document how existing installations can adopt the defaults without overwriting custom states or rules. Resolve the terminal state from configuration. Preserve provider-neutral Core and offline profiles.
+- [ ] Keep these built-ins usable independently of the Python extension SDK tracked in #1238. No SDK implementation dependency.
 
 ## Independently assignable state guards
 
@@ -73,6 +74,6 @@ Each update reconciles only its own field or relationship and confirms its own r
 - [ ] Load a real installation configuration and test the full default composition, each alone, each removed, reordered execution and an empty optional list. Verify state actions and exit guards remain independent. Confirm one failing enabled guard blocks completion and removing that guard leaves the others active.
 - [ ] Test every identifier at an applicable non-default state or exit slot. Prove that merged-revision verification and native linking, Actual and coverage, Agent Cost evidence and board Cost, and retrospective and signoff each work independently. Test readback alone, drift after an acknowledged write, and disabled guards with no hidden side effects.
 - [ ] Test the original #1199 failure, twelve-PR overflow, missing child evidence, wrong or stale values, provider outage, partial writes, timeout after success, concurrent changes, remaining blockers and reopen. Include positive and negative unit tests plus a controlled provider round trip with field-by-field readback and safe retry.
-- [ ] Document installation, migration, guard configuration, troubleshooting and the matching manual checklist. Provide an example of adding a future guard without modifying the dispatcher.
+- [ ] Document default configuration, adoption by existing installations, guard placement, troubleshooting and the matching manual checklist. Provide an example of adding a future guard without modifying the dispatcher.
 
 Backlog story-body updates are future extensions. This story adds no automatic body rewriting, historical backfill or production rollout.
