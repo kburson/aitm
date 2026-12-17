@@ -8,3 +8,4 @@ Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with ind
 - 2026-12-17T17:19:29.688Z **Dev** · Job 154510902526 identified README list inconsistency. Normalize new list to existing style.
 - 2026-12-17T17:19:50.082Z **Test** · PR #1236 d88f90956. Markdown passed with repository lint configuration. No renderer changes.
 - 2026-12-17T17:32:58.802Z **In review** · [Shared PR #1236](https://github.com/kburson/aitm/pull/1236). 29 successes after unchanged Usage inventory retry. Independent review on d88f90956.
+- 2026-12-17T18:01:04.043Z **Done** · Verified #1231 closure, shared merge #1236 and explicit historical replay. No separate child allocation.
