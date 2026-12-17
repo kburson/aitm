@@ -14,3 +14,4 @@ Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with ind
 Skipped jobs include Publish verified Core release, Core released wheel (${{ matrix.host }}), Build and archive the HTML coverage report, Core hosted published-wheel qualification, Refresh GitHub Pages.
 
 - 2026-12-17T15:52:38.577Z **PASS** · Independent claude-sonnet-5-5 [off-platform source review](reviews/claude-405acce2a968.md) on 405acce2a9688db184eefd98d75753e16f27ceac. [Receipt](reviews/claude-405acce2a968.json). Native approval absent.
+- 2026-12-17T16:03:48.259Z **Dev** · PR #1233 verified on trunk at 3ada04cc8. Corrective run1228b sealed with overlapping assignments unsupported. Zero overlapping engagement. Preserve HOLD. Follow-up D1 scope addresses reverse-field handling and restricted profile privacy from review. Permit concurrent occupancy while requiring sequential engagement.

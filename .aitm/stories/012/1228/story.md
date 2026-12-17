@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1228
 title: "[#264 D1] Admit one pinned planning snapshot"
 kind: "story"
-state: "review"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1228"
 parent: 264
 children: []
 blocking: [1229]
 created: "2026-12-17T15:19:51Z"
-updated: "2026-12-17T15:48:54.806Z"
+updated: "2026-12-17T16:03:48.259Z"
 estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/story.md"
