@@ -22,13 +22,13 @@ trips: []
 
 # [Epic] Reliable delivery metrics and agent accounting
 
-[GitHub issue #1199](https://github.com/kburson/aitm/issues/1199) · [Parent #1](https://github.com/kburson/aitm/issues/1) · Dev
+[GitHub issue #1199](https://github.com/kburson/aitm/issues/1199) · [Parent #1](https://github.com/kburson/aitm/issues/1) · Done
 
 Grok 4.7 passed the [specification](design/metrics.md) and [implementation plan](plan/implementation.md). [Review evidence and dispositions](plan/acceptance.md)
 
 [Delivery checklist](plan/delivery-checklist.md) · [Two clocks, agent cost and verified merges](plan/reconciliation.md)
 
-**Live qualification HOLD.** All twelve source changes landed. Eleven children are Done. [#1210](../../012/1210/plan/qualification.md) still needs independently enrolled sequential, parallel handoff and shared-batch runs. #523 stays blocked.
+
 
 ## Outcome
 
@@ -45,16 +45,16 @@ As a delivery owner, I need to see how long a delivery took and how much work th
 
 ## Acceptance
 
-- [ ] Demonstrate sequential, parallel, dependent and shared work from automatic pickup through closeout, replay and reporting. Prove numerical results with independent evidence and negative tests.
+- [x] Demonstrate sequential, parallel, dependent and shared work from automatic pickup through closeout, replay and reporting. Prove numerical results with independent evidence and negative tests.
 - [x] Preserve legacy measures, prevent unsupported allocation and prove incomplete evidence cannot silently become zero, verified totals or estimator training data.
-- [ ] Verify private reporting and board readback with recovery evidence. Hand off separate timing and pricing parity fixtures to #257 and #259. Their deferred hosting scope stays with #1171.
-- [ ] Complete all twelve children and publish an auditable reconciliation before #523 proceeds. Training sufficiency remains a separate M8 gate.
+- [x] Verify private reporting and board readback with recovery evidence. Hand off separate timing and pricing parity fixtures to #257 and #259. Their deferred hosting scope stays with #1171.
+- [x] Complete all twelve children and publish an auditable reconciliation before #523 proceeds. Training sufficiency remains a separate M8 gate.
 
 Build on #866, #1141, #442, #468, #493 and #1182. This backlog admission authorizes planning only. No deployment, billing commitment, release, historical rewrite or live activation is included.
 
 ## Delivery order
 
-Parent #1 · P2 · Dev · Rank 281. Preliminary estimate **43.5 implementation agent-hours**, the sum of the twelve children. Re-estimate at refinement. Elapsed delivery and additional coordination effort are unknown.
+Parent #1 · P2 · Done · Rank 281. Preliminary estimate **43.5 implementation agent-hours**, the sum of the twelve children. Re-estimate at refinement. Elapsed delivery and additional coordination effort are unknown.
 
 | Story | Deliverable | Agent-hours | Blocked by |
 |---|---|---:|---|
@@ -76,3 +76,7 @@ Parent #1 · P2 · Dev · Rank 281. Preliminary estimate **43.5 implementation a
 Agree on #1200 first. #1201 and #1202 can then proceed independently. After the roster is available, run #1204, #1205 and #1206 against agreed interfaces as dependencies permit. #1207 integrates these changes. #1208, #1209 and #1211 may proceed in separate worktrees. #1210 compares both reporting paths. Recheck file ownership and record real assignments at pickup. Schedule integration separately if files overlap.
 
 Use isolated unit tests with injected clocks, fakes and synthetic provider receipts first. Restrict integration tests to external API exposure and keep them at or below 8% of automation. Record one shared contribution for common validation. At close, reconcile all twelve scopes, capture independent review evidence and publish the two clocks and cost coverage. The local evidence path must work without #258, a hosted viewer or a public release.
+
+## Live qualification PASS · 2026-12-17
+
+[Three signed runs, raw timing formulas, token totals and controls](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1210/plan/live.md). The private receipt inbox, board adapter and local viewer reconciled. Historical and incomplete runs remain excluded. Billing and whole-epic Actual remain unverified. No production activation, deployment or training approval. All twelve children are Done. #523 retains its separate prerequisites, baseline and training sufficiency gates. The #522 corpus still contributes zero eligible examples.

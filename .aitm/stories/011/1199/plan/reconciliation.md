@@ -1,5 +1,11 @@
 # Delivery reconciliation for #1199
 
+## Live qualification PASS · 2026-12-17
+
+[Three signed runs, raw timing formulas, token totals and controls](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1210/plan/live.md). The private receipt inbox, board adapter and local viewer reconciled. Historical and incomplete runs remain excluded. Billing and whole-epic Actual remain unverified. No production activation, deployment or training approval. All twelve children are Done. #523 retains its separate prerequisites, baseline and training sufficiency gates. The #522 corpus still contributes zero eligible examples.
+
+## Earlier checkpoint
+
 **HOLD** at 2026-12-16T23:03:32.486Z. The code and controlled checks are separate from real delivery qualification. #1210 and #1199 remain open. #523 remains blocked. No activation, production board migration or historical rewrite.
 
 [Accepted design and plan](acceptance.md) · [Activity](activity.md) · [Raw interval and token totals by response](activity.json) · [Integration checklist](delivery-checklist.md)
