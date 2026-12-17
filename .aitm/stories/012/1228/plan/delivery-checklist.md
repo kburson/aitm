@@ -23,3 +23,4 @@ Skipped jobs include Publish verified Core release, Core released wheel (${{ mat
 Skipped jobs include Publish verified Core release, Core released wheel (${{ matrix.host }}), Build and archive the HTML coverage report, Core hosted published-wheel qualification, Refresh GitHub Pages.
 
 - 2026-12-17T16:21:20.993Z **PASS** · Independent claude-sonnet-5-5 [off-platform source review](reviews/claude-bc3337c938cb.md) on bc3337c938cb3bd52be54dbf25f271f98e896b8d. [Receipt](reviews/claude-bc3337c938cb.json). Native approval absent.
+- 2026-12-17T16:31:38.256Z **Done** · Reviewed trees verified on trunk via PRs #1233 and #1234. Original implementation and follow-up signed off. Historical gaps retained in retro/delivery.md.
