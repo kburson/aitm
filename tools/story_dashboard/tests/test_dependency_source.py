@@ -264,6 +264,35 @@ class DependencySourceTests(unittest.TestCase):
         self.assertIn(2, restricted.records)
         self.assertIsNone(restricted.records[2].blocking)
 
+    def test_reverse_duplicates_preserve_authoritative_links(self):
+        self.story(1, blocking=[2])
+        self.story(2, blocked_by=[1], extra="blocking: [7]\nblocking: [8]\n")
+        self.story(3, extra="blocked-by: [1]\n")
+        result = self.read()
+        self.assertEqual(result.records[2].blocked_by, (1,))
+        self.assertIsNone(result.records[2].blocking)
+        self.assertIn("invalid-blocking", result.gaps[2])
+        self.assertNotIn(3, result.records)
+        self.assertIn("invalid-story", result.gaps[3])
+
+    def test_hidden_lifecycle_omits_journal_diagnostics(self):
+        root = self.story(1, children=[2])
+        self.event(root, "state.entered", ts=FUTURE, state="test")
+        with (root / "events.jsonl").open("a") as journal:
+            journal.write("not-json\n")
+        self.story(2, parent=1, blocked_by=None)
+        private = self.read()
+        self.assertIn("future-event", private.gaps[1])
+        self.assertIn("invalid-event", private.gaps[1])
+        self.assertIn("missing-journal", private.gaps[2])
+        pin, approval = self.profile(
+            fields=["id", "title", "children", "parent", "blocked-by"]
+        )
+        restricted = read_dependency_snapshot(self.repo, pin, self.load(pin, approval))
+        self.assertEqual(restricted.gaps, {2: ("invalid-blocked-by",)})
+        self.assertEqual(restricted.parents, {2: 1})
+        self.assertIsNone(restricted.records[1].state_source)
+
     def test_conflicting_containment_and_invalid_lifecycle(self):
         self.story(1, children=[2])
         child = self.story(2, parent=3, blocked_by=[1])
