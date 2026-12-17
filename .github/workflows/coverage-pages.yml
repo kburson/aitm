@@ -89,12 +89,18 @@ jobs:
           (cd "$out" && printf '%s  %s\n' a2c9b8497e1f85b1ad0dfcb78b5a622e098801b8e461e459e88e1ee12f018112 "$gh_asset" | sha256sum -c -)
           tar -xzf "$out/$gh_asset" -C "$out"
           printf '%s\n' "$out/gh_2.97.0_linux_amd64/bin" >> "$GITHUB_PATH"
+      - name: Prepare Graphviz for private dashboard rendering tests
+        if: matrix.component == 'tooling'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y graphviz
+          dot -V
       - name: Measure CI, board and dashboard tooling tests
         if: matrix.component == 'tooling'
         env:
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/tools/ci
         run: |
-          uv run --project packages/aitm-usage --locked python -m coverage run -m pytest -q \
+          uv run --project packages/aitm-usage --locked python -m coverage run -m pytest -v \
             tools/ci/tests tools/board_sync/tests tools/story_dashboard/tests
       - name: Measure Core developer tooling and combine tooling coverage
         if: matrix.component == 'tooling'
