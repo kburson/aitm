@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1232
 title: "[#264 D4] Replay historical dependency maps and document use"
 kind: "story"
-state: "develop"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1232"
 parent: 1230
 children: []
 blocking: []
 created: "2026-12-17T15:19:55Z"
-updated: "2026-12-17T17:19:29.688Z"
+updated: "2026-12-17T17:19:50.082Z"
 estimate: {"agent-hours": 2.5, "size": "M", "scope": "implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/story.md"

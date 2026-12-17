@@ -8,3 +8,4 @@ Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with ind
 - 2026-12-17T17:16:46.007Z **Dev** · File checks on e9b178800 require dedicated Graphviz and bundle filesystem adapter boundaries. Retain failed check 154509105681.
 - 2026-12-17T17:17:43.741Z **Test** · PR #1236 a38707f6b. Fixed adapters. External call guard and 168 tests plus 121 subtests passed including historical replay.
 - 2026-12-17T17:19:17.129Z **Dev** · Guard passed. Job 154510902526 identified README list inconsistency. Normalize new list to existing style.
+- 2026-12-17T17:19:48.028Z **Test** · PR #1236 d88f90956. Markdown passed with repository lint configuration. No renderer changes.
