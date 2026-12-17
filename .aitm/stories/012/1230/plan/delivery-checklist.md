@@ -4,3 +4,4 @@ Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with ind
 
 - 2026-12-17T17:07:39.589Z **Planning** · Shared D3 and D4 at 6.25 agent-hours. One implementation stream, D3 before D4, joint CI and release evidence.
 - 2026-12-17T17:07:41.344Z **Dev** · Verified prerequisites, scope, rank and ordinary admission. Private observation before implementation.
+- 2026-12-17T17:15:38.524Z **Test** · [Draft PR #1236](https://github.com/kburson/aitm/pull/1236) to trunk on e9b17880077da43f521b8abe08c36fb8cc967d49. Shared delivery for #1231 then #1232. Explicit replay on both #133 pins passed with 168 dashboard tests and 121 subtests. Ruff clean. The private #1199 pilot matched the projection. No public attachment or hosting.
