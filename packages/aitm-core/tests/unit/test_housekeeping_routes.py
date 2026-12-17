@@ -302,3 +302,133 @@ def test_native_pause_clip():
         ]
     ]
     assert measure(S, _timing(events, S), None) == (1.0, "Verified")
+
+
+def test_recovery_checkpoint_reopen_two_cycles(monkeypatch):
+    from dataclasses import make_dataclass
+
+    from aitm_core.housekeeping import routes
+    from aitm_core.machine import profile as profiles
+    from aitm_core.machine.obligations import HOSTED_DELIVERY
+    from tests.unit.test_recovery_terminal import workflow
+
+    raw = workflow()
+    for node in raw["states"]:
+        if node["id"] == "review":
+            node["onEnter"].append(IDS[3])
+        if node["id"] == "complete":
+            node["onExit"] = [IDS[2]]
+    wf = WorkflowProfile.model_validate(raw)
+    edge = wf.evidence_reopen_edge(HOSTED_DELIVERY)
+    assert edge is not None
+    policy = NS(config=NS(extensions=NS(enabled=())), source=NS(digest=S.policy))
+    j, b = journal(), Board()
+    for key in ("size", "estimate", "blocked"):
+        b.values[Target(S.repo, 1, key)] = Observation(OBS[key], "1")
+    seen = []
+
+    def basis(req):
+        seen.append((req.generation, req.raw, req.revision, req.slots))
+        s = replace(
+            S,
+            cycle=str(req.generation),
+            revision=req.revision,
+            workflow=wf.source.digest,
+            outcome=req.outcome,
+            generation=req.generation,
+        )
+        return Basis(s, BASE)
+
+    ports = ServicePorts(housekeeping=b, housekeeping_basis=basis)
+    monkeypatch.setattr(profiles, "load_profile", lambda _: wf)
+    monkeypatch.setattr(routes, "installed_journal", lambda *args: j)
+    monkeypatch.setattr(
+        routes,
+        "retained",
+        lambda *args: {
+            "scope": {"revision": "old"},
+            "results": [{"decision": {"code": IDS[9]}}],
+        },
+    )
+    install = NS(
+        repository=NS(),
+        store=NS(store_uuid=S.installation),
+        code_repository=S.repo,
+        issuer=NS(backlog="github"),
+    )
+    view = make_dataclass("View", "checked snapshot state raw".split())(
+        NS(policy=policy),
+        j.snapshot,
+        NS(domains={"lifecycle": NS(story_id=1, kind="story")}),
+        b"prior\n",
+    )
+    op = NS(
+        owner=j.owner,
+        operation_id="resume",
+        change=NS(events=[NS(records=(b"reopen",))]),
+    )
+    checkpoint = NS(receipt=NS(generation=3, retro_digest="prior"))
+    result = routes.reopen(
+        install, view, op, NS(checkpoint=checkpoint, edge=edge), ports
+    )
+    assert result.snapshot == j.snapshot != view.snapshot
+    assert seen[0] == (3, b"prior\n", "old", (("onExit", IDS[2]),))
+    assert seen[1][:2] == (4, b"prior\nreopen\n")
+    assert seen[1][2] != "old" and seen[1][3] == (("onEnter", IDS[3]),)
+    assert all(kind == "read" for kind, _ in b.calls)
+
+
+def test_dependencies_preserve_external_and_other_blockers():
+    from aitm_core.housekeeping.basis import _dependencies
+
+    def node(links=(), other=(), terminal=False):
+        return NS(
+            relationships=NS(blocking=links, blocked_by=other),
+            workflow_state=NS(terminal=terminal),
+        )
+
+    graph = NS(
+        stories={
+            1: node((2,)),
+            2: node(other=(1, 3, 4)),
+            3: node(),
+            4: node(terminal=True),
+        }
+    )
+    port = NS(
+        observe=lambda s, t: Observation((1, 3, 4, 99) if t.story == 2 else (), "v")
+    )
+    assert _dependencies(graph, 1, "delivered", port, S)[1] == (
+        2,
+        (1, 3, 4),
+        (3,),
+        (99,),
+    )
+    assert _dependencies(graph, 1, "reopened", port, S)[1] == (
+        2,
+        (1, 3, 4),
+        (1, 3),
+        (99,),
+    )
+
+
+def test_external_audit_parser(monkeypatch):
+    from aitm_core.cli import read
+
+    monkeypatch.setattr(
+        read,
+        "_read",
+        lambda _, action, options, *args: (
+            action,
+            options.story,
+            options.audit_housekeeping,
+        ),
+    )
+    assert read.handle(
+        ("story", "explain"), ("1", "--anchor", "fixture", "--audit-housekeeping")
+    ) == ("explain", 1, True)
+    assert read.handle(("story", "explain"), ("1", "--anchor", "fixture")) == (
+        "explain",
+        1,
+        False,
+    )

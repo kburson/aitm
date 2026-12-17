@@ -70,3 +70,21 @@ def test_composition(ids):
     terminal["onEnter"] = terminal["onEnter"][:1]
     review["onExit"].extend(ids)
     assert check(raw).available
+    from dataclasses import replace
+
+    from aitm_core.housekeeping.routes import selected
+    from aitm_core.machine.profile import WorkflowProfile
+
+    slots = selected(WorkflowProfile.model_validate(raw), "review", "done")
+    assert slots == tuple(("onExit", k) for k in ids)
+    exit_walk = traversal(ids, b, journal())
+    exit_walk.intent = replace(
+        exit_walk.intent,
+        calls=tuple(
+            type(call)(identifier=key, phase=phase)
+            for call, (phase, key) in zip(exit_walk.intent.calls, slots, strict=True)
+        ),
+    )
+    assert exit_walk.run().status == "pass"
+    assert tuple(r.decision.code for r in exit_walk.results) == ids
+    assert not any(action == "write" for action, _ in b.calls)
