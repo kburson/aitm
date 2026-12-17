@@ -326,6 +326,7 @@ def explain_installed(
         else None,
         deliverable_authority=(installation.store.store_uuid, repo.ref),
         latest_snapshot=lambda: snapshot,
+        housekeeping_installation=installation,
         local_pickup=observe_pickup if local_pickup else None,
     )
     details = explain(request)
@@ -375,3 +376,103 @@ def explain_installed(
     if details.pending_actions:
         messages += ("Actions after promotion: " + ", ".join(details.pending_actions),)
     return result, (*messages, *directive_messages)
+
+
+def audit_installed(story, snapshot, installation, views):
+    """Only explicit audit requests can resolve a live backlog reader."""
+    from dataclasses import replace
+
+    from aitm_core.events import core_reducers, fold
+    from aitm_core.housekeeping.audit import audit
+    from aitm_core.housekeeping.routes import retained
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.models.events import validate_envelope
+    from aitm_core.models.operations import story_event_path
+    from aitm_core.services import ServicePorts
+    from aitm_core.signoff import CloseReceipt, _close_path
+
+    repo = installation.repository
+    path = story_event_path(story)
+    raw = repo.read_blobs(snapshot.tree, (path,))[path]
+    life = fold(raw.splitlines(keepends=True), core_reducers()).domains["lifecycle"]
+    terminal = life.workflow_state.terminal
+    try:
+        checked = preflight_policy_observation(installation, views)
+        if checked.policy is None:
+            raise ValueError("unavailable policy")
+        if terminal:
+            from aitm_core.store.git_backend import _Record, _record_path
+
+            event = next(
+                e
+                for line in reversed(raw.splitlines(keepends=True))
+                if (e := validate_envelope(line)).type == "core.state.changed"
+            )
+            op_path = _record_path(event.operation_id)
+            origin = repo.record_origin(snapshot, op_path)
+            op_raw = repo.read_blobs(origin.tree, (op_path,))[op_path]
+            op = _Record.model_validate_json(op_raw)
+            if (
+                op.command.operation_id != event.operation_id
+                or op.command.local != LocalOutcome.COMPLETED
+                or op.base != repo.parent(origin)
+                or not op.authorization
+                or not op.authorization.allowed
+                or op_raw != repo.read_blobs(snapshot.tree, (op_path,))[op_path]
+            ):
+                raise ValueError("terminal operation proof changed")
+            if event.data["disposition"] == "delivered":
+                path = _close_path(story, event.operation_id)
+                close = CloseReceipt.model_validate_json(
+                    repo.read_blobs(snapshot.tree, (path,))[path]
+                )
+                if (
+                    close.story != story
+                    or close.operation != event.operation_id
+                    or close.workflow != life.workflow_state
+                ):
+                    raise ValueError("foreign terminal receipt")
+                if close.content != repo.read_blobs(origin.tree, (path,))[path]:
+                    raise ValueError("terminal receipt changed")
+                retained(repo, snapshot, close)
+        if installation.issuer.backlog == "local":
+            return LocalOutcome.COMPLETED, (
+                "Local native state checked. No external board configured.",
+            )
+        registry = load_extensions(checked.policy)
+        ext = registry.extension_status(installation.issuer.backlog).registration
+        factory = getattr(ext, "backlog_factory", None)
+        reader = getattr(factory(), "housekeeping_audit", None) if factory else None
+        if not callable(reader):
+            raise ValueError("no trusted external audit reader")
+        scope, port = reader(story)
+        if (
+            scope.installation != installation.store.store_uuid
+            or scope.story != story
+            or scope.mode != "hosted"
+        ):
+            raise ValueError("foreign audit scope")
+        report = audit(
+            replace(scope, outcome="delivered" if terminal else "open"),
+            ServicePorts(housekeeping=port),
+        )
+        statuses = {r.decision.status for r in report.results}
+        outcome = (
+            LocalOutcome.UNAVAILABLE
+            if "unavailable" in statuses
+            else LocalOutcome.COMPLETED
+            if report.ok
+            else LocalOutcome.REFUSED
+        )
+        return outcome, tuple(
+            r.decision.reason or r.decision.code for r in report.results
+        )
+    except (
+        ValueError,
+        OSError,
+        RuntimeError,
+        KeyError,
+        TypeError,
+        StopIteration,
+    ) as exc:
+        return LocalOutcome.UNAVAILABLE, (f"Housekeeping audit unavailable: {exc}",)

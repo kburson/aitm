@@ -69,6 +69,10 @@ class FixturePolicy:
 
     @property
     def profile(self):
+        if self.name == "packaged":
+            from aitm_core.setup.defaults import WORKFLOW
+
+            return WORKFLOW
         declarations = []
         for name, entered, actions, exited in STATES:
             if self.name == "parkingless" and name == "ready-for-plan":
@@ -183,7 +187,9 @@ def _install(fixture, scratch, *, shared):
     else:
         _root(root)
         workflow = _write(scratch / "workflow.toml", fixture.profile)
-        init += ("--review-policy", fixture.review, "--workflow", workflow)
+        init += ("--review-policy", fixture.review)
+        if fixture.name != "packaged":
+            init += ("--workflow", workflow)
         proposal, exit_code = cli(root, *init)
         assert (proposal["local"], proposal["publication"], exit_code) == (
             "completed",
@@ -611,7 +617,13 @@ def _integrate_and_close(walk, author, source, activation):
         )
         closing = HOUSEKEEPING
     preclose = walk.published()[1]
-    signed = walk.once(walk.signoff("completion", author))
+    command = walk.signoff("completion", author)
+    if walk.fixture.name == "packaged":
+        _write(
+            walk.root / walk.directory / "retro" / "completion.md",
+            "# Delivery\nDate: 2026-12-17\nCycle: 1\nOutcome: delivered\nEvidence: verified local delivery\nGaps: unpriced offline session\nLessons: retain receipts\nUsage: unknown (exclude from training)\n",
+        )
+    signed = walk.once(command)
     terminal, final_raw, done = walk.published()
     closure = _added(preclose, final_raw)
     for kind in (
@@ -646,6 +658,11 @@ def _integrate_and_close(walk, author, source, activation):
         close.disposition == "delivered"
         and close.delivery_digest == row.payload.receipt_digest
     )
+    if walk.fixture.name == "packaged":
+        from aitm_core.housekeeping.routes import retained
+
+        manifest = retained(walk.repo, terminal, close)
+        assert len(manifest["results"]) == 14
     assert close.author.session == author.session
     assert f"delivery:{row.envelope.id}" in close.proof_refs
     assert sha256(walk.blob(terminal, close.retro)).hexdigest() == close.retro_digest
@@ -695,7 +712,9 @@ def run_core_walk(
     )
 
 
-@pytest.mark.parametrize("profile", ["default", "parkingless", "housekeeping"])
+@pytest.mark.parametrize(
+    "profile", ["default", "parkingless", "housekeeping", "packaged"]
+)
 def test_complete_cli_walk(tmp_path, policy_inputs, profile, monkeypatch):
     _isolated_git(monkeypatch)
     report = run_core_walk(FixturePolicy(profile, Path(policy_inputs[1])), tmp_path)

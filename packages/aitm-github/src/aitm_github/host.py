@@ -160,12 +160,16 @@ class Host:
             )
         return fields
 
-    def _effect(self, key, method, path, data):
+    def _effect(self, key, method, path, data, *, conditional=None):
         """Claim before dispatch. A consumed key authorizes readback only."""
         self.check()
         request = digest(
             [self.scope.repository_id, self.scope.project, method, path, data]
         )
+        if conditional is not None:
+            # A conditional transport receives no generic HTTP dispatch authority.
+            check(method == "COMPARE" and path == "housekeeping")
+            return conditional(key, request)
         check(self.claim(key, request) is True, "already-claimed")
         return self._call(method, path, data)
 

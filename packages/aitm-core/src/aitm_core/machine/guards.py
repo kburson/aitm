@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal, Protocol
 
 from aitm_core.ext.api import CapabilityScope, CapabilitySlot
+from aitm_core.machine.housekeeping import CHECKS
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import RECOVERY_CHECKPOINT_GUARD, WorkflowEdge
 from aitm_core.models.attempts import SourceSnapshot
@@ -44,7 +45,7 @@ SPIKE_REGISTRATION = "core.dev.deliverable-registered"
 
 BUILTIN_GUARDS = tuple(
     CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
-    for rule in CORE_GUARDS
+    for rule in (*CORE_GUARDS, *CHECKS)
 ) + (
     CapabilitySlot(
         id=RECOVERY_CHECKPOINT_GUARD,

@@ -75,8 +75,7 @@ def read_aggregate_close(
     if not isinstance(result, DeliverySourceResult):
         raise DispatchHold("Epic planning history lacks native admission.")
     inventory = result.inventory
-    if inventory.lifecycle_state != "done":
-        raise DispatchHold("An epic delivery needs a current native Done.")
+
     done = next(
         (
             row
@@ -99,6 +98,16 @@ def read_aggregate_close(
     original = repo.read_blobs(origin.tree, (journal_path, record_path, close_path))
     record = _Record.model_validate_json(current[record_path])
     close = CloseReceipt.model_validate_json(current[close_path])
+    _require(
+        close.workflow.terminal
+        and close.workflow.state_id == inventory.lifecycle_state
+        and close.workflow.revision == result.workflow_digest,
+        "An epic delivery needs a current native Done.",
+    )
+    if close.housekeeping:
+        from aitm_core.housekeeping.routes import retained
+
+        retained(repo, snapshot, close)
     _require(
         repo.parent(origin) == record.base
         and record.command.operation_id == done.operation
@@ -281,6 +290,14 @@ def verify_aggregate_close_request(
         for row in rows
         if row.type == "core.outcome.recorded"
     )
+    endpoint = datetime.fromisoformat(source.terminal.ts)
+    if close.housekeeping:
+        from datetime import UTC
+
+        from aitm_core.housekeeping.routes import retained
+
+        record = retained(repo, after, close)
+        endpoint = datetime.fromtimestamp(record["scope"]["cutoff"] / 1000, UTC)
     _, metric_reads = build_report(
         SimpleNamespace(
             story=close.story,
@@ -291,7 +308,7 @@ def verify_aggregate_close_request(
             snapshot=before,
         ),
         outcome,
-        datetime.fromisoformat(source.terminal.ts),
+        endpoint,
     )
     prior = {path: old[path] for path in (close.retro, close_path, metrics)}
     writes = [BlobWrite(path=close_path, content=close.content)]

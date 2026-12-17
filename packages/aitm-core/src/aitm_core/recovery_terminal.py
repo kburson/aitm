@@ -557,6 +557,10 @@ def _read_terminal(installation, checked, snapshot, story):
     path = _close_path(story, terminal.operation_id)
     receipt_raw = _regular(repo, snapshot.tree, path)
     receipt = CloseReceipt.model_validate_json(receipt_raw)
+    if receipt.housekeeping:
+        from aitm_core.housekeeping.routes import retained
+
+        retained(repo, snapshot, receipt)
     if (receipt.content, receipt.operation, receipt.story) != (
         receipt_raw,
         terminal.operation_id,

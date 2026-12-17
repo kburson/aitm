@@ -73,6 +73,19 @@ class ActionRequest:
     frontier: Snapshot
     state: LifecycleState
     previous: ActionFailed | None
+    excluded_fields: tuple[str, ...] = ()
+
+
+def projection_input(life, checks):
+    if "core.closeout.update-blocked" not in checks:
+        return life
+    return life.model_copy(
+        update={
+            "relationships": life.relationships.model_copy(
+                update={"blocked_by": (), "blocking": ()}
+            )
+        }
+    )
 
 
 type ActionOutcome = ActionCompleted | ActionFailed
@@ -360,6 +373,25 @@ class ActionRunner:
             )
         if preflight.outcome == PreflightOutcome.UNAVAILABLE:
             return self._hold(preflight.reason or "Action replay is unavailable.")
+        if (
+            record.pending.action_id == PROJECTION.id
+            and record.pending.workflow.terminal
+        ):
+            from json import loads
+
+            from aitm_core.housekeeping.routes import manifest_path
+
+            p = manifest_path(self.story, record.pending.origin_operation)
+            manifest = self.installation.repository.read_blobs(snapshot.tree, (p,))[p]
+            if manifest:
+                checks = tuple(
+                    row["decision"]["code"] for row in loads(manifest)["results"]
+                )
+                masked = projection_input(life, checks)
+                if masked is not life:
+                    request = replace(
+                        request, state=masked, excluded_fields=("blocked",)
+                    )
         try:
             outcome = reconcile(request)
         except OSError:

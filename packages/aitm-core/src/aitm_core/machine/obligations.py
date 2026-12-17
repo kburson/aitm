@@ -11,6 +11,7 @@ from aitm_core.ext.api import (
     Placement,
 )
 from aitm_core.ext.registry import Registry, RegistryStatus
+from aitm_core.machine.housekeeping import CHECKS, READBACK
 from aitm_core.machine.profile import (
     RECOVERY_CHECKPOINT_GUARD,
     LifecycleDestinations,
@@ -95,6 +96,11 @@ def _check_slots(profile: WorkflowProfile, registry: Registry) -> list[ProfilePr
         location: str,
     ) -> None:
         for identifier in identifiers:
+            if identifier in CHECKS and (
+                placement == "action" or location.endswith(".guards")
+            ):
+                problems.append(ProfileProblem("slot-placement", location, identifier))
+                continue
             resolved = registry.resolve(identifier)
             registration = resolved.registration
             if resolved.status is not RegistryStatus.ENABLED or registration is None:
@@ -132,6 +138,24 @@ def _check_slots(profile: WorkflowProfile, registry: Registry) -> list[ProfilePr
         location = f"{edge.source}->{edge.target}"
         check(edge.prepare, "action", edge.source, ("action",), f"{location}.prepare")
         check(edge.guards, "onExit", edge.source, ("guard",), f"{location}.guards")
+    states = {s.id: s for s in profile.states}
+    pairs = {(edge.source, edge.target) for edge in profile.transitions}
+    pairs.update(
+        (s, profile.lifecycle.non_delivery)
+        for s in states
+        if s != profile.lifecycle.terminal
+    )
+    for source, target in sorted(pairs):
+        seen = False
+        for identifier in (*states[source].on_exit, *states[target].on_enter):
+            if identifier == READBACK:
+                seen = True
+            elif seen and identifier in CHECKS and CHECKS[identifier].target:
+                problems.append(
+                    ProfileProblem(
+                        "readback-before-update", f"{source}->{target}", identifier
+                    )
+                )
     return problems
 
 

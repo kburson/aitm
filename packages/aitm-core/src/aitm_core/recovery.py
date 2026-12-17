@@ -569,6 +569,10 @@ def reopen_evidence(
                 view, basis, authority, stamp, ports or ServicePorts()
             )
 
+            from aitm_core.housekeeping.routes import reopen
+
+            view = reopen(installation, view, operation, basis, ports or ServicePorts())
+
             def confirm():
                 if _checkpoint(installation, view, terminal=True) != basis:
                     raise _refused("recovery-terminal-checkpoint-mismatch")

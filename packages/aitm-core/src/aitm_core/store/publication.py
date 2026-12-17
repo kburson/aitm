@@ -198,6 +198,13 @@ class Publisher:
                 continue
             if operation.policy_digest != policy.source.digest:
                 raise ReplayConflict("the committed policy changed before publication")
+            if operation.intent.kind == "housekeeping.record" or (
+                operation.intent.kind == "closeout.signoff"
+                and b'"housekeeping":' in operation.intent.payload
+            ):
+                raise ReplayConflict(
+                    "housekeeping requires the original parent and fresh reconciliation"
+                )
             if operation.guards:
                 raise ReplayConflict(
                     "the retained operation requires fresh guard qualification"

@@ -92,6 +92,8 @@ def handle(
     )
     if action in {"show", "explain", "discuss"}:
         parser.add_argument("story", type=int)
+    if action == "explain":
+        parser.add_argument("--audit-housekeeping", action="store_true")
     if action == "search":
         parser.add_argument("terms", nargs="+")
     parser.add_argument("--anchor", type=Path)
@@ -194,6 +196,10 @@ def _read(
     elif story is not None and not result.rows:
         outcome = LocalOutcome.UNAVAILABLE
         messages = (f"Story {story} is absent from the pinned planning tree.",)
+    elif action == "explain" and options.audit_housekeeping:
+        from aitm_core.cli.explanation import audit_installed
+
+        outcome, messages = audit_installed(story, snapshot, installation, views)
     elif action == "explain":
         assert explanation is not None
         if explanation == "installed":

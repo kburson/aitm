@@ -616,6 +616,8 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
         at=datetime.now(UTC).isoformat(),
         backend=store,
         profile=profile,
+        housekeeping_ports=ports,
+        housekeeping_installation=installation,
         registry=registry,
         policy_digest=policy.source.digest,
         mode=policy.config.enforcement.mode,

@@ -181,3 +181,5 @@ aitm --json show "$story" --anchor "$anchor" --installation "$installation"
 Confirm Done with a delivered disposition and the signed retrospective. Local authority reports publication `not-applicable`. Run the identical sign-off in a new CLI process to read the original operation ID. The story journal and Git refs stay at the same committed result.
 
 The separate shared-planning qualification exercises the default publication attempt without an explicit push flag. A write accepted by shared Git can report `completed/pending` if its acknowledgement is lost. Use a fresh `show --refresh` against the anchored installation to verify that the local and shared commits match and the original transition is retained.
+
+See [Housekeeping checks](housekeeping.md) for fresh defaults, custom adoption and manual reconciliation.

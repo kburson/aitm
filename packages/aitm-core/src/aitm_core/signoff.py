@@ -164,6 +164,9 @@ class CloseReceipt(AttemptFact):
     delivery_digest: DIGEST | None
     proof_refs: tuple[str, ...]
     expansion_origin: Positive | None = None
+    housekeeping: DIGEST | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     epic_metrics_digest: DIGEST | None = Field(
         default=None, exclude_if=lambda digest: digest is None
     )
@@ -552,6 +555,9 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
     by_type = {row.type: row for row in ordinary}
     if not expected.issubset(by_type) or len(by_type) != len(ordinary):
         raise SignoffRefused("The exact closeout batch cannot be reconstructed.")
+    from aitm_core.housekeeping.routes import retained
+
+    retained(view.repo, view.snapshot, receipt)
     retained_actions = tuple(
         (row.id, ActionScope.model_validate_json(dumps(row.data)))
         for row in batch
@@ -720,6 +726,7 @@ def _guards(
     retro: RetroInput,
     *,
     aggregate=None,
+    traversal=None,
 ):
     previous = next(row for row in profile.states if row.id == edge.source)
     target = next(row for row in profile.states if row.id == edge.target)
@@ -733,7 +740,18 @@ def _guards(
         *(("onEnter", flag) for flag in target.on_enter),
     )
     reads = []
+    from aitm_core.machine.housekeeping import CHECKS
+
     for phase, identifier in requested:
+        if identifier in CHECKS:
+            if traversal is None:
+                raise ReviewUnavailable(f"{identifier} missing trusted evidence")
+            decision = traversal().step(identifier, phase)
+            if decision.status == "blocked":
+                raise SignoffRefused(decision.reason)
+            if decision.status != "pass":
+                raise ReviewUnavailable(decision.reason)
+            continue
         builtin = (
             aggregate
             if aggregate is not None and identifier in KIND_EXIT_RULES
@@ -1043,9 +1061,50 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
                 ),
                 False,
             )
-    guard_reads = _guards(
-        view, profile, edge, basis, disposition, retro, aggregate=aggregate
-    )
+    from aitm_core.housekeeping.routes import close_route
+    from aitm_core.providers.housekeeping import Hold
+
+    traversal = None
+    manifest = None
+    endpoint = None
+
+    def prepare_checks():
+        nonlocal traversal
+        if traversal is None:
+            traversal = close_route(
+                view,
+                profile,
+                edge,
+                identity,
+                basis,
+                aggregate,
+                retro,
+                disposition,
+                _coordinates(view)[1],
+                recovery,
+            )
+        return traversal
+
+    try:
+        guard_reads = _guards(
+            view,
+            profile,
+            edge,
+            basis,
+            disposition,
+            retro,
+            aggregate=aggregate,
+            traversal=prepare_checks,
+        )
+    except Hold as exc:
+        raise ReviewUnavailable(str(exc)) from exc
+    if traversal:
+        try:
+            manifest = traversal.seal()
+        except Hold as exc:
+            raise ReviewUnavailable(str(exc)) from exc
+        view = replace(view, snapshot=traversal.intent.journal.snapshot)
+        endpoint = datetime.fromtimestamp(traversal.intent.scope.cutoff / 1000, UTC)
     context = EventContext(
         identity,
         view.authority.owner,
@@ -1099,7 +1158,7 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
     retired_metrics = None
     if metrics_path is not None:
         metrics, metrics_reads = build_report(
-            view, outcome, datetime.fromisoformat(context.stamp)
+            view, outcome, endpoint or datetime.fromisoformat(context.stamp)
         )
         previous_metrics = prior[metrics_path]
         if previous_metrics is not None and previous_metrics != metrics:
@@ -1211,6 +1270,7 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
         recovery_work = observe_terminal_work(view, profile)
     receipt = CloseReceipt(
         operation=identity,
+        housekeeping=manifest,
         story=view.story,
         attempt=attempt_key,
         generation=generation,

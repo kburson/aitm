@@ -407,3 +407,59 @@ class LocalBacklog:
         ):
             return ActionResult(publication=publication, action=key, status="pending")
         return result
+
+
+@dataclass
+class LocalProjection:
+    """Installation-private projections for an offline profile."""
+
+    journal: object
+    evidence: dict
+
+    @staticmethod
+    def _path(scope, target):
+        from aitm_core.housekeeping.operations import digest, root
+
+        return f"{root(target.story)}/local/{digest((scope.installation, target.story, target.field))}.json"
+
+    def observe(self, scope, target):
+        from json import loads
+
+        from aitm_core.housekeeping.model import Observation
+        from aitm_core.providers.housekeeping import Hold
+
+        def freeze(value):
+            return tuple(map(freeze, value)) if isinstance(value, list) else value
+
+        if scope.mode != "local" or scope.repo != target.authority:
+            raise Hold("local projection outside installation")
+        if target in self.evidence:
+            source = self.evidence[target]
+            return source() if callable(source) else source
+        raw = self.journal.read(self._path(scope, target))
+        if raw is None:
+            if target.field not in (
+                "actual",
+                "actual-coverage",
+                "cost",
+                "blocked",
+                "linked-pr",
+                "disposition",
+            ):
+                raise Hold("local evidence missing")
+            return Observation(
+                () if target.field in ("blocked", "linked-pr") else None, "absent"
+            )
+        return Observation(freeze(loads(raw)), sha256(raw).hexdigest())
+
+    def apply(self, scope, delta, key):
+        from aitm_core.providers.housekeeping import Hold
+
+        path = self._path(scope, delta.target)
+        if (
+            self.observe(scope, delta.target) != delta.prior
+            or delta.target in self.evidence
+        ):
+            raise Hold("local projection changed")
+        key.consume(scope, delta)
+        self.journal.put(scope, path, delta.desired, self.journal.read(path))
