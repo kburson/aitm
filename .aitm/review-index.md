@@ -126,3 +126,5 @@ To resolve an original path recorded in a manifest, receipt, or event, use the p
 | [#614](stories/006/614/story.md) | Core test suite optimization (plan) <br> `review-204160889ae46896201fb769e999fc01` | [Bundle](stories/006/614/plan/reviews/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01/) · [Manifest](stories/006/614/plan/reviews/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01/review-204160889ae46896201fb769e999fc01-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/d5ea4ae4b27beeca34a2d48b0d2dafba189bc6f0/docs/peer-reviews-614-authenticated-recovery/plan/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01) |
 
 The [review archive retention index](../docs/private-review-archive-retention.md) covers recovered cross-story evidence and experiments.
+
+- [#1228 · 405acce2a968 · claude-sonnet-5-5 · PASS](stories/012/1228/plan/reviews/claude-405acce2a968.md)
