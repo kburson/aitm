@@ -1,0 +1,5 @@
+# Delivery checklist for #264
+
+Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with independent observer, explicit roster, exact trunk CI, agent review, merge verification, implementation signoff and inbox readback. Follow [accepted plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/dependency-maps-implementation-plan.md).
+
+- 2026-12-17T15:21:58.875Z **Planning** · Owner approved static deliveries #1228–#1230 and private receipt inbox. Design and plan accepted. No activation of D5 onward.

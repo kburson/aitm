@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 264
 title: "Add epic dependency maps for planning and the story viewer"
 kind: "story"
-state: "backlog"
+state: "planning"
 issue: "https://github.com/kburson/aitm/issues/264"
 parent: null
-children: []
+children: [1228, 1229, 1230]
 blocking: []
 blocked-by: []
 created: "2026-11-12T15:02:03Z"
-updated: "2026-11-12T15:23:11Z"
+updated: "2026-12-17T15:21:58.875Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: "P3"
@@ -22,8 +22,12 @@ trips: []
 
 # #264 Add epic dependency maps for planning and the story viewer
 
-Linked follow-on to #247 outside the current M6 release. Design and Plan are accepted. Story #264 stays in Backlog pending applicable item pickup review. The local planning command and viewer integration have separate pickup gates.
+Linked follow-on to #247 outside the current M6 release. Design and Plan are accepted. The owner authorized private static work D1 through D4 on December 17. D5 onward remains deferred. The local planning command and viewer integration have separate pickup gates.
 
 [GitHub issue #264](https://github.com/kburson/aitm/issues/264) · [M6 Viewer #247](../247/story.md) · [Design](design/dependency-maps.md) · [Implementation plan](plan/dependency-maps-implementation-plan.md) · [Pre-graduation review provenance](attachments/pre-graduation-review/design-reviews/README.md)
 
 [Design acceptance](design/reviews/README.md) · [Plan acceptance](plan/reviews/README.md)
+
+## Private static deliveries
+
+#1228 sequential, #1229 isolated parallel with fixture handoff, #1230 shared batch of #1231 then #1232. Preliminary effort 13.75 agent-hours, counting the batch once. Parent remains open for viewer scope.
