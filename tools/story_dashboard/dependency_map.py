@@ -117,6 +117,17 @@ def _markdown(graph, audit):
             yield f"- Unreadable reverse #{i}"
 
 
+def _render_dot(source: bytes) -> bytes:
+    result = subprocess.run(
+        ["dot", "-Tsvg"],
+        input=source,
+        capture_output=True,
+        check=True,
+        timeout=60,
+    )
+    return result.stdout
+
+
 def _svg(graph):
     # Give dot inert layout text. Insert literal titles and destination only via XML.
     def layout(lines):
@@ -147,14 +158,7 @@ def _svg(graph):
         edges[edge] = kind
         dot.append(f'{edge} [label="{kind}"' + (" style=dashed" if kind else "") + "]")
     dot.append("}")
-    result = subprocess.run(
-        ["dot", "-Tsvg"],
-        input="\n".join(dot).encode(),
-        capture_output=True,
-        check=True,
-        timeout=60,
-    )
-    root = ET.fromstring(result.stdout)
+    root = ET.fromstring(_render_dot("\n".join(dot).encode()))
     if root.tag != _SVG + "svg":
         raise ValueError("invalid diagram")
 
@@ -218,6 +222,13 @@ def write_bundle(graph: DependencyMap, output: Path):
         "dependency-map.svg": _svg(graph),
         "dependency-audit.md": markdown(True),
     }
+    _stage_bundle(files, output)
+
+
+def _stage_bundle(files: dict[str, bytes], output: Path):
+    """Write and verify only the three fixed artifacts before exclusive publication."""
+    if set(files) != {"dependency-map.md", "dependency-map.svg", "dependency-audit.md"}:
+        raise ValueError("invalid bundle inventory")
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         stage = Path(folder)
         for name, data in files.items():
