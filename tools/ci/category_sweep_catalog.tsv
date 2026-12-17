@@ -3142,6 +3142,16 @@ tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_replay_
 tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_stable_observation_and_seed_overlap	fast-unit	yes	yes
 tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_unavailable_boundary_gets_a_gap_but_one_ended_boundary_remains_valid	fast-unit	yes	yes
 tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_unsupported_supersession_holds_only_bound_target	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_conflicting_containment_and_invalid_lifecycle	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_dependency_source_admits_before_reporting	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_dependency_source_indexes_historical_ids	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_dependency_source_replays_plan_to_develop	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_disabled_fields_and_superseded_claims	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_gaps_preserve_valid_edges_and_distinguish_empty	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_invalid_pin_or_object	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_profile_checks_pinned_approval_and_destination	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_reverse_hints_never_supply_edges_or_drive_coverage	fast-unit	yes	yes
+tools/story_dashboard/tests/test_dependency_source.py::DependencySourceTests::test_unavailable_external_and_unresolved_link	fast-unit	yes	yes
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_ancestry_cycles_and_dependency_are_not_edges	fast-unit	yes	yes
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_excessively_nested_header_values_are_scoped_gaps	fast-unit	yes	yes
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_future_receipt_evidence_held	fast-unit	yes	yes
