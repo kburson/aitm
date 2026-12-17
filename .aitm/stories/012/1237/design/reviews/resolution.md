@@ -11,3 +11,13 @@ The [initial design review](grok-d1.md) requested changes. The [joint review](..
 | Design 7–8, joint 5–6 and 8 | Tasks 2–6 exercise live freshness after acknowledgment, authored inputs, old and new cycles, shared allocation, missing authority, explicit unknowns, replay, exact recovery and controlled retry. |
 
 The review records contain the reviewer’s final text with trailing whitespace normalized. The CLI was used directly because the peer-review primary registration was unavailable. These reviews assess documents only.
+
+## Revised design and plan
+
+[Grok accepted the revised design](../../plan/reviews/grok-both2.md) and requested five changes to the [second plan](https://github.com/kburson/aitm/blob/aac0a630e05e406e9fb1eb4ee79f03b81b82d96f/.aitm/stories/012/1237/plan/implementation.md). The design stayed unchanged.
+
+1. Task 1 now validates synthetic disposal from every nonterminal source.
+2. Task 5 preserves blocked versus unavailable results and actionable diagnostics across all close routes.
+3. Task 5 tests both request digests and preserves the legacy clock and read set when housekeeping was absent.
+4. Tasks 3 and 4 assign the only durable send claim to Core. A consumed claim with uncertain dispatch permits observation only.
+5. Task 6 tests the strict allocator separately from the new-install caller and retains explicit workflow bytes.
