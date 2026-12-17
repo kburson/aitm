@@ -623,11 +623,11 @@ class _Git:
         )
         return self.run("cat-file", "commit", pin)
 
-    def tree(self, pin):
+    def tree(self, pin, scope=".aitm/stories"):
         result = {}
-        for entry in self.run(
-            "ls-tree", "-r", "-l", "-z", pin, "--", ".aitm/stories"
-        ).split(b"\0"):
+        for entry in self.run("ls-tree", "-r", "-l", "-z", pin, "--", scope).split(
+            b"\0"
+        ):
             if not entry:
                 continue
             meta, _, path = entry.partition(b"\t")
@@ -653,23 +653,25 @@ def _root(story):
     return f".aitm/stories/{story // 100:03d}/{story}/"
 
 
-def _header(raw):
+def _header(raw, *, extra_fields=()):
     text = raw.decode("utf-8")
     rows = text.splitlines()
     _check(rows and rows[0] == "---" and "---" in rows[1:], "missing story frontmatter")
     header = {}
+    fields = {
+        "id",
+        "title",
+        "state",
+        "parent",
+        "children",
+        "estimate",
+        "updated",
+        "created",
+    }
+    fields.update(extra_fields)
     for line in rows[1 : rows.index("---", 1)]:
         key, sep, value = line.partition(":")
-        if sep and key in {
-            "id",
-            "title",
-            "state",
-            "parent",
-            "children",
-            "estimate",
-            "updated",
-            "created",
-        }:
+        if sep and key in fields:
             _check(key not in header, "duplicate frontmatter key")
             header[key] = value.strip()
     return header
@@ -771,7 +773,22 @@ def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
     )
 
 
-def _facts(git, blobs, as_of, gaps):
+def _facts(
+    git,
+    blobs,
+    as_of,
+    gaps,
+    *,
+    locations=None,
+    dependency_headers=None,
+    include_reverse=True,
+):
+    """Optionally select indexed paths and capture eligible dependency headers."""
+    extra_fields = set()
+    if dependency_headers is not None:
+        extra_fields.add("blocked-by")
+        if include_reverse:
+            extra_fields.add("blocking")
     stories, estimates, events = {}, {}, []
     own_parents, child_claims = {}, defaultdict(set)
     for path, blob in sorted(blobs.items()):
@@ -779,10 +796,13 @@ def _facts(git, blobs, as_of, gaps):
         if not match or match[3] != "story.md":
             continue
         story = int(match[2])
-        if _root(story) + "story.md" != path:
+        expected = (
+            _root(story) + "story.md" if locations is None else locations.get(story)
+        )
+        if expected != path:
             continue
         try:
-            header = _header(git.read(blob))
+            header = _header(git.read(blob), extra_fields=extra_fields)
             title = _header_value(header, "title")
             _check(
                 type(_header_value(header, "id")) is int
@@ -797,7 +817,7 @@ def _facts(git, blobs, as_of, gaps):
         except (ValueError, RecursionError):
             gaps.append(Gap(story, "invalid-story", path))
             continue
-        journal = _root(story) + "events.jsonl"
+        journal = path.removesuffix("story.md") + "events.jsonl"
         rows = []
         if journal in blobs:
             try:
@@ -842,6 +862,8 @@ def _facts(git, blobs, as_of, gaps):
             header_eligible = False
         if not header_eligible:
             gaps.append(Gap(story, "ineligible-header", path))
+        elif dependency_headers is not None:
+            dependency_headers[story] = header
         if header_eligible and "parent" in header:
             try:
                 parent = _header_value(header, "parent")
@@ -1047,6 +1069,18 @@ def _registered(git, blobs, events, as_of, gaps):
     )
 
 
+def _commit_time(git, commit):
+    raw = git.commit_bytes(commit)
+    header = raw.split(b"\n\n", 1)[0]
+    match = re.search(rb"^committer [^\n]+ ([0-9]+) [+-][0-9]{4}$", header, re.M)
+    _check(match, "invalid commit timestamp")
+    try:
+        commit_time = datetime.fromtimestamp(int(match[1]), UTC)
+    except (OverflowError, OSError) as exc:
+        raise ValueError("invalid commit timestamp") from exc
+    return commit_time
+
+
 def read_tree(
     repo: Path, commit: str, as_of: datetime, *, git_executable: Path | None = None
 ) -> PlanningTree:
@@ -1057,14 +1091,7 @@ def read_tree(
         "expected a UTC cutoff",
     )
     git = _Git(repo, executable=git_executable)
-    raw = git.commit_bytes(commit)
-    header = raw.split(b"\n\n", 1)[0]
-    match = re.search(rb"^committer [^\n]+ ([0-9]+) [+-][0-9]{4}$", header, re.M)
-    _check(match, "invalid commit timestamp")
-    try:
-        commit_time = datetime.fromtimestamp(int(match[1]), UTC)
-    except (OverflowError, OSError) as exc:
-        raise ValueError("invalid commit timestamp") from exc
+    commit_time = _commit_time(git, commit)
     _check(as_of >= commit_time, "as-of cutoff precedes commit time")
     blobs = git.tree(commit)
     gaps = []

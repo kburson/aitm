@@ -158,6 +158,8 @@ class DashboardGit:
         match args:
             case ("config", "--null", "--name-only", "--list"):
                 return b"".join(key.encode() + b"\0" for key in sorted(state["config"]))
+            case ("rev-parse", "--show-prefix"):
+                return b"\n"
             case ("rev-parse", "--path-format=absolute", "--git-path", "objects"):
                 return os.fsencode(repo / ".git/objects") + b"\n"
             case ("cat-file", option, oid):
@@ -172,7 +174,10 @@ class DashboardGit:
                     return f"{len(content)}\n".encode()
                 if option == kind:
                     return content
-            case ("ls-tree", "-r", "-l", "-z", pin, "--", ".aitm/stories"):
+            case ("ls-tree", "-r", "-l", "-z", pin, "--", scope) if scope in {
+                ".aitm/stories",
+                ".aitm/visibility/dependency-map-profiles",
+            }:
                 if pin not in state["available"] or pin not in self.commits:
                     return None
                 if env.get("GIT_NO_REPLACE_OBJECTS") != "1":
@@ -181,7 +186,7 @@ class DashboardGit:
                 return b"".join(
                     f"{mode} blob {oid} {len(self.objects[oid][1])}\t{path}\0".encode()
                     for path, (mode, oid) in sorted(paths.items())
-                    if path.startswith(".aitm/stories/")
+                    if path.startswith(scope + "/")
                 )
         raise AssertionError(f"Unexpected pinned dashboard Git arguments: {args!r}")
 
