@@ -128,3 +128,5 @@ To resolve an original path recorded in a manifest, receipt, or event, use the p
 The [review archive retention index](../docs/private-review-archive-retention.md) covers recovered cross-story evidence and experiments.
 
 - [#1228 · 405acce2a968 · claude-sonnet-5-5 · PASS](stories/012/1228/plan/reviews/claude-405acce2a968.md)
+
+- [#1228 · bc3337c938cb · claude-sonnet-5-5 · PASS](stories/012/1228/plan/reviews/claude-bc3337c938cb.md)
