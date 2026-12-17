@@ -20,3 +20,11 @@ Grok verified the first-round dispositions against the full diff and surrounding
 
 1. Replay and audit use the signed receipt to select historical proof. A legacy receipt remains valid without a manifest. A recorded digest requires immutable parent and current bytes, the original pinned workflow and policy, and the retained slot order. Loading the current workflow for the earlier decision could retroactively change it.
 2. Reopen exits use the original outcome, generation, cycle, cutoff, revision and authenticated signer. The local reader rechecks the original retrospective digest. Entry gets the proposed stream, a new generation and revision, and the open outcome. The proposed graph still drives dependency reconciliation. Tests distinguish the two phases, check original approval and refuse missing original bytes.
+
+[Third review](grok-code-3.md) · [Reversal ordering](https://github.com/kburson/aitm/commit/57b76f6b41da0e582dbc13d89fec5dd18ae1f12a)
+
+Grok confirmed the historical proof and prior signing cycle fixes. The remaining counterexample combined an exit readback with implicit blocker reversal. The coordinator now retains the earlier graph and constructs the proposed projection separately, preserving unrelated and external blockers. It restores and confirms that projection before exit readback. With no readback, it restores once after the selected checks. Restricted sibling changes require separate reconciliation. The regression covers a conditional authorized write, restricted refusal, separate repair, and read-only confirmation.
+
+[Fourth review · ACCEPT](grok-code-4.md)
+
+Grok 4.7 accepted all changes since the third full review. No unresolved material finding remains for tree `615edc26a32de84ac86d946540dee956fab219ee`. The first three rounds reviewed the entire candidate each time. Round four reviewed the full delta from the third round. The workflow change keeps the existing pinned Core wheel job for compatible tests and runs the metrics and housekeeping tests with candidate Core, including the newly introduced imports. Accepted as a bounded compatibility split. The test evidence is independent of the reviewer verdict.

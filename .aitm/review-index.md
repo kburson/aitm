@@ -139,3 +139,4 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 
 - [#1237 · Design · Grok 4.7 · ACCEPT](stories/012/1237/plan/reviews/grok-both2.md) · [Review decisions](stories/012/1237/design/reviews/resolution.md)
 - [#1237 · Implementation plan · Grok 4.7 · ACCEPT](stories/012/1237/plan/reviews/grok-both4.md)
+- [#1237 · PR #1242 · Grok 4.7 · ACCEPT](stories/012/1237/plan/reviews/grok-code-4.md) · [Full review history](stories/012/1237/plan/reviews/implementation.md)
