@@ -71,18 +71,18 @@ commit's UTC committer timestamp as the lifecycle cutoff and leaves issues and
 planning records unchanged. Each file records the full pin, cutoff, profile
 key and SHA-256 digest.
 
-* Open `dependency-map.md` in a Mermaid-capable reader for the overview and
+- Open `dependency-map.md` in a Mermaid-capable reader for the overview and
   story list. Open `dependency-map.svg` for the Graphviz view. Arrows run
   from prerequisite to dependent. The dependent's `blocked-by` is authoritative.
-* Read `dependency-audit.md` for omitted declarations, their shortest paths
+- Read `dependency-audit.md` for omitted declarations, their shortest paths
   through displayed child arrows and discrepancies in reverse `blocking` fields.
   Boundary dependencies and explicit epic gates remain distinct. A nested
   boundary names the actual endpoint and its containing child when known.
-* The map covers direct children. Cycle checks include admitted declarations
+- The map covers direct children. Cycle checks include admitted declarations
   touching a direct child or the selected epic. Chains elsewhere can go
   unchecked. Missing required records, invalid containment, unreadable required
   blockers or an incident cycle prevent generation.
-* An incomplete scan can mark **all** outgoing coverage partial, even when no
+- An incomplete scan can mark **all** outgoing coverage partial, even when no
   links are known. Uncertain nested ancestry leaves the affected direction
   partial without guessing the containing child. Unresolved allowed endpoints
   remain visible. Restricted coverage describes only the admitted scope.
