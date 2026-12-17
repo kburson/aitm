@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 
 from aitm_core.machine.guards import GuardCall, GuardDecision
-from aitm_core.machine.housekeeping import CHECKS
+from aitm_core.machine.housekeeping import CHECKS, READBACK
 from aitm_core.models.events import validate_envelope
 from aitm_core.models.operations import story_event_path
 from aitm_core.providers.housekeeping import Hold
@@ -168,7 +168,7 @@ class Traversal:
         self.results = []
         self.refresh = None
 
-    def step(self, identifier, phase):
+    def step(self, identifier, phase, *, projection=None):
         index = len(self.results)
         call = self.intent.calls[index]
         if (identifier, phase) != (call.identifier, call.phase):
@@ -179,7 +179,9 @@ class Traversal:
             if CHECKS[c.identifier].target
         )
         report = reconcile(
-            replace(self.intent, calls=(call,), updated=updated, offset=index),
+            replace(
+                projection or self.intent, calls=(call,), updated=updated, offset=index
+            ),
             self.ports,
         )
         result = report.results[0]
@@ -488,6 +490,37 @@ def stage(context, snapshot, life, raw, edge, *, outcome="open", preparing=False
     return start(request, journal, ports, context.registry, outcome != "open")
 
 
+def run_exit(route):
+    """Reverse a recorded effect before readback, keeping prior evidence immutable."""
+    from .operations import reverse_dependencies
+
+    intent = route.intent
+    rows = []
+    if not intent.accepted.get("dependencies"):
+        raise Hold("missing dependency graph for reopen")
+    for n, declared, active, external in intent.accepted["dependencies"]:
+        remaining = set(active)
+        if intent.scope.story in declared:
+            remaining.add(intent.scope.story)
+        rows.append((n, declared, tuple(sorted(remaining)), external))
+    projected = replace(
+        intent, accepted={**intent.accepted, "dependencies": tuple(rows)}
+    )
+    restored = ()
+    route.results.clear()
+    for call in intent.calls:
+        if call.identifier == READBACK:
+            restored = reverse_dependencies(projected, route.ports.housekeeping)
+            decision = route.step(call.identifier, call.phase, projection=projected)
+        else:
+            decision = route.step(call.identifier, call.phase)
+        if decision.status != "pass":
+            return decision, restored
+    if not restored:
+        restored = reverse_dependencies(projected, route.ports.housekeeping)
+    return GuardDecision("pass", "housekeeping-current"), restored
+
+
 def reopen(installation, view, operation, basis, ports):
     from aitm_core.ext.registry import load_extensions
     from aitm_core.machine.profile import load_profile
@@ -516,7 +549,6 @@ def reopen(installation, view, operation, basis, ports):
         ports,
         lambda: installation.repository.tip() == journal.snapshot,
     )
-    from .operations import reverse_dependencies
 
     exit_slots = tuple(pair for pair in slots if pair[0] == "onExit")
     entry_slots = tuple(pair for pair in slots if pair[0] == "onEnter")
@@ -567,16 +599,13 @@ def reopen(installation, view, operation, basis, ports):
     for route in (outgoing, incoming):
         if not route:
             continue
-        decision = route.run()
+        decision, restored = (
+            run_exit(route) if route is outgoing and reverse else (route.run(), ())
+        )
         if decision.status == "blocked":
             raise _refused(decision.reason)
         if decision.status != "pass":
             raise RecoveryHold(decision.reason)
-        restored = (
-            reverse_dependencies(route.intent, route.ports.housekeeping)
-            if route is outgoing and reverse
-            else ()
-        )
         route.seal(extra=restored)
     return replace(view, snapshot=journal.snapshot)
 

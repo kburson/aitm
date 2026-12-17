@@ -487,3 +487,32 @@ def test_outgoing_approval_uses_authenticated_closed_cycle(context):
     )
     with pytest.raises(Hold, match="prior retrospective"):
         local_basis(request, NS(read=lambda p: None))
+
+
+@pytest.mark.parametrize("restricted", [True, False])
+def test_reopen_readback_after_reversal(restricted):
+    from aitm_core.housekeeping.routes import run_exit
+
+    b, j = Board(), journal()
+    subject = Target(S.repo, 1, "blocked")
+    dependent = Target(S.repo, 2, "blocked")
+    b.values = {subject: Observation((), "1"), dependent: Observation((8, 9), "0")}
+    base = {
+        "dependencies": ((1, (), (), ()), (2, (1, 8), (8,), (9,))),
+        "readback": ("blocked",),
+    }
+    t = traversal((IDS[-1],), b, j, base=base, restricted=restricted)
+    t.intent = replace(t.intent, calls=(NS(identifier=IDS[-1], phase="onExit"),))
+    if restricted:
+        with pytest.raises(Hold, match="separate authorized"):
+            run_exit(t)
+        assert not any(kind == "write" for kind, _ in b.calls)
+        b.values[dependent] = Observation((1, 8, 9), "1")
+    decision, restored = run_exit(t)
+    assert decision.status == "pass"
+    assert t.results[0].comparisons[-1].prior.value == (1, 8, 9)
+    assert t.intent.accepted == base
+    assert b.calls.count(("write", dependent)) == int(not restricted)
+    assert b.calls[-1] == ("read", dependent)
+    assert len(restored) == 2
+    t.seal(extra=restored)

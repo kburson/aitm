@@ -335,7 +335,9 @@ def local_basis(request, journal):
         accepted["dependencies"] = _dependencies(
             graph,
             story,
-            "reopened" if request.previous else scope.outcome,
+            "reopened"
+            if request.previous and "update-blocked" in selected
+            else scope.outcome,
             LocalProjection(journal, {}),
             scope,
         )
