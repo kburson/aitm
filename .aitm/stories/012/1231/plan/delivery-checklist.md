@@ -1,0 +1,6 @@
+# Delivery checklist for #1231
+
+Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with independent observer, explicit roster, exact trunk CI, agent review, merge verification, implementation signoff and inbox readback. Follow [accepted plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/dependency-maps-implementation-plan.md).
+
+- 2026-12-17T17:07:47.298Z **Planning** · D3 implementation in the shared #1230 worktree. No separate allocation.
+- 2026-12-17T17:07:49.448Z **Dev** · Verified prerequisites, scope, rank and ordinary admission. Private observation before implementation.
