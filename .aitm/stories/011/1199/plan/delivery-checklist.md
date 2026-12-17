@@ -57,3 +57,7 @@ The Usage test test_native_inventory_rejects_raced_membership_and_replaced_inode
 
 - 2026-12-16T23:03:32.291Z · [#1210 source delivered, qualification held](../../../012/1210/retro/delivery.md) via [PR #1227](https://github.com/kburson/aitm/pull/1227).
 - 2026-12-17T18:03:17.207Z **Done** · Private suite PASS on three independently signed deliveries and all five controls. All 76 comparisons matched. See #1210 plan/live.md. Signed off by coordinator. No live publication or estimator activation.
+
+## Project 24 reconciliation
+
+[Readback for all 13 rows](housekeeping.md). Verified native PR links, Actual, Partial coverage, issue body calculations, Closed and Done. The epic body includes the two references above the manual limit.
