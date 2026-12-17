@@ -223,17 +223,26 @@ def _allocate(
         code_remote=request.code_remote,
     )
     install = _installation(repo, proposal)
-    load_profile(
-        PolicySnapshot(
-            genesis,
-            root.tree,
-            CommittedFile(CONFIG_PATH, config.encode()),
-            CommittedFile(WORKFLOW_PATH, request.workflow.encode()),
-            settings,
-            install.routing,
-            install.routing,
-        )
+    proposed_policy = PolicySnapshot(
+        genesis,
+        root.tree,
+        CommittedFile(CONFIG_PATH, config.encode()),
+        CommittedFile(WORKFLOW_PATH, request.workflow.encode()),
+        settings,
+        install.routing,
+        install.routing,
     )
+    profile = load_profile(proposed_policy)
+    from aitm_core.setup.defaults import WORKFLOW
+
+    if request.workflow == WORKFLOW:
+        from aitm_core.ext.registry import load_extensions
+        from aitm_core.machine.obligations import HOSTED_DELIVERY, validate_profile
+        from aitm_core.machine.slots import WORKFLOW_BUILTINS
+
+        registry = load_extensions(proposed_policy, builtins=WORKFLOW_BUILTINS)
+        if not validate_profile(profile, registry, HOSTED_DELIVERY).available:
+            raise ValueError("Initial workflow capabilities unavailable")
     return proposal
 
 
@@ -292,6 +301,10 @@ def prepare_init(
                         )
                 finally:
                     _drop_candidate(repo, observed)
+            if request.workflow is None and replacement is None:
+                from aitm_core.setup.defaults import WORKFLOW
+
+                request = replace(request, workflow=WORKFLOW)
             proposal = _allocate(repo, code_ref, request).model_copy(
                 update={"replacement": replacement}
             )

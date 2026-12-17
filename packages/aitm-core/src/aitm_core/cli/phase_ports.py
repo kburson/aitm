@@ -104,8 +104,14 @@ def installed_hosted_phase_ports(
         )
 
     ports = invocation.ports
+    if operation == "signoff":
+        return ServicePorts(
+            housekeeping=ports.housekeeping, housekeeping_basis=ports.housekeeping_basis
+        )
     if operation in _TRANSITIONS:
         return ServicePorts(
+            housekeeping=ports.housekeeping,
+            housekeeping_basis=ports.housekeeping_basis,
             candidate_verification=ports.candidate_verification,
             composed_source_observation=ports.composed_source_observation,
             implementation_binding=ports.implementation_binding,

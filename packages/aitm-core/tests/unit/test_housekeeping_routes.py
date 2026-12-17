@@ -180,3 +180,34 @@ def test_queued_projection_cannot_repeat_blockers():
     assert not masked.relationships.blocking and not masked.relationships.blocked_by
     assert projection_input(state, ()) is state
     assert state.relationships.blocking == (2,)
+
+
+@pytest.mark.parametrize(
+    "native,closed,done,issues",
+    [
+        (False, True, True, 2),
+        (False, False, True, 1),
+        (True, True, False, 1),
+        (True, True, True, 0),
+    ],
+)
+def test_external_done_without_native_proof(native, closed, done, issues):
+    from aitm_core.housekeeping.audit import audit
+
+    b = Board()
+    b.values = {
+        Target(S.repo, 1, "issue-closed"): Observation(closed, "1"),
+        Target(S.repo, 1, "board-terminal"): Observation(done, "1"),
+    }
+    report = audit(
+        replace(S, outcome="delivered" if native else "open"),
+        ServicePorts(housekeeping=b),
+    )
+    assert len([r for r in report.results if r.decision.status == "blocked"]) == issues
+    assert report.ok == (issues == 0)
+    assert all(action == "read" for action, _ in b.calls)
+    assert all(
+        "repair" in r.decision.reason
+        for r in report.results
+        if r.decision.status == "blocked"
+    )

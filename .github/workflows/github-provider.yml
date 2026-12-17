@@ -49,7 +49,8 @@ jobs:
           uv pip install --python "$py" --offline --no-index "$RUNNER_TEMP"/aitm_github-*.whl
           uv pip check --python "$py"
           metrics=packages/aitm-github/tests/test_metrics_projection.py
-          "$py" -m pytest -q packages/aitm-github/tests --ignore="$metrics"
+          housekeeping=packages/aitm-github/tests/test_housekeeping.py
+          "$py" -m pytest -q packages/aitm-github/tests --ignore="$metrics" --ignore="$housekeeping"
           "$py" -I - <<'PYTHON'
           from aitm_github.project import metrics_preview
           try:
@@ -59,7 +60,7 @@ jobs:
           else:
               raise AssertionError("legacy Core unexpectedly admitted v2")
           PYTHON
-      - name: Verify installed provider against candidate Core metrics
+      - name: Verify installed provider against candidate Core metrics and housekeeping
         run: |
           export PYTHONPATH="$PWD/packages/aitm-core/src"
-          "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/aitm-github/tests/test_metrics_projection.py
+          "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/aitm-github/tests/test_metrics_projection.py packages/aitm-github/tests/test_housekeeping.py

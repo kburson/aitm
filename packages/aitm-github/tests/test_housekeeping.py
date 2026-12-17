@@ -124,3 +124,114 @@ def test_table():
 |---|---|---|---|---|---|---|
 | Codex | 1 | 2 | Unknown | 0 | v1 | 100 |
 """) == (("Codex", "1", 2, None, 0, "v1", 100),)
+
+
+def test_round_trip_partial_timeout_and_retry():
+    from aitm_core.housekeeping.operations import Intent, Journal, reconcile
+    from aitm_core.machine.housekeeping import HOUSEKEEPING
+    from aitm_core.models.events import EventActor
+    from aitm_core.models.operations import (
+        AuthorityOrigin,
+        OperationOwner,
+        WriteAuthorization,
+    )
+    from aitm_core.services import ServicePorts
+    from aitm_core.store.memory_backend import MemoryBackend
+
+    port, b, _ = fixture()
+    fields = {
+        "linked-pr": ("RELATION", (42,)),
+        "actual": ("NUMBER", 1.5),
+        "actual-coverage": ("TEXT", "Verified"),
+        "disposition": ("TEXT", "Complete"),
+        "cost": ("NUMBER", 1.0),
+        "blocked": ("RELATION", (4,)),
+    }
+    for name, (kind, _) in fields.items():
+        t = Target(S.repo, 1, name)
+        b.rows[t] = Page(
+            "issue", "item", name, kind, "1", () if kind == "RELATION" else (None,)
+        )
+        port.bindings[t] = Binding("issue", "item", name, kind)
+    dep = Target(S.repo, 2, "blocked")
+    b.rows[dep] = Page("other", "dep", "blocked", "RELATION", "1", (1, 5))
+    port.bindings[dep] = Binding("other", "dep", "blocked", "RELATION")
+
+    def compare(t, prior, desired, request):
+        old = b.rows[t]
+        assert prior == old.version
+        b.writes.append(t)
+        b.rows[t] = replace(
+            old, version="2", values=desired if old.kind == "RELATION" else (desired,)
+        )
+        if t.field == "cost":
+            raise TimeoutError
+
+    b.compare = compare
+    ports = ServicePorts(
+        housekeeping=port,
+        write_authorization=lambda *_: WriteAuthorization(
+            allowed=True, origin=AuthorityOrigin.FIXTURE
+        ),
+    )
+    backend = MemoryBackend(ports=ports)
+    j = Journal(
+        backend, backend.snapshot(), OperationOwner(actor=EventActor(kind="human"))
+    )
+    s = replace(S, cutoff=5400000)
+    calls = tuple(
+        SimpleNamespace(identifier=check.id, phase="onEnter")
+        for check in HOUSEKEEPING
+        if check.target or check.key == "verify-readback"
+    )
+    basis = {
+        "ledger": ((S.repo, 42, "main", "rev"),),
+        "timing": (1, "cycle", ((0, s.cutoff),), (), False, (), True),
+        "series": ("estimated", "USD", 2),
+        "charges": (("a", 1, "estimated", "USD", s.cutoff, 100, ((1, 100),)),),
+        "options": (("delivered", "Complete"),),
+        "dependencies": ((1, (4,), (4,), ()), (2, (1, 5), (5,), ())),
+        "readback": tuple(fields),
+    }
+    i = Intent(s, "controlled", calls, basis, j)
+    b.rows[T] = replace(b.rows[T], complete=False)
+    assert not reconcile(i, ports).ok and b.writes == [P]
+    b.rows[T] = replace(b.rows[T], complete=True)
+    report = reconcile(i, ports)
+    assert report.ok, report.results[-1]
+    assert len(report.results[-1].comparisons) == 7
+    for name, (_, expected) in fields.items():
+        assert port.observe(s, Target(s.repo, 1, name)).value == expected
+    assert port.observe(s, dep).value == (5,)
+    assert reconcile(i, ports).ok and len(b.writes) == 7
+
+
+@pytest.mark.parametrize("story", range(1199, 1212))
+def test_external_bootstrap_incident(story):
+    from aitm_core.housekeeping.timing import measure
+
+    s = replace(S, story=story, cutoff=105549000)
+    port, b, _ = fixture()
+    for field, kind, value in (
+        ("actual", "NUMBER", (None,)),
+        ("actual-coverage", "TEXT", (None,)),
+        ("linked-pr", "RELATION", ()),
+    ):
+        t = Target(S.repo, story, field)
+        b.rows[t] = Page("issue", "item", field, kind, "1", value)
+        port.bindings[t] = Binding("issue", "item", field, kind)
+        assert not port.observe(s, t).value
+    if story == 1199:
+        timing = (
+            1199,
+            s.cycle,
+            ((0, 105549000),),
+            (),
+            True,
+            ("operator pauses unknown",),
+            False,
+        )
+        assert measure(s, timing, "manual reconstruction") == (29.3192, "Partial")
+        with pytest.raises(ValueError):
+            measure(s, (*timing[:-1], True), "manual reconstruction")
+    assert not b.writes
