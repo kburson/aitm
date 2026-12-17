@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.providers.githost import BranchProtectionProvider
+    from aitm_core.providers.housekeeping import Projection
     from aitm_core.rules.provisional_implementation import (
         ProvisionalImplementationIntake,
     )
@@ -127,6 +128,7 @@ class ServicePorts:
     provisional_plan: ProvisionalPlanIntake | None = None
     provisional_implementation: ProvisionalImplementationIntake | None = None
     managed_lifecycle: ManagedLifecycleRuntime | None = None
+    housekeeping: Projection | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)

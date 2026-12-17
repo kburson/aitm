@@ -18,7 +18,7 @@ S = Scope(
     1,
     "revision",
     "graph",
-    "policy",
+    "a" * 64,
     "workflow",
     "evidence",
     0,
@@ -51,7 +51,7 @@ BASE = {
     "signers": ("me",),
     "signoff": (APPROVAL,),
     "children": (2,),
-    "child-proofs": ((2, "cycle", "policy", ("size",), ()),),
+    "child-proofs": ((2, "cycle", "a" * 64, ("size",), ()),),
     "readback": ("size",),
 }
 FIELDS = (
@@ -72,7 +72,7 @@ FIELDS = (
 )
 OBS = BASE | {
     "merged": (PR,),
-    "child-housekeeping": ((2, "cycle", "policy", True, ("size",)),),
+    "child-housekeeping": ((2, "cycle", "a" * 64, True, ("size",)),),
 }
 
 
@@ -145,5 +145,5 @@ def test_pr_free_and_child_cycle():
         == "pass"
     )
     assert run(0, empty, OBS | {"merged": ()}).decision.status == "blocked"
-    cycle = BASE | {"child-proofs": ((2, "cycle", "policy", ("size",), (2,)),)}
+    cycle = BASE | {"child-proofs": ((2, "cycle", "a" * 64, ("size",), (2,)),)}
     assert run(12, cycle).decision.status == "blocked"
