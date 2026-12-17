@@ -4,3 +4,4 @@ Attempt 1. Codex coordinator owns closure. Private delivery under #1210 with ind
 
 - 2026-12-17T17:12:32.454Z **Planning** · D3 implemented at e152e137a and locally validated. D4 consumes that commit in the same batch. PR acceptance and closure remain ordered after #1231.
 - 2026-12-17T17:12:34.504Z **Dev** · One shared implementation stream with historical replay and documentation. Same PR and joint testing, no separate effort allocation.
+- 2026-12-17T17:15:53.429Z **Test** · [Shared PR #1236](https://github.com/kburson/aitm/pull/1236). Both historical pins passed. 168 tests and 121 subtests. Ruff clean.
