@@ -1,0 +1,47 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "private-local-v1",
+    "destination": null,
+    "titles": {"1": "Story 1", "2": "Story 2", "3": "Story 3"},
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "links": {}
+  },
+  "records": [
+    {
+      "id": 1,
+      "title": "Story 1",
+      "parent": null,
+      "children": [2, 3],
+      "blocked-by": [],
+      "blocking": [],
+      "state": "plan"
+    },
+    {"id": 2, "title": "Story 2", "parent": 1, "children": [], "blocked-by": [], "blocking": [3], "state": "plan"},
+    {"id": 3, "title": "Story 3", "parent": 1, "children": [], "blocked-by": [], "blocking": null, "state": "plan"}
+  ],
+  "scan_input": {"incoming_unresolved": [], "outgoing_incomplete": []},
+  "expected": {
+    "epic_id": 1,
+    "children": [2, 3],
+    "nodes": [
+      {"id": 1, "title": "Story 1", "state": "plan", "link": null},
+      {"id": 2, "title": "Story 2", "state": "plan", "link": null},
+      {"id": 3, "title": "Story 3", "state": "plan", "link": null}
+    ],
+    "declared": [],
+    "displayed": [],
+    "boundary": [],
+    "gates": [],
+    "omitted": [],
+    "coverage": [
+      {"id": 1, "incoming": "complete", "outgoing": "complete"},
+      {"id": 2, "incoming": "complete", "outgoing": "complete"},
+      {"id": 3, "incoming": "complete", "outgoing": "complete"}
+    ],
+    "missing_reverse": [],
+    "extra_reverse": [[2, 3]],
+    "unreadable_reverse": [3]
+  }
+}

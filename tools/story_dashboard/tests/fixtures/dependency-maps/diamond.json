@@ -1,0 +1,86 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "private-local-v1",
+    "destination": null,
+    "titles": {"1": "Story 1", "2": "Story 2", "3": "Story 3", "4": "Story 4", "5": "Story 5", "10": "Story 10", "20": "Story 20", "21": "Story 21"},
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "links": {}
+  },
+  "records": [
+    {
+      "id": 1,
+      "title": "Story 1",
+      "parent": null,
+      "children": [2, 3, 4, 5, 10, 20, 21],
+      "blocked-by": [],
+      "blocking": [],
+      "state": "plan"
+    },
+    {
+      "id": 2,
+      "title": "Story 2",
+      "parent": 1,
+      "children": [],
+      "blocked-by": [],
+      "blocking": [3, 4, 10, 20, 21],
+      "state": "plan"
+    },
+    {"id": 3, "title": "Story 3", "parent": 1, "children": [], "blocked-by": [2], "blocking": [5], "state": "plan"},
+    {"id": 4, "title": "Story 4", "parent": 1, "children": [], "blocked-by": [2], "blocking": [20], "state": "plan"},
+    {"id": 5, "title": "Story 5", "parent": 1, "children": [], "blocked-by": [3], "blocking": [20], "state": "plan"},
+    {"id": 10, "title": "Story 10", "parent": 1, "children": [], "blocked-by": [2], "blocking": [20], "state": "plan"},
+    {
+      "id": 20,
+      "title": "Story 20",
+      "parent": 1,
+      "children": [],
+      "blocked-by": [2, 4, 5, 10],
+      "blocking": [21],
+      "state": "plan"
+    },
+    {
+      "id": 21,
+      "title": "Story 21",
+      "parent": 1,
+      "children": [],
+      "blocked-by": [2, 20],
+      "blocking": [],
+      "state": "develop"
+    }
+  ],
+  "scan_input": {"incoming_unresolved": [], "outgoing_incomplete": []},
+  "expected": {
+    "epic_id": 1,
+    "children": [2, 3, 4, 5, 10, 20, 21],
+    "nodes": [
+      {"id": 1, "title": "Story 1", "state": "plan", "link": null},
+      {"id": 2, "title": "Story 2", "state": "plan", "link": null},
+      {"id": 3, "title": "Story 3", "state": "plan", "link": null},
+      {"id": 4, "title": "Story 4", "state": "plan", "link": null},
+      {"id": 5, "title": "Story 5", "state": "plan", "link": null},
+      {"id": 10, "title": "Story 10", "state": "plan", "link": null},
+      {"id": 20, "title": "Story 20", "state": "plan", "link": null},
+      {"id": 21, "title": "Story 21", "state": "develop", "link": null}
+    ],
+    "declared": [[2, 3], [2, 4], [2, 10], [2, 20], [2, 21], [3, 5], [4, 20], [5, 20], [10, 20], [20, 21]],
+    "displayed": [[2, 3], [2, 4], [2, 10], [3, 5], [4, 20], [5, 20], [10, 20], [20, 21]],
+    "boundary": [],
+    "gates": [],
+    "omitted": [{"edge": [2, 20], "path": [2, 4, 20]}, {"edge": [2, 21], "path": [2, 4, 20, 21]}],
+    "coverage": [
+      {"id": 1, "incoming": "complete", "outgoing": "complete"},
+      {"id": 2, "incoming": "complete", "outgoing": "complete"},
+      {"id": 3, "incoming": "complete", "outgoing": "complete"},
+      {"id": 4, "incoming": "complete", "outgoing": "complete"},
+      {"id": 5, "incoming": "complete", "outgoing": "complete"},
+      {"id": 10, "incoming": "complete", "outgoing": "complete"},
+      {"id": 20, "incoming": "complete", "outgoing": "complete"},
+      {"id": 21, "incoming": "complete", "outgoing": "complete"}
+    ],
+    "missing_reverse": [],
+    "extra_reverse": [],
+    "unreadable_reverse": []
+  }
+}

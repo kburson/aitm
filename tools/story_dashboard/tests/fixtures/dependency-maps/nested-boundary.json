@@ -1,0 +1,54 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "private-local-v1",
+    "destination": null,
+    "titles": {"1": "Story 1", "2": "Story 2", "3": "Story 3", "4": "Story 4", "5": "Story 5", "6": "Story 6", "7": "Story 7"},
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "links": {}
+  },
+  "records": [
+    {
+      "id": 1,
+      "title": "Story 1",
+      "parent": null,
+      "children": [2, 3, 4],
+      "blocked-by": [],
+      "blocking": [],
+      "state": "plan"
+    },
+    {"id": 2, "title": "Story 2", "parent": 1, "children": [], "blocked-by": [], "blocking": [3, 6], "state": "plan"},
+    {"id": 3, "title": "Story 3", "parent": 1, "children": [], "blocked-by": [2, 6], "blocking": [4], "state": "plan"},
+    {"id": 4, "title": "Story 4", "parent": 1, "children": [5], "blocked-by": [3], "blocking": [], "state": "plan"},
+    {"id": 5, "title": "Story 5", "parent": 4, "children": [6], "blocked-by": [], "blocking": [], "state": "plan"},
+    {"id": 6, "title": "Story 6", "parent": 5, "children": [], "blocked-by": [2], "blocking": [3, 7], "state": "plan"},
+    {"id": 7, "title": "Story 7", "parent": null, "children": [], "blocked-by": [6], "blocking": [], "state": "plan"}
+  ],
+  "scan_input": {"incoming_unresolved": [], "outgoing_incomplete": []},
+  "expected": {
+    "epic_id": 1,
+    "children": [2, 3, 4],
+    "nodes": [
+      {"id": 1, "title": "Story 1", "state": "plan", "link": null},
+      {"id": 2, "title": "Story 2", "state": "plan", "link": null},
+      {"id": 3, "title": "Story 3", "state": "plan", "link": null},
+      {"id": 4, "title": "Story 4", "state": "plan", "link": null},
+      {"id": 6, "title": "Story 6", "state": "plan", "link": null}
+    ],
+    "declared": [[2, 3], [2, 6], [3, 4], [6, 3]],
+    "displayed": [[2, 3], [3, 4]],
+    "boundary": [{"edge": [2, 6], "containing_child": 4}, {"edge": [6, 3], "containing_child": 4}],
+    "gates": [],
+    "omitted": [],
+    "coverage": [
+      {"id": 1, "incoming": "complete", "outgoing": "complete"},
+      {"id": 2, "incoming": "complete", "outgoing": "complete"},
+      {"id": 3, "incoming": "complete", "outgoing": "complete"},
+      {"id": 4, "incoming": "complete", "outgoing": "complete"}
+    ],
+    "missing_reverse": [],
+    "extra_reverse": [],
+    "unreadable_reverse": []
+  }
+}

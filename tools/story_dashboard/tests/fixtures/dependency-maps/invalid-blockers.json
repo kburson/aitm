@@ -1,0 +1,17 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "private-local-v1",
+    "destination": null,
+    "titles": {"1": "Story 1", "2": "Story 2"},
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "links": {}
+  },
+  "records": [
+    {"id": 1, "title": "Story 1", "parent": null, "children": [2], "blocked-by": [], "blocking": [], "state": "plan"},
+    {"id": 2, "title": "Story 2", "parent": 1, "children": [], "blocked-by": null, "blocking": [], "state": "plan"}
+  ],
+  "scan_input": {"incoming_unresolved": [], "outgoing_incomplete": []},
+  "expected": {"error": "invalid blockers"}
+}
