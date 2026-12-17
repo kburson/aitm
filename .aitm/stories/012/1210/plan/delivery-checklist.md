@@ -25,3 +25,4 @@ Replayed four pinned cases at the exact head and documented the extra nine direc
 - 2026-12-16T23:03:32.288Z **Dev** — Trunk 0edce47af26f6db957664cc97a36cd3062af9ca2 verified, post-merge checks passed and worker signed. Live qualification remains on HOLD pending authenticated deliveries. [Delivery record](../retro/delivery.md).
 
 - 2026-12-17T15:04:46Z **Dev** · [Private capture checkpoint](operational-capture.md). Installed six wheels. Two live probes, four controlled runs, zero authenticated deliveries. Live HOLD.
+- 2026-12-17T18:02:25.259Z **Done** · Private suite PASS on three independently signed deliveries and all five controls. All 76 comparisons matched. See #1210 plan/live.md. Signed off by coordinator. No live publication or estimator activation.

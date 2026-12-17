@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1210
 title: "[Metrics 11] Qualify capture and reporting on representative deliveries"
 kind: "story"
-state: "develop"
+state: "done"
 linked-pr: "https://github.com/kburson/aitm/pull/1227"
 issue: "https://github.com/kburson/aitm/issues/1210"
 parent: 1199
@@ -11,7 +11,7 @@ children: []
 blocking: []
 blocked-by: [1208, 1209]
 created: "2026-12-16T03:03:51Z"
-updated: "2026-12-16T23:03:32.288Z"
+updated: "2026-12-17T18:02:25.259Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
 priority: "P2"
