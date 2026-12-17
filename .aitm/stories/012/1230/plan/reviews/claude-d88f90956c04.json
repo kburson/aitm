@@ -1,0 +1,30 @@
+{
+  "story": 1230,
+  "pr": "https://github.com/kburson/aitm/pull/1236",
+  "head": "d88f90956c042cf151a6d20a29112c799ef40308",
+  "base": "f76fd880abd40c78d2d44adda5f54e334744d333",
+  "tree": "954590d5b3f88e7bae62e0e74753b607da854230",
+  "prompt_sha256": "b15d8028c62fd0e2d753ccfd91c266b70cc0aa2602762f20922b864a86210021",
+  "model": "claude-sonnet-5-5",
+  "started": "2026-12-17T17:33:36.931Z",
+  "finished": "2026-12-17T17:36:41.879Z",
+  "usage": {
+    "inputTokens": 2,
+    "outputTokens": 24230,
+    "cacheReadInputTokens": 658,
+    "cacheCreationInputTokens": 110156,
+    "webSearchRequests": 0,
+    "costUSD": 0.6829938,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 22510,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 110156,
+    "canonicalModel": "claude-sonnet-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+  },
+  "api_ms": 184060,
+  "route": "Claude CLI independent, tools disabled, off-platform",
+  "verdict": "PASS"
+}
