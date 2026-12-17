@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1237
 title: "[Core] Add 14 independent housekeeping guards to the library and default Done state"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1237"
 parent: 1
 children: []
 blocking: []
 created: "2026-12-17T20:03:43Z"
-updated: "2026-12-17T23:13:35Z"
+updated: "2026-12-17T23:28:22.685Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P1"
 origin: ".aitm/stories/011/1199/plan/housekeeping.md"
