@@ -240,6 +240,23 @@ def dispose(request: DispositionRequest) -> OperationResult:
                 ),
             ),
         )
+        from aitm_core.housekeeping.routes import stage
+        from aitm_core.providers.housekeeping import Hold
+
+        try:
+            route = stage(
+                context, snapshot, story, raw, move.edge, outcome=request.disposition
+            )
+            if route:
+                decision = route.run()
+                if decision.status == "blocked":
+                    raise DispositionRefusal(decision.reason)
+                if decision.status != "pass":
+                    raise UnavailablePort(decision.reason)
+                route.seal()
+                snapshot = route.intent.journal.snapshot
+        except Hold as exc:
+            raise UnavailablePort(str(exc)) from exc
         return (context.transact or context.backend.transact)(operation, snapshot)
     except DispositionRefusal as error:
         outcome, message = LocalOutcome.REFUSED, str(error)

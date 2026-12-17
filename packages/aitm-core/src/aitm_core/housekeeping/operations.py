@@ -39,7 +39,7 @@ def digest(value) -> str:
 
 
 def root(story):
-    return f"{PurePosixPath(story_event_path(story)).parent}/housekeeping"
+    return f"{PurePosixPath(story_event_path(story)).parent}/evidence/housekeeping"
 
 
 @dataclass
@@ -123,6 +123,8 @@ def _one(intent, port, call, updated, index):
         return result
     if not CHECKS[call.identifier].target or result.decision.status != "blocked":
         return result
+    if intent.restricted and any(d.target.story != s.story for d in result.proposals):
+        raise Hold("separate authorized dependent reconciliation required")
     pending = []
     for delta in result.proposals:
         if intent.restricted and delta.target.story != s.story:

@@ -115,7 +115,7 @@ def _boundary(row: EventEnvelope, pickups: dict[str, EventEnvelope]) -> SourceBo
         and start.sequence < row.sequence
     ):
         phase = "pickup"
-    elif state == "done" and workflow.get("terminal", False):
+    elif workflow and workflow.get("terminal", False):
         phase = "done"
     return SourceBoundary(
         event=row.id,

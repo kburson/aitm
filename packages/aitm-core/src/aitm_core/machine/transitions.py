@@ -113,6 +113,8 @@ class TransitionRequest:
     preparation_preflight: Phase | None = None
     preparation_snapshot: Callable[[], Snapshot] | None = None
     local_pickup: Callable[[GuardCall], GuardDecision] | None = None
+    housekeeping_ports: object | None = None
+    housekeeping_installation: object | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -319,10 +321,13 @@ def _facts(
     attempt,
     extra_inputs=None,
     *,
+    housekeeping=None,
     preparing=False,
     prepared: PreparationIntent | None = None,
     receipt: PreparationReceipt | None = None,
 ):
+    from aitm_core.machine.housekeeping import CHECKS
+
     source, target = edge.source, edge.target
     profile_states = {entry.id: entry for entry in request.profile.states}
     lane = kind_requirements(lifecycle.kind, "implementation")
@@ -382,10 +387,24 @@ def _facts(
     plan_generation = None
     binding = None
     phases: tuple[tuple[GuardPhase, tuple[str, ...]], ...] = (
-        ("onExit", profile_states[source].on_exit if edge.kind != "rework" else ()),
+        (
+            "onExit",
+            tuple(
+                key
+                for key in profile_states[source].on_exit
+                if edge.kind != "rework" or key in CHECKS
+            ),
+        ),
         ("prepare", edge.prepare),
         ("edge", edge.guards),
-        ("onEnter", profile_states[target].on_enter if edge.kind != "rework" else ()),
+        (
+            "onEnter",
+            tuple(
+                key
+                for key in profile_states[target].on_enter
+                if edge.kind != "rework" or key in CHECKS
+            ),
+        ),
     )
     observation = WorkflowObservation(
         workflow_id=request.profile.id,
@@ -487,7 +506,17 @@ def _facts(
                     request.policy_digest,
                 )
                 try:
-                    decision = request.guard(call)
+                    if identifier in CHECKS:
+                        decision = (housekeeping or {}).get(
+                            (phase, identifier),
+                            GuardDecision(
+                                "unavailable",
+                                identifier,
+                                "live housekeeping verification required",
+                            ),
+                        )
+                    else:
+                        decision = request.guard(call)
                 except UnavailablePort as error:
                     decision = GuardDecision(
                         "unavailable", "guard-unavailable", str(error)
@@ -908,6 +937,7 @@ def _evaluate(
     request: TransitionRequest,
     snapshot: Snapshot,
     *,
+    execute: bool = False,
     preparing: bool = False,
     prepared: PreparationIntent | None = None,
     receipt: PreparationReceipt | None = None,
@@ -1066,6 +1096,42 @@ def _evaluate(
 
             request = replace(request, guard=guarded)
         actions = _preparation_actions(request, lifecycle, edge) if preparing else ()
+        from aitm_core.housekeeping.routes import stage
+        from aitm_core.machine.housekeeping import CHECKS
+        from aitm_core.providers.housekeeping import Hold
+
+        decisions = {}
+        if execute:
+            try:
+                route = stage(
+                    request, snapshot, lifecycle, raw, edge, preparing=bool(actions)
+                )
+                if route:
+                    decision = route.run()
+                    if decision.status != "pass":
+                        return _Evaluation(
+                            TransitionExplanation(
+                                route.intent.journal.snapshot,
+                                edge.source,
+                                edge.target,
+                                edge.operation,
+                                outcome=LocalOutcome.REFUSED
+                                if decision.status == "blocked"
+                                else LocalOutcome.UNAVAILABLE,
+                                reason=decision.reason,
+                            ),
+                            edge,
+                        )
+                    if not actions:
+                        route.seal()
+                    snapshot = route.intent.journal.snapshot
+                    decisions = {
+                        (c.phase, c.identifier): row.decision
+                        for c, row in zip(route.intent.calls, route.results)
+                    }
+            except Hold as error:
+                raise UnavailablePort(str(error)) from error
+
         reads, digest, observation, guards, generation, binding, local_hold = _facts(
             request,
             snapshot,
@@ -1075,10 +1141,27 @@ def _evaluate(
             path,
             attempt,
             custody,
+            housekeeping=decisions,
             preparing=bool(actions),
             prepared=prepared,
             receipt=receipt,
         )
+        failed = next((g for g in guards if g.guard in CHECKS and not g.ok), None)
+        if failed:
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    LocalOutcome.UNAVAILABLE
+                    if failed.code.startswith("unavailable:")
+                    else LocalOutcome.REFUSED,
+                    failed.reason or failed.code,
+                ),
+                edge,
+            )
         spike = lifecycle.kind == "spike"
         spike_start = spike and edge.operation == request.contract.start
         if (
@@ -1558,7 +1641,7 @@ def transition(request: TransitionRequest) -> OperationResult:
     snapshot = _snapshot(request)
     for _ in range(3):
         if prepared is None:
-            evaluation = _evaluate(request, snapshot, preparing=True)
+            evaluation = _evaluate(request, snapshot, preparing=True, execute=True)
             if evaluation.preparation is not None:
                 assert request.preparation is not None
                 prepared = evaluation.preparation
@@ -1596,6 +1679,7 @@ def transition(request: TransitionRequest) -> OperationResult:
                 evaluation = _evaluate(
                     request,
                     result.snapshot,
+                    execute=True,
                     prepared=prepared,
                     receipt=prepared_receipt,
                 )
@@ -1630,7 +1714,11 @@ def transition(request: TransitionRequest) -> OperationResult:
                     )
                 )
             evaluation = _evaluate(
-                request, pin.snapshot, prepared=prepared, receipt=prepared_receipt
+                request,
+                pin.snapshot,
+                execute=True,
+                prepared=prepared,
+                receipt=prepared_receipt,
             )
         if evaluation.operation is None:
             return include_preparation(_result(evaluation.details, request))

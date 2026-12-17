@@ -833,6 +833,10 @@ def _historical_close(installation, snapshot, state, subject, closure, rows):
     raw = _regular(repo, snapshot.tree, journal)
     content = _regular(repo, snapshot.tree, path)
     receipt = CloseReceipt.model_validate_json(content)
+    if receipt.housekeeping:
+        from aitm_core.housekeeping.routes import retained
+
+        retained(repo, snapshot, receipt)
     if (
         receipt.content != content
         or receipt.recovery_delivery is None

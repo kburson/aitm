@@ -129,6 +129,7 @@ class ServicePorts:
     provisional_implementation: ProvisionalImplementationIntake | None = None
     managed_lifecycle: ManagedLifecycleRuntime | None = None
     housekeeping: Projection | None = None
+    housekeeping_basis: object | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)

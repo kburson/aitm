@@ -252,6 +252,24 @@ def _permitted(
     if kind == "delivery.observe" and claim is not None and verified is None:
         assert state.story_id is not None
         return _observation(operation, state.story_id, claim)
+    if kind == "housekeeping.record" and verified is not None:
+        from aitm_core.housekeeping.operations import root
+
+        active = current_attempt(state)
+        writes = operation.change.writes
+        return bool(
+            active
+            and state.story_id
+            and verified.receipt_digest
+            and (operation.owner.binding, operation.owner.generation)
+            == (active.binding, active.generation)
+            and not operation.change.events
+            and not operation.guards
+            and not operation.pending_actions
+            and len(writes) == 1
+            and writes[0].path.startswith(root(state.story_id) + "/")
+            and writes[0].content == operation.intent.payload
+        )
     if kind == "closeout.signoff" and verified is not None:
         return _closeout(operation, state, verified)
     if kind == "core.action.result" and verified is not None:
