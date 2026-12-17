@@ -136,3 +136,6 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 - [#1230 · d88f90956c04 · claude-sonnet-5-5 · PASS](stories/012/1230/plan/reviews/claude-d88f90956c04.md)
 
 - [#1230 · 390840eb9cea · claude-sonnet-5-5 · PASS](stories/012/1230/plan/reviews/claude-390840eb9cea.md)
+
+- [#1237 · Design · Grok 4.7 · ACCEPT](stories/012/1237/plan/reviews/grok-both2.md) · [Review decisions](stories/012/1237/design/reviews/resolution.md)
+- [#1237 · Implementation plan · Grok 4.7 · ACCEPT](stories/012/1237/plan/reviews/grok-both4.md)

@@ -9,11 +9,11 @@ parent: 1
 children: []
 blocking: []
 created: "2026-12-17T20:03:43Z"
-updated: "2026-12-17T22:26:02.996Z"
+updated: "2026-12-17T22:56:02.884Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P1"
 origin: ".aitm/stories/011/1199/plan/housekeeping.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/housekeeping.md"], "plan": ["plan/implementation.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []

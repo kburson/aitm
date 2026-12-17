@@ -21,3 +21,14 @@ The review records contain the reviewer’s final text with trailing whitespace 
 3. Task 5 tests both request digests and preserves the legacy clock and read set when housekeeping was absent.
 4. Tasks 3 and 4 assign the only durable send claim to Core. A consumed claim with uncertain dispatch permits observation only.
 5. Task 6 tests the strict allocator separately from the new-install caller and retains explicit workflow bytes.
+
+## Third plan
+
+[Grok confirmed all five fixes](../../plan/reviews/grok-both3.md) in the [third plan](https://github.com/kburson/aitm/blob/aac9224fdc1287c013d1d8e0b06e56c974d284de/.aitm/stories/012/1237/plan/implementation.md). The next revision covers the additional findings with named tests.
+
+- Task 3 proves a later authorized send remains possible after preview or replay.
+- Task 5 restores the recorded projection even with empty exit slots and checks queued action retries.
+- Task 4 holds missing overflow attribution without writing child links.
+- Task 6 implements an explicit live drift audit and proves external closure cannot synthesize native proof.
+
+[Final plan review](../../plan/reviews/grok-both4.md) · [Accepted spec](../housekeeping.md) · [Accepted plan](../../plan/implementation.md)
