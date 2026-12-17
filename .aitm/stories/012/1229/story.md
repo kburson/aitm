@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1229
 title: "[#264 D2] Project dependencies against shared conformance fixtures"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1229"
 parent: 264
 children: []
 blocking: [1230, 1231]
 created: "2026-12-17T15:19:52Z"
-updated: "2026-12-17T15:21:57.373Z"
+updated: "2026-12-17T16:31:53.036Z"
 estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/story.md"
