@@ -1,0 +1,74 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "team-v1",
+    "destination": "team-plan",
+    "approval": "review-1",
+    "source_pin_visible": true,
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "titles": {"1": "Plan", "193": "Prepare", "227": "Deliver"},
+    "links": {"227": "https://example.org/issues/227"}
+  },
+  "records": [
+    {
+      "id": 1,
+      "title": "Story 1",
+      "parent": null,
+      "children": [193, 227, 987654321],
+      "blocked-by": [],
+      "blocking": [],
+      "state": "plan"
+    },
+    {
+      "id": 193,
+      "title": "Story 193",
+      "parent": 1,
+      "children": [],
+      "blocked-by": [],
+      "blocking": [987654321],
+      "state": "plan"
+    },
+    {
+      "id": 987654321,
+      "title": "Secret",
+      "parent": 1,
+      "children": [],
+      "blocked-by": [193],
+      "blocking": [227],
+      "state": "plan"
+    },
+    {
+      "id": 227,
+      "title": "Story 227",
+      "parent": 1,
+      "children": [],
+      "blocked-by": [193, 987654321],
+      "blocking": [],
+      "state": "plan"
+    }
+  ],
+  "scan_input": {"incoming_unresolved": [], "outgoing_incomplete": []},
+  "expected": {
+    "epic_id": 1,
+    "children": [193, 227],
+    "nodes": [
+      {"id": 1, "title": "Plan", "state": "plan", "link": null},
+      {"id": 193, "title": "Prepare", "state": "plan", "link": null},
+      {"id": 227, "title": "Deliver", "state": "plan", "link": "https://example.org/issues/227"}
+    ],
+    "declared": [[193, 227]],
+    "displayed": [[193, 227]],
+    "boundary": [],
+    "gates": [],
+    "omitted": [],
+    "coverage": [
+      {"id": 1, "incoming": "restricted", "outgoing": "restricted"},
+      {"id": 193, "incoming": "restricted", "outgoing": "restricted"},
+      {"id": 227, "incoming": "restricted", "outgoing": "restricted"}
+    ],
+    "missing_reverse": [[193, 227]],
+    "extra_reverse": [],
+    "unreadable_reverse": []
+  }
+}

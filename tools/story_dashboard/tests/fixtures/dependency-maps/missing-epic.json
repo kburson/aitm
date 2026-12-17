@@ -1,0 +1,14 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "private-local-v1",
+    "destination": null,
+    "titles": {"2": "Story 2"},
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "links": {}
+  },
+  "records": [{"id": 2, "title": "Story 2", "parent": 1, "children": [], "blocked-by": [], "blocking": [], "state": "plan"}],
+  "scan_input": {"incoming_unresolved": [], "outgoing_incomplete": []},
+  "expected": {"error": "required story unavailable"}
+}

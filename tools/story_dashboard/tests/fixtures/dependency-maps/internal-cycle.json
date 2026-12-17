@@ -1,0 +1,27 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "private-local-v1",
+    "destination": null,
+    "titles": {"1": "Story 1", "2": "Story 2", "3": "Story 3", "4": "Story 4"},
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "links": {}
+  },
+  "records": [
+    {
+      "id": 1,
+      "title": "Story 1",
+      "parent": null,
+      "children": [2, 3, 4],
+      "blocked-by": [],
+      "blocking": [],
+      "state": "plan"
+    },
+    {"id": 2, "title": "Story 2", "parent": 1, "children": [], "blocked-by": [3], "blocking": [], "state": "plan"},
+    {"id": 3, "title": "Story 3", "parent": 1, "children": [], "blocked-by": [2], "blocking": [], "state": "plan"},
+    {"id": 4, "title": "Story 4", "parent": 1, "children": [], "blocked-by": [3], "blocking": [], "state": "plan"}
+  ],
+  "scan_input": {"incoming_unresolved": [], "outgoing_incomplete": []},
+  "expected": {"error": "dependency cycle", "participants": [2, 3]}
+}
