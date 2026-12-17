@@ -1,0 +1,38 @@
+{
+  "schema": "aitm.dependency-map-fixture/v1",
+  "epic_id": 1,
+  "profile": {
+    "key": "private-local-v1",
+    "destination": null,
+    "titles": {"1": "Story 1", "2": "Story 2", "9": "Story 9"},
+    "fields": ["id", "title", "parent", "children", "blocked-by", "blocking", "state"],
+    "links": {}
+  },
+  "records": [
+    {"id": 1, "title": "Story 1", "parent": null, "children": [2], "blocked-by": [], "blocking": [], "state": "plan"},
+    {"id": 2, "title": "Story 2", "parent": 1, "children": [], "blocked-by": [9], "blocking": [], "state": null},
+    {"id": 9, "title": "Story 9", "parent": null, "children": [], "blocked-by": [], "blocking": [2], "state": "plan"}
+  ],
+  "scan_input": {"incoming_unresolved": [9], "outgoing_incomplete": []},
+  "expected": {
+    "epic_id": 1,
+    "children": [2],
+    "nodes": [
+      {"id": 1, "title": "Story 1", "state": "plan", "link": null},
+      {"id": 2, "title": "Story 2", "state": "Unknown", "link": null},
+      {"id": 9, "title": "Unknown", "state": "Unknown", "link": null}
+    ],
+    "declared": [[9, 2]],
+    "displayed": [],
+    "boundary": [{"edge": [9, 2], "containing_child": null}],
+    "gates": [],
+    "omitted": [],
+    "coverage": [
+      {"id": 1, "incoming": "complete", "outgoing": "partial"},
+      {"id": 2, "incoming": "partial", "outgoing": "partial"}
+    ],
+    "missing_reverse": [],
+    "extra_reverse": [],
+    "unreadable_reverse": []
+  }
+}
