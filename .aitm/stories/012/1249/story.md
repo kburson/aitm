@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1249
 title: "[Adoption] Prove recovery and cut AITM over before the next delivery wave"
 kind: "story"
-state: "refine"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1249"
 parent: 1243
 children: []
 blocking: []
 created: "2026-12-18T00:29:11Z"
-updated: "2026-12-18T04:59:47.380Z"
+updated: "2026-12-18T05:00:17.103Z"
 estimate: {"agent-hours": 8, "size": "L", "scope": "3 entry and 5 live bootstrap hours"}
 priority: "P1"
 origin: ".aitm/stories/012/1243/story.md"
