@@ -41,3 +41,42 @@ def test_interruption(tmp_path):
     new.touch()
     rehearsal(tmp_path, old, new)
     assert (tmp_path / "aitm").resolve() == old
+
+
+def test_usage_capture(tmp_path):
+    from tools.qualification.self_adoption import usage_snapshot
+
+    path = tmp_path / "Library/Application Support/aitm-usage"
+    path.mkdir(parents=True)
+    (path / "data").write_bytes(b"before")
+    first = usage_snapshot(tmp_path)
+    (path / "data").write_bytes(b"after")
+    assert first != usage_snapshot(tmp_path)
+
+
+def test_failed_install_never_stages_launcher(tmp_path, monkeypatch):
+    from tools.qualification import self_adoption as tool
+
+    home = tmp_path / "home"
+    old = home / ".local/bin/aitm"
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b"previous")
+    monkeypatch.setattr(tool.Path, "home", lambda: home)
+    monkeypatch.setattr(tool.sys, "version_info", (3, 13))
+    calls = []
+    monkeypatch.setattr(tool, "rehearsal", lambda *args: calls.append(args))
+
+    def command(*args, **kwargs):
+        if args[:2] == ("git", "rev-parse"):
+            return "a" * 40
+        if args[:2] == ("uv", "build"):
+            (args[-1] / (kwargs["cwd"].name + ".whl")).touch()
+        if args[:3] == ("uv", "pip", "install"):
+            raise RuntimeError("installation failed")
+        return ""
+
+    monkeypatch.setattr(tool, "run", command)
+    with pytest.raises(RuntimeError, match="installation failed"):
+        tool.build()
+    assert old.read_bytes() == b"previous"
+    assert calls == []

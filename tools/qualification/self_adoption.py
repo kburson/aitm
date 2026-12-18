@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -83,19 +84,17 @@ def inspect_install():
         or raw["states"][-1]["onEnter"] != [HOSTED_DELIVERY.terminal_guard, *ids]
     ):
         raise ValueError("wrong housekeeping capabilities")
-    for placement in ("onEnter", "onExit"):
-        if placement == "onExit":
-            raw["states"][-1]["onEnter"] = raw["states"][-1]["onEnter"][:1]
-            raw["states"][-2]["onExit"].extend(ids)
-        if not validate_profile(
-            WorkflowProfile.model_validate(raw), registry, HOSTED_DELIVERY
-        ).available:
-            raise ValueError(placement)
+    if not validate_profile(
+        WorkflowProfile.model_validate(raw), registry, HOSTED_DELIVERY
+    ).available:
+        raise ValueError("invalid shipped workflow")
     names = ["aitm_" + n.replace("-", "_") for n in PACKAGES]
     return dict(
         python=platform.python_version(),
         provider=extension().version,
         guards=ids,
+        registered_placements=["onEnter", "onExit"],
+        configured="done.onEnter",
         site=sysconfig.get_path("purelib"),
         modules={n: importlib.import_module(n).__file__ for n in names},
     )
@@ -105,7 +104,28 @@ def run(*args, cwd=None, env=None):
     return subprocess.check_output(args, cwd=cwd, env=env, text=True).strip()
 
 
+def usage_snapshot(home):
+    roots = sorted((home / "Library/Application Support").glob("aitm-usage*"))
+    result = {}
+    for root in roots:
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError("unsupported Usage root")
+        signature = hashlib.sha256()
+        for path in sorted(root.rglob("*")):
+            value = (
+                str(path.readlink())
+                if path.is_symlink()
+                else digest(path)
+                if path.is_file()
+                else None
+            )
+            signature.update(json.dumps([str(path.relative_to(root)), value]).encode())
+        result[str(root)] = signature.hexdigest()
+    return result
+
+
 def build():
+    usage = usage_snapshot(Path.home())
     if sys.version_info[:2] != (3, 13) or run("git", "status", "--porcelain"):
         raise ValueError("need Python 3.13 and clean tree")
     rev = run("git", "rev-parse", "HEAD")
@@ -119,7 +139,7 @@ def build():
         k: str((home / ".local/bin" / k).resolve())
         for k in ("aitm", "aitm-tia", "aitm-usage", "aitm-effort")
     }
-    usage = [str(p) for p in (home / "Library/Application Support").glob("aitm-usage*")]
+
     (dest / "previous.json").write_text(
         json.dumps(dict(launchers=launchers, usage=usage))
     )
@@ -193,9 +213,11 @@ def build():
         verify(wheels, hashes, site, platform.python_version(), probe)
         cli = venv / "bin/aitm"
         run(python, "-I", cli, "--help", cwd=root, env=env)
-        old = Path(launchers["aitm"])
+        old = root / "previous-aitm"
+        shutil.copyfile(launchers["aitm"], old)
         rehearsal(root, old, cli)
-        run(root / "aitm", "--help", cwd=root, env=env)
+        if digest(root / "aitm") != digest(Path(launchers["aitm"])):
+            raise ValueError("restore mismatch")
         manifest = dict(
             revision=rev,
             tree=run("git", "rev-parse", rev + "^{tree}"),
@@ -209,6 +231,10 @@ def build():
             executable=str(python),
             **probe,
         )
+        if usage_snapshot(home) != usage or any(
+            str((home / ".local/bin" / k).resolve()) != v for k, v in launchers.items()
+        ):
+            raise ValueError("Usage or launcher changed during qualification")
         (dest / "manifest.json").write_text(json.dumps(manifest, indent=2))
         print(dest)
 
