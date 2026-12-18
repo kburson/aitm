@@ -1,0 +1,120 @@
+import json
+from pathlib import Path
+
+import pytest
+from aitm_core.providers.housekeeping import Hold
+
+from aitm_github.project24 import (
+    PROJECT,
+    MappingApproval,
+    disposition,
+    item_value,
+    options,
+)
+
+
+def sample():
+    return json.loads(Path(__file__).with_name("disposition.json").read_text())
+
+
+def test_schema():
+    fields = sample()
+    for gql in (
+        None,
+        {},
+        {"options": []},
+        {"options": [{}], "pageInfo": {"hasNextPage": True}},
+    ):
+        assert disposition(fields, gql)["Delivered"] == "87423121"
+    row = fields[0]
+    gql = {
+        "id": row["node_id"],
+        "dataType": "SINGLE_SELECT",
+        "options": [{"id": o["id"], "name": o["name"]["raw"]} for o in row["options"]],
+        "pageInfo": {"hasNextPage": False},
+    }
+    assert disposition(fields, gql) == disposition(fields)
+    gql["options"][0]["name"] = "wrong"
+    with pytest.raises(Hold):
+        disposition(fields, gql)
+    for bad in (
+        [],
+        fields * 2,
+        [row | {"id": "444515137"}],
+        [row | {"options": []}],
+        [row | {"options": row["options"] * 2}],
+        [row | {"issue_field_id": 1}],
+    ):
+        with pytest.raises(Hold):
+            disposition(bad)
+
+
+def test_item():
+    field = {
+        "id": 444515137,
+        "issue_field_id": 49931193,
+        "data_type": "single_select",
+        "value": None,
+        "name": "Disposition",
+    }
+    assert item_value([field]) is None
+    for bad in ([], [field, field], [{k: v for k, v in field.items() if k != "value"}]):
+        with pytest.raises(Hold):
+            item_value(bad)
+    assert item_value([field | {"value": sample()[0]["options"][1]}]) == "87423121"
+
+
+def test_mapping_approval():
+    from dataclasses import replace
+
+    pairs = tuple(disposition(sample()).items())
+    approval = MappingApproval(
+        "installation", PROJECT, 444515137, "v1", pairs, "owner-receipt"
+    )
+
+    def mappings(a):
+        return dict(
+            options("installation", sample(), a, lambda proof: proof == approval)
+        )
+
+    assert mappings(approval)["delivered"] == "87423121"
+    assert {"87423120", "87423126"}.isdisjoint(mappings(approval).values())
+    for bad in (
+        None,
+        replace(approval, choices=pairs[:-1]),
+        replace(approval, install="other"),
+        replace(approval, receipt=""),
+    ):
+        with pytest.raises(Hold):
+            mappings(bad)
+
+
+def test_identity_in_binding():
+    from aitm_core.housekeeping.model import Target
+
+    from aitm_github.project24 import ProjectBindings
+
+    target = Target("kburson/aitm", 1244, "disposition")
+    for items in ((), ((1244, "item"), (1245, "item")), ((1244, "a"), (1244, "b"))):
+        with pytest.raises(Hold):
+            ProjectBindings(target.authority, items, tuple(sample())).lookup(target)
+    binding = ProjectBindings(target.authority, ((1244, "a"),), tuple(sample())).lookup(
+        target
+    )
+    assert binding.project == PROJECT and binding.field_id == "444515137"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"name": "BLOCKED"},
+        {"id": 87423120},
+        {"alias": "BLOCKED", "name": {}},
+        {"name": {"raw": "blocked"}},
+    ],
+)
+def test_wrong_wire_type(bad):
+    fields = sample()
+    fields[0]["options"][0].update(bad)
+    with pytest.raises(Hold):
+        disposition(fields)
