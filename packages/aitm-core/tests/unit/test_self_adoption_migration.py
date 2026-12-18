@@ -64,6 +64,11 @@ def test_explicit_manual_split():
         provenance={"route": "manual-bootstrap", "runtime_transition": False},
     )
     assert mapped(split).stories[0].kind.kind == "story"
+    assert mapped(split).stories[0].current_kind == "epic"
+    assert "legacy-kind-contradictory" in {
+        b.code
+        for b in mapped(split | {"data": split["data"] | {"to": "defect"}}).blockers
+    }
     for events in [
         (split, split),
         (record(1, "core.story.graduated", {"kind": "defect"}), split),
@@ -76,6 +81,7 @@ def test_exact_offset_witness():
     from aitm_core.migration.apply import _timestamp
 
     assert _timestamp("2026-12-08T00:26:47-06:00") == "2026-12-08T06:26:47Z"
+    assert _timestamp("2026-12-08T06:26:47+00:00") == "2026-12-08T06:26:47+00:00"
     with pytest.raises(ValueError):
         _timestamp("2026-12-08T00:26:47")
 
@@ -98,6 +104,8 @@ def test_observed_predecessor_only_for_first_terminal():
         initial_observation({"state": "dev", "from": "backlog"}, resolve).state_id
         == "dev"
     )
+    with pytest.raises(ValueError, match="missing recorded predecessor"):
+        initial_observation({"state": "done"}, resolve)
     for source in (None, "done", "unknown"):
         with pytest.raises(ValueError):
             initial_observation({"state": "done", "from": source}, resolve)
