@@ -111,9 +111,15 @@ def _timestamp(raw: object) -> str:
     if not isinstance(raw, str):
         raise ValueError("A required legacy occurrence has no timestamp.")
     parsed = datetime.fromisoformat(raw)
-    if parsed.utcoffset() != UTC.utcoffset(None):
-        raise ValueError("A required legacy occurrence has no original UTC timestamp.")
-    return raw
+    # Preserve the original accepted UTC spelling for historical payload replay.
+    if parsed.utcoffset() == UTC.utcoffset(None):
+        return raw
+    if parsed.utcoffset() is not None and re.fullmatch(
+        r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-](?:[01]\d|2[0-3]):[0-5]\d", raw
+    ):
+        # Exact whole-second conversion. The source blob retains the original offset.
+        return parsed.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    raise ValueError("A required legacy occurrence has no original UTC timestamp.")
 
 
 def _state(raw: object, profile: WorkflowProfile) -> WorkflowObservation:
@@ -239,6 +245,18 @@ def _description(
     return content, authored
 
 
+def initial_observation(data, resolve):
+    initial = resolve(data.get("state", data.get("to")))
+    if not initial.terminal:
+        return initial
+    if not data.get("from"):
+        raise ValueError("Terminal legacy observation missing recorded predecessor.")
+    prior = resolve(data["from"])
+    if prior.terminal:
+        raise ValueError("A terminal observation needs a nonterminal predecessor.")
+    return prior
+
+
 def _story_files(
     header: LegacyHeader,
     story: MappedLegacyStory,
@@ -261,12 +279,15 @@ def _story_files(
         for row in events
         if row.event_type in {"core.state.entered", "core.lifecycle.transitioned"}
     )
-    initial_state = (
-        entries[0].data.get("state", entries[0].data.get("to"))
+    initial = (
+        initial_observation(
+            entries[0].data, lambda state: _state(state, context.profile)
+        )
         if entries
-        else story.state
+        else _state(story.state, context.profile)
     )
-    initial = _state(initial_state, context.profile)
+    if initial.terminal:
+        raise ValueError("Cannot graduate into a terminal state from a header alone.")
     first_time = _timestamp(
         graduation.occurred_at if graduation else header.fields.get("created")
     )

@@ -53,7 +53,7 @@ _RECORDED_CORE_TYPES = frozenset(
     core.scope.refreshed core.scope.resolved core.session.started core.signoff.recorded
     core.source-delivery.recorded core.source-review.recorded core.spike.acceptance.recorded
     core.state.entered core.story.graduated core.story.signed-off core.test.candidate-updated
-    core.test.receipt
+    core.test.receipt core.story.note core.children.added
     """.split()
 )
 _LINK_RULES = {
@@ -119,6 +119,15 @@ def _actor(value: JsonValue) -> EventActor | None:
 def _normalize(record: LegacyRecord) -> MappedLegacyEvent:
     row = record.envelope
     event_type = _text(row.get("type", row.get("event")))
+    if (
+        event_type in ("manual-planning", "manual-checkpoint")
+        and set(row)
+        <= {"type", "issue", "from", "to", "at", "parent", "rank", "owner", "evidence"}
+        and _id(row.get("issue")) is not None
+        and all(_text(row.get(k)) for k in ("from", "to", "at", "evidence"))
+    ):
+        # Preserve the whole witness as opaque evidence. Never synthesize a transition.
+        row = {"v": 0, "story": row["issue"], "ts": row["at"], "data": row}
     timestamp = _text(row.get("ts"))
     data = row.get("data")
     if type(row.get("v")) is not int or row["v"] != 0:
@@ -139,6 +148,10 @@ def _normalize(record: LegacyRecord) -> MappedLegacyEvent:
         and data.get("phase") == "parent-plan-decomposition"
     ):
         data = {**data, "phase": "decomposition"}
+    if event_type == "core.children.added" and (
+        not isinstance(data.get("children"), list) or not data["children"]
+    ):
+        raise ValueError("unresolved child membership")
     if event_type == "core.story.graduated":
         raw_origin = _text(data.get("origin_kind"))
         plan_key = _text(data.get("plan_key"))
@@ -304,6 +317,7 @@ _PARENT_ROWS = {
     "core.link.parentage-reconciled",
 }
 _CHILD_ROWS = {
+    "core.children.added": (("children", True),),
     "core.link.child-added": (("child", True), ("children", True)),
     "core.link.child-removed": (("child", False),),
     "core.link.dependency-reconciled": (
@@ -461,6 +475,20 @@ def _kind_history(
     split = splits[0].data
     previous = split.get("from")
     destination = split.get("to", split.get("kind"))
+    source_details = splits[0].provenance
+    evidence = split.get("evidence")
+    if (
+        not any(e.event_type == "core.story.graduated" for e in events)
+        and isinstance(source_details, dict)
+        and source_details.get("route") == "manual-bootstrap"
+        and source_details.get("runtime_transition") is False
+        and isinstance(evidence, list)
+        and evidence
+        and all(_text(v) for v in evidence)
+        and previous in ("story", "defect", "spike")
+    ):
+        # This explicit before/after observation is the only historical kind fact.
+        original = (cast(StoryKind, previous),)
     if (
         len(splits) != 1
         or not original
@@ -674,3 +702,22 @@ def map_v0(inventory: MigrationInventory) -> MappedRecords:
         opaque=tuple(opaque),
         blockers=tuple(blockers),
     )
+
+
+def entry_reserved(mapped: MappedRecords, parent: int, key: str) -> bool:
+    """Historic issue identities cannot be reissued as fresh plan entries."""
+    for event in mapped.events:
+        if (
+            event.event_type != "core.story.graduated"
+            or event.data.get("source_kind") != "plan-entry"
+        ):
+            continue
+        observed = _text(event.data.get("plan_key"))
+        if observed is not None and observed != key:
+            continue
+        path = _text(event.data.get("from"))
+        owner = _PLAN_PATH.fullmatch(path) if path else None
+        # Unknown ownership blocks the same key everywhere, never an inferred alias.
+        if owner is None or int(owner[1]) == parent:
+            return True
+    return False
