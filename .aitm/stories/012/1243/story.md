@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1243
 title: "[Epic] AITM self-adoption and housekeeping activation"
 kind: "epic"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1243"
 parent: 1
 children: [1244, 1245, 1246, 1247, 1248, 1249]
 blocking: []
 created: "2026-12-18T00:29:02Z"
-updated: "2026-12-18T02:31:21.834Z"
+updated: "2026-12-18T02:51:04.205Z"
 estimate: {"agent-hours": 44, "size": "Epic", "scope": "sum of six children"}
 priority: "P1"
 origin: ".aitm/stories/012/1237/retro/delivery.md"
