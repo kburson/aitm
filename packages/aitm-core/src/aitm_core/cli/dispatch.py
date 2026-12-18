@@ -52,10 +52,10 @@ def reconciliation(host, story, key, choice, revision, installation):
         raise ValueError("foreign or stale decision")
     if choice is None:
         return (row.warning(), *(LABELS[c] for c in preview(host, row)))
-    decide(host, row, choice)
+    baseline = decide(host, row, choice)
     return (
         LABELS[choice],
         row.warning()
         if choice == "defer"
-        else "Readback verified. Regenerate affected approvals.",
+        else f"Readback verified. Baseline {baseline}. Regenerate affected approvals.",
     )

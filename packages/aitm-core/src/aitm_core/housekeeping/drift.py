@@ -1,6 +1,8 @@
 """Compare independent readings. A match alone cannot confer authority."""
 
-from dataclasses import asdict, dataclass
+import json
+import re
+from dataclasses import asdict, dataclass, replace
 
 from aitm_core.providers.housekeeping import Hold
 
@@ -161,8 +163,12 @@ def decide(host, row, choice):
     if choice == "defer":
         return
     host.apply(row, choice)
-    if host.verify(row, choice) is not True:
+    confirmed = host.verify(row, choice)
+    if confirmed is not True and not (
+        isinstance(confirmed, str) and re.fullmatch("[a-f0-9]{64}", confirmed)
+    ):
         raise Hold("reconciliation readback failed")
+    return confirmed
 
 
 @dataclass
@@ -174,6 +180,54 @@ class Operator:
     enabled: bool
     frozen: bool
     released: str | None = None
+
+    def previous(self, row, key):
+        if not re.fullmatch("[a-f0-9]{64}", key):
+            raise Hold("invalid baseline key")
+        path = f"{root(row.target.story)}/drift/baseline/{key}.json"
+        raw = self.ports.journal.read(path)
+        if not raw:
+            raise Hold("unknown baseline")
+        data = json.loads(raw)
+        if (
+            digest(data) != key
+            or data["scope"] != asdict(row.scope)
+            or data["target"] != asdict(row.target)
+        ):
+            raise Hold("foreign baseline")
+
+        def freeze(value):
+            return tuple(map(freeze, value)) if isinstance(value, list) else value
+
+        live = Observation(**data["live"])
+        if (
+            not live.complete
+            or not live.version
+            or not identical(live.value, data["native"]["value"])
+        ):
+            raise Hold("unverified baseline")
+        return replace(live, value=freeze(live.value))
+
+    def confirm_baseline(self, row):
+        """Explicit authorized checkpoint. Audit and preview remain read-only."""
+        if (
+            not self.enabled
+            or self.frozen
+            or self.handoff(row) is not True
+            or not row.authorization
+            or not row.tip
+            or not row.actor
+            or row.actor != self.actor
+            or row.target.authority != row.scope.repo
+            or row.scope.story != row.target.story
+            or self.validate(row) is not True
+            or self.refresh(row.target) != row
+            or row.classify() not in ("initial", "agreement")
+            or not identical(row.native.value, row.live.value)
+        ):
+            raise Hold("cannot confirm common baseline")
+        row.record(self.ports.journal, "baseline")
+        return row.key
 
     def decision(self, key):
         return self.ports.load(key)
@@ -242,4 +296,4 @@ class Operator:
         ):
             return False
         current.record(self.ports.journal, "baseline")
-        return True
+        return current.key

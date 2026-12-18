@@ -241,3 +241,38 @@ def test_receipt():
         row.record(j, kind)
         row.record(j, kind)
     assert len(j.files) == 3
+
+
+def test_first_confirmation():
+    from types import SimpleNamespace
+
+    from aitm_core.housekeeping.drift import Operator
+    from aitm_core.housekeeping.operations import encode
+
+    files = {}
+    row = replace(decision(), baseline=None, live=A)
+    journal = SimpleNamespace(
+        read=files.get,
+        put=lambda scope, path, data, prior: files.setdefault(path, encode(data)),
+    )
+    ports = SimpleNamespace(
+        journal=journal,
+        read=lambda target: row,
+        authorize=lambda row: True,
+        verified_handoff=lambda row: True,
+    )
+    host = Operator(row.actor, ports, True, False)
+    key = host.confirm_baseline(row)
+    assert key == host.confirm_baseline(row) and len(files) == 1
+    assert host.previous(row, key) == A
+    with pytest.raises(Hold):
+        host.previous(replace(row, target=replace(row.target, field="priority")), key)
+    row = replace(row, live=B)
+    with pytest.raises(Hold):
+        host.confirm_baseline(row)
+    row = replace(row, baseline=A, live=A, observed_at="later")
+    assert host.confirm_baseline(row) != key
+    host.frozen = True
+    with pytest.raises(Hold):
+        host.confirm_baseline(row)
+    assert len(files) == 2

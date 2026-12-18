@@ -2,7 +2,7 @@
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from http.client import HTTPSConnection
 from urllib.parse import parse_qs, urlsplit
 
@@ -124,7 +124,6 @@ class Live:
     item: int
     issue: str
     bindings: object
-    capabilities: dict = field(default_factory=dict)
 
     def one(self, path):
         page = self.get(path)
@@ -211,15 +210,9 @@ class Live:
         self.prepare_send(scope, delta)(key)
 
     def prepare_send(self, scope, delta):
-        binding = self.bindings.lookup(delta.target)
-        capability = self.capabilities.get((scope, binding))
-        if not binding.writable or not callable(capability):
-            raise Hold("repair manually with authorization and re-read before resuming")
         if self.observe(scope, delta.target) != delta.prior:
             raise Hold("stale target")
-
-        def send(key):
-            key.consume(scope, delta)
-            capability(delta, key.key)
-
-        return send
+        # No Project item setter qualifies an atomic compare against this observation.
+        raise Hold(
+            f"repair {delta.target.field} on #{delta.target.story} manually with authorization and re-read before resuming"
+        )

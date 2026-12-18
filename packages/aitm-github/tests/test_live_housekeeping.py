@@ -95,17 +95,12 @@ def test_live():
     with pytest.raises(Hold, match="manually"):
         live.apply(scope, delta, claim)
 
-    def send(d, k):
-        assert d == delta and k == "key"
-        cell["value"] = 3
-        raise TimeoutError
-
-    live.capabilities[scope, binding] = send
-    with pytest.raises(TimeoutError):
-        live.apply(scope, delta, claim)
+    assert not hasattr(live, "capabilities")
+    cell["value"] = 3
     assert live.observe(scope, target).value == 3
-    with pytest.raises(Hold):
+    with pytest.raises(Hold, match="stale"):
         live.apply(scope, delta, claim)
+    claim.consume(scope, delta)
     for obj, key, value in [
         (content, "node_id", "foreign"),
         (row, "fields", [cell, cell]),
