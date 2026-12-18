@@ -1,0 +1,9 @@
+# #1246 · Grok 4.7 source review of 5728c3ba0
+
+Independent CLI review with grok-4.7-build. Session `01a2873d-9633-79b1-bf07-7b2dfb4726b5`. Request SHA-256 `4e0550dab905aeb69e6c26fe938bfa9dfada4913efec707a8c2d0fb201d93a5d`.
+
+REQUEST_CHANGES
+
+1. `rest()` in `packages/aitm-github/src/aitm_github/live_housekeeping.py` cannot finish a multi-page read. It raises `missing next page` whenever `Link` has `rel="last"` and no `rel="next"`. That is a normal GitHub last page (`prev` / `first` / `last` only). `list_project_fields()` also accepts a next URL only when it is exactly `{fields}?page={n+1}`. Fakes never send a real last page through `rest()`, so the pagination tests miss this. A two-page Project field read fails closed before the second body is parsed. Treat “last points somewhere else and next is absent” as a truncated page. Accept the page when it is the final page. Accept same-host, same-project next links that advance one page even if the query has extra parameters. Reject other hosts, other projects, loops, and skipped pages. Cover that final page through `rest()`, not only `Page` fakes.
+
+2. `Decision.choices()` still offers `restore` for protected fields once `writable` is true. `PROJECTED` includes `size`, `estimate`, `blocked`, `status`, `actual`, `actual-coverage`, `cost`, and `disposition`, and `Operator.apply()` sends every `restore` to the coordinator. The story requires a new sizing revision for size and estimate, source correction and new evidence for proof and status, an authorized graph edit for blockers, and administrative repair for membership or identity. Warning text does not enforce that. `test_protected` currently expects `restore` for `size`, `estimate`, `actual`, and `blocked`. After a verified handoff, offer `restore` and `adopt` only for validated `priority` and `rank`, and `restore` only for writable projections outside that protected set. Protected fields stay `defer` only, including when `writable` is true.
