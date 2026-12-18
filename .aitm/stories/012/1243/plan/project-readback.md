@@ -4,7 +4,7 @@ The owner requested this work before the next delivery wave. Project 24 readback
 
 | Issue | Parent | Rank | Size | Agent-hours | Prerequisites |
 | --- | --- | ---: | --- | ---: | --- |
-| #1243 | #1 | 5 | Epic | 44 | None |
+| #1243 | #1 | 283 | Epic | 44 | None |
 | #1244 | #1243 | 10 | S | 3 | None |
 | #1245 | #1243 | 20 | XL | 10 | #1244 |
 | #1246 | #1243 | 30 | XL | 12 | #1244 |
@@ -27,8 +27,8 @@ gh api 'users/kburson/projectsV2/24/items/346169992?fields=444515137' --jq '.fie
 
 At planning commit `665bcf3bfad69d13df397e781cda1cf4471192d3`, Core v0 dry-run predicted unavailable and reported 136 required deviations across 93 stories (84 cutover, 52 issuance). Compared with the pre-intake 134, both additional findings are `unsupported-required-legacy-event` for the manual `core.children.added` records in root #1 events.jsonl line 53 and #1243 events.jsonl line 3. Include both in #1245 regression coverage. Preserve append-only history and repeat the inventory at the frozen tip. This measurement grants no migration authority.
 
-## Subsequent external discrepancy · #1243 Rank
+## Resolved rank correction · 2026-12-18 UTC
 
-Initial verified Rank and planning are 5. A second REST read showed 283 on Project 24 item PVTI_lAHOABCEY84Bq1hZzhSl7fs, field 441171765, item updated 2026-12-18T00:40:42Z. The actor and cause are unknown. P1, Backlog, the child ranks and dependencies still matched. Rank 283 precedes #1238 at 285 and #523 at 290. The owner's before-wave requirement stands independently of rank.
+The initial intake recorded Rank 5. The owner corrected Project 24 item PVTI_lAHOABCEY84Bq1hZzhSl7fs, field 441171765, to 283 and confirmed the intended order. The initial rank incorrectly placed new work before completed siblings. Preserve the intake event as history.
 
-Pending owner choice. Restore GitHub to 5 or adopt 283 in planning after revalidation. Leave both values intact until resolved. No automatic reconciliation.
+Readback under #1 confirmed completed #522 at 280, #1199 at 281 and #1237 at 282. #1243 at 283 precedes open #1239 at 283.1 and #1240 at 283.2. Adopted the owner's value in planning and the issue description. No board write was needed.

@@ -9,7 +9,7 @@ parent: 1
 children: [1244, 1245, 1246, 1247, 1248, 1249]
 blocking: []
 created: "2026-12-18T00:29:02Z"
-updated: "2026-12-18T00:33:44.197Z"
+updated: "2026-12-18T02:31:21.834Z"
 estimate: {"agent-hours": 44, "size": "Epic", "scope": "sum of six children"}
 priority: "P1"
 origin: ".aitm/stories/012/1237/retro/delivery.md"
@@ -22,7 +22,7 @@ last-branch: "planning"
 
 # [Epic] AITM self-adoption and housekeeping activation
 
-Parent #1 · P1 · Rank 5 · Epic · Preliminary 44 implementation agent-hours across six children. Prioritize before the next delivery wave.
+Parent #1 · P1 · Rank 283 · Epic · Preliminary 44 implementation agent-hours across six children. Prioritize before the next delivery wave.
 
 Qualify all 14 guards on an approved pilot outside #1243–#1249 before the next delivery wave. Native Done applies to that pilot and later AITM work. Close all seven bootstrap issues manually without inventing native history. Preserve planning history and operator control over GitHub discrepancies.
 

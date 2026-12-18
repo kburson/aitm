@@ -1,5 +1,7 @@
 # Product backlog ranks and dependencies
 
+**Owner clarification · 2026-12-18 UTC.** Rank orders completion among siblings. Before placing new work, read the current ranks of both completed and open siblings under its parent. Choose an unused rank strictly greater than the highest completed rank, according to priority among the remaining open items. Never fill earlier gaps. [#1243 rank correction](../../../012/1243/plan/project-readback.md) illustrates this rule.
+
 Project #24 read back at `2026-11-27T14:49:29.502Z`. The map shows all 29 direct child
 epics of #1. Each card shows its issue number and rank. Green marks Done
 and amber marks work in progress. Solid arrows point from prerequisite
