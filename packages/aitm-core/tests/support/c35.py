@@ -89,6 +89,8 @@ def captured_authority(execution_boundary, tmp_path, monkeypatch):
             assert (
                 tree == repo.code_trees[repo.refs.refs[default]] and separator == "--"
             )
+            if path in ("aitm.user.toml", "aitm.default.toml"):
+                return b""
             assert path in {CONFIG_PATH, WORKFLOW}
             return tree_entry(path, blobs[tree][path])
         if args == ("show-ref", "--verify", "--hash", default):
@@ -191,6 +193,7 @@ def captured_authority(execution_boundary, tmp_path, monkeypatch):
         "require_direct_ref",
         "is_commit",
         "is_ancestor",
+        "has_tree_entry",
         "has_regular_blob",
     ):
         monkeypatch.setattr(

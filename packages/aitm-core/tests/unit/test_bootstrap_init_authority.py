@@ -38,6 +38,10 @@ def bootstrap_repo(monkeypatch, proposal):
         read_blobs=lambda _, paths: dict.fromkeys(paths),
         is_ancestor=lambda *_: True,
     )
+    repo.has_tree_entry = lambda tree, path: (
+        path == ".aitm.toml" and repo.read_blobs(tree, (path,))[path] is not None
+    )
+    repo.has_regular_blob = repo.has_tree_entry
     repo._run = lambda *_: SimpleNamespace(stdout=_CODE.encode(), returncode=0)
     refs = {_CODE: _REVISION}
     request = init.InitRequest(_ROOT, "trunk", "project/records")
@@ -539,7 +543,13 @@ def test_adopt_committed_refuses_anchor_rewrites_and_waits_for_authoritative_his
         init, "CommittedConfig", SimpleNamespace(model_validate=lambda _: config)
     )
     monkeypatch.setattr(
-        init, "_committed_file", lambda *_: SimpleNamespace(content=b"[store]\n")
+        init,
+        "select_config",
+        lambda *_: (
+            None
+            if case == "lost committed policy"
+            else SimpleNamespace(content=b"[store]\n")
+        ),
     )
     monkeypatch.setattr(
         init, "_is_ancestor", lambda *_: case != "accepted policy rewound"

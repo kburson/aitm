@@ -402,10 +402,10 @@ def _original_policy(installation, pin):
     from tomllib import loads
 
     from aitm_core.config import (
-        CONFIG_PATH,
         CommittedFile,
         PolicySnapshot,
         _proposed_routing,
+        require_config,
     )
     from aitm_core.models.config import CommittedConfig
     from aitm_core.recovery_terminal import _regular
@@ -413,7 +413,7 @@ def _original_policy(installation, pin):
     repo, snapshot = installation.repository, pin.policy_snapshot
     if repo.read_tree(snapshot.commit).tree != snapshot.tree:
         raise ValueError("The original recovery policy tree changed.")
-    config = CommittedFile(CONFIG_PATH, _regular(repo, snapshot.tree, CONFIG_PATH))
+    config = require_config(repo, snapshot.tree)
     model = CommittedConfig.model_validate(loads(config.content.decode()))
     workflow = CommittedFile(
         model.workflow.file, _regular(repo, snapshot.tree, model.workflow.file)

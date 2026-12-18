@@ -12,7 +12,12 @@ from uuid import uuid4
 import rfc8785
 from pydantic import Field, ValidationError
 
-from aitm_core.config import CONFIG_PATH, PolicySnapshot, _committed_file
+from aitm_core.config import (
+    PolicySnapshot,
+    _committed_file,
+    require_config,
+    select_config,
+)
 from aitm_core.description import description_path
 from aitm_core.documents import _parse, canonicalize
 from aitm_core.events import core_reducers, fold
@@ -702,10 +707,9 @@ def _read_declaration(
     repository: Repository, inventory: MigrationInventory, code_revision: str
 ) -> AdoptionProposal | None:
     tree = repository.commit_tree_oid(code_revision)
-    raw = repository.read_blobs(tree, (CONFIG_PATH,))[CONFIG_PATH]
-    if raw is None:
+    source = select_config(repository, tree)
+    if source is None:
         return None
-    source = _committed_file(repository, tree, CONFIG_PATH)
     config = _configuration(source.content)
     if config.store.legacy_root is None:
         return None
@@ -724,10 +728,10 @@ def configured_legacy_root(
 ) -> LegacyRoot | None:
     """Resolve only the independently committed bounded prefix for this store."""
     tree = repository.read_tree(current_code).tree
-    raw = repository.read_blobs(tree, (CONFIG_PATH,))[CONFIG_PATH]
-    if raw is None:
+    source = select_config(repository, tree)
+    if source is None:
         return None
-    config = _configuration(_committed_file(repository, tree, CONFIG_PATH).content)
+    config = _configuration(source.content)
     legacy = config.store.legacy_root
     if legacy is None:
         return None
@@ -792,7 +796,7 @@ def _source_context(
     if code_revision is None:
         raise AdoptionConflict("Cutover requires an exact committed configuration.")
     tree = repository.commit_tree_oid(code_revision)
-    config_blob = _committed_file(repository, tree, CONFIG_PATH)
+    config_blob = require_config(repository, tree)
     if config_blob.digest != declaration.declaration_hash:
         raise AdoptionConflict("The committed declaration changed.")
     config = declaration.configuration

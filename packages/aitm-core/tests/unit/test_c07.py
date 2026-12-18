@@ -63,6 +63,8 @@ def committed_policy():
         def has_regular_blob(self, tree, path):
             return path in snapshots[tree]
 
+        has_tree_entry = has_regular_blob
+
         def validate_ref_name(self, name):
             assert name.startswith(("refs/heads/", "refs/remotes/"))
 

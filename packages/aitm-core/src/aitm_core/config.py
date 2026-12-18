@@ -13,6 +13,7 @@ from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError, NonDirectRef, Repository
 
 CONFIG_PATH = ".aitm.toml"
+POLICIES = ("aitm.user.toml", "aitm.default.toml", CONFIG_PATH)
 
 
 class PolicyUnavailable(ValueError):
@@ -25,8 +26,23 @@ class CommittedFile:
     content: bytes
 
     @property
-    def digest(self) -> str:
+    def blob_digest(self) -> str:
         return sha256(self.content).hexdigest()
+
+    @property
+    def absent(self) -> tuple[str, ...]:
+        return POLICIES[: POLICIES.index(self.path)] if self.path in POLICIES else ()
+
+    @property
+    def digest(self) -> str:
+        if self.path in POLICIES[:2]:
+            return sha256(
+                b"aitm.policy-selection/v1\0"
+                + self.path.encode()
+                + b"\0"
+                + self.content
+            ).hexdigest()
+        return self.blob_digest
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +78,28 @@ def _committed_file(repository: Repository, tree: str, path: str) -> CommittedFi
     if content is None:
         raise PolicyUnavailable(f"policy commit lacks file contents at {path}")
     return CommittedFile(path, content)
+
+
+def select_config(repository: Repository, tree: str) -> CommittedFile | None:
+    """Only proven absence advances to a lower-priority committed file."""
+    for path in POLICIES:
+        if not repository.has_tree_entry(tree, path):
+            continue
+        source = _committed_file(repository, tree, path)
+        if path != CONFIG_PATH:
+            try:
+                CommittedConfig.model_validate(tomllib.loads(source.content.decode()))
+            except ValueError as exc:
+                raise PolicyUnavailable(f"invalid selected policy at {path}") from exc
+        return source
+    return None
+
+
+def require_config(repo: Repository, tree: str) -> CommittedFile:
+    source = select_config(repo, tree)
+    if source is None:
+        raise PolicyUnavailable("policy commit lacks a regular file at .aitm.toml")
+    return source
 
 
 def _proposed_routing(installation: Installation, config: CommittedConfig) -> Routing:
@@ -120,7 +158,7 @@ def resolve_policy(anchor: Installation, refresh: RefreshResult) -> PolicySnapsh
                 "observation is outside anchored code-default history"
             )
         snapshot = repository.read_tree(revision)
-        source = _committed_file(repository, snapshot.tree, CONFIG_PATH)
+        source = require_config(repository, snapshot.tree)
         config = CommittedConfig.model_validate(
             tomllib.loads(source.content.decode("utf-8"))
         )
@@ -165,5 +203,6 @@ def classify_change(old: PolicySnapshot, new: PolicySnapshot) -> PolicyChange:
             old.config.model_dump(exclude=excluded)
             != new.config.model_dump(exclude=excluded)
             or old.workflow != new.workflow
+            or old.source.path != new.source.path
         ),
     )
