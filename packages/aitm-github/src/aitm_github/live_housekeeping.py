@@ -171,7 +171,28 @@ class Live:
                 value = value["id"]
                 if not isinstance(value, str) or not value:
                     raise Hold("invalid option")
-            if value is not None and type(value) not in (int, float, str):
+            elif value is not None and binding.data_type == "text":
+                value = value["raw"]
+                if type(value) is not str:
+                    raise Hold("invalid text")
+            elif value is not None and binding.data_type == "linked_pull_requests":
+                if type(value) is not list:
+                    raise Hold("invalid PR list")
+                ids = set()
+                for pr in value:
+                    number = pr["number"]
+                    if (
+                        type(number) is not int
+                        or number <= 0
+                        or number in ids
+                        or pr["url"] != f"{BASE}/repos/{scope.repo}/pulls/{number}"
+                    ):
+                        raise Hold("foreign or duplicate PR")
+                    ids.add(number)
+                value = tuple(sorted(ids))
+            elif value is not None and (
+                binding.data_type != "number" or type(value) not in (int, float)
+            ):
                 raise Hold("unsupported field value")
             return Observation(value, digest([row["updated_at"], row["node_id"], cell]))
         except Hold:

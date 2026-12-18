@@ -282,3 +282,24 @@ class HandoffTests(unittest.TestCase):
                 )
             github.commit_snapshot.assert_not_called()
             github.write_blockers.assert_not_called()
+        for malformed in (
+            None,
+            '{"schema":"other","blocked_by":{}}',
+            '{"schema":"aitm.board-blocked-by/v1","blocked_by":[]}',
+            '{"schema":"aitm.board-blocked-by/v1","blocked_by":{}}',
+            sync.projection_text({1: (0,)}),
+            sync.projection_text({1: (True,)}),
+        ):
+            github = Mock()
+            with self.assertRaises(ValueError):
+                sync.publish(
+                    github,
+                    "tip",
+                    malformed,
+                    issues,
+                    {1: (), 2: ()},
+                    apply=True,
+                    managed="1",
+                )
+            github.commit_snapshot.assert_not_called()
+            github.write_blockers.assert_not_called()

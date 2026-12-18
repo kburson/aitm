@@ -120,6 +120,21 @@ def test_live():
     with pytest.raises(Hold):
         live.observe(scope, target)
 
+    from dataclasses import replace
+
+    link = {"number": 4, "url": BASE + "/repos/" + scope.repo + "/pulls/4"}
+    for kind, wire, expected in [
+        ("text", {"raw": "partial"}, "partial"),
+        ("linked_pull_requests", [link], (4,)),
+    ]:
+        binding = replace(binding, data_type=kind, writable=False)
+        cell.update(data_type=kind, value=wire)
+        assert live.observe(scope, target).value == expected
+    for bad in ([link, link], [dict(link, url="foreign")], {}):
+        cell["value"] = bad
+        with pytest.raises(Hold):
+            live.observe(scope, target)
+
 
 def test_wire(monkeypatch):
     import json
