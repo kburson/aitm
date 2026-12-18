@@ -42,6 +42,8 @@ def rest(token):
                 },
             )
             response = conn.getresponse()
+            if response.status in (401, 403):
+                raise Hold("missing GitHub read permission")
             if response.status != 200:
                 raise Hold("GitHub read denied or incomplete")
             links = {}
@@ -57,6 +59,8 @@ def rest(token):
             if "last" in links and "next" not in links:
                 raise Hold("missing next page")
             return Page(json.loads(response.read(8_000_001)), links.get("next"))
+        except Hold:
+            raise
         except Exception:
             raise Hold("GitHub read unavailable") from None
         finally:
@@ -96,6 +100,8 @@ def list_project_fields(get, owner, number):
             url = page.next
             if url != f"{root}?page={index + 1}":
                 raise Hold("invalid next page")
+        except Hold:
+            raise
         except Exception:
             raise Hold("project fields incomplete") from None
     raise Hold("pagination limit")
@@ -168,6 +174,8 @@ class Live:
             if value is not None and type(value) not in (int, float, str):
                 raise Hold("unsupported field value")
             return Observation(value, digest([row["updated_at"], row["node_id"], cell]))
+        except Hold:
+            raise
         except Exception:
             raise Hold("authenticated observation unavailable") from None
 

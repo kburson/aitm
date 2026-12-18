@@ -47,11 +47,10 @@ def audit(scope: Scope, ports: ServicePorts) -> Report:
 
 
 def warnings(rows):
-    from .drift import compare
 
     for row in rows:
-        status = compare(row.baseline, row.native, row.live)
-        if status != "agreement":
+        status = row.classify()
+        if status not in ("agreement", "pending"):
             yield Result(
                 GuardDecision(
                     "unavailable" if status == "unavailable" else "blocked",

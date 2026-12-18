@@ -119,3 +119,136 @@ def test_live():
     del cell["value"]
     with pytest.raises(Hold):
         live.observe(scope, target)
+
+
+def test_wire(monkeypatch):
+    import json
+    from unittest.mock import Mock
+
+    from aitm_github import live_housekeeping as live
+
+    raw = json.loads(WIRE)
+    pages = {ROOT: Page([{"id": 22}], ROOT + "?page=2"), ROOT + "?page=2": Page(raw)}
+    got = list_project_fields(pages.__getitem__, "kburson", 24)
+    assert got[1] is raw[0] and got[1]["options"][0]["name"]["raw"] == "BLOCKED"
+    conn = Mock()
+    monkeypatch.setattr(live, "HTTPSConnection", lambda *args, **kwargs: conn)
+    response = conn.getresponse.return_value
+    response.status = 403
+    with pytest.raises(Hold, match="permission"):
+        list_project_fields(live.rest("fake"), "kburson", 24)
+    response.status = 200
+    response.getheader.return_value = "<" + ROOT + '?page=2>; rel="last"'
+    with pytest.raises(Hold, match="missing next"):
+        list_project_fields(live.rest("fake"), "kburson", 24)
+    conn.request.assert_called_with(
+        "GET",
+        "/users/kburson/projectsV2/24/fields",
+        headers={
+            "Authorization": "Bearer fake",
+            "User-Agent": "aitm-housekeeping",
+            "Accept": "application/vnd.github+json",
+        },
+    )
+
+
+WIRE = """
+[
+  {
+    "id": 444515137,
+    "name": "Disposition",
+    "data_type": "single_select",
+    "created_at": "2026-11-15T12:33:29Z",
+    "updated_at": "2026-11-15T12:33:29Z",
+    "node_id": "PVTSSF_lAHOABCEY84Bq1hZzhp-w0E",
+    "project_url": "https://api.github.com/users/kburson/projectsV2/24",
+    "issue_field_id": 49931193,
+    "options": [
+      {
+        "id": "87423120",
+        "name": {
+          "raw": "BLOCKED",
+          "html": "BLOCKED"
+        },
+        "description": {
+          "raw": "",
+          "html": ""
+        },
+        "color": "RED"
+      },
+      {
+        "id": "87423121",
+        "name": {
+          "raw": "Delivered",
+          "html": "Delivered"
+        },
+        "description": {
+          "raw": "",
+          "html": ""
+        },
+        "color": "GREEN"
+      },
+      {
+        "id": "87423122",
+        "name": {
+          "raw": "Discarded",
+          "html": "Discarded"
+        },
+        "description": {
+          "raw": "",
+          "html": ""
+        },
+        "color": "GRAY"
+      },
+      {
+        "id": "87423123",
+        "name": {
+          "raw": "Duplicate",
+          "html": "Duplicate"
+        },
+        "description": {
+          "raw": "",
+          "html": ""
+        },
+        "color": "YELLOW"
+      },
+      {
+        "id": "87423124",
+        "name": {
+          "raw": "Replaced",
+          "html": "Replaced"
+        },
+        "description": {
+          "raw": "",
+          "html": ""
+        },
+        "color": "PURPLE"
+      },
+      {
+        "id": "87423125",
+        "name": {
+          "raw": "Incorporated",
+          "html": "Incorporated"
+        },
+        "description": {
+          "raw": "",
+          "html": ""
+        },
+        "color": "BLUE"
+      },
+      {
+        "id": "87423126",
+        "name": {
+          "raw": "Deferred",
+          "html": "Deferred"
+        },
+        "description": {
+          "raw": "",
+          "html": ""
+        },
+        "color": "PINK"
+      }
+    ]
+  }
+]
+"""

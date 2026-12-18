@@ -79,6 +79,9 @@ def test_scoped_choice():
         def refresh(self, t):
             return self.current
 
+        def handoff(self, row):
+            return True
+
         def validate(self, row):
             return True
 
@@ -102,6 +105,8 @@ def test_scoped_choice():
         ("frozen", True),
         ("actor", "wrong"),
         ("current", replace(d, live=C)),
+        ("current", replace(d, authorization="new")),
+        ("handoff", lambda r: False),
     ]:
         host = Host()
         host.enabled = True
@@ -145,14 +150,18 @@ def test_scoped_release():
             raise Hold("consumed")
         holds.add(key)
 
+    from unittest.mock import Mock
+
     ports = SimpleNamespace(
+        verified_handoff=lambda row: True,
+        external=Mock(read=lambda path: None),
         release_authorized=lambda r: True,
         consume=consume,
         read=lambda t: d,
         authorize=lambda r: True,
         writable=lambda r: True,
         revision=lambda r, tip: effects.append((r.live.value, tip)),
-        confirm=lambda r, c: True,
+        confirm=lambda r, c: replace(r, baseline=B, native=B),
         pending=lambda r: effects.append("external"),
     )
     op = Operator(d.actor, ports, True, True)
@@ -173,3 +182,43 @@ def test_scoped_release():
     holds.clear()
     run("defer")
     assert effects[-1] == "external"
+
+
+def test_warnings_and_stale():
+    from aitm_core.housekeeping.audit import warnings
+
+    d = decision()
+    assert list(warnings([replace(d, pending=B, native=B)])) == []
+    assert compare(A, A, B, stale=True) == "stale"
+    assert compare(A, A, B, declaration=True) == "declaration"
+    assert len(list(warnings([d, replace(d, stale=True)]))) == 2
+    for name in ("priority", "rank", "blocked", "status", "merged", "cost"):
+        row = decision(name)
+        assert row.choices(enabled=False, frozen=False, valid=True, writable=True) == (
+            "defer",
+        )
+        assert (
+            "adopt"
+            in row.choices(enabled=True, frozen=False, valid=True, writable=True)
+        ) == (name in ("rank", "priority"))
+
+
+def test_receipt():
+    from aitm_core.housekeeping.operations import encode
+
+    class Store:
+        files = {}
+
+        def read(self, path):
+            return self.files.get(path)
+
+        def put(self, scope, path, data, prior):
+            assert prior is None and path not in self.files
+            self.files[path] = encode(data)
+
+    j = Store()
+    row = decision()
+    for kind in ("baseline", "decision", "pending"):
+        row.record(j, kind)
+        row.record(j, kind)
+    assert len(j.files) == 3

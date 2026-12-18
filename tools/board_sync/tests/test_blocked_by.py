@@ -254,7 +254,15 @@ class HandoffTests(unittest.TestCase):
     def test_scoped_handoff(self):
         issues = {1: sync.Issue("one", True, "#2"), 2: sync.Issue("two", True, "#1")}
         old = sync.projection_text({1: (2,), 2: (1,)})
-        for managed in ("", "1", "1"):
+        for event, managed in (
+            ("before", ""),
+            ("closed", "1"),
+            ("reopened", "1"),
+            ("repository_dispatch", "1"),
+            ("workflow_dispatch", "1"),
+            ("retry", "1"),
+        ):
+            issues[1] = sync.Issue("one", event != "closed", "#2")
             github = Mock()
             github.branch_head.return_value = "tip"
             sync.publish(

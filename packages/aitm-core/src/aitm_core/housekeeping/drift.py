@@ -9,7 +9,9 @@ from .operations import digest, root
 from .rules import identical
 
 
-def compare(baseline, native, live, pending=None):
+def compare(baseline, native, live, pending=None, *, stale=False, declaration=False):
+    if stale:
+        return "stale"
     if any(
         not isinstance(ob, Observation) or not ob.complete or not ob.version
         for ob in (native, live, *(() if baseline is None else (baseline,)))
@@ -17,6 +19,8 @@ def compare(baseline, native, live, pending=None):
         return "unavailable"
     if baseline is None:
         return "initial"
+    if declaration and not identical(native.value, live.value):
+        return "declaration"
     if pending is not None and pending == live and identical(native.value, live.value):
         return "pending"
     if identical(native.value, live.value):
@@ -54,6 +58,20 @@ class Decision:
     observed_at: str
     dependents: tuple[int, ...] = ()
 
+    stale: bool = False
+    declaration: bool = False
+    pending: Observation | None = None
+
+    def classify(self):
+        return compare(
+            self.baseline,
+            self.native,
+            self.live,
+            self.pending,
+            stale=self.stale,
+            declaration=self.declaration,
+        )
+
     @property
     def key(self):
         return digest(asdict(self))
@@ -64,8 +82,7 @@ class Decision:
             enabled
             and not frozen
             and valid
-            and compare(self.baseline, self.native, self.live)
-            in ("external", "conflict", "native")
+            and self.classify() in ("external", "conflict", "native")
         ):
             if writable and self.target.field in PROJECTED:
                 permitted.append("restore")
@@ -111,7 +128,7 @@ LABELS = {
 
 def preview(host, row):
     return row.choices(
-        enabled=host.enabled,
+        enabled=host.enabled and host.handoff(row) is True,
         frozen=host.frozen and getattr(host, "released", None) != row.key,
         valid=host.validate(row) is True,
         writable=host.writable(row) is True,
@@ -166,6 +183,9 @@ class Operator:
             raise Hold("scoped operator release required")
         self.released = row.key
 
+    def handoff(self, row):
+        return self.ports.verified_handoff(row)
+
     def validate(self, row):
         return self.ports.authorize(row)
 
@@ -177,7 +197,10 @@ class Operator:
             raise Hold("freeze in effect")
         self.released = None
         self.ports.consume(row.key, self.actor, row.authorization, row.tip, choice)
+        journal = self.ports.external if self.frozen else self.ports.journal
+        row.record(journal, "decision")
         if choice == "defer":
+            row.record(journal, "pending")
             self.ports.pending(row)
 
     def apply(self, row, choice):
@@ -189,4 +212,20 @@ class Operator:
             raise Hold("unsupported operation")
 
     def verify(self, row, choice):
-        return self.ports.confirm(row, choice)
+        current = self.ports.confirm(row, choice)
+        if (
+            not isinstance(current, Decision)
+            or current.target != row.target
+            or current.scope != row.scope
+            or current.stale
+            or current.classify() != "agreement"
+            or not identical(
+                current.live.value,
+                row.live.value if choice == "adopt" else row.native.value,
+            )
+        ):
+            return False
+        current.record(
+            self.ports.external if self.frozen else self.ports.journal, "baseline"
+        )
+        return True
