@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1249
 title: "[Adoption] Prove recovery and cut AITM over before the next delivery wave"
 kind: "story"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1249"
 parent: 1243
 children: []
 blocking: []
 created: "2026-12-18T00:29:11Z"
-updated: "2026-12-18T00:33:44.197Z"
-estimate: {"agent-hours": 5, "size": "M", "scope": "preliminary implementation"}
+updated: "2026-12-18T04:59:47.380Z"
+estimate: {"agent-hours": 8, "size": "L", "scope": "3 entry and 5 live bootstrap hours"}
 priority: "P1"
 origin: ".aitm/stories/012/1243/story.md"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
@@ -22,11 +22,11 @@ last-branch: "planning"
 
 # [Adoption] Prove recovery and cut AITM over before the next delivery wave
 
-Parent #1243 · P1 · Rank 60 · M · Preliminary 5 implementation agent-hours. Prioritize before the next delivery wave.
+Parent #1243 · P1 · Rank 60 · L · Revised bootstrap budget of 8 agent-hours. Track 3 entry hours separately (installed checks, pilot and recovery, freeze preparation and review) from 5 live hours. Original estimate was 5 live hours. Prioritize before the next delivery wave.
 
 Qualify all 14 guards on an approved pilot outside #1243–#1249 before the next delivery wave. Native Done applies to that pilot and later AITM work. Close all seven bootstrap issues manually without inventing native history. Require activation authority and a tested recovery path. Re-estimate entry checks separately from the five live hours.
 
-Blocked by #1248.
+Prerequisite #1248 delivered via #1256.
 
 ## Acceptance criteria
 
