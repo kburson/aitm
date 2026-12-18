@@ -1,0 +1,13 @@
+# #1247 · Grok 4.7 source review of b64ba2b66
+
+Independent CLI review with grok-4.7-build. Session `01a28726-cc29-7f42-aa18-aa64dcbeca24`. Request SHA-256 `087ef9ee9cc289c0af39fc99cdb9fae5f2fb8b4245e398c25227a92baf05b383`.
+
+**REQUEST_CHANGES.** The new modules parse Disposition and authenticate hosted receipts, but the new tests do not lock the contracts this child is required to prove.
+
+1. **Wrong scope and stale revision are not what the matrix asserts.** In `test_hosted_housekeeping.py`, `host()` always sets `resolve` to `lambda req: S`. `host(replace(S, repo="other"))` and `host(replace(S, revision="prior"))` still resolve the original scope, and `request(i)` still carries `S`. Those cases fail later because `Receipt.scope` was stamped with the unused argument (`untrusted hosted …`). A regression that drops the comparison of resolved `scope.repo` / `scope.revision` to the request still passes all 14 checks. Build the request and `resolve` from the perturbed scope, and expect `Hold("foreign hosted scope")` for a foreign repo and a prior revision on every check.
+
+2. **Required hosted cases never reach the guard.** `test_nested_reopen_and_overflow` only checks that a 12-row ledger copies `child-links` into `accepted`. It does not run the linked-PR check, reject a missing child attribution when `len(ledger) > native-limit`, or cover an empty blocker list or an external impediment. The reopen case only expects `blocked` when a nested child has `terminal=False`. Add guard-level cases for overflow without child links, empty `remaining`, and a nonempty `external` impediment.
+
+3. **Timing and cost acceptance is narrower than the child plan.** `test_timing_clipped_once_with_pauses_and_ties` covers two half-even clips of one window. There is no epic window held apart from summed children, and no actor-level receipt test against the frozen table (duplicate actor, cutoff change, unknown count with a reason, currency change). `test_verified_costs_and_allocation` only passes one conserving split and an empty charge list through check 8. Add those cases on the fake provider, using each subject’s own cycle and cutoff.
+
+4. **Disposition update authority is only partly gated.** `options()` rejects a missing or truncated `MappingApproval`, but nothing in `test_project24.py` uses an authenticator that returns `False`, a stale version, or an unsupported outcome (`BLOCKED`, `Deferred`, or any name outside the five-terminal map) on an otherwise exact seven-ID approval. `ProjectBindings.lookup` still returns a Disposition `FieldBinding` from the REST schema alone. Assert that seven matching IDs with a failed or stale authenticator, and any unsupported outcome, hold before update-disposition, and that `lookup` is not that write path.

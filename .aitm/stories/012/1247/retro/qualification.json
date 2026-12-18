@@ -1,0 +1,35 @@
+{
+  "revision": "06a287105e99e53bfe33b1593b3a757ba6d28980",
+  "tree": "8fbf851de90c31d0c09473d9dc10c7817aac81f5",
+  "wheels": {
+    "aitm_usage-0.1.0-py3-none-any.whl": "4232c38b78fe30ec2ea345bb7f6c7495d0349efea9e97912cb3050686d11319f",
+    "aitm_agent_cost-0.1.0-py3-none-any.whl": "fa7a813459317f2b34733d60be353df7057b59112cdc14f0f9ba0f4ebe38a41f",
+    "aitm_tia-0.1.0-py3-none-any.whl": "d646b2c4d6f9acc730a789d6bfd1878971e3a402bc4a37593d52876e2148cb54",
+    "aitm_core-0.1.0-py3-none-any.whl": "0e16f5fc4e750a637f697f8442fd93ad8cc31b41bb22f97bf11eafa95ca351f0",
+    "aitm_github-0.2.0-py3-none-any.whl": "d1e6e51ac1ed02ee8e8dac36c530c38bf7605a88077d2dd2387821e540b5a552",
+    "aitm_viewer-0.1.0-py3-none-any.whl": "732f21c1249cfb4b2d84c2c55cda6ece690ab81fb9bd8af7f103b81c405c1b60"
+  },
+  "python": "3.13.9",
+  "provider": "0.2.0",
+  "guards": [
+    "core.closeout.verify-merged-revision",
+    "core.closeout.update-linked-pr",
+    "core.closeout.verify-size",
+    "core.closeout.verify-estimate",
+    "core.closeout.update-actual",
+    "core.closeout.update-actual-coverage",
+    "core.closeout.update-disposition",
+    "core.closeout.verify-agent-cost",
+    "core.closeout.update-cost",
+    "core.closeout.update-blocked",
+    "core.closeout.verify-retrospective",
+    "core.closeout.verify-signoff",
+    "core.closeout.verify-child-housekeeping",
+    "core.closeout.verify-readback"
+  ],
+  "registered_placements": [
+    "onEnter",
+    "onExit"
+  ],
+  "configured": "done.onEnter"
+}
