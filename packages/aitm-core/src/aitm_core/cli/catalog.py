@@ -19,6 +19,7 @@ _FIXED_ROUTES = MappingProxyType(
         ("list",): "aitm_core.cli.read",
         ("search",): "aitm_core.cli.read",
         ("explain",): "aitm_core.cli.read",
+        ("reconcile-housekeeping",): "aitm_core.cli.read",
         ("idea", "add"): "aitm_core.cli.drafts",
         ("idea", "open"): "aitm_core.cli.drafts",
         ("idea", "list"): "aitm_core.cli.drafts",

@@ -476,3 +476,16 @@ def audit_installed(story, snapshot, installation, views):
         StopIteration,
     ) as exc:
         return LocalOutcome.UNAVAILABLE, (f"Housekeeping audit unavailable: {exc}",)
+
+
+def reconciliation_host(installation, views, revision, story):
+    checked = preflight_policy_observation(installation, views)
+    if checked.policy is None:
+        raise ValueError("unavailable policy")
+    registry = load_extensions(checked.policy)
+    ext = registry.extension_status(installation.issuer.backlog).registration
+    factory = getattr(ext, "backlog_factory", None)
+    resolve = getattr(factory(), "housekeeping_operator", None) if factory else None
+    if not callable(resolve):
+        raise ValueError("authorized housekeeping session required")
+    return resolve(installation, revision, story)

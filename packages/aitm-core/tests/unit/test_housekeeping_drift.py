@@ -1,0 +1,175 @@
+from dataclasses import replace
+
+import pytest
+
+from aitm_core.housekeeping.drift import Decision, compare, decide
+from aitm_core.providers.housekeeping import Hold, Observation, Target
+
+from .test_housekeeping_rules import S
+
+T = Target(S.repo, 1, "rank")
+A = Observation(2, "a")
+B = Observation(3, "b")
+C = Observation(4, "c")
+
+
+@pytest.mark.parametrize(
+    "base,native,live,pending,expected",
+    [
+        (None, A, A, None, "initial"),
+        (A, A, A, None, "agreement"),
+        (A, B, A, None, "native"),
+        (A, A, B, None, "external"),
+        (A, B, C, None, "conflict"),
+        (A, B, B, None, "unverified"),
+        (A, B, B, B, "pending"),
+        (A, A, replace(B, complete=False), None, "unavailable"),
+    ],
+)
+def test_compare(base, native, live, pending, expected):
+    assert compare(base, native, live, pending) == expected
+
+
+def decision(field="rank"):
+    return Decision(
+        S, replace(T, field=field), A, A, B, "operator", "tip", "receipt", "time"
+    )
+
+
+@pytest.mark.parametrize(
+    "field,repair",
+    [
+        ("size", "sizing"),
+        ("estimate", "sizing"),
+        ("actual", "source"),
+        ("signoff", "source"),
+        ("blocked", "graph"),
+        ("membership", "administrative"),
+    ],
+)
+def test_protected(field, repair):
+    d = decision(field)
+    assert d.choices(enabled=True, frozen=False, valid=True, writable=False) == (
+        "defer",
+    )
+    assert repair in d.warning()
+    assert d.choices(enabled=True, frozen=False, valid=True, writable=True) == (
+        ("defer", "restore")
+        if field in {"size", "estimate", "actual", "blocked"}
+        else ("defer",)
+    )
+
+
+def test_scoped_choice():
+    d = decision()
+    assert d.choices(enabled=True, frozen=False, valid=True, writable=True) == (
+        "defer",
+        "restore",
+        "adopt",
+    )
+    writes = []
+
+    class Host:
+        enabled = False
+        frozen = False
+        actor = "operator"
+        current = d
+        used = False
+
+        def refresh(self, t):
+            return self.current
+
+        def validate(self, row):
+            return True
+
+        def writable(self, row):
+            return True
+
+        def claim(self, *args):
+            if self.used:
+                raise Hold("consumed")
+            self.used = True
+
+        def apply(self, row, choice):
+            writes.append(choice)
+
+        def verify(self, row, choice):
+            return True
+
+    host = Host()
+    for key, value in [
+        ("enabled", False),
+        ("frozen", True),
+        ("actor", "wrong"),
+        ("current", replace(d, live=C)),
+    ]:
+        host = Host()
+        host.enabled = True
+        setattr(host, key, value)
+        with pytest.raises(Hold):
+            decide(host, d, "adopt")
+    assert not writes
+    for choice in ("adopt", "restore", "defer"):
+        host = Host()
+        host.enabled = True
+        decide(host, d, choice)
+        with pytest.raises(Hold):
+            decide(host, d, choice)
+    assert writes == ["adopt", "restore"]
+
+
+def test_route():
+    from aitm_core.cli.catalog import _FIXED_ROUTES
+
+    assert _FIXED_ROUTES["reconcile-housekeeping",] == "aitm_core.cli.read"
+
+
+def test_scoped_release():
+    from types import SimpleNamespace
+
+    from aitm_core.cli.dispatch import reconciliation
+    from aitm_core.housekeeping.drift import Operator
+
+    d = decision()
+    effects = []
+    holds = set()
+
+    def consume(key, actor, authorization, tip, choice):
+        assert (key, actor, authorization, tip) == (
+            d.key,
+            d.actor,
+            d.authorization,
+            d.tip,
+        )
+        if key in holds:
+            raise Hold("consumed")
+        holds.add(key)
+
+    ports = SimpleNamespace(
+        release_authorized=lambda r: True,
+        consume=consume,
+        read=lambda t: d,
+        authorize=lambda r: True,
+        writable=lambda r: True,
+        revision=lambda r, tip: effects.append((r.live.value, tip)),
+        confirm=lambda r, c: True,
+        pending=lambda r: effects.append("external"),
+    )
+    op = Operator(d.actor, ports, True, True)
+    op.decision = lambda key: d
+
+    def run(choice):
+        return reconciliation(op, 1, d.key, choice, d.tip, d.scope.installation)
+
+    assert run(None)[1:] == ("Defer",)
+    with pytest.raises(Hold):
+        run("adopt")
+    op.release(d)
+    assert len(run(None)) == 4
+    run("adopt")
+    assert effects == [(3, "tip")] and op.frozen
+    with pytest.raises(Hold):
+        run("defer")
+    holds.clear()
+    run("defer")
+    assert effects[-1] == "external"

@@ -40,4 +40,22 @@ def audit(scope: Scope, ports: ServicePorts) -> Report:
             )
         )
         results.append(Result(decision, (Delta(target, obs, expected),)))
+    reader = getattr(ports.housekeeping, "drift_decisions", None)
+    if callable(reader):
+        results.extend(warnings(reader(scope)))
     return Report(tuple(results))
+
+
+def warnings(rows):
+    from .drift import compare
+
+    for row in rows:
+        status = compare(row.baseline, row.native, row.live)
+        if status != "agreement":
+            yield Result(
+                GuardDecision(
+                    "unavailable" if status == "unavailable" else "blocked",
+                    "housekeeping.audit." + row.target.field,
+                    row.warning(),
+                )
+            )

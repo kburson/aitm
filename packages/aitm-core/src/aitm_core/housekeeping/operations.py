@@ -201,6 +201,9 @@ def _apply(intent, port, identifier, phase, index, field, observations, proposal
                 ):
                     raise Hold("changed target requires reconciliation")
             j.put(s, path, proposal, record)
+        pre_send = getattr(port, "pre_send", None)
+        if pre_send is not None and pre_send(s, delta) is not True:
+            raise Hold("external edit requires operator reconciliation")
         if port.observe(s, target) != delta.prior:
             raise Hold("provider version changed")
         j.put(s, path, proposal | {"state": "claimed"}, encode(proposal))

@@ -1,0 +1,192 @@
+"""Compare independent readings. A match alone cannot confer authority."""
+
+from dataclasses import asdict, dataclass
+
+from aitm_core.providers.housekeeping import Hold
+
+from .model import Observation, Scope, Target
+from .operations import digest, root
+from .rules import identical
+
+
+def compare(baseline, native, live, pending=None):
+    if any(
+        not isinstance(ob, Observation) or not ob.complete or not ob.version
+        for ob in (native, live, *(() if baseline is None else (baseline,)))
+    ):
+        return "unavailable"
+    if baseline is None:
+        return "initial"
+    if pending is not None and pending == live and identical(native.value, live.value):
+        return "pending"
+    if identical(native.value, live.value):
+        return "agreement" if identical(native.value, baseline.value) else "unverified"
+    if identical(native.value, baseline.value):
+        return "external"
+    if identical(live.value, baseline.value):
+        return "native"
+    return "conflict"
+
+
+EDITABLE = {"priority", "rank"}
+PROJECTED = EDITABLE | {
+    "actual",
+    "actual-coverage",
+    "cost",
+    "size",
+    "estimate",
+    "blocked",
+    "disposition",
+    "status",
+}
+
+
+@dataclass(frozen=True)
+class Decision:
+    scope: Scope
+    target: Target
+    baseline: Observation | None
+    native: Observation
+    live: Observation
+    actor: str
+    tip: str
+    authorization: str
+    observed_at: str
+    dependents: tuple[int, ...] = ()
+
+    @property
+    def key(self):
+        return digest(asdict(self))
+
+    def choices(self, *, enabled, frozen, valid, writable):
+        permitted = ["defer"]
+        if (
+            enabled
+            and not frozen
+            and valid
+            and compare(self.baseline, self.native, self.live)
+            in ("external", "conflict", "native")
+        ):
+            if writable and self.target.field in PROJECTED:
+                permitted.append("restore")
+            if self.target.field in EDITABLE:
+                permitted.append("adopt")
+        return tuple(permitted)
+
+    def warning(self):
+        field = self.target.field
+        repair = {
+            "size": "new sizing revision",
+            "estimate": "new sizing revision",
+            "blocked": "authorized graph edit",
+            "membership": "administrative repair",
+            "identity": "administrative repair",
+        }.get(field, "source correction")
+        return (
+            f"#{self.target.story} {field} at {self.observed_at} outside confirmed AITM control. "
+            f"Previous {self.baseline!r}, planning {self.native!r}, GitHub {self.live!r}. "
+            f"Dependents {self.dependents}. Repair via {repair}. Decision {self.key}"
+        )
+
+    def record(self, journal, kind):
+        if kind not in {"baseline", "pending", "decision"}:
+            raise Hold("invalid evidence class")
+        path = f"{root(self.target.story)}/drift/{kind}/{self.key}.json"
+        prior = journal.read(path)
+        from .operations import encode
+
+        data = asdict(self)
+        if prior is None:
+            journal.put(self.scope, path, data, None)
+        elif prior != encode(data):
+            raise Hold("conflicting immutable drift receipt")
+
+
+LABELS = {
+    "restore": "Restore GitHub from planning",
+    "adopt": "Update planning from GitHub",
+    "defer": "Defer",
+}
+
+
+def preview(host, row):
+    return row.choices(
+        enabled=host.enabled,
+        frozen=host.frozen and getattr(host, "released", None) != row.key,
+        valid=host.validate(row) is True,
+        writable=host.writable(row) is True,
+    )
+
+
+def decide(host, row, choice):
+    if (
+        not row.actor
+        or host.actor != row.actor
+        or not row.tip
+        or not row.authorization
+        or row.target.authority != row.scope.repo
+        or row.scope.story != row.target.story
+        or host.refresh(row.target) != row
+        or choice not in preview(host, row)
+    ):
+        raise Hold("unauthorized, stale or unsupported resolution")
+    # The host atomically verifies the scoped authorization, pins and single-use key.
+    # Deferrals under freeze are retained in external pending storage.
+    host.claim(row, choice)
+    if choice == "defer":
+        return
+    host.apply(row, choice)
+    if host.verify(row, choice) is not True:
+        raise Hold("reconciliation readback failed")
+
+
+@dataclass
+class Operator:
+    """Trusted session ports own durable authorization and the expected-tip transaction."""
+
+    actor: str
+    ports: object
+    enabled: bool
+    frozen: bool
+    released: str | None = None
+
+    def decision(self, key):
+        return self.ports.load(key)
+
+    def refresh(self, target):
+        return self.ports.read(target)
+
+    def release(self, row):
+        if (
+            not self.enabled
+            or not self.frozen
+            or self.actor != row.actor
+            or self.ports.release_authorized(row) is not True
+        ):
+            raise Hold("scoped operator release required")
+        self.released = row.key
+
+    def validate(self, row):
+        return self.ports.authorize(row)
+
+    def writable(self, row):
+        return self.ports.writable(row)
+
+    def claim(self, row, choice):
+        if self.frozen and choice != "defer" and self.released != row.key:
+            raise Hold("freeze in effect")
+        self.released = None
+        self.ports.consume(row.key, self.actor, row.authorization, row.tip, choice)
+        if choice == "defer":
+            self.ports.pending(row)
+
+    def apply(self, row, choice):
+        if choice == "restore":
+            self.ports.coordinator(row, row.tip)
+        elif choice == "adopt" and row.target.field in EDITABLE:
+            self.ports.revision(row, row.tip)
+        else:
+            raise Hold("unsupported operation")
+
+    def verify(self, row, choice):
+        return self.ports.confirm(row, choice)
