@@ -146,3 +146,4 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 - [#1247 · PR #1253 · Grok 4.7 · ACCEPT](stories/012/1247/plan/reviews/source.md)
 - [#1246 · PR #1254 · Grok 4.7 · ACCEPT](stories/012/1246/plan/reviews/source.md)
 - [#1248 · PR #1256 · Grok 4.7 · ACCEPT](stories/012/1248/plan/reviews/source.md)
+- [#1249 · PR #1257 · Grok 4.7 · Entry tooling accepted](stories/012/1249/plan/reviews/source.md) · [Partial evidence review](stories/012/1249/plan/reviews/entry.md) · [Activation held](stories/012/1249/retro/entry.md)

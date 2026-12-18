@@ -37,3 +37,9 @@ Prerequisite #1248 delivered via #1256.
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/design/self-adoption.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/plan/implementation.md) · [Review history](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/plan/reviews/decisions.md)
 
 This is bootstrap planning. Re-estimate before native pickup and respect the configured leaf limit. Production activation requires separate authorization.
+
+## Entry checkpoint
+
+[Entry tooling PR #1257](https://github.com/kburson/aitm/pull/1257) merged to trunk. [Source review](plan/reviews/source.md) and [partial entry evidence](retro/entry.md) accepted by Grok 4.7. [Review iterations and outstanding gates](plan/reviews/entry.md) · [Agent Cost to date](retro/agent-cost.md).
+
+The three-hour entry estimate was recorded in planning 62abdc4b5 before the Dev transition. Keep native pilot proof, final rehearsal and cutover open. Manual history preparation and external archive approval remain pending. No production switch or next wave authorization.

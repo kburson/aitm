@@ -1,0 +1,17 @@
+{
+  "walk": {
+    "revision": "b05818f5d9efbe0e4e440dd2f10da8f1a3b5424c",
+    "core": "bc8287e12ecae52fb96f63ebe25e30d256e13a830b3b3e5efe14972200ba330e"
+  },
+  "candidate": {
+    "revision": "08299f6265cabf90cbb1db1da3f9c90be527bfcd",
+    "core": "bc8287e12ecae52fb96f63ebe25e30d256e13a830b3b3e5efe14972200ba330e"
+  },
+  "integrated": {
+    "revision": "f4c112179b6a5473460eebf70ea1cb101ddcd45f",
+    "core": "bc8287e12ecae52fb96f63ebe25e30d256e13a830b3b3e5efe14972200ba330e"
+  },
+  "targeted": "============================= 214 passed in 2.29s ==============================",
+  "walk_result": "1 passed in 812.08s (0:13:32)",
+  "command": "\"$B/venv/bin/python\" -I -c 'import sys,pathlib,aitm_core; assert pathlib.Path(aitm_core.__file__).is_relative_to(sys.prefix);print(aitm_core.__file__,flush=True);sys.path.extend([str(pathlib.Path.cwd()),str(pathlib.Path(\"../../.venv/lib/python3.13/site-packages\").resolve())]); import pytest;sys.exit(pytest.main(sys.argv[1:]))' -q 'tests/integration/test_core_walk.py::test_complete_cli_walk[packaged]' --basetemp=\"$1/installed-walk\" >\"$1/installed-walk.log\" 2>&1"
+}

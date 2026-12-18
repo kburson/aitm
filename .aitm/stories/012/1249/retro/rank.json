@@ -1,0 +1,86 @@
+{
+  "records": {
+    "baseline/1a847cc89bb61e67c85c653337a305870f5fb1ecafc2f9c74fed4dbb68b09ceb": {
+      "native": {
+        "complete": true,
+        "value": 302,
+        "version": "661b9f65474a1327c6ad3dd506aa1273a01bbaea"
+      },
+      "live": {
+        "complete": true,
+        "value": 302,
+        "version": "17f1c1a8056a90329737f7ddac8ae33a41a0b1e44595b7a6168cc2f7d2570a67"
+      },
+      "tip": "661b9f65474a1327c6ad3dd506aa1273a01bbaea",
+      "observed_at": "2026-12-18T05:14:25.037120+00:00"
+    },
+    "baseline/489bd4e881a1a89e698a4c5b3525aa4ec9b2ed55b2d5f2bad68537ff07a657f0": {
+      "native": {
+        "complete": true,
+        "value": 301,
+        "version": "b91bfed0f10ca4a4631776bb9468b93639454831"
+      },
+      "live": {
+        "complete": true,
+        "value": 301,
+        "version": "0104ede8353196e139cb9ef87b0f184585205668736323513dee6037165a3d8d"
+      },
+      "tip": "b91bfed0f10ca4a4631776bb9468b93639454831",
+      "observed_at": "2026-12-18T05:14:03.425639+00:00"
+    },
+    "decision/85baa4ef05192175c2ef4e86dca288e535eac0dbc00210ef80ef0f624eafa6cf": {
+      "native": {
+        "complete": true,
+        "value": 301,
+        "version": "b91bfed0f10ca4a4631776bb9468b93639454831"
+      },
+      "live": {
+        "complete": true,
+        "value": 302,
+        "version": "1eca1bb597ba8a3095b28c8205822f6e38d3bbec70dc60bbc1d175e20f00b2de"
+      },
+      "tip": "b91bfed0f10ca4a4631776bb9468b93639454831",
+      "observed_at": "2026-12-18T05:14:03.425639+00:00"
+    },
+    "decision/ea90682484cfe1b8aba9910b132ea49e8c15044579c383747db24871232558dd": {
+      "native": {
+        "complete": true,
+        "value": 301,
+        "version": "b91bfed0f10ca4a4631776bb9468b93639454831"
+      },
+      "live": {
+        "complete": true,
+        "value": 302,
+        "version": "17f1c1a8056a90329737f7ddac8ae33a41a0b1e44595b7a6168cc2f7d2570a67"
+      },
+      "tip": "b91bfed0f10ca4a4631776bb9468b93639454831",
+      "observed_at": "2026-12-18T05:14:25.037120+00:00"
+    },
+    "pending/85baa4ef05192175c2ef4e86dca288e535eac0dbc00210ef80ef0f624eafa6cf": {
+      "native": {
+        "complete": true,
+        "value": 301,
+        "version": "b91bfed0f10ca4a4631776bb9468b93639454831"
+      },
+      "live": {
+        "complete": true,
+        "value": 302,
+        "version": "1eca1bb597ba8a3095b28c8205822f6e38d3bbec70dc60bbc1d175e20f00b2de"
+      },
+      "tip": "b91bfed0f10ca4a4631776bb9468b93639454831",
+      "observed_at": "2026-12-18T05:14:03.425639+00:00"
+    }
+  },
+  "git_history": [
+    "661b9f65474a1327c6ad3dd506aa1273a01bbaea b91bfed0f10ca4a4631776bb9468b93639454831",
+    "b91bfed0f10ca4a4631776bb9468b93639454831"
+  ],
+  "operator_log": [
+    "#3 rank at 2026-12-18T05:14:03.425639+00:00 outside confirmed AITM control. Previous Observation(value=301, version='0104ede8353196e139cb9ef87b0f184585205668736323513dee6037165a3d8d', complete=True), planning Observation(value=301, version='b91bfed0f10ca4a4631776bb9468b93639454831', complete=True), GitHub Observation(value=302, version='1eca1bb597ba8a3095b28c8205822f6e38d3bbec70dc60bbc1d175e20f00b2de', complete=True). Dependents (). Repair via source correction. Decision 85baa4ef05192175c2ef4e86dca288e535eac0dbc00210ef80ef0f624eafa6cf",
+    "deferred 85baa4ef05192175c2ef4e86dca288e535eac0dbc00210ef80ef0f624eafa6cf",
+    "repair rank on #3 manually with authorization and re-read before resuming",
+    "manual restore verified Observation(value=301, version='9f38dfde6053e670ef4ec887ebb78fe4b3d12caca7b9346b1b5105dee98add1c', complete=True)",
+    "isolated adoption verified 1a847cc89bb61e67c85c653337a305870f5fb1ecafc2f9c74fed4dbb68b09ceb 661b9f65474a1327c6ad3dd506aa1273a01bbaea",
+    "reset Observation(value=None, version='84afaac1dd04d921855e3e0b157c74d52036541dc3e114ba3190aac6b4eb14d5', complete=True)"
+  ]
+}

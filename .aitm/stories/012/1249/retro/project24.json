@@ -1,0 +1,74 @@
+{
+  "story": 1244,
+  "project": "PVT_kwHOABCEY84Bq1hZ",
+  "item": "PVTI_lAHOABCEY84Bq1hZzhSl7k8",
+  "issue": "I_kwDOVnNyI88AAAABpq21Tg",
+  "choices": {
+    "BLOCKED": "87423120",
+    "Delivered": "87423121",
+    "Discarded": "87423122",
+    "Duplicate": "87423123",
+    "Replaced": "87423124",
+    "Incorporated": "87423125",
+    "Deferred": "87423126"
+  },
+  "observations": {
+    "disposition": {
+      "value": "87423121",
+      "version": "8cfc64763628b6f15e35b72285d75112c7764887aa4046fa003079c497eb7da8",
+      "complete": true
+    },
+    "linked-pr": {
+      "value": [
+        1251
+      ],
+      "version": "9381587cf8fcd8b742147c8aeef59e865074d9bd99cd612ce0a8d0f5a1940265",
+      "complete": true
+    },
+    "size": {
+      "value": "9592a5a3",
+      "version": "e91d8caa6918e7ca6d840d177e384bb35d8a84cd52c2824d9437c7f082603e0f",
+      "complete": true
+    },
+    "estimate": {
+      "value": 3,
+      "version": "4f971ab1a5196a4b6571505116cd73e5619236137af5c94d78401d143257865a",
+      "complete": true
+    },
+    "actual": {
+      "value": 0.4969,
+      "version": "3b17c9bc6553891b70580b473aeb318ec4d142870f4d86f0bc24372d98b87ff4",
+      "complete": true
+    },
+    "actual-coverage": {
+      "value": "Partial \u00b7 Status reconstruction \u00b7 delivery review only",
+      "version": "d956e3b4c3457280df5a246151fe730ce8d367f515b18dd589c7669e72ac029a",
+      "complete": true
+    },
+    "cost": {
+      "value": null,
+      "version": "fc069ec0016d764f5d083f199c9863e0c95a1b27c22cb1b238556f05bab7e0c8",
+      "complete": true
+    },
+    "blocked": {
+      "value": null,
+      "version": "f68aa2ad93efc406e2520e639d578c3eeaac971f1ccd0397d94fa57537110fc3",
+      "complete": true
+    },
+    "rank": {
+      "value": 10,
+      "version": "fb70fbc9ea5a86c3f58a5cd374545e49f033d802ed698c9017a4576e2d6429ec",
+      "complete": true
+    },
+    "priority": {
+      "value": "0a877460",
+      "version": "83c7549671a379e8cd46ef6ee3dde384778f0da7f00d47cdea1a3d0705792dc7",
+      "complete": true
+    },
+    "status": {
+      "value": "98236657",
+      "version": "57b4631e5df62ec12d14dc8bece13c971471df9eecf9a3691e55b0547194b7f9",
+      "complete": true
+    }
+  }
+}

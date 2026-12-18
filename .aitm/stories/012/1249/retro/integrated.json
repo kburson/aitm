@@ -1,0 +1,78 @@
+{
+  "revision": "f4c112179b6a5473460eebf70ea1cb101ddcd45f",
+  "tree": "5bc956ddb98c251ade404d369e9341fec6c437a5",
+  "wheels": {
+    "aitm_usage-0.1.0-py3-none-any.whl": "4232c38b78fe30ec2ea345bb7f6c7495d0349efea9e97912cb3050686d11319f",
+    "aitm_agent_cost-0.1.0-py3-none-any.whl": "fa7a813459317f2b34733d60be353df7057b59112cdc14f0f9ba0f4ebe38a41f",
+    "aitm_tia-0.1.0-py3-none-any.whl": "d646b2c4d6f9acc730a789d6bfd1878971e3a402bc4a37593d52876e2148cb54",
+    "aitm_core-0.1.0-py3-none-any.whl": "bc8287e12ecae52fb96f63ebe25e30d256e13a830b3b3e5efe14972200ba330e",
+    "aitm_github-0.2.0-py3-none-any.whl": "279675e1bb82c44faac9d16894a3730cfe2239376b04f5ac1c61242b0748c7c1",
+    "aitm_viewer-0.1.0-py3-none-any.whl": "732f21c1249cfb4b2d84c2c55cda6ece690ab81fb9bd8af7f103b81c405c1b60"
+  },
+  "python": "3.13.9",
+  "provider": "0.2.0",
+  "guards": [
+    "core.closeout.verify-merged-revision",
+    "core.closeout.update-linked-pr",
+    "core.closeout.verify-size",
+    "core.closeout.verify-estimate",
+    "core.closeout.update-actual",
+    "core.closeout.update-actual-coverage",
+    "core.closeout.update-disposition",
+    "core.closeout.verify-agent-cost",
+    "core.closeout.update-cost",
+    "core.closeout.update-blocked",
+    "core.closeout.verify-retrospective",
+    "core.closeout.verify-signoff",
+    "core.closeout.verify-child-housekeeping",
+    "core.closeout.verify-readback"
+  ],
+  "profiles": [
+    {
+      "path": "aitm.user.toml",
+      "revision": "f4c112179b6a5473460eebf70ea1cb101ddcd45f",
+      "tree": "5bc956ddb98c251ade404d369e9341fec6c437a5",
+      "digest": "fe1a4f965836fa3777f261ee3c8733df0c0630fb261baeec448a5d419d0ec62c",
+      "workflow": "f9c4d2734b7caefc5f038be95bb7fec045bb1552715d50707b98bdcde1b61ca7",
+      "guards": [
+        "core.closeout.verify-merged-revision",
+        "core.closeout.update-linked-pr",
+        "core.closeout.verify-size",
+        "core.closeout.verify-estimate",
+        "core.closeout.update-actual",
+        "core.closeout.update-actual-coverage",
+        "core.closeout.update-disposition",
+        "core.closeout.verify-agent-cost",
+        "core.closeout.update-cost",
+        "core.closeout.update-blocked",
+        "core.closeout.verify-retrospective",
+        "core.closeout.verify-signoff",
+        "core.closeout.verify-child-housekeeping",
+        "core.closeout.verify-readback"
+      ]
+    },
+    {
+      "path": "aitm.default.toml",
+      "revision": "81a3fdbb2f4602ac0d1dc78e3c8e56fe242774bb",
+      "tree": "5fc20e1a4a0d094bc7d4e63b4fabd6c1fec0f2fb",
+      "digest": "00ae8928d8631301f82096cda17c23ad32ddebfeba59cf0d8a939f01b26530d7",
+      "workflow": "f9c4d2734b7caefc5f038be95bb7fec045bb1552715d50707b98bdcde1b61ca7",
+      "guards": [
+        "core.closeout.verify-merged-revision",
+        "core.closeout.update-linked-pr",
+        "core.closeout.verify-size",
+        "core.closeout.verify-estimate",
+        "core.closeout.update-actual",
+        "core.closeout.update-actual-coverage",
+        "core.closeout.update-disposition",
+        "core.closeout.verify-agent-cost",
+        "core.closeout.update-cost",
+        "core.closeout.update-blocked",
+        "core.closeout.verify-retrospective",
+        "core.closeout.verify-signoff",
+        "core.closeout.verify-child-housekeeping",
+        "core.closeout.verify-readback"
+      ]
+    }
+  ]
+}

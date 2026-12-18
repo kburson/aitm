@@ -1,0 +1,24 @@
+{
+  "planning": "b941446b1e7abad15d5a05b3d32dd2a6ed0bb8fb",
+  "operation": "closeout-721d555e7aa9e94c5df8b3888e5c73c0fbdc902bff4e1b881b491ebc73bb843f",
+  "disposition": "delivered",
+  "receipt": "ac3017a87e92c5d64e9c1dae0f07e5a702fa93bc0d9402355f6fb3dbcef657fd",
+  "manifest": "99679ccce23b761e9ead2e8239de52c3d3c358b8c3017b5467148e723311be00",
+  "passed": [
+    "core.closeout.verify-merged-revision",
+    "core.closeout.update-linked-pr",
+    "core.closeout.verify-size",
+    "core.closeout.verify-estimate",
+    "core.closeout.update-actual",
+    "core.closeout.update-actual-coverage",
+    "core.closeout.update-disposition",
+    "core.closeout.verify-agent-cost",
+    "core.closeout.update-cost",
+    "core.closeout.update-blocked",
+    "core.closeout.verify-retrospective",
+    "core.closeout.verify-signoff",
+    "core.closeout.verify-child-housekeeping",
+    "core.closeout.verify-readback"
+  ],
+  "mode": "local"
+}
