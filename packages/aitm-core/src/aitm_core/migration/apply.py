@@ -12,7 +12,12 @@ from uuid import uuid4
 import rfc8785
 from pydantic import Field, ValidationError
 
-from aitm_core.config import CONFIG_PATH, PolicySnapshot, _committed_file
+from aitm_core.config import (
+    PolicySnapshot,
+    _committed_file,
+    require_config,
+    select_config,
+)
 from aitm_core.description import description_path
 from aitm_core.documents import _parse, canonicalize
 from aitm_core.events import core_reducers, fold
@@ -133,6 +138,8 @@ def _state(raw: object, profile: WorkflowProfile) -> WorkflowObservation:
     if not isinstance(raw, str):
         raise ValueError("A required legacy state is missing.")
     selected = {state.id: state for state in profile.states}
+    if profile.id == "aitm-delivery":
+        aliases["test"] = "dev"
     state = selected.get(raw) or selected.get(aliases.get(raw, ""))
     if state is None:
         raise ValueError("A required legacy state has no configured mapping.")
@@ -383,6 +390,15 @@ def _story_files(
     for row in events:
         if row.event_type in {"core.state.entered", "core.lifecycle.transitioned"}:
             raw_state = row.data.get("state", row.data.get("to"))
+            if (
+                raw_state == "blocked"
+                and context.profile.id == "aitm-delivery"
+                and previous.state_id == "dev"
+                and row.data.get("from") == "develop"
+                and story.state != "blocked"
+            ):
+                # An historical impediment is not a new workflow phase. Retain the raw event.
+                continue
             target = _state(raw_state, context.profile)
             if target == previous:
                 continue
@@ -702,10 +718,9 @@ def _read_declaration(
     repository: Repository, inventory: MigrationInventory, code_revision: str
 ) -> AdoptionProposal | None:
     tree = repository.commit_tree_oid(code_revision)
-    raw = repository.read_blobs(tree, (CONFIG_PATH,))[CONFIG_PATH]
-    if raw is None:
+    source = select_config(repository, tree)
+    if source is None:
         return None
-    source = _committed_file(repository, tree, CONFIG_PATH)
     config = _configuration(source.content)
     if config.store.legacy_root is None:
         return None
@@ -724,10 +739,10 @@ def configured_legacy_root(
 ) -> LegacyRoot | None:
     """Resolve only the independently committed bounded prefix for this store."""
     tree = repository.read_tree(current_code).tree
-    raw = repository.read_blobs(tree, (CONFIG_PATH,))[CONFIG_PATH]
-    if raw is None:
+    source = select_config(repository, tree)
+    if source is None:
         return None
-    config = _configuration(_committed_file(repository, tree, CONFIG_PATH).content)
+    config = _configuration(source.content)
     legacy = config.store.legacy_root
     if legacy is None:
         return None
@@ -792,7 +807,7 @@ def _source_context(
     if code_revision is None:
         raise AdoptionConflict("Cutover requires an exact committed configuration.")
     tree = repository.commit_tree_oid(code_revision)
-    config_blob = _committed_file(repository, tree, CONFIG_PATH)
+    config_blob = require_config(repository, tree)
     if config_blob.digest != declaration.declaration_hash:
         raise AdoptionConflict("The committed declaration changed.")
     config = declaration.configuration

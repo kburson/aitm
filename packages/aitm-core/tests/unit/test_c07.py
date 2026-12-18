@@ -63,6 +63,8 @@ def committed_policy():
         def has_regular_blob(self, tree, path):
             return path in snapshots[tree]
 
+        has_tree_entry = has_regular_blob
+
         def validate_ref_name(self, name):
             assert name.startswith(("refs/heads/", "refs/remotes/"))
 
@@ -455,3 +457,29 @@ def test_malformed_authoritative_ref_output_cannot_qualify_a_valid_observation(
     ) as error:
         policy(anchor, accepted)
     assert "full Git object identity" in str(error.value.__cause__)
+
+
+@pytest.mark.parametrize("name", ["aitm.user.toml", "aitm.default.toml"])
+def test_committed_precedence_and_ancestry(committed_policy, monkeypatch, name):
+    anchor, settings, observe = committed_policy
+    pin = observe(settings)
+    repo = anchor.repository
+    blobs = {name: settings.encode(), WORKFLOW: WORKFLOW_BYTES}
+    seen = []
+
+    def has(tree, path):
+        seen.append(path)
+        return path in blobs
+
+    monkeypatch.setattr(repo, "has_tree_entry", has)
+    monkeypatch.setattr(repo, "has_regular_blob", has)
+    monkeypatch.setattr(
+        repo, "read_blobs", lambda tree, paths: {p: blobs[p] for p in paths}
+    )
+    assert policy(anchor, pin).source.path == name
+    assert CONFIG_PATH not in seen
+    seen.clear()
+    monkeypatch.setattr(repo, "is_ancestor", lambda *_: False)
+    with pytest.raises(PolicyUnavailable):
+        policy(anchor, pin)
+    assert not seen

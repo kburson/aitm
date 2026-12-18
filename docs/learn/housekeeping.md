@@ -41,7 +41,7 @@ For earlier sizing, append the two sizing IDs to Plan's existing `onExit`. Keep 
 4. Check Estimate value, units, scope, basis and current revision. Retain earlier estimates.
 5. Recompute Actual from eligible delivery windows through proof acceptance. Union overlaps, subtract pauses and round hours once to four decimals. Never copy batch hours to children.
 6. Check provenance independently. Reconstructed values need explicit Partial authorization, gap reasons and training exclusion.
-7. Confirm one option for the terminal disposition.
+7. Verify the approved [Project 24 mapping](project24.md). Delivered requires a verified merge to the parent epic origin branch or the default branch. Only default-branch integration is release-ready.
 8. Compare the Agent Cost table to scoped receipts by actor. Check cached input, new input, output, price basis, cutoff and explicit unknowns.
 9. Compare Cost using one approved series, currency and precision. Allocate shared receipts once. Leave authorized unknown amounts blank.
 10. Recompute Blocked-By for the subject and affected dependents, including confirmed empty sets. Preserve other blockers and declarations. Recheck on reopen.
@@ -74,3 +74,13 @@ Use `aitm explain 123 --anchor "$anchor" --installation "$installation" --audit-
 The trusted host supplies accepted input records and a scoped observation port. The controlled GitHub adapter requires complete paginated reads and conditional changes. Missing conditional support requires manual repair and readback. This feature enables no live GitHub writes or historical backfill.
 
 To add a future read-only check such as `verify-release-note`, register `Check("verify-release-note")` in the library, implement the `release-note` expectation in `housekeeping/rules.py` and supply the typed evidence and observation through the host. Test alone, absent, stale and unavailable before selecting it in a profile. Leave the dispatcher unchanged.
+
+## Running AITM on this repository
+
+The committed root file `aitm.user.toml` replaces `aitm.default.toml` in full. Commit its removal to use the example. Only repositories without either file use `.aitm.toml`. Verify the selected path and digest on the admitted code tree. Fix malformed or nonregular entries at that path. Uncommitted changes have no effect. Both AITM policies select `aitm-workflow.toml` with all fourteen checks and the same inline review policy.
+
+These files do not authorize migration or a writer. Use the manual checklist for #1243 through #1249. Keep the approved migration declaration and scope tied to frozen inputs. Never reuse a declaration after the tip changes. Require an authenticated session, verified handoff and operation-specific evidence for native work.
+
+Before signoff use non-closing PR references. Check that the issue stayed open through merge and establish native linkage. Hold unexpected closure. Verify terminal status and issue readback through the coordinator before sealing. The queued terminal action audits the published operation. Recover missing acknowledgements by operation ID and re-read before considering a repair.
+
+Use `aitm explain STORY --audit-housekeeping --anchor ANCHOR` for a read-only comparison. Preview a warning with `aitm reconcile-housekeeping STORY --decision ID --anchor ANCHOR`. Add `--choice defer` to retain a discrepancy. During freeze only external deferral is available. When permitted, `restore` updates GitHub from verified planning and `adopt` revises editable planning inputs from GitHub. Unsupported writes require authorized manual repair followed by fresh readback. A GitHub edit cannot supply proof of completion.

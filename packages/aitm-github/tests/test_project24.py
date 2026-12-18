@@ -143,3 +143,244 @@ def test_failed_authority_even_with_seven_matching_ids():
         )
         == "87423121"
     )
+
+
+def test_paginated_contract():
+    from aitm_github.live_housekeeping import Page, list_project_fields
+
+    root = sample()[0]["project_url"] + "/fields"
+    for change in ("original", "name", "field"):
+        data = sample()
+        if change == "name":
+            del data[0]["options"][0]["name"]["raw"]
+        if change == "field":
+            data[0]["issue_field_id"] = 0
+        pages = {
+            root: Page([{"id": 1}], root + "?page=2"),
+            root + "?page=2": Page(data),
+        }
+        rows = list_project_fields(pages.__getitem__, "kburson", 24)
+        if change == "original":
+            assert disposition(rows)["Delivered"] == "87423121"
+        else:
+            with pytest.raises(Hold):
+                disposition(rows)
+
+
+def test_session_bound_terminal():
+    from types import SimpleNamespace as NS
+
+    from aitm_core.housekeeping.model import Observation, Scope
+
+    from aitm_github.adoption import Terminal
+
+    scope = Scope(
+        "store",
+        "kburson/aitm",
+        77,
+        PROJECT,
+        "item",
+        "cycle",
+        1,
+        "rev",
+        "graph",
+        "policy",
+        "workflow",
+        "evidence",
+        1,
+        2,
+        "delivered",
+        "hosted",
+    )
+    calls = []
+    values = {"issue-closed": False, "board-terminal": False}
+
+    def observe(s, t):
+        return Observation(values[t.field], "v")
+
+    def run(s, op):
+        calls.append(op)
+        values.update({"issue-closed": True, "board-terminal": True})
+
+    host = NS(
+        isolated_pilot=lambda s: True,
+        pending=lambda s, op: False,
+        observe=observe,
+        advance=run,
+        authorized=lambda s, op: True,
+        confirmed=lambda s, op: False,
+    )
+    from dataclasses import replace
+
+    with pytest.raises(Hold):
+        Terminal(scope, "op", host, lambda: True).finish(scope, "op")
+    assert not calls
+    scope = replace(scope, repo="owner/pilot", project="pilot")
+    t = Terminal(scope, "op", host, lambda: True)
+    with pytest.raises(Hold):
+        t.finish(scope, "wrong")
+    values["issue-closed"] = True
+    with pytest.raises(Hold):
+        t.finish(scope, "op")
+    assert not calls
+    values["issue-closed"] = False
+    host.authorized = lambda s, op: False
+    with pytest.raises(Hold):
+        t.finish(scope, "op")
+    host.authorized = lambda s, op: True
+    host.pending = lambda s, op: True
+    host.probe = lambda s, op: False
+    with pytest.raises(Hold):
+        t.finish(scope, "op")
+    assert not calls
+    host.pending = lambda s, op: False
+    host.confirmed = lambda s, op: bool(calls)
+    assert t.finish(scope, "op")
+    assert t.finish(scope, "op")
+    assert calls == ["op"]
+    values["board-terminal"] = False
+    with pytest.raises(Hold):
+        t.finish(scope, "op")
+    assert calls == ["op"]
+
+
+def test_runtime_handoff_and_verified_rest_binding():
+    from types import SimpleNamespace as NS
+
+    from aitm_core.housekeeping.hosted import Receipt
+    from aitm_core.housekeeping.model import Scope
+    from aitm_core.services import ServicePorts
+
+    from aitm_github import extension
+    from aitm_github.adoption import authorized_session, runtime
+    from aitm_github.live_housekeeping import Page
+
+    scope = Scope(
+        "store",
+        "kburson/aitm",
+        77,
+        PROJECT,
+        "item",
+        "cycle",
+        1,
+        "rev",
+        "graph",
+        "policy",
+        "workflow",
+        "evidence",
+        1,
+        2,
+        "abandoned",
+        "hosted",
+    )
+    approval = MappingApproval(
+        "store",
+        PROJECT,
+        444515137,
+        "v1",
+        tuple(disposition(sample()).items()),
+        "receipt",
+    )
+    mapping = options("store", sample(), approval, lambda r: True)
+    req = NS(
+        operation="op",
+        proof=None,
+        revision="rev",
+        installation=NS(store=NS(store_uuid="store"), code_repository=scope.repo),
+        life=NS(story_id=77, kind="story"),
+        generation=1,
+        policy="policy",
+        profile=NS(source=NS(digest="workflow")),
+        outcome="abandoned",
+        slots=(("onEnter", "core.closeout.update-disposition"),),
+        reversal=False,
+    )
+    host = NS(
+        scope=scope,
+        operation="op",
+        authorized=lambda *a: True,
+        resolve=lambda request: scope,
+        read=lambda request, k: Receipt(scope, "op", k, mapping, "digest"),
+        authenticate=lambda r: True,
+        get=lambda url: Page(sample()),
+        mapping=approval,
+        authenticate_mapping=lambda r: True,
+    )
+    session = NS(
+        authenticated=lambda: True,
+        matches=lambda *a: True,
+        phase=lambda request: NS(access="bound", ports=ServicePorts()),
+        handoff=lambda r: False,
+        coordinator=lambda r: host,
+    )
+    assert runtime("installation", "policy") is None
+    with authorized_session(session):
+        bound = extension().managed_lifecycle.factory("installation", "policy")
+        phase = NS(operation="signoff")
+        with pytest.raises(Hold):
+            bound.resolve_hosted_phase(phase)
+        session.handoff = lambda r: True
+        ports = bound.resolve_hosted_phase(phase).ports
+        assert ports.housekeeping_basis(req).accepted["options"] == mapping
+        host.authenticate_mapping = lambda r: False
+        with pytest.raises(Hold):
+            ports.housekeeping_basis(req)
+        host.authenticate_mapping = lambda r: True
+    with pytest.raises(Hold):
+        ports.housekeeping_basis(req)
+
+
+def test_partial_close_probe_and_published_audit():
+    from types import SimpleNamespace as NS
+
+    from aitm_core.housekeeping.model import Observation, Scope
+
+    from aitm_github import extension
+    from aitm_github.adoption import Terminal, authorized_session
+
+    scope = Scope(
+        "store",
+        "owner/pilot",
+        3,
+        "pilot",
+        "item",
+        "cycle",
+        1,
+        "rev",
+        "graph",
+        "policy",
+        "workflow",
+        "evidence",
+        1,
+        2,
+        "delivered",
+        "hosted",
+    )
+    calls = []
+    host = NS(
+        authorized=lambda s, op: True,
+        isolated_pilot=lambda s: True,
+        confirmed=lambda s, op: bool(calls),
+        pending=lambda s, op: True,
+        observe=lambda s, t: Observation(t.field == "issue-closed" or bool(calls), "v"),
+    )
+
+    def probe(s, op):
+        calls.append(op)
+        return True
+
+    host.probe = probe
+    terminal = Terminal(scope, "op", host, lambda: True)
+    assert terminal.finish(scope, "op") and calls == ["op"]
+    session = NS(
+        authenticated=lambda: True,
+        published=lambda n: ("op", terminal),
+        verify_publication=lambda s, op: True,
+    )
+    with authorized_session(session):
+        bound = extension().backlog_factory()
+        assert bound.housekeeping_audit(3) == (scope, terminal)
+        assert bound.published_manifest(scope, "op")
+        assert not bound.published_manifest(scope, "bad")
+    with pytest.raises(Hold):
+        bound.housekeeping_audit(3)

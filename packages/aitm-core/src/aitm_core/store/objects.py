@@ -439,6 +439,14 @@ class Repository:
         names = self._git("ls-tree", "-r", "--name-only", "-z", tree, scope)
         return tuple(name.decode() for name in names.split(b"\0") if name)
 
+    def has_tree_entry(self, tree: str, path: str) -> bool:
+        name = repository_path(path)
+        return bool(
+            self._git(
+                "--literal-pathspecs", "ls-tree", "-z", self._oid(tree), "--", name
+            )
+        )
+
     def has_regular_blob(self, tree: str, path: str) -> bool:
         """Check that a literal path names a regular blob in the exact tree."""
         name = repository_path(path)

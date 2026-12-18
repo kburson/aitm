@@ -242,8 +242,10 @@ def test_signing_guard_and_manifest_failures(monkeypatch, status):
         policy=NS(
             config=NS(enforcement=NS(mode="advisory")), source=NS(digest=S.policy)
         ),
+        binding="current",
         authority=NS(
-            owner=OperationOwner(actor=EventActor(kind="agent", harness="fixture"))
+            require=lambda: "current",
+            owner=OperationOwner(actor=EventActor(kind="agent", harness="fixture")),
         ),
     )
     from dataclasses import make_dataclass

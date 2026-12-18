@@ -13,8 +13,8 @@ from aitm_core.config import (
     CONFIG_PATH,
     CommittedFile,
     PolicySnapshot,
-    _committed_file,
     resolve_policy,
+    select_config,
 )
 from aitm_core.machine.profile import load_profile
 from aitm_core.models.common import (
@@ -276,10 +276,7 @@ def prepare_init(
                 )
             if replacement is not None:
                 _assert_original_missing(repo, replacement.anchor)
-            elif (
-                repo.read_blobs(repo.read_tree(code).tree, (CONFIG_PATH,))[CONFIG_PATH]
-                is not None
-            ):
+            elif select_config(repo, repo.read_tree(code).tree) is not None:
                 raise ValueError("Committed installation already exists.")
             if replacement is None:
                 for file in (repo.root / CONFIG_PATH, repo.root / WORKFLOW_PATH):
@@ -705,8 +702,8 @@ def resume_init(
                         "Replacement policy must extend the original committed default."
                     )
             commit = repo.read_tree(revision)
-            committed = repo.read_blobs(commit.tree, (CONFIG_PATH, WORKFLOW_PATH))
-            if committed[CONFIG_PATH] is None and proposal.activated_revision is None:
+            committed = select_config(repo, commit.tree)
+            if committed is None and proposal.activated_revision is None:
                 ignore_commands = _prepare_worktree(repo, proposal)
                 return _pending(
                     operation_id,
@@ -782,13 +779,12 @@ def adopt_committed(
     revision, ref, fetched = _code_candidate(repo, code_ref, request.code_remote)
     try:
         tree = repo.read_tree(revision).tree
-        if repo.read_blobs(tree, (CONFIG_PATH,))[CONFIG_PATH] is None:
+        selected = select_config(repo, tree)
+        if selected is None:
             if active is not None:
                 raise ValueError("The anchored default has lost its committed policy.")
             return None
-        config = CommittedConfig.model_validate(
-            loads(_committed_file(repo, tree, CONFIG_PATH).content.decode())
-        )
+        config = CommittedConfig.model_validate(loads(selected.content.decode()))
         if check_branch and config.store.branch != request.planning_branch:
             raise ValueError(
                 "The requested planning branch differs from committed policy."

@@ -20,7 +20,7 @@ _TRANSITIONS = {
     "demote": HOSTED_DELIVERY.review,
 }
 _REVIEW_INPUTS = frozenset({"review.pass", "review.changes", "evidence.reconcile"})
-_PHASES = {*_TRANSITIONS, *_REVIEW_INPUTS, "signoff", "test"}
+_PHASES = {*_TRANSITIONS, *_REVIEW_INPUTS, "signoff", "dispose", "test"}
 
 
 def _require_binding(installation, request):
@@ -70,10 +70,22 @@ def installed_hosted_phase_ports(
     if policy.config.providers.githost == "none":
         return default
     lease = _require_binding(installation, request)
-    if lease.purpose != BindingPurpose.IMPLEMENTATION:
+    closing = operation in {"dispose", "signoff", "evidence.reconcile"}
+    if lease.purpose != BindingPurpose.IMPLEMENTATION and not (
+        closing
+        and lease.purpose
+        in {
+            BindingPurpose.PLANNING,
+            BindingPurpose.EVIDENCE,
+            BindingPurpose.DELIVERABLE,
+        }
+    ):
         return default
     life = _pinned_life(installation, checked, request.story)
-    if life.kind not in {"story", "defect"} or (
+    if (
+        life.kind not in {"story", "defect"}
+        and not (closing and life.kind in {"epic", "spike"})
+    ) or (
         operation in _TRANSITIONS
         and life.workflow_state.state_id != _TRANSITIONS[operation]
     ):
@@ -104,7 +116,7 @@ def installed_hosted_phase_ports(
         )
 
     ports = invocation.ports
-    if operation == "signoff":
+    if operation in {"signoff", "dispose"}:
         return ServicePorts(
             housekeeping=ports.housekeeping, housekeeping_basis=ports.housekeeping_basis
         )
@@ -118,6 +130,8 @@ def installed_hosted_phase_ports(
         )
     if operation in _REVIEW_INPUTS:
         return ServicePorts(
+            housekeeping=ports.housekeeping if closing else None,
+            housekeeping_basis=ports.housekeeping_basis if closing else None,
             candidate_verification=ports.candidate_verification,
             composed_source_observation=ports.composed_source_observation,
         )

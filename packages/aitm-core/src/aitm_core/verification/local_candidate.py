@@ -5,7 +5,11 @@ from hashlib import sha256
 from re import fullmatch
 from tomllib import loads
 
-from aitm_core.config import CONFIG_PATH, PolicySnapshot, _committed_file
+from aitm_core.config import (
+    PolicySnapshot,
+    _committed_file,
+    require_config,
+)
 from aitm_core.events import StoryState, core_reducers, fold
 from aitm_core.machine.guards import GuardCall, GuardDecision, GuardStatus
 from aitm_core.machine.obligations import HOSTED_DELIVERY
@@ -381,7 +385,7 @@ def _original_policy(installation, admitted) -> bool:
         != admitted.candidate.source.tree
     ):
         return False
-    config = _committed_file(repo, source.tree, CONFIG_PATH)
+    config = require_config(repo, source.tree)
     parsed = CommittedConfig.model_validate(loads(config.content.decode("utf-8")))
     workflow = _committed_file(repo, source.tree, parsed.workflow.file)
     return (

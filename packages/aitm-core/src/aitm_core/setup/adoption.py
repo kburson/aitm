@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from tomllib import loads
 from uuid import uuid4
 
-from aitm_core.config import CONFIG_PATH, _committed_file
+from aitm_core.config import _committed_file, require_config
 from aitm_core.models.common import CommandResult, LocalOutcome, StoreAnchor
 from aitm_core.models.config import CommittedConfig
 from aitm_core.services import ServicePorts
@@ -69,7 +69,7 @@ def reconfigure(proposal: AdoptionProposal) -> AdoptionResult:
                 )
             tree = repo.read_tree(revision).tree
             config = CommittedConfig.model_validate(
-                loads(_committed_file(repo, tree, CONFIG_PATH).content.decode())
+                loads(require_config(repo, tree).content.decode())
             )
             candidate = _from_config(repo, request, config)
             policy = _load_policy(candidate, revision, ref)
@@ -121,7 +121,7 @@ def reconfigure(proposal: AdoptionProposal) -> AdoptionResult:
                     )
             previous = repo.read_tree(accepted).tree
             old_config = CommittedConfig.model_validate(
-                loads(_committed_file(repo, previous, CONFIG_PATH).content.decode())
+                loads(require_config(repo, previous).content.decode())
             )
             old_workflow = _committed_file(repo, previous, old_config.workflow.file)
             if old_workflow != policy.workflow:
@@ -176,7 +176,7 @@ def prepare_replacement(request: InitRequest, new_branch: str) -> InitResult:
     try:
         tree = repo.read_tree(revision).tree
         config = CommittedConfig.model_validate(
-            loads(_committed_file(repo, tree, CONFIG_PATH).content.decode())
+            loads(require_config(repo, tree).content.decode())
         )
         old = _from_config(repo, request, config)
         _load_policy(old, revision, ref)

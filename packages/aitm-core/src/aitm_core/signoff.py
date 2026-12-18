@@ -1100,6 +1100,8 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
         raise ReviewUnavailable(str(exc)) from exc
     if traversal:
         try:
+            if view.authority.require() != view.binding:
+                raise Hold("signing authority changed before seal")
             manifest = traversal.seal()
         except Hold as exc:
             raise ReviewUnavailable(str(exc)) from exc

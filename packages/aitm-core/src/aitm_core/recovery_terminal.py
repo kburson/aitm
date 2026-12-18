@@ -303,7 +303,7 @@ def _verify_code_pin(installation, pin, receipt, checked):
     from dataclasses import replace
     from tomllib import loads
 
-    from aitm_core.config import CONFIG_PATH, CommittedFile
+    from aitm_core.config import CommittedFile, require_config
     from aitm_core.models.config import CommittedConfig
 
     store, repo = installation.store, installation.repository
@@ -329,11 +329,12 @@ def _verify_code_pin(installation, pin, receipt, checked):
         raise ValueError("Terminal work lacks the original attempt ancestry.")
     _tracked(installation, pin.work)
     tree = pin.policy_snapshot.tree
-    config_bytes = _regular(repo, tree, CONFIG_PATH)
+    selected = require_config(repo, tree)
+    config_bytes = selected.content
     config = CommittedConfig.model_validate(loads(config_bytes.decode()))
     workflow = _regular(repo, tree, config.workflow.file)
     if (
-        sha256(config_bytes).hexdigest() != receipt.policy
+        selected.digest != receipt.policy
         or sha256(workflow).hexdigest() != receipt.workflow.revision
         or config.test.inputs
         or config.enforcement.mode != "advisory"
@@ -345,7 +346,7 @@ def _verify_code_pin(installation, pin, receipt, checked):
             checked.policy,
             revision=pin.policy_snapshot.commit,
             tree=tree,
-            source=CommittedFile(CONFIG_PATH, config_bytes),
+            source=selected,
             workflow=CommittedFile(config.workflow.file, workflow),
             config=config,
         )

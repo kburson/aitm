@@ -67,6 +67,9 @@ def authority(monkeypatch):
     monkeypatch.setattr(adoption, "_is_ancestor", ancestor)
     monkeypatch.setattr(adoption, "CommittedConfig", config)
     monkeypatch.setattr(adoption, "_committed_file", document)
+    monkeypatch.setattr(
+        adoption, "require_config", lambda r, t: document(r, t, ".aitm.toml")
+    )
     monkeypatch.setattr(adoption, "_from_config", Mock(return_value=candidate))
     monkeypatch.setattr(adoption, "_load_policy", policy)
     monkeypatch.setattr(adoption, "validate_history", history)

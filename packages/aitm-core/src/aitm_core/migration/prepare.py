@@ -10,7 +10,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 import rfc8785
 from pydantic import Field
 
-from aitm_core.config import CONFIG_PATH, _committed_file
+from aitm_core.config import select_config
 from aitm_core.migration.inventory import inventory_v0
 from aitm_core.models.config import CommittedConfig, LegacyRoot
 from aitm_core.models.lifecycle import Commit, Digest, LifecycleFact, Text
@@ -226,6 +226,14 @@ def prepare_repository_adoption(
                 )
             policy_ref = installation.validated_code_ref or code_ref
         code_revision = _observe_refs(repository, policy_ref, expected_tip)
+        if (
+            not repository.is_commit(code_revision)
+            or repository.is_ancestor(
+                code_revision, repository.require_direct_ref(policy_ref)
+            )
+            is not True
+        ):
+            raise AdoptionConflict("Unverified code default ancestry.")
         inventory = inventory_v0(expected_tip, reader=repository)
         if (
             installation is not None
@@ -235,10 +243,8 @@ def prepare_repository_adoption(
                 "The selected root differs from the installed legacy anchor."
             )
         code_tree = repository.commit_tree_oid(code_revision)
-        raw_config = repository.read_blobs(code_tree, (CONFIG_PATH,))[CONFIG_PATH]
-        committed = None
-        if raw_config is not None:
-            committed = _committed_file(repository, code_tree, CONFIG_PATH)
+        committed = select_config(repository, code_tree)
+        if committed is not None:
             configuration = _configuration(committed.content)
         elif template_path is None:
             raise ValueError("Supply a complete C07 configuration template.")
@@ -266,7 +272,9 @@ def prepare_repository_adoption(
                 )
             return proposal
 
-        if template_path is not None:
+        if template_path is not None and (
+            committed is None or committed.path == ".aitm.toml"
+        ):
             configuration = _configuration(STATE_FILESYSTEM.read(template_path))
         if configuration.store.legacy_root is not None:
             raise ValueError(

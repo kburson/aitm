@@ -449,9 +449,15 @@ def audit_installed(story, snapshot, installation, views):
         if (
             scope.installation != installation.store.store_uuid
             or scope.story != story
+            or scope.repo != installation.code_repository
             or scope.mode != "hosted"
         ):
             raise ValueError("foreign audit scope")
+        if checked.policy.source.path in (
+            "aitm.default.toml",
+            "aitm.user.toml",
+        ) and not callable(getattr(port, "drift_decisions", None)):
+            raise ValueError("missing baseline comparison")
         report = audit(
             replace(scope, outcome="delivered" if terminal else "open"),
             ServicePorts(housekeeping=port),
