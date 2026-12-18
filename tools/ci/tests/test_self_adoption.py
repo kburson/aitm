@@ -1,0 +1,102 @@
+import pytest
+
+from tools.qualification.self_adoption import digest, rehearsal, verify
+
+
+def test_verification(tmp_path):
+    wheel = tmp_path / "core.whl"
+    wheel.write_bytes(b"candidate")
+    probe = dict(
+        python="3.13.9",
+        provider="0.2.0",
+        modules={"aitm_core": str(tmp_path / "site-packages/core.py")},
+    )
+    expected = {wheel.name: digest(wheel)}
+
+    def check(**changes):
+        verify(
+            tmp_path, expected, tmp_path / "site-packages", "3.13.9", probe | changes
+        )
+
+    check()
+    for change in [
+        dict(python="3.12.0"),
+        dict(provider="0.1.0"),
+        dict(modules={"aitm_core": str(tmp_path / "src/core.py")}),
+    ]:
+        with pytest.raises(ValueError):
+            check(**change)
+    wheel.write_bytes(b"changed")
+    with pytest.raises(ValueError):
+        check()
+    expected.clear()
+    with pytest.raises(ValueError):
+        check()
+
+
+def test_interruption(tmp_path):
+    old = tmp_path / "old"
+    new = tmp_path / "new"
+    old.touch()
+    new.touch()
+    rehearsal(tmp_path, old, new)
+    assert (tmp_path / "aitm").resolve() == old
+
+
+def test_usage_capture(tmp_path):
+    from tools.qualification.self_adoption import usage_snapshot
+
+    path = tmp_path / "Library/Application Support/aitm-usage"
+    path.mkdir(parents=True)
+    (path / "data").write_bytes(b"before")
+    first = usage_snapshot(tmp_path)
+    (path / "data").write_bytes(b"after")
+    assert first != usage_snapshot(tmp_path)
+
+
+def test_failed_install_never_stages_launcher(tmp_path, monkeypatch):
+    from tools.qualification import self_adoption as tool
+
+    home = tmp_path / "home"
+    old = home / ".local/bin/aitm"
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b"previous")
+    monkeypatch.setattr(tool.Path, "home", lambda: home)
+    monkeypatch.setattr(tool.sys, "version_info", (3, 13))
+    calls = []
+    monkeypatch.setattr(tool, "rehearsal", lambda *args: calls.append(args))
+
+    def command(*args, **kwargs):
+        if args[:2] == ("git", "rev-parse"):
+            return "a" * 40
+        if args[:2] == ("uv", "build"):
+            (args[-1] / (kwargs["cwd"].name + ".whl")).touch()
+        if args[:3] == ("uv", "pip", "install"):
+            raise RuntimeError("installation failed")
+        return ""
+
+    monkeypatch.setattr(tool, "run", command)
+    with pytest.raises(RuntimeError, match="installation failed"):
+        tool.build()
+    assert old.read_bytes() == b"previous"
+    assert calls == []
+    assert not list(home.rglob("manifest.json"))
+
+
+def test_mid_switch_abort(tmp_path, monkeypatch):
+    old = tmp_path / "old"
+    new = tmp_path / "new"
+    old.touch()
+    new.touch()
+    stage = tmp_path / ".stage"
+    stage.symlink_to(new)
+
+    def abort(self, target):
+        assert self.is_symlink()
+        raise InterruptedError("interrupted before rename")
+
+    monkeypatch.setattr(type(old), "replace", abort)
+    with pytest.raises(InterruptedError, match="before rename"):
+        rehearsal(tmp_path, old, new)
+    assert (tmp_path / "aitm").samefile(old)
+    assert not (tmp_path / "manifest.json").exists()

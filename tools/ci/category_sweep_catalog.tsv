@@ -2614,6 +2614,11 @@ tools/ci/tests/test_python_gate.py::test_shipped_policy_requires_file_checks_whe
 tools/ci/tests/test_python_gate.py::test_shipped_policy_requires_file_checks_when_other_lanes_pass[skipped-pr]	fast-unit	yes	yes
 tools/ci/tests/test_python_gate.py::test_shipped_policy_requires_file_checks_when_other_lanes_pass[skipped-push]	fast-unit	yes	yes
 tools/ci/tests/test_python_gate.py::test_v2_checks_mode_requires_a_valid_empty_receipt	fast-unit	yes	yes
+tools/ci/tests/test_self_adoption.py::test_failed_install_never_stages_launcher	local-integration	yes	yes
+tools/ci/tests/test_self_adoption.py::test_interruption	local-integration	yes	yes
+tools/ci/tests/test_self_adoption.py::test_mid_switch_abort	local-integration	yes	yes
+tools/ci/tests/test_self_adoption.py::test_usage_capture	local-integration	yes	yes
+tools/ci/tests/test_self_adoption.py::test_verification	local-integration	yes	yes
 tools/ci/tests/test_tia_baseline.py::test_baseline_categorizes_malformed_helper_command	fast-unit	yes	yes
 tools/ci/tests/test_tia_baseline.py::test_baseline_distinguishes_unknown_and_observed_timing	fast-unit	yes	yes
 tools/ci/tests/test_tia_baseline.py::test_baseline_projects_canonical_ubuntu_evidence[proof0]	fast-unit	yes	yes
