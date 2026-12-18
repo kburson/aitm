@@ -132,6 +132,12 @@ class HostedSource:
                 take(key)
         if names.intersection({"actual", "actual-coverage", "agent-cost", "cost"}):
             take("exceptions", optional=True)
+        if "disposition" in names and scope.outcome == "delivered":
+            take("ledger")
+            take("delivery")
+            accepted["release-ready"] = delivery(
+                scope, accepted["ledger"], accepted["delivery"]
+            )
         if "ledger" in accepted:
             if not accepted["ledger"]:
                 take("pr-free")
@@ -161,3 +167,41 @@ class HostedSource:
             housekeeping_basis=self.hosted_basis,
             housekeeping=projection_factory(),
         )
+
+
+def delivery(scope, ledger, confirmation):
+    """Verify integration. Only default-branch delivery is release-ready."""
+    try:
+        default, parent, merges = confirmation
+        if (
+            not ledger
+            or not isinstance(default, str)
+            or not default
+            or (parent is not None and (not isinstance(parent, str) or not parent))
+        ):
+            raise Hold("unverified delivery target")
+        if len(ledger) != len(merges) or len(set(ledger)) != len(ledger):
+            raise Hold("incomplete merge ledger")
+        seen = set()
+        for repo, number, branch, revision in ledger:
+            if (
+                repo != scope.repo
+                or type(number) is not int
+                or number <= 0
+                or number in seen
+                or not branch
+                or branch not in (default, parent)
+                or not revision
+                or (scope.kind != "epic" and revision != scope.revision)
+            ):
+                raise Hold("merge outside accepted delivery scope")
+            seen.add(number)
+        if any(row[-1] is not True for row in merges) or set(merges) != {
+            (*row, True) for row in ledger
+        }:
+            raise Hold("missing integrated revision")
+        return all(row[2] == default for row in ledger)
+    except (TypeError, ValueError, IndexError) as error:
+        raise Hold(
+            "Delivered requires verified integration to the default or parent origin branch"
+        ) from error

@@ -27,7 +27,12 @@ def request(i, scope=S):
     )
 
 
-def host(scope=S, values=BASE, authenticate=lambda proof: True):
+def host(
+    scope=S,
+    values=BASE
+    | {"delivery": ("main", None, tuple((*row, True) for row in BASE["ledger"]))},
+    authenticate=lambda proof: True,
+):
     def read(req, name):
         if name not in values:
             return None
@@ -138,3 +143,21 @@ def test_projection_is_per_service():
     assert a.housekeeping is not b.housekeeping
     assert base.housekeeping is None
     assert a.housekeeping_basis(request(3)).accepted["estimate"] == BASE["estimate"]
+
+
+@pytest.mark.parametrize("branch,ready", [("trunk", True), ("integration", False)])
+def test_delivered_target(branch, ready):
+    from aitm_core.housekeeping.hosted import delivery
+
+    row = (S.repo, 42, branch, S.revision)
+    assert delivery(S, (row,), ("trunk", "integration", ((*row, True),))) is ready
+    for wrong in (
+        ("other", None, ((*row, True),)),
+        ("trunk", "integration", ((*row, False),)),
+        ("trunk", "integration", ()),
+        ("trunk", "integration", (("foreign", *row[1:], True),)),
+    ):
+        with pytest.raises(Hold):
+            delivery(S, (row,), wrong)
+    with pytest.raises(Hold):
+        host(values=BASE).hosted_basis(request(6))
