@@ -702,3 +702,22 @@ def map_v0(inventory: MigrationInventory) -> MappedRecords:
         opaque=tuple(opaque),
         blockers=tuple(blockers),
     )
+
+
+def entry_reserved(mapped: MappedRecords, parent: int, key: str) -> bool:
+    """Historic issue identities cannot be reissued as fresh plan entries."""
+    for event in mapped.events:
+        if (
+            event.event_type != "core.story.graduated"
+            or event.data.get("source_kind") != "plan-entry"
+        ):
+            continue
+        observed = _text(event.data.get("plan_key"))
+        if observed is not None and observed != key:
+            continue
+        path = _text(event.data.get("from"))
+        owner = _PLAN_PATH.fullmatch(path) if path else None
+        # Unknown ownership blocks the same key everywhere, never an inferred alias.
+        if owner is None or int(owner[1]) == parent:
+            return True
+    return False

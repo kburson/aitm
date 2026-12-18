@@ -70,3 +70,99 @@ def test_explicit_manual_split():
         (split | {"provenance": {}},),
     ]:
         assert "legacy-kind-contradictory" in {b.code for b in mapped(*events).blockers}
+
+
+def test_exact_offset_witness():
+    from aitm_core.migration.apply import _timestamp
+
+    assert _timestamp("2026-12-08T00:26:47-06:00") == "2026-12-08T06:26:47Z"
+    with pytest.raises(ValueError):
+        _timestamp("2026-12-08T00:26:47")
+
+
+def test_observed_predecessor_only_for_first_terminal():
+    from types import SimpleNamespace as NS
+
+    from aitm_core.migration.apply import initial_observation
+
+    def resolve(raw):
+        if raw not in ("done", "backlog", "dev"):
+            raise ValueError()
+        return NS(terminal=raw == "done", state_id=raw)
+
+    assert (
+        initial_observation({"state": "done", "from": "backlog"}, resolve).state_id
+        == "backlog"
+    )
+    assert (
+        initial_observation({"state": "dev", "from": "backlog"}, resolve).state_id
+        == "dev"
+    )
+    for source in (None, "done", "unknown"):
+        with pytest.raises(ValueError):
+            initial_observation({"state": "done", "from": source}, resolve)
+
+
+def test_fence_only_potentially_reissued_identity():
+    from aitm_core.migration.v0 import entry_reserved
+
+    data = {"source_kind": "plan-entry", "plan_key": "old"}
+    m = mapped(record(1, "core.story.graduated", data))
+    assert entry_reserved(m, 2, "old")
+    assert not entry_reserved(m, 2, "new")
+    missing = mapped(record(1, "core.story.graduated", {"source_kind": "plan-entry"}))
+    assert entry_reserved(missing, 2, "any")
+    assert not entry_reserved(mapped(record(1, "core.story.note", data)), 2, "old")
+
+
+def test_cutover_uses_verified_snapshot_for_reservation(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from aitm_core import graduation
+    from aitm_core.migration import apply
+    from aitm_core.migration import inventory as source
+    from aitm_core.models.plan_entry import PlanEntrySource
+
+    from .test_c46_mapping import TIP
+
+    inventory_row = inventory(
+        {
+            ".aitm/stories/000/1/story.md": header(1, "epic"),
+            ".aitm/stories/000/1/events.jsonl": records(
+                record(
+                    1,
+                    "core.story.graduated",
+                    {"source_kind": "plan-entry", "plan_key": "old"},
+                )
+            ),
+        }
+    )
+    seen = []
+
+    class Repo:
+        def read_blobs(self, tree, paths):
+            assert tree == "pinned"
+            return {
+                key: b"receipt" if key == apply.RECEIPT_PATH else None for key in paths
+            }
+
+    def load(tip, reader):
+        seen.append(tip)
+        return inventory_row
+
+    monkeypatch.setattr(source, "inventory_v0", load)
+    monkeypatch.setattr(
+        apply.CutoverReceipt, "model_validate_json", lambda raw: NS(input_tip=TIP)
+    )
+
+    def attempt(key):
+        return graduation.completed_record(
+            Repo(),
+            NS(tree="pinned"),
+            PlanEntrySource.model_construct(parent=2, entry_key=key),
+        )
+
+    with pytest.raises(graduation.GraduationConflict, match="reconciliation"):
+        attempt("old")
+    assert attempt("other") is None
+    assert seen == [TIP, TIP]

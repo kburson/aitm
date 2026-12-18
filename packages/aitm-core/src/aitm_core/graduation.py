@@ -239,6 +239,22 @@ def completed_record(
     repo: Repository, snapshot: Snapshot, source: FrozenSource
 ) -> GraduatedRecord | None:
     path = graduation_path(source)
+    if isinstance(source, PlanEntrySource):
+        from aitm_core.migration.apply import RECEIPT_PATH, CutoverReceipt
+        from aitm_core.migration.inventory import inventory_v0
+        from aitm_core.migration.v0 import entry_reserved, map_v0
+
+        receipt = repo.read_blobs(snapshot.tree, (RECEIPT_PATH,))[RECEIPT_PATH]
+        if receipt is not None:
+            pinned = CutoverReceipt.model_validate_json(receipt)
+            if entry_reserved(
+                map_v0(inventory_v0(pinned.input_tip, reader=repo)),
+                source.parent,
+                source.entry_key,
+            ):
+                raise GraduationConflict(
+                    "Legacy plan-entry issuance requires explicit reconciliation."
+                )
     raw = repo.read_blobs(snapshot.tree, (path,))[path]
     if raw is None:
         return None

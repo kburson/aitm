@@ -111,6 +111,11 @@ def _timestamp(raw: object) -> str:
     if not isinstance(raw, str):
         raise ValueError("A required legacy occurrence has no timestamp.")
     parsed = datetime.fromisoformat(raw)
+    if parsed.utcoffset() and re.fullmatch(
+        r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-](?:[01]\d|2[0-3]):[0-5]\d", raw
+    ):
+        # Exact whole-second conversion. The source blob retains the original offset.
+        return parsed.astimezone(UTC).isoformat().replace("+00:00", "Z")
     if parsed.utcoffset() != UTC.utcoffset(None):
         raise ValueError("A required legacy occurrence has no original UTC timestamp.")
     return raw
@@ -239,6 +244,16 @@ def _description(
     return content, authored
 
 
+def initial_observation(data, resolve):
+    initial = resolve(data.get("state", data.get("to")))
+    if not initial.terminal:
+        return initial
+    prior = resolve(data.get("from"))
+    if prior.terminal:
+        raise ValueError("A terminal observation needs a nonterminal predecessor.")
+    return prior
+
+
 def _story_files(
     header: LegacyHeader,
     story: MappedLegacyStory,
@@ -261,12 +276,10 @@ def _story_files(
         for row in events
         if row.event_type in {"core.state.entered", "core.lifecycle.transitioned"}
     )
-    initial_state = (
-        entries[0].data.get("state", entries[0].data.get("to"))
-        if entries
-        else story.state
+    initial = initial_observation(
+        entries[0].data if entries else {"state": story.state},
+        lambda state: _state(state, context.profile),
     )
-    initial = _state(initial_state, context.profile)
     first_time = _timestamp(
         graduation.occurred_at if graduation else header.fields.get("created")
     )
