@@ -42,9 +42,10 @@ def extension():
         session = _session.get()
         if session is None:
             return disposable()
+        from .adoption import AuditHost
         from .adoption import current as verified
 
-        return verified()
+        return AuditHost(verified())
 
     def runtime(installation, policy):
         if _session.get() is None:

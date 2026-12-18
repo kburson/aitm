@@ -226,6 +226,14 @@ def prepare_repository_adoption(
                 )
             policy_ref = installation.validated_code_ref or code_ref
         code_revision = _observe_refs(repository, policy_ref, expected_tip)
+        if (
+            not repository.is_commit(code_revision)
+            or repository.is_ancestor(
+                code_revision, repository.require_direct_ref(policy_ref)
+            )
+            is not True
+        ):
+            raise AdoptionConflict("Unverified code default ancestry.")
         inventory = inventory_v0(expected_tip, reader=repository)
         if (
             installation is not None
@@ -264,7 +272,9 @@ def prepare_repository_adoption(
                 )
             return proposal
 
-        if template_path is not None:
+        if template_path is not None and (
+            committed is None or committed.path == ".aitm.toml"
+        ):
             configuration = _configuration(STATE_FILESYSTEM.read(template_path))
         if configuration.store.legacy_root is not None:
             raise ValueError(

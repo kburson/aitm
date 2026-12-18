@@ -335,10 +335,7 @@ def start(request, journal, ports, registry, restricted=False):
         route.refresh = lambda: ports.housekeeping_basis(request)
     route.terminal_required = (
         s.mode == "hosted"
-        and (
-            s.repo == "kburson/aitm"
-            or getattr(ports.housekeeping, "requires_terminal", False) is True
-        )
+        and getattr(ports.housekeeping, "requires_terminal", False) is True
         and s.outcome not in ("open", "reopened")
         and not request.reversal
     )

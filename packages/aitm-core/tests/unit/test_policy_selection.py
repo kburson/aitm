@@ -148,3 +148,51 @@ def test_historical_state_projection():
         _state("blocked", profile)
     with pytest.raises(ValueError):
         _state("test", profile.model_copy(update={"id": "other"}))
+
+
+@pytest.mark.parametrize("name", [USER, DEFAULT])
+def test_prepare_uses_admitted_tree(monkeypatch, name):
+    from contextlib import nullcontext
+    from types import SimpleNamespace as NS
+
+    import aitm_core.migration.prepare as prep
+
+    repo = Repo({name: VALID})
+    repo.ref = "refs/heads/records"
+    tip, code = "b" * 40, "c" * 40
+    repo.validate_ref_name = lambda name: None
+    repo.require_direct_ref = lambda ref: tip if ref == repo.ref else code
+    repo.commit_tree_oid = lambda oid: "tree"
+    repo.is_commit = lambda oid: oid == code
+    repo.is_ancestor = lambda a, b: a == b == code
+    monkeypatch.setattr(prep, "state_directory", lambda _: Path("state"))
+    monkeypatch.setattr(prep, "adoption_installation", lambda _: None)
+    monkeypatch.setattr(prep, "inventory_v0", lambda *a, **k: NS(legacy_root="a" * 40))
+
+    def read(p):
+        assert p != Path("shadow")
+        raise FileNotFoundError
+
+    monkeypatch.setattr(
+        prep, "STATE_FILESYSTEM", NS(lock=lambda _: nullcontext(), read=read)
+    )
+
+    def prepared(*a, **kwargs):
+        assert kwargs["configuration"].store.uuid == "fixture-store"
+        raise RuntimeError("selected")
+
+    monkeypatch.setattr(prep, "prepare_adoption", prepared)
+
+    def run():
+        prep.prepare_repository_adoption(
+            repo, tip, code_ref="refs/heads/trunk", template_path=Path("shadow")
+        )
+
+    with pytest.raises(RuntimeError, match="selected"):
+        run()
+    assert ("read", name) in repo.calls
+    repo.calls.clear()
+    repo.is_ancestor = lambda *_: False
+    with pytest.raises(prep.AdoptionConflict):
+        run()
+    assert not repo.calls

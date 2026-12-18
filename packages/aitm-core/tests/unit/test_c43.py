@@ -453,3 +453,41 @@ def test_action_current_scope_rejects_terminal_or_completed_attempt(monkeypatch)
     attempt.closed = True
     assert not actions._current(request, None, b"")
     assert actions._terminal_incarnation(b"") is None
+
+
+def test_guarded_terminal_action_only_audits(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from aitm_core.machine import actions
+
+    configured = policy()
+    configured.routing = NS(
+        issuer=NS(backlog="github"),
+        store=NS(store_uuid="store"),
+        code_repository="repo",
+    )
+    configured.source = NS(path="aitm.user.toml")
+    installed = load_extensions(configured, (), builtins=(actions.PROJECTION,))
+    scope = pending_scope(installed, actions.PROJECTION, "close-16", None, OBSERVATION)
+    registry = NS(
+        resolve=installed.resolve,
+        extension_status=lambda provider: NS(
+            registration=NS(backlog_factory=lambda: "reader")
+        ),
+        ordered=(),
+    )
+    request = NS(story=16, scope=scope)
+    calls = []
+
+    def audit(*args):
+        calls.append(args)
+        return len(calls) == 1
+
+    monkeypatch.setattr(actions, "terminal_audit", audit)
+    adapter = _adapter(scope, configured, registry, ServicePorts())
+    assert adapter(request).proof_refs == ("projection:verified-readback",)
+    with pytest.raises(OSError):
+        adapter(request)
+    assert calls == [("reader", 16, "store", "repo", "close-16")] * 2
+    configured.source.path = ".aitm.toml"
+    assert _adapter(scope, configured, registry, ServicePorts()) is None
