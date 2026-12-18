@@ -123,15 +123,29 @@ def test_profile_pair():
 def test_two_complete_reads():
     from tools.qualification.self_adoption import compare_reads
 
-    baseline = {"status": dict(value="done", complete=True, version="1")}
+    baseline = dict(
+        choices={"Delivered": "1"},
+        observations={"status": dict(value="done", complete=True, version="1")},
+    )
     assert compare_reads(baseline, lambda: baseline.copy()) == baseline
     for changed in [
         {},
-        {"status": dict(value="done", complete=False, version="1")},
-        {"status": dict(value="done", complete=True, version="2")},
+        dict(choices={"Delivered": "2"}),
+        dict(observations={"status": dict(value="done", complete=False, version="1")}),
+        dict(observations={"status": dict(value="done", complete=True, version="2")}),
     ]:
-        reads = iter([baseline, changed])
+        reads = iter([baseline, baseline | changed if changed else {}])
         with pytest.raises(ValueError):
             compare_reads(baseline, lambda: next(reads))
     with pytest.raises(ValueError):
-        compare_reads({}, lambda: {})
+        compare_reads(dict(choices={}, observations={}), lambda: {})
+
+
+def test_project_scope():
+    from tools.qualification.self_adoption import project_owner
+
+    assert project_owner("kburson/aitm", "project", "project") == "kburson"
+    with pytest.raises(ValueError):
+        project_owner("kburson/aitm", "other", "project")
+    with pytest.raises(ValueError):
+        project_owner("other/aitm", "project", "project")

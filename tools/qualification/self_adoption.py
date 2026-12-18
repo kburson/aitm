@@ -52,9 +52,13 @@ def rehearsal(root, old, new):
 
 def compare_reads(expected, read):
     """Require two complete, fresh reads against a separately retained baseline."""
-    if not expected or any(
-        cell["complete"] is not True or not cell["version"]
-        for cell in expected.values()
+    if (
+        not expected["choices"]
+        or not expected["observations"]
+        or any(
+            cell["complete"] is not True or not cell["version"]
+            for cell in expected["observations"].values()
+        )
     ):
         raise ValueError("incomplete baseline")
     pin = json.dumps(expected, sort_keys=True, allow_nan=False)
@@ -65,38 +69,47 @@ def compare_reads(expected, read):
     return observed
 
 
+def project_owner(repo, project, pinned):
+    if repo != "kburson/aitm" or project != pinned:
+        raise ValueError("foreign project")
+    return repo.split("/")[0]
+
+
 def project24_reads(get, scope, actor, item, issue, expected):
     """Read-only installed witness. Cannot establish a native completion."""
     from dataclasses import asdict
     from aitm_core.providers.housekeeping import Target
     from aitm_github.live_housekeeping import Live, list_project_fields
-    from aitm_github.project24 import FIELDS, PROJECT, ProjectBindings, disposition
+    from aitm_github.project24 import (
+        CHOICES,
+        FIELDS,
+        PROJECT,
+        ProjectBindings,
+        disposition,
+    )
 
-    if (
-        scope.repo != "kburson/aitm"
-        or scope.project != PROJECT
-        or set(expected) != set(FIELDS)
-    ):
+    owner = project_owner(scope.repo, scope.project, PROJECT)
+    if set(expected) != set(FIELDS):
         raise ValueError("wrong qualification scope")
 
     def read():
-        rows = list_project_fields(get, "kburson", 24)
-        disposition(rows)
-        binding = ProjectBindings(scope.repo, ((scope.story, scope.item),), tuple(rows))
-        live = Live(get, scope, actor, "kburson", 24, item, issue, binding)
-        return {
+        rows = tuple(list_project_fields(get, owner, 24))
+        choices = disposition(rows)
+        binding = ProjectBindings(scope.repo, ((scope.story, scope.item),), rows)
+        live = Live(get, scope, actor, owner, 24, item, issue, binding)
+        observations = {
             field: asdict(live.observe(scope, Target(scope.repo, scope.story, field)))
             for field in FIELDS
         }
+        return dict(choices=choices, observations=observations)
 
-    cells = compare_reads(expected, read)
+    confirmed = compare_reads(dict(choices=dict(CHOICES), observations=expected), read)
     return dict(
         story=scope.story,
         project=scope.project,
         item=scope.item,
         issue=issue,
-        choices=disposition(list_project_fields(get, "kburson", 24)),
-        observations=cells,
+        **confirmed,
     )
 
 

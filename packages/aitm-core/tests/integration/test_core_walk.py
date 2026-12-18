@@ -315,7 +315,8 @@ class LocalWalk(RecoveryWalk):
     ):
         before = self.invariant()
         checked = preflight_policy(self.installation)
-        result = self.command("explain", self.story, *self.read_flags)["read"]
+        refresh = ("--refresh",) if self.bare else ()
+        result = self.command("explain", self.story, *self.read_flags, *refresh)["read"]
         snapshot, _, _, _ = before
         assert (result["commit"], result["tree"]) == (snapshot.revision, snapshot.tree)
         assert result["rows"][0]["state"] == source
@@ -572,7 +573,7 @@ def _integrate_and_close(walk, author, source, activation):
     )
 
     integrated_refs = walk.code_refs()
-    observed = walk.command(*args, publication="not-applicable")
+    observed = walk.command(*args, publication=walk.publication)
     snapshot, raw, state = walk.published()
     (row,) = state.domains["evidence"].facts["core.delivery.verified"]
     path = delivery_proof_path(walk.story, row.payload.receipt_digest)
@@ -664,7 +665,9 @@ def _integrate_and_close(walk, author, source, activation):
 
         manifest = retained(walk.repo, terminal, close)
 
-        assert walk.bare and len(CHECKS) == 14
+        assert signed["publication"] == "verified"
+        assert git(walk.bare, "rev-parse", PLANNING) == terminal.revision
+        assert len(CHECKS) == 14
         assert manifest["slots"] == [["onEnter", key] for key in CHECKS]
         assert [r["decision"]["code"] for r in manifest["results"]] == list(CHECKS)
         assert all(r["decision"]["status"] == "pass" for r in manifest["results"])
@@ -683,6 +686,7 @@ def run_core_walk(
     walk = LocalWalk(
         fixture_policy, local_repository, shared=fixture_policy.name == "packaged"
     )
+    assert (walk.bare is not None) == (fixture_policy.name == "packaged")
     if fixture_policy.name == "default":
         walk.explanations.append(
             _unavailable_directive(
