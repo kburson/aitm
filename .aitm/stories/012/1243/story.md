@@ -1,0 +1,49 @@
+---
+schema: "aitm.story/v0"
+id: 1243
+title: "[Epic] AITM self-adoption and housekeeping activation"
+kind: "epic"
+state: "backlog"
+issue: "https://github.com/kburson/aitm/issues/1243"
+parent: 1
+children: [1244, 1245, 1246, 1247, 1248, 1249]
+blocking: []
+created: "2026-12-18T00:29:02Z"
+updated: "2026-12-18T00:33:44.197Z"
+estimate: {"agent-hours": 44, "size": "Epic", "scope": "sum of six children"}
+priority: "P1"
+origin: ".aitm/stories/012/1237/retro/delivery.md"
+files: {"draft": null, "events": "events.jsonl", "design": ["design/self-adoption.md"], "plan": ["plan/implementation.md"], "attachments": []}
+expansions: []
+trips: []
+blocked-by: []
+last-branch: "planning"
+---
+
+# [Epic] AITM self-adoption and housekeeping activation
+
+Parent #1 · P1 · Rank 5 · Epic · Preliminary 44 implementation agent-hours across six children. Prioritize before the next delivery wave.
+
+Run AITM’s own delivery through Core and all 14 #1237 housekeeping guards before the next delivery wave. Preserve existing planning history and operator control over GitHub discrepancies.
+
+## Acceptance criteria
+
+- [ ] Complete the six linked stories with per-story reviews, CI and evidence. Demonstrate an installed end-to-end delivery, a blocked close, recovery and rollback.
+- [ ] Commit aitm.default.toml and aitm.user.toml. The user file fully replaces the default when present. Qualify the default alone too.
+- [ ] Verify all seven existing Project 24 Disposition choices. Detect external drift, show both values and obtain a decision before either side changes.
+- [ ] Activate only after verified readback and approval of the live scope. Preserve #1176 for governed PR mutations. No public release or automatic backfill.
+
+## Delivery order
+
+1. #1244 · Install and qualify a reversible private AITM build · 3 h
+2. #1245 · Reconcile legacy planning history and rehearse migration · 10 h
+3. #1246 · Connect governed GitHub housekeeping and external drift detection · 12 h
+4. #1247 · Bind Project 24 fields, evidence sources and outcome policies · 6 h
+5. #1248 · Commit default and user TOML and gate native Done on all 14 guards · 8 h
+6. #1249 · Prove recovery and cut AITM over before the next delivery wave · 5 h
+
+Start #1244 first. Then #1245, #1246 and #1247 may proceed in parallel. #1248 integrates their results before #1249 qualifies activation. Keep the next delivery wave on hold until the pilot passes and activation is accepted.
+
+[Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/design/self-adoption.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/plan/implementation.md) · [Review history](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/plan/reviews/decisions.md)
+
+This is bootstrap planning. Re-estimate before native pickup and respect the configured leaf limit. Production activation requires separate authorization.
