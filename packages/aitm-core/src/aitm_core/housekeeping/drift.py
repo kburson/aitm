@@ -197,7 +197,11 @@ class Operator:
             raise Hold("freeze in effect")
         self.released = None
         self.ports.consume(row.key, self.actor, row.authorization, row.tip, choice)
-        journal = self.ports.external if self.frozen else self.ports.journal
+        journal = (
+            self.ports.external
+            if self.frozen and choice == "defer"
+            else self.ports.journal
+        )
         row.record(journal, "decision")
         if choice == "defer":
             row.record(journal, "pending")
@@ -225,7 +229,5 @@ class Operator:
             )
         ):
             return False
-        current.record(
-            self.ports.external if self.frozen else self.ports.journal, "baseline"
-        )
+        current.record(self.ports.journal, "baseline")
         return True

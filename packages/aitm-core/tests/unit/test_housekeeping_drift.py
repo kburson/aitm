@@ -155,6 +155,7 @@ def test_scoped_release():
     ports = SimpleNamespace(
         verified_handoff=lambda row: True,
         external=Mock(read=lambda path: None),
+        journal=Mock(read=lambda path: None),
         release_authorized=lambda r: True,
         consume=consume,
         read=lambda t: d,
@@ -177,11 +178,23 @@ def test_scoped_release():
     assert len(run(None)) == 4
     run("adopt")
     assert effects == [(3, "tip")] and op.frozen
+    assert [
+        call.args[1].split("/")[-2] for call in ports.journal.put.call_args_list
+    ] == ["decision", "baseline"]
+    ports.external.put.assert_not_called()
+    for choice in ("restore", "adopt"):
+        with pytest.raises(Hold):
+            run(choice)
+    assert ports.journal.put.call_count == 2
     with pytest.raises(Hold):
         run("defer")
     holds.clear()
     run("defer")
     assert effects[-1] == "external"
+    assert [
+        call.args[1].split("/")[-2] for call in ports.external.put.call_args_list
+    ] == ["decision", "pending"]
+    assert ports.journal.put.call_count == 2
 
 
 def test_warnings_and_stale():
