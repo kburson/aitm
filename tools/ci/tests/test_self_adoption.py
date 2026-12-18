@@ -80,3 +80,23 @@ def test_failed_install_never_stages_launcher(tmp_path, monkeypatch):
         tool.build()
     assert old.read_bytes() == b"previous"
     assert calls == []
+    assert not list(home.rglob("manifest.json"))
+
+
+def test_mid_switch_abort(tmp_path, monkeypatch):
+    old = tmp_path / "old"
+    new = tmp_path / "new"
+    old.touch()
+    new.touch()
+    stage = tmp_path / ".stage"
+    stage.symlink_to(new)
+
+    def abort(self, target):
+        assert self.is_symlink()
+        raise InterruptedError("interrupted before rename")
+
+    monkeypatch.setattr(type(old), "replace", abort)
+    with pytest.raises(InterruptedError, match="before rename"):
+        rehearsal(tmp_path, old, new)
+    assert (tmp_path / "aitm").samefile(old)
+    assert not (tmp_path / "manifest.json").exists()

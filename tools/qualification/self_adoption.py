@@ -36,14 +36,15 @@ def rehearsal(root, old, new):
     launcher.symlink_to(old)
 
     def switch(target):
-        stage = root / ".stage"
-        stage.symlink_to(target)
-        stage.replace(launcher)
+        with tempfile.TemporaryDirectory(dir=root) as folder:
+            stage = Path(folder) / "next"
+            stage.symlink_to(target)
+            stage.replace(launcher)
         if not launcher.samefile(target):
             raise ValueError("switch failed")
 
+    switch(new)
     try:
-        switch(new)
         raise InterruptedError("simulated interrupted cutover")
     except InterruptedError:
         switch(old)
