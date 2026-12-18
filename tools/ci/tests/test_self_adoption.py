@@ -100,3 +100,52 @@ def test_mid_switch_abort(tmp_path, monkeypatch):
         rehearsal(tmp_path, old, new)
     assert (tmp_path / "aitm").samefile(old)
     assert not (tmp_path / "manifest.json").exists()
+
+
+def test_profile_pair():
+    from tools.qualification.self_adoption import verify_profiles
+
+    ids = [str(i) for i in range(14)]
+    user = dict(path="aitm.user.toml", guards=ids, workflow="a", digest="1")
+    default = dict(path="aitm.default.toml", guards=ids, workflow="a", digest="2")
+    verify_profiles(ids, user, default)
+    for change in [
+        dict(path=user["path"]),
+        dict(guards=ids[::-1]),
+        dict(guards=ids[:-1]),
+        dict(workflow="b"),
+        dict(digest=user["digest"]),
+    ]:
+        with pytest.raises(ValueError):
+            verify_profiles(ids, user, default | change)
+
+
+def test_two_complete_reads():
+    from tools.qualification.self_adoption import compare_reads
+
+    baseline = dict(
+        choices={"Delivered": "1"},
+        observations={"status": dict(value="done", complete=True, version="1")},
+    )
+    assert compare_reads(baseline, lambda: baseline.copy()) == baseline
+    for changed in [
+        {},
+        dict(choices={"Delivered": "2"}),
+        dict(observations={"status": dict(value="done", complete=False, version="1")}),
+        dict(observations={"status": dict(value="done", complete=True, version="2")}),
+    ]:
+        reads = iter([baseline, baseline | changed if changed else {}])
+        with pytest.raises(ValueError):
+            compare_reads(baseline, lambda: next(reads))
+    with pytest.raises(ValueError):
+        compare_reads(dict(choices={}, observations={}), lambda: {})
+
+
+def test_project_scope():
+    from tools.qualification.self_adoption import project_owner
+
+    assert project_owner("kburson/aitm", "project", "project") == "kburson"
+    with pytest.raises(ValueError):
+        project_owner("kburson/aitm", "other", "project")
+    with pytest.raises(ValueError):
+        project_owner("other/aitm", "project", "project")

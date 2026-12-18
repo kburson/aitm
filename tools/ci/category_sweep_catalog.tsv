@@ -2618,6 +2618,9 @@ tools/ci/tests/test_python_gate.py::test_v2_checks_mode_requires_a_valid_empty_r
 tools/ci/tests/test_self_adoption.py::test_failed_install_never_stages_launcher	local-integration	yes	yes
 tools/ci/tests/test_self_adoption.py::test_interruption	local-integration	yes	yes
 tools/ci/tests/test_self_adoption.py::test_mid_switch_abort	local-integration	yes	yes
+tools/ci/tests/test_self_adoption.py::test_profile_pair	fast-unit	yes	yes
+tools/ci/tests/test_self_adoption.py::test_project_scope	fast-unit	yes	yes
+tools/ci/tests/test_self_adoption.py::test_two_complete_reads	fast-unit	yes	yes
 tools/ci/tests/test_self_adoption.py::test_usage_capture	local-integration	yes	yes
 tools/ci/tests/test_self_adoption.py::test_verification	local-integration	yes	yes
 tools/ci/tests/test_tia_baseline.py::test_baseline_categorizes_malformed_helper_command	fast-unit	yes	yes
