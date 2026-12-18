@@ -39,6 +39,7 @@ jobs:
       - name: Read live planning and issue data
         env:
           GH_TOKEN: ${{ github.token }}
+          AITM_MANAGED_BLOCKERS: ${{ vars.AITM_MANAGED_BLOCKERS }}
         run: python3 -m tools.board_sync.blocked_by
 
   reconcile:
@@ -60,6 +61,7 @@ jobs:
       - name: Publish and verify field updates
         env:
           GH_TOKEN: ${{ github.token }}
+          AITM_MANAGED_BLOCKERS: ${{ vars.AITM_MANAGED_BLOCKERS }}
         run: |
           if ! python3 -m tools.board_sync.blocked_by --apply; then
             sleep 2

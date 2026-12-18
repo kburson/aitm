@@ -358,12 +358,40 @@ def publish(
     desired: dict[int, tuple[int, ...]],
     *,
     apply: bool,
+    managed: str = "",
 ) -> None:
-    snapshot = projection_text(desired)
+    frozen = set()
+    projected = dict(desired)
+    if managed:
+        values = managed.split(",")
+        if not all(re.fullmatch("[1-9][0-9]*", v) for v in values) or len(
+            set(values)
+        ) != len(values):
+            raise ValueError("Invalid managed story set")
+        frozen = {int(v) for v in values}
+        if not frozen <= desired.keys() or not prior:
+            raise ValueError("Unknown managed story or previous projection")
+        document = json.loads(prior)
+        old = document["blocked_by"]
+        if document.get("schema") != "aitm.board-blocked-by/v1" or not isinstance(
+            old, dict
+        ):
+            raise ValueError("Invalid previous projection")
+        for n in frozen:
+            previous = old.get(str(n))
+            if not isinstance(previous, list) or any(
+                type(v) is not int or v <= 0 for v in previous
+            ):
+                raise ValueError("Unresolved managed projection")
+            projected[n] = tuple(previous)
+            print(
+                f"Managed #{n}: observing only. Computed {desired[n]}, retained {previous}, field {issues[n].value!r}."
+            )
+    snapshot = projection_text(projected)
     changes = {}
     for number, blockers in desired.items():
         text = ", ".join(f"#{blocker}" for blocker in blockers) or None
-        if text != issues[number].value:
+        if number not in frozen and text != issues[number].value:
             changes[number] = text
     print(
         f"Checked {len(desired)} issues; {len(changes)} board changes; planning projection {'differs' if snapshot != prior else 'matches'}.",
@@ -399,7 +427,15 @@ def main() -> int:
         desired = project(
             stories, {number for number, issue in issues.items() if issue.open}
         )
-        publish(github, head, prior, issues, desired, apply=args.apply)
+        publish(
+            github,
+            head,
+            prior,
+            issues,
+            desired,
+            apply=args.apply,
+            managed=os.environ.get("AITM_MANAGED_BLOCKERS", ""),
+        )
     except (
         RuntimeError,
         ValueError,

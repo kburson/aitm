@@ -201,11 +201,23 @@ def _apply(intent, port, identifier, phase, index, field, observations, proposal
                 ):
                     raise Hold("changed target requires reconciliation")
             j.put(s, path, proposal, record)
+        pre_send = getattr(port, "pre_send", None)
+        if pre_send is not None and pre_send(s, delta) is not True:
+            raise Hold("external edit requires operator reconciliation")
         if port.observe(s, target) != delta.prior:
             raise Hold("provider version changed")
+        # Complete all fallible read-only checks before durably reserving a send.
+        prepare = getattr(port, "prepare_send", None)
+        send = prepare(s, delta) if prepare is not None else None
+        if prepare is not None and not callable(send):
+            raise Hold("mutation unavailable")
         j.put(s, path, proposal | {"state": "claimed"}, encode(proposal))
         try:
-            port.apply(s, delta, Claim(key, s, delta))
+            claim = Claim(key, s, delta)
+            if send is None:
+                port.apply(s, delta, claim)
+            else:
+                send(claim)
         except TimeoutError:
             pass
         adopt(target, port.observe(s, target))

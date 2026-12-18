@@ -198,3 +198,26 @@ def test_local_fields_read_fresh_authority():
         port.observe(S, t)
     with pytest.raises(Hold):
         port.observe(local, Target("repo", 1, "missing"))
+
+
+def test_refused_prepare_remains_unsent():
+    import json
+
+    from aitm_core.housekeeping.operations import effect_path
+    from aitm_core.providers.housekeeping import Hold
+
+    j, b = journal(), Board()
+    i = intent(j, 4)
+    attempts = []
+
+    def refuse(scope, delta):
+        attempts.append(delta)
+        raise Hold("manual repair")
+
+    b.prepare_send = refuse
+    for _ in range(2):
+        assert not run(i, b).ok
+        assert "state" not in json.loads(j.read(effect_path(S, ACTUAL)))
+    assert len(attempts) == 2 and ("write", ACTUAL) not in b.calls
+    b.prepare_send = lambda s, d: lambda key: b.apply(s, d, key)
+    assert run(i, b).ok

@@ -114,6 +114,13 @@ REQUIRED_ROUTES = (
         "the following arguments are required: terms",
     ),
     _expect(
+        "reconcile-housekeeping",
+        ("--refresh", "--choice", "--decision"),
+        3,
+        "integrity-error",
+        "the following arguments are required: story, --decision",
+    ),
+    _expect(
         "explain",
         ("--refresh",),
         3,
@@ -539,6 +546,9 @@ POSITIVE_WITNESSES: dict[str, tuple[CliWitness, ...]] = {
             "in_process_cli",
             "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
         ),
+    ),
+    "reconcile-housekeeping": (
+        ("in_process_cli", "unit/test_housekeeping_drift.py::test_scoped_release"),
     ),
     "explain": (
         (
@@ -1296,8 +1306,8 @@ def _inspect_cli_surface(root, required):
         )
 
     actual = {" ".join(path): adapter for path, adapter in catalog.ROUTES.items()}
-    if len(required) != 58:
-        mismatches.append(f"Expected 58 independent routes, received {len(required)}")
+    if len(required) != 59:
+        mismatches.append(f"Expected 59 independent routes, received {len(required)}")
 
     # C87 uses a separate versioned command/result contract. Keep every
     # original C67 parser probe and also audit the additive installed help.
@@ -1929,7 +1939,7 @@ def test_cli_surface(tmp_path, monkeypatch, policy_inputs):
         SurfaceRequirements(tmp_path, monkeypatch, policy_inputs, REQUIRED_ROUTES)
     )
     assert not report.mismatches, "\n".join(report.mismatches)
-    assert len(report.routes) == 58
+    assert len(report.routes) == 59
 
     repeated = (*REQUIRED_ROUTES, REQUIRED_ROUTES[0])
     with pytest.raises(ValueError, match="Duplicate route declaration: init"):

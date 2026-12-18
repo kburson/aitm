@@ -36,3 +36,26 @@ def resolve(
 def metrics_dispatch(service, occurrence):
     """Only a newly persisted, admitted assignment permits host dispatch."""
     return service.dispatch(occurrence)
+
+
+def reconciliation(host, story, key, choice, revision, installation):
+    from aitm_core.housekeeping.drift import LABELS, decide, preview
+
+    row = host.decision(key)
+    if (
+        row.key != key
+        or row.tip != revision
+        or row.scope.story != story
+        or row.scope.installation != installation
+        or host.actor != row.actor
+    ):
+        raise ValueError("foreign or stale decision")
+    if choice is None:
+        return (row.warning(), *(LABELS[c] for c in preview(host, row)))
+    baseline = decide(host, row, choice)
+    return (
+        LABELS[choice],
+        row.warning()
+        if choice == "defer"
+        else f"Readback verified. Baseline {baseline}. Regenerate affected approvals.",
+    )

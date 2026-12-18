@@ -90,10 +90,13 @@ def handle(
     parser = argparse.ArgumentParser(
         prog=f"aitm {' '.join(route)}", exit_on_error=False
     )
-    if action in {"show", "explain", "discuss"}:
+    if action in {"show", "explain", "discuss", "reconcile-housekeeping"}:
         parser.add_argument("story", type=int)
     if action == "explain":
         parser.add_argument("--audit-housekeeping", action="store_true")
+    if action == "reconcile-housekeeping":
+        parser.add_argument("--decision", required=True)
+        parser.add_argument("--choice", choices=("restore", "adopt", "defer"))
     if action == "search":
         parser.add_argument("terms", nargs="+")
     parser.add_argument("--anchor", type=Path)
@@ -196,6 +199,19 @@ def _read(
     elif story is not None and not result.rows:
         outcome = LocalOutcome.UNAVAILABLE
         messages = (f"Story {story} is absent from the pinned planning tree.",)
+    elif action == "reconcile-housekeeping":
+        from aitm_core.cli.dispatch import reconciliation
+        from aitm_core.cli.explanation import reconciliation_host
+
+        host = reconciliation_host(installation, views, revision, story)
+        messages = reconciliation(
+            host,
+            story,
+            options.decision,
+            options.choice,
+            revision,
+            installation.store.store_uuid,
+        )
     elif action == "explain" and options.audit_housekeeping:
         from aitm_core.cli.explanation import audit_installed
 

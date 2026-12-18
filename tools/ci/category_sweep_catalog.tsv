@@ -2347,6 +2347,7 @@ packages/aitm-usage/tests/test_service.py::test_unresolved_earlier_segment_holds
 packages/aitm-usage/tests/test_service.py::test_unstaged_typed_anchor_command_cannot_enroll	fast-unit	yes	yes
 packages/aitm-usage/tests/test_service.py::test_zero_held_frontier_pins_identity_before_source_replacement	fast-unit	yes	yes
 packages/aitm-usage/tests/test_service_process.py::test_real_service_crash_enrollment_and_private_state	systems-integration	yes	yes
+tools/board_sync/tests/test_blocked_by.py::HandoffTests::test_scoped_handoff	fast-unit	yes	yes
 tools/board_sync/tests/test_blocked_by.py::ProjectionTests::test_61_only_keeps_independent_open_blockers	fast-unit	yes	yes
 tools/board_sync/tests/test_blocked_by.py::ProjectionTests::test_close_reopen_and_done_records	fast-unit	yes	yes
 tools/board_sync/tests/test_blocked_by.py::ProjectionTests::test_reads_dependency_fields_only_from_frontmatter	fast-unit	yes	yes

@@ -248,3 +248,58 @@ class BoardInputTests(unittest.TestCase):
         self.assertEqual(clock.sleep.call_args_list[1].args, (0,))
         writes.clear_field.assert_called_once_with("issue", github.field)
         writes.set_field.assert_called_once_with("issue", github.field, "#9")
+
+
+class HandoffTests(unittest.TestCase):
+    def test_scoped_handoff(self):
+        issues = {1: sync.Issue("one", True, "#2"), 2: sync.Issue("two", True, "#1")}
+        old = sync.projection_text({1: (2,), 2: (1,)})
+        for event, managed in (
+            ("before", ""),
+            ("closed", "1"),
+            ("reopened", "1"),
+            ("repository_dispatch", "1"),
+            ("workflow_dispatch", "1"),
+            ("retry", "1"),
+        ):
+            issues[1] = sync.Issue("one", event != "closed", "#2")
+            github = Mock()
+            github.branch_head.return_value = "tip"
+            sync.publish(
+                github, "tip", old, issues, {1: (), 2: ()}, apply=True, managed=managed
+            )
+            self.assertEqual(github.write_blockers.call_count, 1 if managed else 2)
+            if managed:
+                github.write_blockers.assert_called_once_with("two", None)
+                github.commit_snapshot.assert_called_once_with(
+                    "tip", sync.projection_text({1: (2,), 2: ()})
+                )
+        for bad in ("0", "unknown", "1,1", "3"):
+            github = Mock()
+            with self.assertRaises(ValueError):
+                sync.publish(
+                    github, "tip", old, issues, {1: (), 2: ()}, apply=True, managed=bad
+                )
+            github.commit_snapshot.assert_not_called()
+            github.write_blockers.assert_not_called()
+        for malformed in (
+            None,
+            '{"schema":"other","blocked_by":{}}',
+            '{"schema":"aitm.board-blocked-by/v1","blocked_by":[]}',
+            '{"schema":"aitm.board-blocked-by/v1","blocked_by":{}}',
+            sync.projection_text({1: (0,)}),
+            sync.projection_text({1: (True,)}),
+        ):
+            github = Mock()
+            with self.assertRaises(ValueError):
+                sync.publish(
+                    github,
+                    "tip",
+                    malformed,
+                    issues,
+                    {1: (), 2: ()},
+                    apply=True,
+                    managed="1",
+                )
+            github.commit_snapshot.assert_not_called()
+            github.write_blockers.assert_not_called()
