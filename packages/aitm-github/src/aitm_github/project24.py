@@ -179,9 +179,16 @@ class ProjectBindings:
                 "actual-coverage",
                 "cost",
                 "blocked",
-                "disposition",
                 "rank",
                 "priority",
                 "status",
             },
         )
+
+
+def authorized_option(installation, rows, approval, authenticate, outcome):
+    """Select only an explicitly authorized terminal resolution."""
+    allowed = dict(options(installation, rows, approval, authenticate))
+    if outcome not in allowed:
+        raise Hold("unsupported terminal resolution")
+    return allowed[outcome]

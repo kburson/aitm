@@ -161,3 +161,83 @@ def test_delivered_target(branch, ready):
             delivery(S, (row,), wrong)
     with pytest.raises(Hold):
         host(values=BASE).hosted_basis(request(6))
+
+
+@pytest.mark.parametrize("i", range(14))
+def test_resolver_cannot_substitute_another_scope(i):
+    for scope in (replace(S, repo="other"), replace(S, revision="prior")):
+        with pytest.raises(Hold, match="foreign hosted scope"):
+            replace(host(scope), resolve=lambda req: scope).hosted_basis(request(i))
+        with pytest.raises(Hold, match="foreign hosted scope"):
+            host().hosted_basis(request(i, scope))
+
+
+def test_overflow_with_native_child_evidence():
+    from aitm_core.housekeeping.model import Facts, Observation, Target
+    from aitm_core.housekeeping.rules import evaluate
+
+    scope = replace(S, kind="epic")
+    ids = tuple(range(1, 13))
+    ledger = tuple((S.repo, n, "main", S.revision) for n in ids)
+    b = BASE | {"ledger": ledger, "native-limit": 10, "child-links": ((2, ids),)}
+    source = replace(host(scope, b), resolve=lambda req: scope)
+    accepted = source.hosted_basis(request(1, scope)).accepted
+    for child in (ids, ids[:-1], None):
+        observed = {Target(S.repo, 1, "linked-pr"): Observation(ids[:10], "v")}
+        if child:
+            observed[Target(S.repo, 2, "child-links")] = Observation(child, "v")
+        result = evaluate(
+            NS(identifier=IDS[1], phase="onEnter"), Facts(scope, accepted, observed)
+        )
+        assert (result.decision.status == "pass") == (child == ids)
+
+
+@pytest.mark.parametrize("external", [(), (4,)])
+def test_declared_resolved_and_external(external):
+    b = BASE | {"dependencies": ((1, (2,), (), external),)}
+    assert (
+        run(
+            9, host(values=b).hosted_basis(request(9)).accepted, {"blocked": external}
+        ).decision.status
+        == "pass"
+    )
+
+
+def test_epic_own_window():
+    from aitm_core.housekeeping.timing import measure
+
+    span = ((0, S.cutoff),)
+    for scope, expected in [
+        (replace(S, kind="epic", start=3600000), 0.5),
+        (replace(S, story=2), 1.5),
+    ]:
+        assert measure(
+            scope, (scope.story, scope.cycle, span, (), False, (), True), None
+        ) == (expected, "Verified")
+
+
+def test_authored_actor_counts_and_series():
+    from .test_housekeeping_rules import OBS, ROW
+
+    for rows, reason, status in [
+        ((ROW, ROW), None, "blocked"),
+        ((ROW[:-1] + (1,),), None, "blocked"),
+        ((ROW[:2] + (None,) + ROW[3:],), "unpriced", "pass"),
+    ]:
+        b = BASE | {"agent-cost": rows, "exceptions": (("agent-cost", reason),)}
+        result = run(
+            7,
+            host(values=b).hosted_basis(request(7)).accepted,
+            OBS | {"agent-cost": rows},
+        )
+        assert result.decision.status == status
+        assert result.training_excluded is bool(reason)
+    assert (
+        run(
+            8,
+            host(values=BASE | {"series": ("reported", "EUR", 2)})
+            .hosted_basis(request(8))
+            .accepted,
+        ).decision.status
+        == "blocked"
+    )

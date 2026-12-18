@@ -101,6 +101,7 @@ def test_identity_in_binding():
     binding = ProjectBindings(target.authority, ((1244, "a"),), tuple(sample())).lookup(
         target
     )
+    assert not binding.writable
     assert binding.project == PROJECT and binding.field_id == "444515137"
 
 
@@ -118,3 +119,27 @@ def test_wrong_wire_type(bad):
     fields[0]["options"][0].update(bad)
     with pytest.raises(Hold):
         disposition(fields)
+
+
+def test_failed_authority_even_with_seven_matching_ids():
+    from dataclasses import replace
+
+    from aitm_github.project24 import authorized_option
+
+    pairs = tuple(disposition(sample()).items())
+    approval = MappingApproval(
+        "installation", PROJECT, 444515137, "v1", pairs, "owner-receipt"
+    )
+    for a, outcome, check in [
+        (approval, "delivered", False),
+        (replace(approval, version="v0"), "delivered", True),
+        *((approval, v, True) for v in ("BLOCKED", "Deferred", "unverified")),
+    ]:
+        with pytest.raises(Hold):
+            authorized_option("installation", sample(), a, lambda proof: check, outcome)
+    assert (
+        authorized_option(
+            "installation", sample(), approval, lambda _: True, "delivered"
+        )
+        == "87423121"
+    )
