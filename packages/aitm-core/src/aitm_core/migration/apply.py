@@ -138,6 +138,8 @@ def _state(raw: object, profile: WorkflowProfile) -> WorkflowObservation:
     if not isinstance(raw, str):
         raise ValueError("A required legacy state is missing.")
     selected = {state.id: state for state in profile.states}
+    if profile.id == "aitm-delivery":
+        aliases["test"] = "dev"
     state = selected.get(raw) or selected.get(aliases.get(raw, ""))
     if state is None:
         raise ValueError("A required legacy state has no configured mapping.")
@@ -388,6 +390,15 @@ def _story_files(
     for row in events:
         if row.event_type in {"core.state.entered", "core.lifecycle.transitioned"}:
             raw_state = row.data.get("state", row.data.get("to"))
+            if (
+                raw_state == "blocked"
+                and context.profile.id == "aitm-delivery"
+                and previous.state_id == "dev"
+                and row.data.get("from") == "develop"
+                and story.state != "blocked"
+            ):
+                # An historical impediment is not a new workflow phase. Retain the raw event.
+                continue
             target = _state(raw_state, context.profile)
             if target == previous:
                 continue

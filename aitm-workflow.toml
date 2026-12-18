@@ -1,5 +1,5 @@
 schema = "aitm.workflow/v1"
-id = "delivery"
+id = "aitm-delivery"
 contract = "core.hosted-delivery/v1"
 
 [lifecycle]

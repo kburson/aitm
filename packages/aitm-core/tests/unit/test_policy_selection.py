@@ -131,3 +131,20 @@ def test_terminal_audit_requires_exact_operation_and_readback():
     assert not terminal_audit(
         reader, scope.story, scope.installation, scope.repo, "exact"
     )
+
+
+def test_historical_state_projection():
+    from aitm_core.machine.profile import WorkflowProfile
+    from aitm_core.migration.apply import _state
+
+    root = Path(__file__).resolve().parents[4]
+    data = tomllib.loads((root / "aitm-workflow.toml").read_text())
+    data["source"] = dict(
+        revision="a" * 40, tree="b" * 40, path="aitm-workflow.toml", digest="c" * 64
+    )
+    profile = WorkflowProfile.model_validate(data)
+    assert _state("test", profile).state_id == "dev"
+    with pytest.raises(ValueError):
+        _state("blocked", profile)
+    with pytest.raises(ValueError):
+        _state("test", profile.model_copy(update={"id": "other"}))
