@@ -660,9 +660,15 @@ def _integrate_and_close(walk, author, source, activation):
     )
     if walk.fixture.name == "packaged":
         from aitm_core.housekeeping.routes import retained
+        from aitm_core.machine.housekeeping import CHECKS
 
         manifest = retained(walk.repo, terminal, close)
-        assert len(manifest["results"]) == 14
+
+        assert walk.bare and len(CHECKS) == 14
+        assert manifest["slots"] == [["onEnter", key] for key in CHECKS]
+        assert [r["decision"]["code"] for r in manifest["results"]] == list(CHECKS)
+        assert all(r["decision"]["status"] == "pass" for r in manifest["results"])
+        assert retained(walk.repo, walk.published()[0], close) == manifest
     assert close.author.session == author.session
     assert f"delivery:{row.envelope.id}" in close.proof_refs
     assert sha256(walk.blob(terminal, close.retro)).hexdigest() == close.retro_digest
@@ -674,7 +680,9 @@ def run_core_walk(
     fixture_policy: FixturePolicy, local_repository: Path
 ) -> QualificationReport:
     """Qualify the exact profile with installed actions in a disposable repository."""
-    walk = LocalWalk(fixture_policy, local_repository)
+    walk = LocalWalk(
+        fixture_policy, local_repository, shared=fixture_policy.name == "packaged"
+    )
     if fixture_policy.name == "default":
         walk.explanations.append(
             _unavailable_directive(

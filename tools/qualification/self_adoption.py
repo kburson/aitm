@@ -50,6 +50,138 @@ def rehearsal(root, old, new):
         switch(old)
 
 
+def compare_reads(expected, read):
+    """Require two complete, fresh reads against a separately retained baseline."""
+    if not expected or any(
+        cell["complete"] is not True or not cell["version"]
+        for cell in expected.values()
+    ):
+        raise ValueError("incomplete baseline")
+    pin = json.dumps(expected, sort_keys=True, allow_nan=False)
+    for _ in range(2):
+        observed = read()
+        if json.dumps(observed, sort_keys=True, allow_nan=False) != pin:
+            raise ValueError("board observation changed or incomplete")
+    return observed
+
+
+def project24_reads(get, scope, actor, item, issue, expected):
+    """Read-only installed witness. Cannot establish a native completion."""
+    from dataclasses import asdict
+    from aitm_core.providers.housekeeping import Target
+    from aitm_github.live_housekeeping import Live, list_project_fields
+    from aitm_github.project24 import FIELDS, PROJECT, ProjectBindings, disposition
+
+    if (
+        scope.repo != "kburson/aitm"
+        or scope.project != PROJECT
+        or set(expected) != set(FIELDS)
+    ):
+        raise ValueError("wrong qualification scope")
+
+    def read():
+        rows = list_project_fields(get, "kburson", 24)
+        disposition(rows)
+        binding = ProjectBindings(scope.repo, ((scope.story, scope.item),), tuple(rows))
+        live = Live(get, scope, actor, "kburson", 24, item, issue, binding)
+        return {
+            field: asdict(live.observe(scope, Target(scope.repo, scope.story, field)))
+            for field in FIELDS
+        }
+
+    cells = compare_reads(expected, read)
+    return dict(
+        story=scope.story,
+        project=scope.project,
+        item=scope.item,
+        issue=issue,
+        choices=disposition(list_project_fields(get, "kburson", 24)),
+        observations=cells,
+    )
+
+
+def verify_profiles(ids, user, default):
+    if (
+        len(set(ids)) != 14
+        or len(ids) != 14
+        or user["path"] != "aitm.user.toml"
+        or default["path"] != "aitm.default.toml"
+        or user["digest"] == default["digest"]
+        or user["workflow"] != default["workflow"]
+        or user["guards"] != ids
+        or default["guards"] != ids
+    ):
+        raise ValueError("unqualified policy pair")
+
+
+def profiles(ids):
+    import tomllib
+    from types import SimpleNamespace as NS
+    from aitm_core.config import _committed_file, require_config
+    from aitm_core.ext.registry import load_extensions
+    from aitm_core.machine.obligations import HOSTED_DELIVERY, validate_profile
+    from aitm_core.machine.profile import load_profile
+    from aitm_core.machine.slots import WORKFLOW_BUILTINS
+    from aitm_core.models.config import CommittedConfig
+    from aitm_core.store.objects import Repository
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        src = Path(__file__).resolve().parents[2]
+        run("git", "clone", "-q", "--no-local", src, root)
+        repo = Repository(root, "refs/heads/planning")
+
+        def check():
+            rev = run("git", "rev-parse", "HEAD", cwd=root)
+            tree = run("git", "rev-parse", rev + "^{tree}", cwd=root)
+            selected = require_config(repo, tree)
+            config = CommittedConfig.model_validate(
+                tomllib.loads(selected.content.decode())
+            )
+            policy = NS(
+                config=config,
+                revision=rev,
+                tree=tree,
+                source=selected,
+                workflow=_committed_file(repo, tree, config.workflow.file),
+            )
+            profile = load_profile(policy)
+            registry = load_extensions(policy, builtins=WORKFLOW_BUILTINS)
+            calls = list(profile.states[-1].on_enter)
+            if (
+                config.enforcement.mode != "enforce"
+                or not validate_profile(profile, registry, HOSTED_DELIVERY).available
+                or registry.extension_status("github").registration is None
+                or calls[:1] != [HOSTED_DELIVERY.terminal_guard]
+            ):
+                raise ValueError("unavailable hosted profile")
+            return dict(
+                path=selected.path,
+                revision=rev,
+                tree=tree,
+                digest=selected.digest,
+                workflow=policy.workflow.digest,
+                guards=calls[1:],
+            )
+
+        user = check()
+        run("git", "rm", "aitm.user.toml", cwd=root)
+        run(
+            "git",
+            "-c",
+            "user.name=Qualification",
+            "-c",
+            "user.email=qualification@example.invalid",
+            "commit",
+            "-qm",
+            "Exercise fallback",
+            cwd=root,
+        )
+        default = check()
+        verify_profiles(ids, user, default)
+        return [user, default]
+
+
 def inspect_install():
     import importlib
     import sysconfig
@@ -94,6 +226,7 @@ def inspect_install():
         python=platform.python_version(),
         provider=extension().version,
         guards=ids,
+        profiles=profiles(ids),
         registered_placements=["onEnter", "onExit"],
         configured="done.onEnter",
         site=sysconfig.get_path("purelib"),
@@ -208,6 +341,10 @@ def build():
                 env=env,
             )
         )
+        if probe["profiles"][0]["revision"] != rev or probe["profiles"][0][
+            "tree"
+        ] != run("git", "rev-parse", rev + "^{tree}"):
+            raise ValueError("policy probe did not inspect the build revision")
         site = Path(probe["site"]).resolve()
         if not site.is_relative_to(venv):
             raise ValueError("foreign environment")

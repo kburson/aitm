@@ -518,3 +518,20 @@ def test_reopen_readback_after_reversal(restricted):
     assert b.calls[-1] == ("read", dependent)
     assert len(restored) == 2
     t.seal(extra=restored)
+
+
+@pytest.mark.parametrize("index", range(14), ids=IDS)
+def test_each_failed_guard_prevents_terminal_seal(index):
+    from .test_housekeeping_rules import FIELDS
+
+    board = Board()
+    board.values = {Target(S.repo, 1, k): Observation(v, "1") for k, v in OBS.items()}
+    route = traversal(IDS, board, journal())
+    for identifier in IDS[:index]:
+        assert route.step(identifier, "onEnter").status == "pass"
+    target = Target(S.repo, 1, FIELDS[index])
+    board.values[target] = Observation(None, "2", complete=False)
+    assert route.step(IDS[index], "onEnter").status != "pass"
+    with pytest.raises(Hold, match="incomplete housekeeping traversal"):
+        route.seal()
+    assert not any(action == "write" for action, _ in board.calls)
