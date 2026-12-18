@@ -2,6 +2,7 @@
 schema: "aitm.story/v0"
 id: 866
 title: "Report story clock time, idle time, agent effort, and cost"
+created: "2026-12-04T02:28:14Z"
 kind: "story"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/866"
