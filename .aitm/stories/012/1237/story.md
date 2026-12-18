@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1237
 title: "[Core] Add 14 independent housekeeping guards to the library and default Done state"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1237"
 parent: 1
 children: []
 blocking: []
 created: "2026-12-17T20:03:43Z"
-updated: "2026-12-17T23:28:22.685Z"
+updated: "2026-12-18T00:04:12.521Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P1"
 origin: ".aitm/stories/011/1199/plan/housekeeping.md"
@@ -34,10 +34,10 @@ Parent #1 · P1 · Rank 280 · L · Preliminary estimate 6 implementation agent-
 
 ## Extend the existing workflow
 
-- [ ] Keep `.aitm.toml`, `workflow.file` and `aitm-workflow.toml` unchanged as the configuration mechanism. Reuse the existing configurable state graph, ordered `onEnter`, `action` and `onExit` lists, registry and dispatcher. No new configuration file, format migration or workflow redesign.
-- [ ] Implement and register all 14 guards below in the built-in guard library. Configure their IDs explicitly in the default Done state’s `onEnter` list in the order shown, preserving mandatory terminal checks, existing state actions and exit guards. Verify the actual default profile loaded by a fresh installation.
-- [ ] Allow installation owners to assign, remove and reorder guards individually within valid placements. Preserve custom profiles and document how existing installations can adopt the defaults without overwriting custom states or rules. Resolve the terminal state from configuration. Preserve provider-neutral Core and offline profiles.
-- [ ] Keep these built-ins usable independently of the Python extension SDK tracked in #1238. No SDK implementation dependency.
+- [x] Keep `.aitm.toml`, `workflow.file` and `aitm-workflow.toml` unchanged as the configuration mechanism. Reuse the existing configurable state graph, ordered `onEnter`, `action` and `onExit` lists, registry and dispatcher. No new configuration file, format migration or workflow redesign.
+- [x] Implement and register all 14 guards below in the built-in guard library. Configure their IDs explicitly in the default Done state’s `onEnter` list in the order shown, preserving mandatory terminal checks, existing state actions and exit guards. Verify the actual default profile loaded by a fresh installation.
+- [x] Allow installation owners to assign, remove and reorder guards individually within valid placements. Preserve custom profiles and document how existing installations can adopt the defaults without overwriting custom states or rules. Resolve the terminal state from configuration. Preserve provider-neutral Core and offline profiles.
+- [x] Keep these built-ins usable independently of the Python extension SDK tracked in #1238. No SDK implementation dependency.
 
 ## Independently assignable state guards
 
@@ -64,16 +64,20 @@ Each update reconciles only its own field or relationship and confirms its own r
 
 ## Transition and recovery
 
-- [ ] Separate repeatable provider writes from guard evaluation. Stage and reconcile updates through the existing operation and adapter boundaries. Guard decisions verify fresh evidence for the current issue, project item, cycle and revision. Dry runs and replay must not trigger writes. No disabled guard may perform reads or writes for its own check.
-- [ ] Resolve the ordering of Done, delivery acknowledgement, aggregation and dependency projection. Core currently reads a native Done event for epic delivery. Demonstrate successful closeout without requiring an event that the same guard prevents. Keep incomplete work pending and recoverable. Do not temporarily publish Done, invent a receipt or assume external systems update atomically.
-- [ ] Hold completion when any enabled guard fails or cannot verify required evidence. Identify the guard, field, expected and observed result, and repair action. Allow partial or unavailable data only through an explicit applicable policy with recorded reason and training exclusion. Retry partial writes safely, recheck for drift and preserve unrelated fields.
-- [ ] Cover leaf stories, epics, shared batches, recovery and reopened cycles. Verify children's applicable housekeeping before completing an epic. Retain existing estimate, review, signoff and retrospective requirements. Detect manual or GitHub auto-close drift and provide reconciliation steps for bootstrap operators. External GitHub edits can bypass Core.
+- [x] Separate repeatable provider writes from guard evaluation. Stage and reconcile updates through the existing operation and adapter boundaries. Guard decisions verify fresh evidence for the current issue, project item, cycle and revision. Dry runs and replay must not trigger writes. No disabled guard may perform reads or writes for its own check.
+- [x] Resolve the ordering of Done, delivery acknowledgement, aggregation and dependency projection. Core currently reads a native Done event for epic delivery. Demonstrate successful closeout without requiring an event that the same guard prevents. Keep incomplete work pending and recoverable. Do not temporarily publish Done, invent a receipt or assume external systems update atomically.
+- [x] Hold completion when any enabled guard fails or cannot verify required evidence. Identify the guard, field, expected and observed result, and repair action. Allow partial or unavailable data only through an explicit applicable policy with recorded reason and training exclusion. Retry partial writes safely, recheck for drift and preserve unrelated fields.
+- [x] Cover leaf stories, epics, shared batches, recovery and reopened cycles. Verify children's applicable housekeeping before completing an epic. Retain existing estimate, review, signoff and retrospective requirements. Detect manual or GitHub auto-close drift and provide reconciliation steps for bootstrap operators. External GitHub edits can bypass Core.
 
 ## Proof of completion
 
-- [ ] Load a real installation configuration and test the full default composition, each alone, each removed, reordered execution and an empty optional list. Verify state actions and exit guards remain independent. Confirm one failing enabled guard blocks completion and removing that guard leaves the others active.
-- [ ] Test every identifier at an applicable non-default state or exit slot. Prove that merged-revision verification and native linking, Actual and coverage, Agent Cost evidence and board Cost, and retrospective and signoff each work independently. Test readback alone, drift after an acknowledged write, and disabled guards with no hidden side effects.
-- [ ] Test the original #1199 failure, twelve-PR overflow, missing child evidence, wrong or stale values, provider outage, partial writes, timeout after success, concurrent changes, remaining blockers and reopen. Include positive and negative unit tests plus a controlled provider round trip with field-by-field readback and safe retry.
-- [ ] Document default configuration, adoption by existing installations, guard placement, troubleshooting and the matching manual checklist. Provide an example of adding a future guard without modifying the dispatcher.
+- [x] Load a real installation configuration and test the full default composition, each alone, each removed, reordered execution and an empty optional list. Verify state actions and exit guards remain independent. Confirm one failing enabled guard blocks completion and removing that guard leaves the others active.
+- [x] Test every identifier at an applicable non-default state or exit slot. Prove that merged-revision verification and native linking, Actual and coverage, Agent Cost evidence and board Cost, and retrospective and signoff each work independently. Test readback alone, drift after an acknowledged write, and disabled guards with no hidden side effects.
+- [x] Test the original #1199 failure, twelve-PR overflow, missing child evidence, wrong or stale values, provider outage, partial writes, timeout after success, concurrent changes, remaining blockers and reopen. Include positive and negative unit tests plus a controlled provider round trip with field-by-field readback and safe retry.
+- [x] Document default configuration, adoption by existing installations, guard placement, troubleshooting and the matching manual checklist. Provide an example of adding a future guard without modifying the dispatcher.
 
 Backlog story-body updates are future extensions. This story adds no automatic body rewriting, historical backfill or production rollout.
+
+## Closeout
+
+[PR #1242](https://github.com/kburson/aitm/pull/1242) · [Independent review](plan/reviews/implementation.md) · [Delivery retrospective](retro/delivery.md) · [Agent Cost](retro/agent-cost.md)

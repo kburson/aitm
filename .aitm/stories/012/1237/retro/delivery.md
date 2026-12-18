@@ -26,3 +26,9 @@ Planning at 2026-12-17T22:56:03Z was reconstructed from the accepted plan commit
 Size L and the board's preliminary six agent-hours are preserved. The [implementation plan](../plan/implementation.md) separately allowed fourteen agent-hours for planning. Neither estimate is the elapsed delivery clock. GitHub marked the issue completed. The Disposition field has zero options. The recorded disposition is delivered. Cost stays blank because the complete price is unknown.
 
 The [check inventory](pr-checks.json) covers the final PR. An earlier optional local all-Core run started on the superseded candidate. It was stopped after 4,747 passes and one skip when the final hosted suites and packaged checks had passed. It is excluded from qualification.
+
+## Final readback
+
+GitHub reported Closed, reason Completed. Project 24 reported Done, L, estimate 6, Actual 1.0583, Partial coverage and exactly one linked PR, merged #1242 at bcd4add84. The issue body matched the saved closeout and cost table. No child issues, blockers or dependents were reported. Board Cost and Disposition remain blank for the reasons above.
+
+Ten [observed merge workflows](post-merge.json) succeeded, including [push CI](https://github.com/kburson/aitm/actions/runs/50188175026), [provider tests](https://github.com/kburson/aitm/actions/runs/50188175019), [coverage publication](https://github.com/kburson/aitm/actions/runs/50188775569) and [deferred sweep reconciliation](https://github.com/kburson/aitm/actions/runs/50188775693). A further [reconciliation trigger](https://github.com/kburson/aitm/actions/runs/50189180518) was skipped.
