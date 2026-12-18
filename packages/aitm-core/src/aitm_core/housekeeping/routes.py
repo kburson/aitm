@@ -167,6 +167,7 @@ class Traversal:
         self.ports = ports
         self.results = []
         self.refresh = None
+        self.terminal_required = False
 
     def step(self, identifier, phase, *, projection=None):
         index = len(self.results)
@@ -216,6 +217,17 @@ class Traversal:
                 != comparison.prior
             ):
                 raise Hold("reversal drift")
+        if self.terminal_required:
+            finish = getattr(self.ports.housekeeping, "finish", None)
+            if not callable(finish) or finish(i.scope, i.operation) is not True:
+                raise Hold("guarded terminal closure unavailable")
+            for result in self.results:
+                for comparison in result.comparisons:
+                    if (
+                        self.ports.housekeeping.observe(i.scope, comparison.target)
+                        != comparison.prior
+                    ):
+                        raise Hold(f"post-closure drift: {comparison.target}")
         record = dict(
             reversal=[asdict(d) for d in extra],
             slots=[(c.phase, c.identifier) for c in i.calls],
@@ -321,6 +333,15 @@ def start(request, journal, ports, registry, restricted=False):
     )
     if ports.housekeeping_basis:
         route.refresh = lambda: ports.housekeeping_basis(request)
+    route.terminal_required = (
+        s.mode == "hosted"
+        and (
+            s.repo == "kburson/aitm"
+            or getattr(ports.housekeeping, "requires_terminal", False) is True
+        )
+        and s.outcome not in ("open", "reopened")
+        and not request.reversal
+    )
     return route
 
 

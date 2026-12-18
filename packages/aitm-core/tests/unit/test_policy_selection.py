@@ -104,3 +104,30 @@ def test_both_profiles():
 
     (done,) = [s for s in workflow["states"] if s["id"] == "done"]
     assert len(CHECKS) == 14 and set(CHECKS) <= set(done["onEnter"])
+
+
+def test_terminal_audit_requires_exact_operation_and_readback():
+    from dataclasses import replace
+    from types import SimpleNamespace as NS
+
+    from aitm_core.housekeeping.model import Observation
+    from aitm_core.machine.actions import terminal_audit
+
+    from .test_housekeeping_rules import S
+
+    scope = replace(S, mode="hosted", outcome="delivered")
+    provider = NS(
+        observe=lambda s, t: Observation(True, "v"), drift_decisions=lambda scope: ()
+    )
+    reader = NS(
+        housekeeping_audit=lambda n: (scope, provider),
+        published_manifest=lambda s, op: op == "exact",
+    )
+    assert terminal_audit(reader, scope.story, scope.installation, scope.repo, "exact")
+    assert not terminal_audit(
+        reader, scope.story, scope.installation, scope.repo, "wrong"
+    )
+    provider.observe = lambda s, t: Observation(False, "v")
+    assert not terminal_audit(
+        reader, scope.story, scope.installation, scope.repo, "exact"
+    )

@@ -1,8 +1,11 @@
 """Register only the installed declaration. No implicit host access."""
 
+from contextvars import ContextVar
 from importlib.metadata import version
 
 from aitm_core.ext.api import Extension
+
+_session = ContextVar("verified_host", default=None)
 
 
 def commands():
@@ -31,7 +34,24 @@ def commands():
 
 
 def extension():
-    from .host import current
+    from aitm_core.ext.api import ManagedLifecycleRegistration
+
+    from .host import current as disposable
+
+    def current():
+        session = _session.get()
+        if session is None:
+            return disposable()
+        from .adoption import current as verified
+
+        return verified()
+
+    def runtime(installation, policy):
+        if _session.get() is None:
+            return None
+        from .adoption import runtime as select
+
+        return select(installation, policy)
 
     return Extension(
         name="github",
@@ -39,6 +59,7 @@ def extension():
         requires_core=">=0.1,<0.2",
         version=version("aitm-github"),
         cli_factory=commands,
+        managed_lifecycle=ManagedLifecycleRegistration(factory=runtime),
         backlog_factory=current,
         githost_factory=current,
     )

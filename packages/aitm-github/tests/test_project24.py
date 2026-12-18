@@ -143,3 +143,88 @@ def test_failed_authority_even_with_seven_matching_ids():
         )
         == "87423121"
     )
+
+
+def test_paginated_contract():
+    from aitm_github.live_housekeeping import Page, list_project_fields
+
+    root = sample()[0]["project_url"] + "/fields"
+    for change in ("original", "name", "field"):
+        data = sample()
+        if change == "name":
+            del data[0]["options"][0]["name"]["raw"]
+        if change == "field":
+            data[0]["issue_field_id"] = 0
+        pages = {
+            root: Page([{"id": 1}], root + "?page=2"),
+            root + "?page=2": Page(data),
+        }
+        rows = list_project_fields(pages.__getitem__, "kburson", 24)
+        if change == "original":
+            assert disposition(rows)["Delivered"] == "87423121"
+        else:
+            with pytest.raises(Hold):
+                disposition(rows)
+
+
+def test_session_bound_terminal():
+    from types import SimpleNamespace as NS
+
+    from aitm_core.housekeeping.model import Observation, Scope
+
+    from aitm_github.adoption import Terminal
+
+    scope = Scope(
+        "store",
+        "kburson/aitm",
+        77,
+        PROJECT,
+        "item",
+        "cycle",
+        1,
+        "rev",
+        "graph",
+        "policy",
+        "workflow",
+        "evidence",
+        1,
+        2,
+        "delivered",
+        "hosted",
+    )
+    calls = []
+    values = {"issue-closed": False, "board-terminal": False}
+
+    def observe(s, t):
+        return Observation(values[t.field], "v")
+
+    def run(s, op):
+        calls.append(op)
+        values.update({"issue-closed": True, "board-terminal": True})
+
+    host = NS(
+        observe=observe,
+        advance=run,
+        authorized=lambda s, op: True,
+        confirmed=lambda s, op: False,
+    )
+    t = Terminal(scope, "op", host)
+    with pytest.raises(Hold):
+        t.finish(scope, "wrong")
+    values["issue-closed"] = True
+    with pytest.raises(Hold):
+        t.finish(scope, "op")
+    assert not calls
+    values["issue-closed"] = False
+    host.authorized = lambda s, op: False
+    with pytest.raises(Hold):
+        t.finish(scope, "op")
+    host.authorized = lambda s, op: True
+    host.confirmed = lambda s, op: bool(calls)
+    assert t.finish(scope, "op")
+    assert t.finish(scope, "op")
+    assert calls == ["op"]
+    values["board-terminal"] = False
+    with pytest.raises(Hold):
+        t.finish(scope, "op")
+    assert calls == ["op"]

@@ -118,6 +118,22 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
     profile = load_profile(policy)
     if (
         existing is None
+        and (
+            route[0] in {"abandon", "supersede", "duplicate"}
+            or (route == ("promote",) and args.unverified)
+        )
+        and policy.config.providers.githost != "none"
+        and policy.source.path in ("aitm.default.toml", "aitm.user.toml")
+    ):
+        ports = installed_hosted_phase_ports(
+            installation,
+            HostedPhaseRequest(
+                "dispose", args.story, args.binding, args.generation, args.session
+            ),
+            checked=staged,
+        )
+    if (
+        existing is None
         and lease.purpose == BindingPurpose.IMPLEMENTATION
         and (
             route == ("promote",)

@@ -141,6 +141,22 @@ def _no_op(request: ActionRequest) -> ActionCompleted:
     )
 
 
+def terminal_audit(host, story, installation, repo, operation):
+    from aitm_core.housekeeping.audit import audit
+
+    scope, reader = host.housekeeping_audit(story)
+    return (
+        scope.mode == "hosted"
+        and scope.story == story
+        and scope.repo == repo
+        and scope.installation == installation
+        and scope.outcome not in ("open", "reopened")
+        and host.published_manifest(scope, operation) is True
+        and callable(getattr(reader, "drift_decisions", None))
+        and audit(scope, ServicePorts(housekeeping=reader)).ok
+    )
+
+
 def _adapter(
     scope: ActionScope, policy: PolicySnapshot, registry: Registry, ports: ServicePorts
 ) -> Callable[[ActionRequest], ActionOutcome] | None:
@@ -163,6 +179,43 @@ def _adapter(
             and policy.routing.issuer.backlog == "local"
         ):
             return _no_op
+        if (
+            scope.owner == "core"
+            and scope.owner_version == str(slot.version)
+            and slot == PROJECTION
+            and scope.workflow.terminal
+            and policy.routing.issuer.backlog == "github"
+            and policy.source.path in ("aitm.default.toml", "aitm.user.toml")
+        ):
+
+            def verify(request):
+                try:
+                    provider = registry.extension_status(
+                        "github"
+                    ).registration.backlog_factory()
+                    if not terminal_audit(
+                        provider,
+                        request.story,
+                        policy.routing.store.store_uuid,
+                        policy.routing.code_repository,
+                        request.scope.origin_operation,
+                    ):
+                        raise ValueError("unconfirmed terminal audit")
+                except (
+                    ValueError,
+                    RuntimeError,
+                    KeyError,
+                    TypeError,
+                    AttributeError,
+                ) as exc:
+                    raise OSError("terminal audit unavailable") from exc
+                return ActionCompleted(
+                    **request.scope.model_dump(),
+                    outcome="completed",
+                    proof_refs=("projection:verified-readback",),
+                )
+
+            return verify
         if scope.owner != "core" or scope.owner_version != str(slot.version):
             return None
     elif not any(

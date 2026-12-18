@@ -330,3 +330,32 @@ def test_native_phase_passes_parsed_scope_and_preserves_refusal(
         replace(REQUEST, operation=operation),
     )
     protect.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "operation,kind,purpose",
+    [
+        ("signoff", "epic", BindingPurpose.PLANNING),
+        ("dispose", "story", BindingPurpose.PLANNING),
+        ("evidence.reconcile", "story", BindingPurpose.EVIDENCE),
+    ],
+)
+def test_housekeeping_phase(phase, operation, kind, purpose):
+    request = replace(REQUEST, operation=operation)
+    phase.life.kind = kind
+    phase.binding.purpose = purpose
+    wrapper = phase.runtime.invocation
+    phase.runtime.invocation = replace(
+        wrapper,
+        access=replace(wrapper.access, capability=operation),
+        ports=replace(
+            phase.ports, housekeeping="qualified", housekeeping_basis="source"
+        ),
+    )
+    selected = phase_ports.installed_hosted_phase_ports(
+        phase.installation, request, checked=phase.checked
+    )
+    assert (
+        selected.housekeeping == "qualified" and selected.housekeeping_basis == "source"
+    )
+    assert selected.write_authorization is None

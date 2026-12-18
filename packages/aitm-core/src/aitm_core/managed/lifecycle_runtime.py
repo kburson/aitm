@@ -133,6 +133,7 @@ type HostedPhase = Literal[
     "review.changes",
     "evidence.reconcile",
     "signoff",
+    "dispose",
     "test",
 ]
 
