@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1246
 title: "[Adoption] Connect governed GitHub housekeeping and external drift detection"
 kind: "story"
-state: "backlog"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1246"
 parent: 1243
 children: []
 blocking: [1248]
 created: "2026-12-18T00:29:09Z"
-updated: "2026-12-18T00:33:44.197Z"
+updated: "2026-12-18T03:29:41.691Z"
 estimate: {"agent-hours": 12, "size": "XL", "scope": "preliminary implementation"}
 priority: "P1"
 origin: ".aitm/stories/012/1243/story.md"

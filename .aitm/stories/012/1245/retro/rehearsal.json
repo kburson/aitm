@@ -1,0 +1,1180 @@
+{
+  "input_tip": "3ed822db4acada72729a7245b860019e0cc4bd0f",
+  "input_tree": "f59fa04aa0cac0901c96c5a2b052dae36bf5122c",
+  "legacy_root": "ac55a16487129763a2aa0c601d8e27d217352cf9",
+  "build": "7438cdd71ab70f6b79595961aba99b3292d69c01",
+  "required": [
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/001/119/events.jsonl",
+      "line": 10,
+      "story": 119
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/002/227/events.jsonl",
+      "line": 4,
+      "story": 227
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/001/271/story.md",
+      "line": 1,
+      "story": 271
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/003/310/story.md",
+      "line": 1,
+      "story": 310
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/874/story.md",
+      "line": 1,
+      "story": 694
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/875/story.md",
+      "line": 1,
+      "story": 694
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/876/story.md",
+      "line": 1,
+      "story": 694
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/007/733/story.md",
+      "line": 1,
+      "story": 733
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/007/733/story.md",
+      "line": 1,
+      "story": 733
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/007/742/story.md",
+      "line": 1,
+      "story": 742
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/007/742/story.md",
+      "line": 1,
+      "story": 742
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/861/story.md",
+      "line": 1,
+      "story": 861
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/863/story.md",
+      "line": 1,
+      "story": 863
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/865/story.md",
+      "line": 1,
+      "story": 865
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/866/story.md",
+      "line": 1,
+      "story": 866
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/870/story.md",
+      "line": 1,
+      "story": 870
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/871/story.md",
+      "line": 1,
+      "story": 871
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/874/story.md",
+      "line": 1,
+      "story": 874
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/874/story.md",
+      "line": 1,
+      "story": 874
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/875/story.md",
+      "line": 1,
+      "story": 875
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/875/story.md",
+      "line": 1,
+      "story": 875
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/876/story.md",
+      "line": 1,
+      "story": 876
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/876/story.md",
+      "line": 1,
+      "story": 876
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/877/story.md",
+      "line": 1,
+      "story": 877
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/884/story.md",
+      "line": 1,
+      "story": 884
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/885/story.md",
+      "line": 1,
+      "story": 885
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/008/885/story.md",
+      "line": 1,
+      "story": 885
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1089/events.jsonl",
+      "line": 3,
+      "story": 1089
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1089/events.jsonl",
+      "line": 4,
+      "story": 1089
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1089/events.jsonl",
+      "line": 6,
+      "story": 1089
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1090/events.jsonl",
+      "line": 3,
+      "story": 1090
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1090/events.jsonl",
+      "line": 4,
+      "story": 1090
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1090/events.jsonl",
+      "line": 5,
+      "story": 1090
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1090/events.jsonl",
+      "line": 6,
+      "story": 1090
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1091/events.jsonl",
+      "line": 3,
+      "story": 1091
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1091/events.jsonl",
+      "line": 4,
+      "story": 1091
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/010/1091/events.jsonl",
+      "line": 5,
+      "story": 1091
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1121/story.md",
+      "line": 1,
+      "story": 1121
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1146/story.md",
+      "line": 1,
+      "story": 1146
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1158/story.md",
+      "line": 1,
+      "story": 1158
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1167/story.md",
+      "line": 1,
+      "story": 1167
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1192/story.md",
+      "line": 1,
+      "story": 1192
+    },
+    {
+      "code": "unpaired-dependency",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1192/story.md",
+      "line": 1,
+      "story": 1192
+    },
+    {
+      "code": "conflicting-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/002/247/events.jsonl",
+      "line": 14,
+      "story": 257
+    },
+    {
+      "code": "conflicting-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/002/247/events.jsonl",
+      "line": 13,
+      "story": 258
+    },
+    {
+      "code": "conflicting-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/002/247/events.jsonl",
+      "line": 15,
+      "story": 259
+    },
+    {
+      "code": "conflicting-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/002/247/events.jsonl",
+      "line": 16,
+      "story": 260
+    },
+    {
+      "code": "conflicting-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/001/100/events.jsonl",
+      "line": 33,
+      "story": 295
+    },
+    {
+      "code": "conflicting-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/001/100/events.jsonl",
+      "line": 35,
+      "story": 298
+    },
+    {
+      "code": "unpaired-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/006/614/story.md",
+      "line": 1,
+      "story": 614
+    },
+    {
+      "code": "unpaired-parentage",
+      "affected_operation": "cutover",
+      "path": ".aitm/stories/011/1141/events.jsonl",
+      "line": 1,
+      "story": 1141
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/470/events.jsonl",
+      "line": 1,
+      "story": 470
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/471/events.jsonl",
+      "line": 1,
+      "story": 471
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/472/events.jsonl",
+      "line": 1,
+      "story": 472
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/473/events.jsonl",
+      "line": 1,
+      "story": 473
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/474/events.jsonl",
+      "line": 1,
+      "story": 474
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/475/events.jsonl",
+      "line": 1,
+      "story": 475
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/476/events.jsonl",
+      "line": 1,
+      "story": 476
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/477/events.jsonl",
+      "line": 1,
+      "story": 477
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/478/events.jsonl",
+      "line": 1,
+      "story": 478
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/479/events.jsonl",
+      "line": 1,
+      "story": 479
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/480/events.jsonl",
+      "line": 1,
+      "story": 480
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/481/events.jsonl",
+      "line": 1,
+      "story": 481
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/482/events.jsonl",
+      "line": 1,
+      "story": 482
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/483/events.jsonl",
+      "line": 1,
+      "story": 483
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/484/events.jsonl",
+      "line": 1,
+      "story": 484
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/485/events.jsonl",
+      "line": 1,
+      "story": 485
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/486/events.jsonl",
+      "line": 1,
+      "story": 486
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/487/events.jsonl",
+      "line": 1,
+      "story": 487
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/488/events.jsonl",
+      "line": 1,
+      "story": 488
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/489/events.jsonl",
+      "line": 1,
+      "story": 489
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/490/events.jsonl",
+      "line": 1,
+      "story": 490
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/491/events.jsonl",
+      "line": 1,
+      "story": 491
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/492/events.jsonl",
+      "line": 1,
+      "story": 492
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/493/events.jsonl",
+      "line": 1,
+      "story": 493
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/494/events.jsonl",
+      "line": 1,
+      "story": 494
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/495/events.jsonl",
+      "line": 1,
+      "story": 495
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/496/events.jsonl",
+      "line": 1,
+      "story": 496
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/497/events.jsonl",
+      "line": 1,
+      "story": 497
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/498/events.jsonl",
+      "line": 1,
+      "story": 498
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/004/499/events.jsonl",
+      "line": 1,
+      "story": 499
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/500/events.jsonl",
+      "line": 1,
+      "story": 500
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/501/events.jsonl",
+      "line": 1,
+      "story": 501
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/502/events.jsonl",
+      "line": 1,
+      "story": 502
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/503/events.jsonl",
+      "line": 1,
+      "story": 503
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/504/events.jsonl",
+      "line": 1,
+      "story": 504
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/505/events.jsonl",
+      "line": 1,
+      "story": 505
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/506/events.jsonl",
+      "line": 1,
+      "story": 506
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/507/events.jsonl",
+      "line": 1,
+      "story": 507
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/508/events.jsonl",
+      "line": 1,
+      "story": 508
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/509/events.jsonl",
+      "line": 1,
+      "story": 509
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/510/events.jsonl",
+      "line": 1,
+      "story": 510
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/511/events.jsonl",
+      "line": 1,
+      "story": 511
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/512/events.jsonl",
+      "line": 1,
+      "story": 512
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/513/events.jsonl",
+      "line": 1,
+      "story": 513
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/514/events.jsonl",
+      "line": 1,
+      "story": 514
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/515/events.jsonl",
+      "line": 1,
+      "story": 515
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/516/events.jsonl",
+      "line": 1,
+      "story": 516
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/517/events.jsonl",
+      "line": 1,
+      "story": 517
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/518/events.jsonl",
+      "line": 1,
+      "story": 518
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/519/events.jsonl",
+      "line": 1,
+      "story": 519
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/520/events.jsonl",
+      "line": 1,
+      "story": 520
+    },
+    {
+      "code": "unresolved-plan-entry-source",
+      "affected_operation": "issuance",
+      "path": ".aitm/stories/005/521/events.jsonl",
+      "line": 1,
+      "story": 521
+    }
+  ],
+  "relationship_comparison": [
+    [
+      119,
+      295,
+      "forward",
+      false
+    ],
+    [
+      227,
+      193,
+      "forward",
+      true
+    ],
+    [
+      1089,
+      21,
+      "forward",
+      true
+    ],
+    [
+      1089,
+      37,
+      "forward",
+      true
+    ],
+    [
+      1089,
+      81,
+      "forward",
+      true
+    ],
+    [
+      1090,
+      42,
+      "forward",
+      true
+    ],
+    [
+      1090,
+      45,
+      "forward",
+      true
+    ],
+    [
+      1090,
+      79,
+      "forward",
+      true
+    ],
+    [
+      1090,
+      80,
+      "forward",
+      true
+    ],
+    [
+      1091,
+      46,
+      "forward",
+      true
+    ],
+    [
+      1091,
+      49,
+      "forward",
+      true
+    ],
+    [
+      1091,
+      80,
+      "forward",
+      true
+    ],
+    [
+      271,
+      269,
+      "forward",
+      true
+    ],
+    [
+      310,
+      300,
+      "forward",
+      true
+    ],
+    [
+      733,
+      656,
+      "forward",
+      true
+    ],
+    [
+      733,
+      667,
+      "forward",
+      true
+    ],
+    [
+      742,
+      668,
+      "forward",
+      true
+    ],
+    [
+      742,
+      673,
+      "forward",
+      true
+    ],
+    [
+      861,
+      650,
+      "forward",
+      true
+    ],
+    [
+      863,
+      833,
+      "forward",
+      true
+    ],
+    [
+      865,
+      688,
+      "forward",
+      true
+    ],
+    [
+      866,
+      642,
+      "forward",
+      true
+    ],
+    [
+      870,
+      861,
+      "forward",
+      true
+    ],
+    [
+      871,
+      839,
+      "forward",
+      true
+    ],
+    [
+      874,
+      656,
+      "forward",
+      true
+    ],
+    [
+      874,
+      868,
+      "forward",
+      true
+    ],
+    [
+      694,
+      874,
+      "reverse",
+      false
+    ],
+    [
+      875,
+      654,
+      "forward",
+      true
+    ],
+    [
+      875,
+      868,
+      "forward",
+      true
+    ],
+    [
+      694,
+      875,
+      "reverse",
+      false
+    ],
+    [
+      876,
+      652,
+      "forward",
+      true
+    ],
+    [
+      876,
+      868,
+      "forward",
+      true
+    ],
+    [
+      694,
+      876,
+      "reverse",
+      false
+    ],
+    [
+      877,
+      868,
+      "forward",
+      true
+    ],
+    [
+      884,
+      880,
+      "forward",
+      true
+    ],
+    [
+      885,
+      877,
+      "forward",
+      true
+    ],
+    [
+      885,
+      878,
+      "forward",
+      true
+    ],
+    [
+      1121,
+      1100,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      23,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      55,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      56,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      59,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      60,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      61,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      62,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      65,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      66,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      67,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      240,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      691,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      831,
+      "forward",
+      true
+    ],
+    [
+      1146,
+      1104,
+      "forward",
+      true
+    ],
+    [
+      1158,
+      68,
+      "forward",
+      true
+    ],
+    [
+      1167,
+      1166,
+      "forward",
+      false
+    ],
+    [
+      1192,
+      525,
+      "forward",
+      true
+    ],
+    [
+      1192,
+      72,
+      "forward",
+      true
+    ]
+  ],
+  "isolated_tip": "ac114b313592d6e0b3232ca665fd52e77293bed6",
+  "isolated_tree": "acbf8b453fb7d4af2d8b234c721481a9cd0ddc3c",
+  "preview": "58daf7939b2cd649f53506b69ddcb41b4f3c6de178aa2cdf1231cd0c4b57ba63",
+  "payload_files": 13671,
+  "landed": {
+    "migration_id": "0e567fa81aa02e840e9412054c56287904f92b1ec09b0f8486d009ea9907e866",
+    "landed": "4611e1dc05704ef57e7ec7dc8acf4b0dfe2ee5b3",
+    "tree": "069373ab13309a4958c227224d0d652569a7cb21",
+    "payload_tree_hash": "58daf7939b2cd649f53506b69ddcb41b4f3c6de178aa2cdf1231cd0c4b57ba63",
+    "replayed": false,
+    "publication": "not-applicable"
+  },
+  "installed_replay": true,
+  "refusal": {
+    "moved-plan": [
+      "legacy-planning-cutover-required"
+    ],
+    "moved-code": [
+      "Renew the committed adoption declaration before applying."
+    ]
+  },
+  "restored_tree": "f59fa04aa0cac0901c96c5a2b052dae36bf5122c"
+}
