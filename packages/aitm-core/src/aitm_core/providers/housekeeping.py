@@ -29,3 +29,23 @@ class Claim:
 class Projection(Protocol):
     def observe(self, scope: Scope, target: Target) -> Observation: ...
     def apply(self, scope: Scope, delta: Delta, key: Claim) -> None: ...
+
+
+class Unavailable(Hold):
+    """Required evidence or an authorized field binding is unavailable."""
+
+
+@dataclass(frozen=True, slots=True)
+class FieldBinding:
+    target: Target
+    project: str
+    item: str
+    field_id: str
+    data_type: str
+    writable: bool
+
+
+class Bindings(Protocol):
+    def lookup(self, target: Target) -> FieldBinding:
+        """Resolve within the bound scope or raise Unavailable."""
+        ...
