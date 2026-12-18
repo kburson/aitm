@@ -20,7 +20,11 @@ def compare(baseline, native, live, pending=None, *, stale=False, declaration=Fa
     ):
         return "unavailable"
     if baseline is None:
-        return "initial"
+        return (
+            "initial"
+            if identical(native.value, live.value)
+            else ("declaration" if declaration else "conflict")
+        )
     if declaration and not identical(native.value, live.value):
         return "declaration"
     if pending is not None and pending == live and identical(native.value, live.value):
@@ -164,9 +168,7 @@ def decide(host, row, choice):
         return
     host.apply(row, choice)
     confirmed = host.verify(row, choice)
-    if confirmed is not True and not (
-        isinstance(confirmed, str) and re.fullmatch("[a-f0-9]{64}", confirmed)
-    ):
+    if not (isinstance(confirmed, str) and re.fullmatch("[a-f0-9]{64}", confirmed)):
         raise Hold("reconciliation readback failed")
     return confirmed
 
@@ -261,7 +263,8 @@ class Operator:
     def claim(self, row, choice):
         if self.frozen and choice != "defer" and self.released != row.key:
             raise Hold("freeze in effect")
-        self.released = None
+        if self.released == row.key:
+            self.released = None
         self.ports.consume(row.key, self.actor, row.authorization, row.tip, choice)
         journal = (
             self.ports.external

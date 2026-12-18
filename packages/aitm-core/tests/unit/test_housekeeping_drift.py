@@ -102,7 +102,15 @@ def test_scoped_choice():
             writes.append(choice)
 
         def verify(self, row, choice):
-            return True
+            from unittest.mock import Mock
+
+            current = (
+                replace(row, baseline=B, native=B)
+                if choice == "adopt"
+                else replace(row, live=A)
+            )
+            current.record(Mock(read=lambda path: None), "baseline")
+            return current.key
 
     host = Host()
     for key, value in [
@@ -126,6 +134,11 @@ def test_scoped_choice():
         with pytest.raises(Hold):
             decide(host, d, choice)
     assert writes == ["adopt", "restore"]
+    host = Host()
+    host.enabled = True
+    host.verify = lambda row, choice: True
+    with pytest.raises(Hold, match="readback"):
+        decide(host, d, "restore")
 
 
 def test_route():
@@ -206,7 +219,9 @@ def test_warnings_and_stale():
     from aitm_core.housekeeping.audit import warnings
 
     d = decision()
-    assert list(warnings([replace(d, baseline=None)])) == []
+    assert list(warnings([replace(d, baseline=None, live=A)])) == []
+    assert compare(None, A, B) == "conflict"
+    assert len(list(warnings([replace(d, baseline=None)]))) == 1
     assert list(warnings([replace(d, pending=B, native=B)])) == []
     assert compare(A, A, B, stale=True) == "stale"
     assert compare(A, A, B, declaration=True) == "declaration"
@@ -276,3 +291,20 @@ def test_first_confirmation():
     with pytest.raises(Hold):
         host.confirm_baseline(row)
     assert len(files) == 2
+
+
+def test_unrelated_defer_preserves_release():
+    from unittest.mock import Mock
+
+    from aitm_core.housekeeping.drift import Operator
+
+    ports = Mock()
+    ports.external.read.return_value = None
+    ports.release_authorized.return_value = True
+    row = decision()
+    host = Operator(row.actor, ports, True, True)
+    host.release(row)
+    host.claim(decision("priority"), "defer")
+    assert host.released == row.key
+    host.claim(row, "defer")
+    assert host.released is None
