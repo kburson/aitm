@@ -24,11 +24,11 @@ last-branch: "planning"
 
 Parent #1 · P1 · Rank 5 · Epic · Preliminary 44 implementation agent-hours across six children. Prioritize before the next delivery wave.
 
-Run AITM’s own delivery through Core and all 14 #1237 housekeeping guards before the next delivery wave. Preserve existing planning history and operator control over GitHub discrepancies.
+Qualify all 14 guards on an approved pilot outside #1243–#1249 before the next delivery wave. Native Done applies to that pilot and later AITM work. Close all seven bootstrap issues manually without inventing native history. Preserve planning history and operator control over GitHub discrepancies.
 
 ## Acceptance criteria
 
-- [ ] Complete the six linked stories with per-story reviews, CI and evidence. Demonstrate an installed end-to-end delivery, a blocked close, recovery and rollback.
+- [ ] Prove installed end-to-end leaf and epic delivery on the approved external pilot only. Keep #1243–#1249 on the recorded manual closeout route with no native history. Complete all six children with independent reviews, CI and evidence. Demonstrate blocked close, recovery and rollback.
 - [ ] Commit aitm.default.toml and aitm.user.toml. The user file fully replaces the default when present. Qualify the default alone too.
 - [ ] Verify all seven existing Project 24 Disposition choices. Detect external drift, show both values and obtain a decision before either side changes.
 - [ ] Activate only after verified readback and approval of the live scope. Preserve #1176 for governed PR mutations. No public release or automatic backfill.

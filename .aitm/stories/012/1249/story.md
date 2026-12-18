@@ -24,13 +24,13 @@ last-branch: "planning"
 
 Parent #1243 · P1 · Rank 60 · M · Preliminary 5 implementation agent-hours. Prioritize before the next delivery wave.
 
-Qualify the integrated build and migrate AITM under explicit activation authority with a tested recovery path.
+Qualify all 14 guards on an approved pilot outside #1243–#1249 before the next delivery wave. Native Done applies to that pilot and later AITM work. Close all seven bootstrap issues manually without inventing native history. Require activation authority and a tested recovery path. Re-estimate entry checks separately from the five live hours.
 
 Blocked by #1248.
 
 ## Acceptance criteria
 
-- [ ] Prove leaf and epic delivery, blocked close, partial writes, crash recovery, reopen, unauthorized edits and both operator resolutions. Test rollback before live mutation.
+- [ ] Prove installed end-to-end leaf and epic delivery on the approved external pilot only. Keep #1243–#1249 on the recorded manual closeout route with no native history. Test blocked close, partial writes, crash recovery, reopen, unauthorized edits, both operator resolutions and rollback before live mutation.
 - [ ] Rebuild from reviewed trunk, refresh the migration basis, capture restore points and verify approval scope. Stop on any unresolved mandatory requirement.
 - [ ] Verify all fourteen results, native receipts and board readback on an approved pilot. Retain evidence and release the next delivery wave only after acceptance.
 

@@ -22,3 +22,13 @@ Read the current definition and an explicitly requested item value separately.
 gh api users/kburson/projectsV2/24/fields --jq '.[] | select(.id == 444515137)'
 gh api 'users/kburson/projectsV2/24/items/346169992?fields=444515137' --jq '.fields'
 ```
+
+## Migration rehearsal after intake
+
+At planning commit `665bcf3bfad69d13df397e781cda1cf4471192d3`, Core v0 dry-run predicted unavailable and reported 136 required deviations across 93 stories (84 cutover, 52 issuance). Compared with the pre-intake 134, both additional findings are `unsupported-required-legacy-event` for the manual `core.children.added` records in root #1 events.jsonl line 53 and #1243 events.jsonl line 3. Include both in #1245 regression coverage. Preserve append-only history and repeat the inventory at the frozen tip. This measurement grants no migration authority.
+
+## Subsequent external discrepancy · #1243 Rank
+
+Initial verified Rank and planning are 5. A second REST read showed 283 on Project 24 item PVTI_lAHOABCEY84Bq1hZzhSl7fs, field 441171765, item updated 2026-12-18T00:40:42Z. The actor and cause are unknown. P1, Backlog, the child ranks and dependencies still matched. Rank 283 precedes #1238 at 285 and #523 at 290. The owner's before-wave requirement stands independently of rank.
+
+Pending owner choice. Restore GitHub to 5 or adopt 283 in planning after revalidation. Leave both values intact until resolved. No automatic reconciliation.
