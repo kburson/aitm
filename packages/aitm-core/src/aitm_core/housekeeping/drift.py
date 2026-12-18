@@ -76,7 +76,7 @@ class Decision:
     def key(self):
         return digest(asdict(self))
 
-    def choices(self, *, enabled, frozen, valid, writable):
+    def choices(self, *, enabled, frozen, valid, writable, verified_projection=False):
         permitted = ["defer"]
         if (
             enabled
@@ -84,7 +84,11 @@ class Decision:
             and valid
             and self.classify() in ("external", "conflict", "native")
         ):
-            if writable and self.target.field in PROJECTED:
+            if (
+                writable
+                and self.target.field in PROJECTED
+                and (self.target.field in EDITABLE or verified_projection is True)
+            ):
                 permitted.append("restore")
             if self.target.field in EDITABLE:
                 permitted.append("adopt")
@@ -132,6 +136,10 @@ def preview(host, row):
         frozen=host.frozen and getattr(host, "released", None) != row.key,
         valid=host.validate(row) is True,
         writable=host.writable(row) is True,
+        verified_projection=host.projection_verified(row)
+        if row.target.field in PROJECTED - EDITABLE
+        and hasattr(host, "projection_verified")
+        else False,
     )
 
 
@@ -188,6 +196,10 @@ class Operator:
 
     def validate(self, row):
         return self.ports.authorize(row)
+
+    def projection_verified(self, row):
+        verify = getattr(self.ports, "verified_source_correction", None)
+        return callable(verify) and verify(row) is True
 
     def writable(self, row):
         return self.ports.writable(row)

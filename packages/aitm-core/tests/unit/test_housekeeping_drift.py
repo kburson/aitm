@@ -54,6 +54,11 @@ def test_protected(field, repair):
     )
     assert repair in d.warning()
     assert d.choices(enabled=True, frozen=False, valid=True, writable=True) == (
+        "defer",
+    )
+    assert d.choices(
+        enabled=True, frozen=False, valid=True, writable=True, verified_projection=True
+    ) == (
         ("defer", "restore")
         if field in {"size", "estimate", "actual", "blocked"}
         else ("defer",)
@@ -201,6 +206,7 @@ def test_warnings_and_stale():
     from aitm_core.housekeeping.audit import warnings
 
     d = decision()
+    assert list(warnings([replace(d, baseline=None)])) == []
     assert list(warnings([replace(d, pending=B, native=B)])) == []
     assert compare(A, A, B, stale=True) == "stale"
     assert compare(A, A, B, declaration=True) == "declaration"

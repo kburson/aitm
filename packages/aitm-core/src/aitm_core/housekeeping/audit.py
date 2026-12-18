@@ -50,7 +50,7 @@ def warnings(rows):
 
     for row in rows:
         status = row.classify()
-        if status not in ("agreement", "pending"):
+        if status not in ("agreement", "pending", "initial"):
             yield Result(
                 GuardDecision(
                     "unavailable" if status == "unavailable" else "blocked",

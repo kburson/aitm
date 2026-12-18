@@ -4,7 +4,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from http.client import HTTPSConnection
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from aitm_core.housekeeping.operations import digest
 from aitm_core.providers.housekeeping import Hold, Observation
@@ -56,7 +56,7 @@ def rest(token):
                 if not match or match[2] in links:
                     raise Hold("ambiguous pagination")
                 links[match[2]] = match[1]
-            if "last" in links and "next" not in links:
+            if "last" in links and "next" not in links and links["last"] != url:
                 raise Hold("missing next page")
             return Page(json.loads(response.read(8_000_001)), links.get("next"))
         except Hold:
@@ -98,7 +98,14 @@ def list_project_fields(get, owner, number):
             if page.next is None:
                 return result
             url = page.next
-            if url != f"{root}?page={index + 1}":
+            parts = urlsplit(url)
+            params = parse_qs(parts.query, strict_parsing=True, keep_blank_values=True)
+            if (
+                parts.fragment
+                or parts._replace(query="").geturl() != root
+                or params.get("page") != [str(index + 1)]
+                or any(len(vals) != 1 for vals in params.values())
+            ):
                 raise Hold("invalid next page")
         except Hold:
             raise
@@ -201,11 +208,18 @@ class Live:
             raise Hold("authenticated observation unavailable") from None
 
     def apply(self, scope, delta, key):
+        self.prepare_send(scope, delta)(key)
+
+    def prepare_send(self, scope, delta):
         binding = self.bindings.lookup(delta.target)
         capability = self.capabilities.get((scope, binding))
         if not binding.writable or not callable(capability):
             raise Hold("repair manually with authorization and re-read before resuming")
         if self.observe(scope, delta.target) != delta.prior:
             raise Hold("stale target")
-        key.consume(scope, delta)
-        capability(delta, key.key)
+
+        def send(key):
+            key.consume(scope, delta)
+            capability(delta, key.key)
+
+        return send

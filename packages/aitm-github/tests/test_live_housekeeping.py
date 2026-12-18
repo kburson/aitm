@@ -165,6 +165,13 @@ def test_wire(monkeypatch):
             "Accept": "application/vnd.github+json",
         },
     )
+    final = ROOT + "?per_page=1&page=2"
+    response.getheader.side_effect = [
+        f'<{final}>; rel="next"',
+        f'<{final}>; rel="last", <{ROOT}>; rel="first"',
+    ]
+    response.read.side_effect = [b'[{"id":22}]', WIRE.encode()]
+    assert list_project_fields(live.rest("fake"), "kburson", 24) == [{"id": 22}, *raw]
 
 
 WIRE = """
