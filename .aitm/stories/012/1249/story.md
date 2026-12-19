@@ -51,3 +51,11 @@ The three-hour entry estimate was recorded in planning 62abdc4b5 before the Dev 
 The earlier private pilot is held. Preserve its evidence. Paired interruption lacks policy authority. The owner [approved a fresh disposable pilot for qualification only](retro/renewal.md). Approval of these documents grants no live window or production cutover. Rebuild and re-freeze against the updated planning history. Sign off #1249 before #1243.
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
+
+## Research before implementation
+
+The owner requested evidence before choosing a fix. These independent spikes leave the six-child scope of #1243 unchanged. Each has a two-hour research limit. Record inconclusive results and consider leaving the code unchanged. No proposed refactor is approved.
+
+- [#1344](../../013/1344/story.md) Can Core recover a completed GitHub projection after restart?
+- [#1345](../../013/1345/story.md) Can a lost issuance reply cause a duplicate GitHub issue?
+- [#1346](../../013/1346/story.md) Does migration leave usable links to archived stories?

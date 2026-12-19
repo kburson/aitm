@@ -1,6 +1,6 @@
 # #1249 Q3 · Hosted graduation acknowledgement proposal
 
-Pending independent review and owner decision. No live authority. Keep the accepted gate order. The two slices below are a proposed addition to the Q3 forecast, before integration. Re-estimate after review.
+**Parked pending research.** The proposed fixes and estimates below are hypotheses only. Test durable completion in #1344, issuance in #1345 and migration in #1346 before deciding whether any correction is needed. No implementation or live authority.
 
 ## A · Persist verified completion · 3h
 
