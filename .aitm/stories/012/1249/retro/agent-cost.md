@@ -17,3 +17,12 @@
 | Grok 4.7 · entry-review-6 | 3,200 | 22,953 | 5,017 | CLI report | 0.02638672 |
 
 Billing unknown. Codex usage could not be attributed independently. No total price inferred.
+
+### December 19 renewal · #1249 only
+
+| Actor and scope | Cached input tokens | New input tokens | Output tokens | Price source | Reported USD |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Codex renewal investigation | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Grok 4.7 · 67b44d1dd | 1,536 | 30,699 | 15,438 | CLI model usage | 0.05262996 |
+
+Billing unknown. Output includes reasoning. No parent duplication.

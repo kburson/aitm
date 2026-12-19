@@ -48,6 +48,6 @@ The three-hour entry estimate was recorded in planning 62abdc4b5 before the Dev 
 
 **Activation remains on hold.** Keep #1243 at rank 320 and #1249 in Dev. The existing budget is historical. The accepted roadmap schedules 8 qualification sessions (27h) and 5 migration and signoff sessions (14h) inside #1249. Forecast only, excluded from new story totals.
 
-The earlier private pilot is held. Preserve its evidence. Paired interruption lacks policy authority. First obtain a recorded owner decision on using a fresh disposable pilot for qualification. Approval of these documents grants no live window or production cutover. Rebuild and re-freeze against the updated planning history. Sign off #1249 before #1243.
+The earlier private pilot is held. Preserve its evidence. Paired interruption lacks policy authority. The owner [approved a fresh disposable pilot for qualification only](retro/renewal.md). Approval of these documents grants no live window or production cutover. Rebuild and re-freeze against the updated planning history. Sign off #1249 before #1243.
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
