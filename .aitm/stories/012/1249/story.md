@@ -9,7 +9,7 @@ parent: 1243
 children: []
 blocking: []
 created: "2026-12-18T00:29:11Z"
-updated: "2026-12-18T05:00:17.103Z"
+updated: "2026-12-19T06:48:46.117Z"
 estimate: {"agent-hours": 8, "size": "L", "scope": "3 entry and 5 live bootstrap hours"}
 priority: "P1"
 origin: ".aitm/stories/012/1243/story.md"
@@ -43,3 +43,11 @@ This is bootstrap planning. Re-estimate before native pickup and respect the con
 [Entry tooling PR #1257](https://github.com/kburson/aitm/pull/1257) merged to trunk. [Source review](plan/reviews/source.md) and [partial entry evidence](retro/entry.md) accepted by Grok 4.7. [Review iterations and outstanding gates](plan/reviews/entry.md) · [Agent Cost to date](retro/agent-cost.md).
 
 The three-hour entry estimate was recorded in planning 62abdc4b5 before the Dev transition. Keep native pilot proof, final rehearsal and cutover open. Manual history preparation and external archive approval remain pending. No production switch or next wave authorization.
+
+## Installation roadmap · December 19, 2026
+
+**Activation remains on hold.** Keep #1243 at rank 283 and #1249 in Dev. The existing budget is historical. The accepted roadmap schedules 8 qualification sessions (27h) and 5 migration and signoff sessions (14h) inside #1249. Forecast only, excluded from new story totals.
+
+The earlier private pilot is held. Preserve its evidence. Paired interruption lacks policy authority. First obtain a recorded owner decision on using a fresh disposable pilot for qualification. Approval of these documents grants no live window or production cutover. Rebuild and re-freeze against the updated planning history. Sign off #1249 before #1243.
+
+[Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)

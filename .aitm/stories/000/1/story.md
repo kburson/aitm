@@ -6,11 +6,11 @@ kind: epic
 state: refine
 issue: https://github.com/kburson/aitm/issues/1
 parent: null
-children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243]
+children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243, 1260, 1267, 1274, 1282, 1288, 1293, 1299, 1305, 1313, 1319, 1325, 1331, 1338]
 blocking: []
 blocked-by: []
 created: 2026-11-08T19:24:00Z
-updated: "2026-12-18T00:33:44.197Z"
+updated: "2026-12-19T06:48:46.117Z"
 last-branch: planning
 last-worktree: /Users/kpburson/projects/aitm-workspace/planning
 estimate: { agent-hours: null, size: null }
@@ -18,8 +18,8 @@ origin: .aitm/drafts/2026-11/20261108-0852-aitm-rewrite-brainstorm
 files:
   draft: draft.md
   events: events.jsonl
-  design: [design/architecture.md]
-  plan: [plan/master-plan.md]
+  design: [design/architecture.md, design/2026-12-19-1-installation-design.md]
+  plan: [plan/master-plan.md, plan/2026-12-19-1-installation.md, plan/2026-12-19-1-delivery-index.md]
   attachments: [attachments/transcript.md, attachments/research-ai-task-manager-survey.md]
 expansions: []
 trips: []
@@ -96,3 +96,9 @@ The dependency direction is M7 to M8. M7 publishes the corpus under a neutral co
 Core delivery starts with #2 and the ranked Core slices. [Reviewed Core kickoff](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
 
 The owner split [private M6](../../002/247/plan/2026-12-13-local/README.md) and [deferred hosting, parity and optional release](../../011/1171/story.md). Public distribution requires a separate decision last.
+
+## Installation roadmap · December 19, 2026
+
+13 sibling MVP epics under #1 · 71 new stories · 280 estimated agent-hours. Start with #1249 under #1243. Release the next wave only after both manual closures and the owner decision.
+
+[Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)

@@ -1,0 +1,43 @@
+---
+schema: "aitm.story/v0"
+id: 1341
+title: "M15.3 · Approve individual pin and migration proposals"
+kind: "story"
+state: "backlog"
+issue: "https://github.com/kburson/aitm/issues/1341"
+parent: 1338
+children: []
+blocking: [1342]
+created: "2026-12-19T06:48:21Z"
+updated: "2026-12-19T06:48:46.117Z"
+estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
+priority: "P3"
+origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+expansions: []
+trips: []
+blocked-by: [1340]
+last-branch: "planning"
+---
+
+# M15.3 · Approve individual pin and migration proposals
+
+Parent #1338 · P3 · Rank 30 · M · 4 agent-hours
+
+Requires #1340. All new delivery waits for #1243 closeout and the next-wave decision.
+
+**MVP outcome** — Upgrade one of two projects sharing binaries. Interrupt a group upgrade, then resume only authorized outstanding projects.
+
+**Implementation area** — cli/setup.py and migration/prepare.py
+
+## Acceptance
+
+- [ ] Preview user-preserving diffs. Bind approval to projects, commits, target artifacts and expiration. Decline and drift are write-free.
+- [ ] Demonstrate success and refusal with focused regression tests. Verify replay or recovery for durable changes.
+- [ ] Update operator guidance, pass required CI and independent review, and retain delivery and effort evidence.
+
+Re-estimate at pickup. Split before exceeding four agent-hours.
+
+[Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
+
+Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live change approved.

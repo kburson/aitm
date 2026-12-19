@@ -147,3 +147,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 - [#1246 · PR #1254 · Grok 4.7 · ACCEPT](stories/012/1246/plan/reviews/source.md)
 - [#1248 · PR #1256 · Grok 4.7 · ACCEPT](stories/012/1248/plan/reviews/source.md)
 - [#1249 · PR #1257 · Grok 4.7 · Entry tooling accepted](stories/012/1249/plan/reviews/source.md) · [Partial evidence review](stories/012/1249/plan/reviews/entry.md) · [Activation held](stories/012/1249/retro/entry.md)
+
+## #1 · Installation and adoption roadmap
+
+[Claude Opus 5.5 decisions, dispositions and reviewed bytes](stories/000/1/plan/reviews/2026-12-19-1-installation.md)

@@ -7,9 +7,9 @@ state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1243"
 parent: 1
 children: [1244, 1245, 1246, 1247, 1248, 1249]
-blocking: []
+blocking: [1260]
 created: "2026-12-18T00:29:02Z"
-updated: "2026-12-18T02:51:04.205Z"
+updated: "2026-12-19T06:48:46.117Z"
 estimate: {"agent-hours": 44, "size": "Epic", "scope": "sum of six children"}
 priority: "P1"
 origin: ".aitm/stories/012/1237/retro/delivery.md"
@@ -47,3 +47,11 @@ Start #1244 first. Then #1245, #1246 and #1247 may proceed in parallel. #1248 in
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/design/self-adoption.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/plan/implementation.md) · [Review history](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1243/plan/reviews/decisions.md)
 
 This is bootstrap planning. Re-estimate before native pickup and respect the configured leaf limit. Production activation requires separate authorization.
+
+## Installation roadmap · December 19, 2026
+
+**Activation remains on hold.** Keep #1243 at rank 283 and #1249 in Dev. The existing budget is historical. The accepted roadmap schedules 8 qualification sessions (27h) and 5 migration and signoff sessions (14h) inside #1249. Forecast only, excluded from new story totals.
+
+The earlier private pilot is held. Preserve its evidence. Paired interruption lacks policy authority. First obtain a recorded owner decision on using a fresh disposable pilot for qualification. Approval of these documents grants no live window or production cutover. Rebuild and re-freeze against the updated planning history. Sign off #1249 before #1243.
+
+[Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
