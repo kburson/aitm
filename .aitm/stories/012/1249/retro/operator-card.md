@@ -30,3 +30,14 @@ Use a new private repository whose stories are created through Core. Do not cut 
 Keep #1243–#1249 on the manual closeout route. Sign #1249 from pilot evidence, then close #1243 manually. No native history for those seven issues.
 
 Stop on drift, an uncertain claim, a missing readback, or any use of the candidate tree.
+
+## Host fixture · 2026-12-19
+
+Private repository `kburson/aitm-m2-524-q1249`, project 27 `PVT_kwHOABCEY84BwdYI`. A coordinator called the installed `Host`, `Backlog` and `Projector`. `host.check` matched all six fields.
+
+- Epic issue 1 and leaf issue 2. The first create returned uncertain. The next `create_or_reconcile` on the same claim returned those same two issues and did not create another.
+- A pre-claimed third operation created no issue.
+- The parent edge from 2 to 1 completed.
+- Projection of leaf 2 wrote three claimed fields and read back Status `Done` plus one owner revision. The replay returned completed and added no fourth field claim.
+
+`GitHub.publish` and `GitHub.perform_managed` still return unsupported. The managed reason is `M3 authority unavailable (#1176)`. This fixture does not sign #1249 or close #1243.
