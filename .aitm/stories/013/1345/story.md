@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1345
 title: "[Spike] Can a lost issuance reply cause a duplicate GitHub issue?"
 kind: "spike"
-state: "backlog"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1345"
 parent: null
 children: []
 blocking: []
 created: "2026-12-19T15:17:41Z"
-updated: "2026-12-19T15:17:41Z"
+updated: "2026-12-19T15:48:20Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/012/1249/retro/renewal.md"
@@ -38,7 +38,9 @@ A second create through the authorized Core path after an accepted send supports
 
 Use unchanged trunk f4c112179 and the isolated candidate 67b44d1dd where applicable. Pin full revisions and fixture inputs. Use disposable offline copies, injected fakes and temporary probes only. No product edits, live calls, pilot retries or private data in reports.
 
-- [ ] Retain a reproducible procedure, expected versus observed results and the counterexample or negative control.
-- [ ] Report supported, refuted or inconclusive, with limitations and the smallest next decision, including leaving the code unchanged. Stop at the timebox and report missing evidence. Any fix requires a separate decision.
+- [x] Retain a reproducible procedure, expected versus observed results and the counterexample or negative control.
+- [x] Report supported, refuted or inconclusive, with limitations and the smallest next decision, including leaving the code unchanged. Stop at the timebox and report missing evidence. Any fix requires a separate decision.
 
 [Original observations](https://github.com/kburson/aitm/blob/6c6b1517a/.aitm/stories/012/1249/retro/renewal.md)
+
+Research complete. [Findings](retro/findings.md) · [Shared review and Agent Cost](../1346/retro/execution.md). No product change.

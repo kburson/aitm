@@ -59,3 +59,5 @@ The owner requested evidence before choosing a fix. These independent spikes lea
 - [#1344](../../013/1344/story.md) Can Core recover a completed GitHub projection after restart?
 - [#1345](../../013/1345/story.md) Can a lost issuance reply cause a duplicate GitHub issue?
 - [#1346](../../013/1346/story.md) Does migration leave usable links to archived stories?
+
+The [research review](../../013/1346/retro/execution.md) passed. Empty graduation replay does not prove projection completion. Core prevented duplicate sends in the tested path. The archive candidate produced dangling references that also blocked unrelated links. Keep the implementation proposal parked pending an owner decision.
