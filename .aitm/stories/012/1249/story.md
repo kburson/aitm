@@ -38,6 +38,8 @@ Prerequisite #1248 delivered via #1256.
 
 This is bootstrap planning. Re-estimate before native pickup and respect the configured leaf limit. Production activation requires separate authorization.
 
+[Operator card](retro/operator-card.md) for the fresh pilot. Trunk `f4c112179` only. The candidate archive route stays unmerged.
+
 ## Entry checkpoint
 
 [Entry tooling PR #1257](https://github.com/kburson/aitm/pull/1257) merged to trunk. [Source review](plan/reviews/source.md) and [partial entry evidence](retro/entry.md) accepted by Grok 4.7. [Review iterations and outstanding gates](plan/reviews/entry.md) · [Agent Cost to date](retro/agent-cost.md).
