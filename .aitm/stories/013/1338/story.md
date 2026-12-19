@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1338"
 parent: 1
+rank: 470
 children: [1339, 1340, 1341, 1342, 1343]
 blocking: []
 created: "2026-12-19T06:48:07Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M15 · Coordinate approved upgrades across selected projects
 
-Parent #1 · P3 · Rank 284.5 · Epic · 19 agent-hours
+Parent #1 · P3 · Rank 470 · Epic · 19 agent-hours
 
 Requires #1325, #1282. All new delivery waits for #1243 closeout and the next-wave decision.
 

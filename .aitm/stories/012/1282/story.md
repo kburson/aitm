@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1282"
 parent: 1
+rank: 380
 children: [1283, 1284, 1285, 1286, 1287]
 blocking: [1338]
 created: "2026-12-19T06:43:44Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M06 · Convert legacy layouts without losing history
 
-Parent #1 · P2 · Rank 283.6 · Epic · 20 agent-hours
+Parent #1 · P2 · Rank 380 · Epic · 20 agent-hours
 
 Requires #1274. All new delivery waits for #1243 closeout and the next-wave decision.
 

@@ -6,6 +6,7 @@ kind: "story"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1237"
 parent: 1
+rank: 310
 children: []
 blocking: []
 created: "2026-12-17T20:03:43Z"
@@ -26,7 +27,7 @@ last-branch: "planning"
 
 As an AITM installation owner, I can select 14 built-in housekeeping guards from the Core guard library. The default Done state runs all 14 on entry. Every enabled guard must succeed before completion.
 
-Parent #1 · P1 · Rank 280 · L · Preliminary estimate 6 implementation agent-hours. Re-estimate at refinement for guard and provider work. Prioritize before the next delivery wave.
+Parent #1 · P1 · Rank 310 · L · Preliminary estimate 6 implementation agent-hours. Re-estimate at refinement for guard and provider work. Prioritize before the next delivery wave.
 
 ## Incident
 

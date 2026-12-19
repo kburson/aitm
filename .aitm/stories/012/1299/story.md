@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1299"
 parent: 1
+rank: 410
 children: [1300, 1301, 1302, 1303, 1304]
 blocking: [1305]
 created: "2026-12-19T06:45:02Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M09 · Preview adoption of an existing project before writing
 
-Parent #1 · P3 · Rank 283.9 · Epic · 19 agent-hours
+Parent #1 · P3 · Rank 410 · Epic · 19 agent-hours
 
 Requires #1288. All new delivery waits for #1243 closeout and the next-wave decision.
 

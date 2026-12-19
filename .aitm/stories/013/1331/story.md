@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1331"
 parent: 1
+rank: 460
 children: [1332, 1333, 1334, 1335, 1336, 1337]
 blocking: []
 created: "2026-12-19T06:47:34Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M14 · Collaborate across providers without vendor preferences
 
-Parent #1 · P3 · Rank 284.4 · Epic · 23 agent-hours
+Parent #1 · P3 · Rank 460 · Epic · 23 agent-hours
 
 Requires #1267. All new delivery waits for #1243 closeout and the next-wave decision.
 

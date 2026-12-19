@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1313"
 parent: 1
+rank: 430
 children: [1314, 1315, 1316, 1317, 1318]
 blocking: []
 created: "2026-12-19T06:46:11Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M11 · Synchronize an optional GitHub backlog safely
 
-Parent #1 · P3 · Rank 284.1 · Epic · 20 agent-hours
+Parent #1 · P3 · Rank 430 · Epic · 20 agent-hours
 
 Requires #1305. All new delivery waits for #1243 closeout and the next-wave decision.
 

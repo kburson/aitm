@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1288"
 parent: 1
+rank: 390
 children: [1289, 1290, 1291, 1292]
 blocking: [1299]
 created: "2026-12-19T06:44:12Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M07 · Keep permanent story IDs across providers
 
-Parent #1 · P2 · Rank 283.7 · Epic · 16 agent-hours
+Parent #1 · P2 · Rank 390 · Epic · 16 agent-hours
 
 Requires #1274. All new delivery waits for #1243 closeout and the next-wave decision.
 

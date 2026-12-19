@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1293"
 parent: 1
+rank: 400
 children: [1294, 1295, 1296, 1297, 1298]
 blocking: []
 created: "2026-12-19T06:44:35Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M08 · Open the installed viewer for the current project
 
-Parent #1 · P2 · Rank 283.8 · Epic · 19 agent-hours
+Parent #1 · P2 · Rank 400 · Epic · 19 agent-hours
 
 Requires #1274. All new delivery waits for #1243 closeout and the next-wave decision.
 

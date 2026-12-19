@@ -6,6 +6,7 @@ kind: "epic"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1199"
 parent: 1
+rank: 300
 children: [1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 1211]
 blocking: [523]
 blocked-by: []
@@ -54,7 +55,7 @@ Build on #866, #1141, #442, #468, #493 and #1182. This backlog admission authori
 
 ## Delivery order
 
-Parent #1 · P2 · Done · Rank 281. Preliminary estimate **43.5 implementation agent-hours**, the sum of the twelve children. Re-estimate at refinement. Elapsed delivery and additional coordination effort are unknown.
+Parent #1 · P2 · Done · Rank 300. Preliminary estimate **43.5 implementation agent-hours**, the sum of the twelve children. Re-estimate at refinement. Elapsed delivery and additional coordination effort are unknown.
 
 | Story | Deliverable | Agent-hours | Blocked by |
 |---|---|---:|---|

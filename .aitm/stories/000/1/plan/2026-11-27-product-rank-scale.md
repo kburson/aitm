@@ -1,5 +1,7 @@
 # Product backlog ranks and dependencies
 
+[Current Project 24 ranks for #1](2026-12-19-1-product-ranks.md) · The table and rank references below are historical. #1243 now ranks 320.
+
 **Owner clarification · 2026-12-18 UTC.** Rank orders completion among siblings. Before placing new work, read the current ranks of both completed and open siblings under its parent. Choose an unused rank strictly greater than the highest completed rank, according to priority among the remaining open items. Never fill earlier gaps. [#1243 rank correction](../../../012/1243/plan/project-readback.md) illustrates this rule.
 
 Project #24 read back at `2026-11-27T14:49:29.502Z`. The map shows all 29 direct child

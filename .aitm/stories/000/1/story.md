@@ -99,6 +99,8 @@ The owner split [private M6](../../002/247/plan/2026-12-13-local/README.md) and 
 
 ## Installation roadmap · December 19, 2026
 
+[Current Project 24 ranks for #1](plan/2026-12-19-1-product-ranks.md)
+
 13 sibling MVP epics under #1 · 71 new stories · 280 estimated agent-hours. Start with #1249 under #1243. Release the next wave only after both manual closures and the owner decision.
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)

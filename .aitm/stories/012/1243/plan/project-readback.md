@@ -1,5 +1,7 @@
 # Project 24 · Adoption backlog readback
 
+[Current Project 24 ranks for #1](../../../000/1/plan/2026-12-19-1-product-ranks.md) · The table and rank references below are historical. #1243 now ranks 320.
+
 The owner requested this work before the next delivery wave. Project 24 readback on 2026-12-18 UTC confirmed Backlog and P1 on all seven issues, native parent links, direct GitHub dependencies and matching Blocked-By values. Ranks are local to the parent. Existing priorities are unchanged. Estimates are preliminary implementation budgets. The epic amount is the sum of the children.
 
 | Issue | Parent | Rank | Size | Agent-hours | Prerequisites |

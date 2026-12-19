@@ -6,6 +6,7 @@ kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1239"
 parent: 1
+rank: 330
 children: []
 blocking: [1240]
 created: "2026-12-17T22:35:09Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Core] Supply the private dependency-map export required by the local viewer
 
-Follow-up to #264 · Parent #1 · P3 · Rank 140.6 · M · Preliminary 3.75 implementation agent-hours. #72 and #250 are delivered. Refine with the Core export owner before coding.
+Follow-up to #264 · Parent #1 · P3 · Rank 330 · M · Preliminary 3.75 implementation agent-hours. #72 and #250 are delivered. Refine with the Core export owner before coding.
 
 [Pickup findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/viewer-pickup.md) · [Accepted design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/design/dependency-maps.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/dependency-maps-implementation-plan.md)
 

@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1240"
 parent: 1
+rank: 340
 children: []
 blocking: [1241]
 created: "2026-12-17T22:35:25Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Viewer] Deliver interactive dependency maps in the private local viewer
 
-Owner-approved transfer of D5–D7 from #264. Parent #1 · P3 · Rank 140.7 · Epic · Preliminary 14 implementation agent-hours. Blocked by #1239. Independent of #258 and #1171.
+Owner-approved transfer of D5–D7 from #264. Parent #1 · P3 · Rank 340 · Epic · Preliminary 14 implementation agent-hours. Blocked by #1239. Independent of #258 and #1171.
 
 [Pickup findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/viewer-pickup.md) · [Accepted design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/design/dependency-maps.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/dependency-maps-implementation-plan.md)
 

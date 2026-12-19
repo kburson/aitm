@@ -6,6 +6,7 @@ kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1238"
 parent: 1
+rank: 480
 children: []
 blocking: []
 created: "2026-12-17T22:25:19Z"
@@ -26,7 +27,7 @@ last-branch: "planning"
 
 An external developer can build, package, install and test a Python guard and a Python state action using a documented, supported SDK. An installation owner can select those capabilities by ID in the existing workflow without editing Core.
 
-Parent #1 · Proposed P2 · Rank 285 · L · Preliminary estimate 6 implementation agent-hours. Refine the estimate after checking runtime binding and packaging. Schedule after the higher-priority #1237 housekeeping fix. Neither story requires the other to ship.
+Parent #1 · Proposed P2 · Rank 480 · L · Preliminary estimate 6 implementation agent-hours. Refine the estimate after checking runtime binding and packaging. Schedule after the higher-priority #1237 housekeeping fix. Neither story requires the other to ship.
 
 ## Existing foundations
 

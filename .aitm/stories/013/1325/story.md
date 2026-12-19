@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1325"
 parent: 1
+rank: 450
 children: [1326, 1327, 1328, 1329, 1330]
 blocking: [1338]
 created: "2026-12-19T06:47:06Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M13 · Reconcile active stories and supplement history
 
-Parent #1 · P3 · Rank 284.3 · Epic · 20 agent-hours
+Parent #1 · P3 · Rank 450 · Epic · 20 agent-hours
 
 Requires #1319, #1305. All new delivery waits for #1243 closeout and the next-wave decision.
 

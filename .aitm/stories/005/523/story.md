@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/523"
 parent: 1
+rank: 490
 children: []
 blocking: []
 blocked-by: [51, 72, 229, 522, 1199]
@@ -40,7 +41,7 @@ Native prerequisites include [#51](https://github.com/kburson/aitm/issues/51), [
 
 ## Reviewed sizing and delivery order
 
-**Rank 290 · Feature · 21.5 implementation agent-hours.** Installed adaptive estimator and fixture-qualified feedback pipeline. Real-data model activation has separate sufficiency and evaluation gates. [Claude Opus 5.5 XPR](design/reviews/spec/2026-11-27-rubric-design-review-e3cc08fe8be7c89350666f9039583e47/review-e3cc08fe8be7c89350666f9039583e47-review-manifest.md).
+**Rank 490 · Feature · 21.5 implementation agent-hours.** Installed adaptive estimator and fixture-qualified feedback pipeline. Real-data model activation has separate sufficiency and evaluation gates. [Claude Opus 5.5 XPR](design/reviews/spec/2026-11-27-rubric-design-review-e3cc08fe8be7c89350666f9039583e47/review-e3cc08fe8be7c89350666f9039583e47-review-manifest.md).
 
 ## Effort eligibility after #522
 

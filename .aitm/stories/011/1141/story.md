@@ -6,6 +6,7 @@ kind: "epic"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1141"
 parent: 1
+rank: 280
 children: [1143, 1144, 1145, 1147, 1148, 1149, 1150, 1151, 1153, 1156]
 blocking: []
 blocked-by: []
@@ -15,6 +16,8 @@ files: {"events":"events.jsonl","design":["design/actual-delivery-time-design.md
 ---
 
 # [Epic] Reliable delivery event capture and Actual measurement
+
+Parent #1 · Rank 280
 
 The owner approved the revised delivery design, including the Backlog and Ready for Planning exclusions. [Approved design](design/actual-delivery-time-design.md) · [Implementation plan](plan/actual-delivery-time.md).
 

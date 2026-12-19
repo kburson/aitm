@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1274"
 parent: 1
+rank: 370
 children: [1275, 1276, 1277, 1278, 1279, 1280, 1281]
 blocking: [1282, 1288, 1293]
 created: "2026-12-19T06:43:08Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M05 · Deliver a local epic and story with Git alone
 
-Parent #1 · P2 · Rank 283.5 · Epic · 28 agent-hours
+Parent #1 · P2 · Rank 370 · Epic · 28 agent-hours
 
 Requires #1267. All new delivery waits for #1243 closeout and the next-wave decision.
 

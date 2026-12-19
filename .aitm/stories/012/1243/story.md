@@ -6,6 +6,7 @@ kind: "epic"
 state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1243"
 parent: 1
+rank: 320
 children: [1244, 1245, 1246, 1247, 1248, 1249]
 blocking: [1260]
 created: "2026-12-18T00:29:02Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] AITM self-adoption and housekeeping activation
 
-Parent #1 · P1 · Rank 283 · Epic · Preliminary 44 implementation agent-hours across six children. Prioritize before the next delivery wave.
+Parent #1 · P1 · Rank 320 · Epic · Preliminary 44 implementation agent-hours across six children. Prioritize before the next delivery wave.
 
 Qualify all 14 guards on an approved pilot outside #1243–#1249 before the next delivery wave. Native Done applies to that pilot and later AITM work. Close all seven bootstrap issues manually without inventing native history. Preserve planning history and operator control over GitHub discrepancies.
 
@@ -50,7 +51,7 @@ This is bootstrap planning. Re-estimate before native pickup and respect the con
 
 ## Installation roadmap · December 19, 2026
 
-**Activation remains on hold.** Keep #1243 at rank 283 and #1249 in Dev. The existing budget is historical. The accepted roadmap schedules 8 qualification sessions (27h) and 5 migration and signoff sessions (14h) inside #1249. Forecast only, excluded from new story totals.
+**Activation remains on hold.** Keep #1243 at rank 320 and #1249 in Dev. The existing budget is historical. The accepted roadmap schedules 8 qualification sessions (27h) and 5 migration and signoff sessions (14h) inside #1249. Forecast only, excluded from new story totals.
 
 The earlier private pilot is held. Preserve its evidence. Paired interruption lacks policy authority. First obtain a recorded owner decision on using a fresh disposable pilot for qualification. Approval of these documents grants no live window or production cutover. Rebuild and re-freeze against the updated planning history. Sign off #1249 before #1243.
 

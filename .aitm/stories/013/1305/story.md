@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1305"
 parent: 1
+rank: 420
 children: [1306, 1307, 1308, 1309, 1310, 1311, 1312]
 blocking: [1313, 1325]
 created: "2026-12-19T06:45:31Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M10 · Adopt historical and in-flight work with defensible evidence
 
-Parent #1 · P3 · Rank 284.0 · Epic · 28 agent-hours
+Parent #1 · P3 · Rank 420 · Epic · 28 agent-hours
 
 Requires #1299. All new delivery waits for #1243 closeout and the next-wave decision.
 

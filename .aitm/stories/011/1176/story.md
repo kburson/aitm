@@ -6,6 +6,7 @@ kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1176"
 parent: 1
+rank: 510
 children: []
 blocking: []
 blocked-by: []
@@ -20,6 +21,8 @@ trips: []
 ---
 
 # [M2/M3] Qualify live governed GitHub PR activation after broker and harness acceptance
+
+Parent #1 · Rank 510
 
 Owner-approved follow-up to #524 under #1. Keep live governed PR mutations disabled while the M3 harness and broker route remain unqualified. The tested provider and isolated host qualification can ship independently.
 

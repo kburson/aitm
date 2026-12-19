@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1319"
 parent: 1
+rank: 440
 children: [1320, 1321, 1322, 1323, 1324]
 blocking: [1325]
 created: "2026-12-19T06:46:39Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M12 · Version committed governance and explain its impact
 
-Parent #1 · P3 · Rank 284.2 · Epic · 20 agent-hours
+Parent #1 · P3 · Rank 440 · Epic · 20 agent-hours
 
 Requires #1267. All new delivery waits for #1243 closeout and the next-wave decision.
 

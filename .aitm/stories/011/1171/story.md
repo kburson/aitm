@@ -6,6 +6,7 @@ kind: epic
 state: backlog
 issue: https://github.com/kburson/aitm/issues/1171
 parent: 1
+rank: 500
 children: [258, 257, 259, 260, 1241]
 blocking: []
 blocked-by: []
@@ -21,6 +22,8 @@ trips: []
 ---
 
 # Deferred M6 follow-up
+
+Parent #1 · Rank 500
 
 ## Deferred by owner · private builds only
 

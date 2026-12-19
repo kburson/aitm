@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1260"
 parent: 1
+rank: 350
 children: [1261, 1262, 1263, 1264, 1265, 1266]
 blocking: [1267]
 created: "2026-12-19T06:41:43Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M03 · Select verified private releases per project
 
-Parent #1 · P2 · Rank 283.3 · Epic · 24 agent-hours
+Parent #1 · P2 · Rank 350 · Epic · 24 agent-hours
 
 Requires #1243. All new delivery waits for #1243 closeout and the next-wave decision.
 

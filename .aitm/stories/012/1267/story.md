@@ -6,6 +6,7 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1267"
 parent: 1
+rank: 360
 children: [1268, 1269, 1270, 1271, 1272, 1273]
 blocking: [1274, 1319, 1331]
 created: "2026-12-19T06:42:35Z"
@@ -22,7 +23,7 @@ last-branch: "planning"
 
 # [Epic] M04 · Bootstrap a configured clone through any supported agent
 
-Parent #1 · P2 · Rank 283.4 · Epic · 24 agent-hours
+Parent #1 · P2 · Rank 360 · Epic · 24 agent-hours
 
 Requires #1260. All new delivery waits for #1243 closeout and the next-wave decision.
 
