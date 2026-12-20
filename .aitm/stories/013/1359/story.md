@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1359
 title: "Local 3 · Keep private evidence separate and safe to replay"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1359"
 parent: 1356
 rank: 30
 children: []
 blocking: [1360]
 created: "2026-12-20T00:33:34Z"
-updated: "2026-12-20T05:00:35Z"
+updated: "2026-12-20T15:12:54Z"
 estimate: {"agent-hours": 3, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
@@ -25,7 +25,7 @@ last-branch: "planning"
 
 Give a local check a durable attempt identity without creating workflow state.
 
-**Draft for owner review.** Backlog only. No implementation authorization. Parent #1356 · P2 · 3 preliminary agent-hours. Requires #1358.
+Owner approved the revised #1356 plan and #1359 pickup after #1358 passed. P2 · 3 agent-hours. Report qualification before successors.
 
 [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1356/plan/implementation.md) · [Read-only spike #1363](https://github.com/kburson/aitm/issues/1363) · [Target #1239](https://github.com/kburson/aitm/issues/1239)
 
