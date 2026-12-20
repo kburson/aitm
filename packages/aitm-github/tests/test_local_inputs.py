@@ -316,3 +316,14 @@ def test_missing_response_data(access, data):
 def test_no_cross_project_composition(access):
     with pytest.raises(Conflict):
         m.observe_installed(Mock(repository_id=1), access)
+
+
+def test_comment_metadata_does_not_change_observation(access, data):
+    def observe():
+        return m.LocalGitHubReader(access, source(access, data), lambda: 0).read()
+
+    initial = observe()
+    data["target"].update(comments=3, updated_at="2026-12-20T12:00:00Z")
+    assert observe() == initial
+    data["target"]["body"] = data["target"]["body"].replace("check", "Check")
+    assert observe().target.acceptance_digest != initial.target.acceptance_digest

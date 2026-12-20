@@ -29,3 +29,11 @@ observation = observe_installed(selection, access)
 ```
 
 Compare two independent processes with the reviewed coordinates and both directions of each relationship. Require 15 fixed GET invocations per observation. Check the account at both ends, the five Project 24 values, issue body and acceptance digests and Git heads. The 60-second single-use deadline applies only to the reader. An absent login, partial page, unavailable input or conflict stops qualification. Check missing-login behavior separately. Exercise rejected writes only against a double. Preserve private evidence, including unchanged refs and absence of new anchors. Never log raw bodies or credentials. This check alone cannot establish acceptance, delivery or readiness to close.
+
+## Resolve the existing story
+
+Pass only the fresh observation above to `aitm_core.local_checks.resolve.resolve(observation)`. The installed reader verifies the hosted roles in both directions. Core compares those roles with committed v0 records, checks the target scope and five board values, and returns immutable pins. Parent and dependent records supply relationship evidence. Only the target supplies the acceptance criteria for this check.
+
+Stop on a conflict or unavailable input. A missing reverse hint leaves the declared dependency intact and blocks resolution. On `ReviewRequired`, show every reason and fingerprint for independent review. The parent draft with no story number and the historical rank in issue prose each need separate review. Check the draft against graduation and the original rank against planning history and the current board. Never copy a live exception directly into the acknowledgement argument.
+
+For an approved rehearsal only, pass a tuple of independently reviewed `Difference(reason, fingerprint)` values as the second argument. Each binds all six raw file digests, hosted issues, project identity and board facts. A missing, extra, duplicate or stale acknowledgement stops resolution. The snapshot additionally binds policy, base, candidate, tree and private build. It records the planning revision separately so unrelated edits leave the fingerprint stable. No acknowledgement is stored or granted by this function.
