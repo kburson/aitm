@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1360
 title: "Local 4 · Bind local receipts to the actual check and result"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1360"
 parent: 1356
 rank: 40
 children: []
 blocking: [1361]
 created: "2026-12-20T00:33:35Z"
-updated: "2026-12-20T05:00:35Z"
+updated: "2026-12-20T15:36:57Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
@@ -25,7 +25,7 @@ last-branch: "planning"
 
 Record what the trusted local runner executed against the selected snapshot.
 
-**Draft for owner review.** Backlog only. No implementation authorization. Parent #1356 · P2 · 4 preliminary agent-hours. Requires #1359.
+Owner approved the revised #1356 plan and #1360 pickup after #1359 passed. P2 · 4 agent-hours. Report qualification before successors.
 
 [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1356/plan/implementation.md) · [Read-only spike #1363](https://github.com/kburson/aitm/issues/1363) · [Target #1239](https://github.com/kburson/aitm/issues/1239)
 
