@@ -9,7 +9,7 @@ parent: 1
 children: [1357, 1358, 1359, 1360, 1361, 1362]
 blocking: []
 created: "2026-12-20T00:33:22Z"
-updated: "2026-12-20T14:34:13Z"
+updated: "2026-12-20T15:17:04Z"
 estimate: {"agent-hours": 23, "size": "Epic", "scope": "sum of children"}
 priority: "P2"
 origin: ".aitm/stories/013/1355/retro/findings.md"
@@ -24,7 +24,7 @@ last-branch: "planning"
 
 Qualify installed Core for advisory identity and baseline unit checks on the existing #1239 records. Keep the original story and lifecycle.
 
-**Plan approved at [969e5548f](https://github.com/kburson/aitm/blob/969e5548f47719b40cfb3376c0061de2074c03d9/.aitm/stories/013/1356/plan/implementation.md).** #1357 passed. Owner authorized #1358 only. #1359–#1362 await the qualification report and further direction. Parent #1 · P2 · 23 preliminary agent-hours across six stories.
+**Plan approved at [969e5548f](https://github.com/kburson/aitm/blob/969e5548f47719b40cfb3376c0061de2074c03d9/.aitm/stories/013/1356/plan/implementation.md).** #1357 and #1358 passed. Owner authorized #1359 only. #1360–#1362 await the qualification report and further direction. Parent #1 · P2 · 23 preliminary agent-hours across six stories.
 
 [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1356/plan/implementation.md) · [Read-only spike #1363](https://github.com/kburson/aitm/issues/1363) · [Target #1239](https://github.com/kburson/aitm/issues/1239)
 

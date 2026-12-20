@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1359
 title: "Local 3 · Keep private evidence separate and safe to replay"
 kind: "story"
-state: "develop"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1359"
 parent: 1356
 rank: 30
 children: []
 blocking: [1360]
 created: "2026-12-20T00:33:34Z"
-updated: "2026-12-20T15:12:54Z"
+updated: "2026-12-20T15:17:04Z"
 estimate: {"agent-hours": 3, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
