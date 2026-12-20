@@ -133,7 +133,7 @@ class NativeVerificationProcess:
 
     def start(
         self, launch: ProcessLaunch, stdout: Path, stderr: Path
-    ) -> RunningVerification:
+    ) -> "_RunningProcess":
         if (
             sys.platform not in {"darwin", "linux"}
             or not hasattr(os, "waitid")
@@ -182,6 +182,11 @@ class _RunningProcess:
         self._stream_limit = stream_limit
         self._closed = False
         self._cleanup_failure: str | None = None
+
+    @property
+    def argv(self) -> object:
+        """Arguments recorded by Popen at launch."""
+        return self._process.args
 
     def finish(self) -> ProcessResult:
         if self._closed:

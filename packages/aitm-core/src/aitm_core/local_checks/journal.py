@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 from secrets import token_hex
+from typing import Literal
 from uuid import UUID
 
 from aitm_core.models.events import DIGEST
@@ -22,12 +23,28 @@ class Hold(ValueError):
     """Storage, identity or outcome is uncertain. Do not launch."""
 
 
+class Execution(OperationFact):
+    """Sanitized local measurements. No logs, arguments or environment values."""
+
+    specification: DIGEST
+    invocation: DIGEST
+    started: int
+    ended: int
+    status: int
+    failure: Literal["timeout", "output-limit"] | None
+    stdout: DIGEST
+    stderr: DIGEST
+    report: DIGEST | None
+    passes: int
+
+
 class Receipt(OperationFact):
     """The runner supplies the digest of its separately checked evidence."""
 
     challenge: DIGEST
     passed: bool
     evidence: DIGEST
+    execution: Execution | None = None
 
 
 @dataclass(frozen=True)
