@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1357
 title: "Local 1 · Identify the private build and read current project inputs"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1357"
 parent: 1356
 rank: 10
 children: []
 blocking: [1358]
 created: "2026-12-20T00:33:33Z"
-updated: "2026-12-20T05:00:35Z"
+updated: "2026-12-20T05:07:16Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"

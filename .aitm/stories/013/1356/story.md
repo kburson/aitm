@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1356
 title: "[Epic] Use installed Core locally with the existing #1239 backlog"
 kind: "epic"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1356"
 parent: 1
 children: [1357, 1358, 1359, 1360, 1361, 1362]
 blocking: []
 created: "2026-12-20T00:33:22Z"
-updated: "2026-12-20T05:00:35Z"
+updated: "2026-12-20T05:07:16Z"
 estimate: {"agent-hours": 23, "size": "Epic", "scope": "sum of children"}
 priority: "P2"
 origin: ".aitm/stories/013/1355/retro/findings.md"
