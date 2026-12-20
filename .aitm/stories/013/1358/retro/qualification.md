@@ -1,0 +1,18 @@
+# #1358 · Existing story identity and graph
+
+[Approved plan](https://github.com/kburson/aitm/blob/969e5548f47719b40cfb3376c0061de2074c03d9/.aitm/stories/013/1356/plan/implementation.md) · [PR #1365](https://github.com/kburson/aitm/pull/1365) · [Merged trunk](https://github.com/kburson/aitm/commit/468f7aa886fbdf726f96e6196581346938575580)
+
+**Passed for private advisory use.** Core resolved the existing #1239 under #1 and the outgoing dependency to #1240. Both directions matched the installed reader. Project 24 returned Backlog, P3, M, rank 330 and 3.75 estimated hours. Only #1239 supplies export acceptance. The other two records identify graph endpoints.
+
+## Required holds
+
+Both historical differences blocked resolution by default. The first #1 event has a null story and its draft matches the following graduation. The issue body for #1239 matches the planning body before rank synchronization at e4735d204. The only target prose difference is historical rank 140.6 versus 330 in current planning and Project 24. Acceptance bytes match. Independent Grok 4.7 SAR and XPR accepted the exact candidate and separately acknowledged the two fingerprints only for the private rehearsal on this tree. Private receipt SHA-256 f0a88f2498c6f1fd61fa8e3628e9866a000e1f68b952ce1ce391e5e757a40339. No standing acknowledgement, migration, correction, native allocation or change to #1239.
+
+## Verification
+
+- 4,991 baseline Core unit tests passed. The first new test failed at the missing resolver. Two further regression tests caught the boolean event version and stale shared rank. Final totals were 5,018 Core unit tests including 27 new cases, plus 179 installed provider tests. Lint, formatting, local type checks and the external call guard passed. New automated tests use doubles. A one-byte acceptance edit failed matching while comment metadata left the observation unchanged. A missing reverse hint stopped verification and preserved the declared edge.
+- Candidate 2674ca83ca533f403977193f968dd4b8b84dccde on base 0ce4be86f88449e423ba117299ffe7e248e77977 and integrated 468f7aa886fbdf726f96e6196581346938575580 share tree 35f2f1f31e7c7fe9265a6751841953bc8f60cbcd. [Authenticated CI](checks.json) recorded 29 passes and 5 skips. [Trusted verification](verified.json) matched the reviewed tree. [Six push workflows](trunk-jobs.json) passed. All six wheel digests reproduced.
+- Both builds used planning 89ca41b5f33919fbb93eb9f3bb8a9d6a569bef54. Two isolated processes per build returned identical observations within each pair. Each process used 15 fixed GET calls, with zero write invocations. Empty login, partial and duplicate acknowledgements held. All six raw planning digests matched the earlier evidence. Refs, status, anchor presence and GitHub CLI configuration metadata matched before and after each pair. The selected account retains write capability. Evidence covers invocation arguments, without wire inspection.
+- Candidate and merge snapshots differed only in base, candidate and build. As expected the source-bound fingerprints differed. Candidate manifest and trace SHA-256 were 966b36df4c304083381cf610305effaeaa6078e9e0dadca7d8730bc3bdfd2011 and ebacc698194d3b34d658126e48b5e8938f982361c65f01fbea7f01fb81553c2f. Merge manifest and trace SHA-256 were 6f8675150e61cc3586d9b305bfaad6f2a65b84dbe155d8934616da28d786c2ae and 6d8ae5073f081e879ec2241b3e14045e7141ab8e5b254cf539ef315131d84b4f.
+
+Manual signoff at 2026-12-20T14:54:59Z. Actual 0.4147 hours is partial elapsed status reconstruction from Dev at 2026-12-20T14:30:06Z, including waits. [Agent cost](agent-cost.md). #1356 remains open. #1359–#1362 remain in Backlog.
