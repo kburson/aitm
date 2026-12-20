@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1357
 title: "Local 1 · Identify the private build and read current project inputs"
 kind: "story"
-state: "develop"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1357"
 parent: 1356
 rank: 10
 children: []
 blocking: [1358]
 created: "2026-12-20T00:33:33Z"
-updated: "2026-12-20T05:07:16Z"
+updated: "2026-12-20T05:21:16Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
@@ -25,7 +25,7 @@ last-branch: "planning"
 
 Prove the private build and a one-shot GET-only reader in a fresh process, following #1363. The selected local GitHub CLI login may have write permissions.
 
-**Draft for owner review.** Backlog only. No implementation authorization. Parent #1356 · P2 · 4 preliminary agent-hours.
+**Owner authorized #1357 only.** [PR #1364](https://github.com/kburson/aitm/pull/1364) · [Qualification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1357/retro/qualification.md). Parent #1356 · P2 · 4 preliminary agent-hours.
 
 [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1356/plan/implementation.md) · [Read-only spike #1363](https://github.com/kburson/aitm/issues/1363) · [Target #1239](https://github.com/kburson/aitm/issues/1239)
 
