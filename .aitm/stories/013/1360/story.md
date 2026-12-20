@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1360
 title: "Local 4 · Bind local receipts to the actual check and result"
 kind: "story"
-state: "develop"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1360"
 parent: 1356
 rank: 40
 children: []
 blocking: [1361]
 created: "2026-12-20T00:33:35Z"
-updated: "2026-12-20T15:36:57Z"
+updated: "2026-12-20T15:42:57Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
