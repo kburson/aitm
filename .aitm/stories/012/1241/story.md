@@ -13,7 +13,7 @@ updated: "2026-12-21T22:59:57Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md", "plan/real-scope-review.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -76,3 +76,5 @@ Merged #1395 at 114feb35a940bbe43bff83c4e1e688a9d2fc97e6. Verified parents, tree
 ## Real graph definition checkpoint
 
 The owner requested private definition and independent peer review of the proposed dataset, allowlist, audience and release identity. Synthetic signoff stands. Keep the candidate private and the existing hosted release unchanged. No implementation or publication grant.
+
+[Private scope review checkpoint](plan/real-scope-review.md) · independent acceptance recorded. Await owner decision before implementation. No publication approval.
