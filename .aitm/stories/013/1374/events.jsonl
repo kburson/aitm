@@ -1,0 +1,1 @@
+{"v": 0, "ts": "2026-12-21T03:29:21Z", "story": 1374, "type": "core.state.entered", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"from": null, "state": "dev", "basis": "Private Viewer delivery under #1240. D5 #1372, D6a #1373, D6b #1374, D7 #1375."}}
