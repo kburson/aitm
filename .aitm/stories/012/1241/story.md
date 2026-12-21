@@ -13,7 +13,7 @@ updated: "2026-12-21T23:26:10Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md", "plan/real-scope-review.md", "plan/private-implementation.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md", "plan/real-scope-review.md", "plan/private-implementation.md", "plan/private-results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -86,3 +86,5 @@ The owner approved the exact private scope after JIT 7. Qualify locally and repo
 [Private implementation plan](plan/private-implementation.md) · Independent Grok 4.7 CLI JIT round 8 accepted SHA-256 64cebd6f922e384c95c40581c30b68276c158d675b18b4501c60736a782c395e. Primary registration unavailable. No deployment scope.
 
 [Draft PR #1396](https://github.com/kburson/aitm/pull/1396) contains generic offline code and invented tests. Local checks passed. Await exact CI and independent code review. Keep the draft open.
+
+[Private qualification results](plan/private-results.md) · CI, trusted verification and independent source reviews passed. Keep #1396 in draft and #1241 In review pending owner direction. No graph publication.
