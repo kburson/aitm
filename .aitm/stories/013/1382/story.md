@@ -7,16 +7,16 @@ created: "2026-12-21T07:20:52Z"
 last-branch: "planning"
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/checkpoint.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/checkpoint.md", "plan/provider.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 title: "Publish the approved real Viewer snapshot"
-state: "plan"
+state: "develop"
 parent: 1171
 rank: 52
 children: []
 blocked-by: [258, 524]
-updated: "2026-12-21T07:40:12Z"
+updated: "2026-12-21T07:52:00Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 blocking: [1383]
 ---
