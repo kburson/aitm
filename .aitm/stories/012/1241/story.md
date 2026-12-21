@@ -13,7 +13,7 @@ updated: "2026-12-21T20:38:23Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -52,3 +52,5 @@ Parent #1171 remains Dev at rank 345. All three earlier siblings and all direct 
 [Correction plan](plan/correction.md) · Grok 4.7 scoped independent review. Round 3 requested clearer PR deployment guards and review scope. Round 4 accepted SHA-256 21c2a5fcb28cee76bd6759463417da6b559ecee1da591361744a6bd9bfd7c0d8 before Dev. Hold merge and publication.
 
 [Draft correction PR #1394](https://github.com/kburson/aitm/pull/1394) · local synthetic and dashboard checks passed. Hold merge and publication.
+
+[Corrected synthetic qualification](plan/correction-results.md) passed. In review pending owner decision. No merge, hosted qualification or real map publication.
