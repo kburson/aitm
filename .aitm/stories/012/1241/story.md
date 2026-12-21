@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "review"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-21T20:38:23Z"
+updated: "2026-12-21T21:43:50Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
@@ -54,3 +54,7 @@ Parent #1171 remains Dev at rank 345. All three earlier siblings and all direct 
 [Draft correction PR #1394](https://github.com/kburson/aitm/pull/1394) · local synthetic and dashboard checks passed. Hold merge and publication.
 
 [Corrected synthetic qualification](plan/correction-results.md) passed. In review pending owner decision. No merge, hosted qualification or real map publication.
+
+## Hosted synthetic authorization
+
+Owner approved #1394 merge and synthetic-only Pages verification. PR #1394 merged at 48c197205169625aa358dc84c2ddf216eb3cadb9 after refreshed gates. Both parents and the accepted tree matched. Return through Dev to Planning for a temporary hosted qualification. Real graph data remains outside scope.
