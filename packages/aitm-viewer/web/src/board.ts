@@ -39,4 +39,4 @@ export function selectStories(stories: Story[], filter: Filters) {
   });
 }
 
-export const identity = (story: Story) => '#' + story.id + ' ' + story.title;
+export const identity = (story: Pick<Story, 'id' | 'title'>) => '#' + story.id + ' ' + story.title;

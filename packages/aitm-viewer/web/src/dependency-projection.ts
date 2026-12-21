@@ -101,6 +101,8 @@ export function projectDependencyMap(snapshot: Snapshot, epic_id: number) {
   const scope = new Set([epic_id, ...children]);
   const coverage = [...scope].sort(num).map((id) => {
     const r = rows.get(id);
+    // D2 requires readable epic and direct-child declarations. Only optional
+    // external records may have incomplete scans. Keep their known edges.
     requireField(r && !r.blockers_incomplete);
     return { id, incoming: r.incoming, outgoing: r.outgoing };
   });
@@ -142,7 +144,7 @@ export function projectDependencyMap(snapshot: Snapshot, epic_id: number) {
     return {
       id,
       title: r?.title ?? 'Unknown',
-      state: r?.state || 'Unknown',
+      state: r && !('state' in r) ? 'Withheld' : r?.state || 'Unknown',
       link: r?.link ?? null,
     };
   });

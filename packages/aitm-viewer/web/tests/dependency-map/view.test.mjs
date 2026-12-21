@@ -56,7 +56,7 @@ test('nested navigation and gaps', () => {
 test('draws one arrow per reduced declaration and keeps parallel nodes together', () => {
   const root = show('diamond');
   const drawing = root.querySelector('.map-scroll layer-graph');
-  drawing.draw();
+
   expect(drawing.querySelectorAll('path')).toHaveLength(8);
   expect(drawing.querySelector('[data-node="3"]').parentElement).toBe(
     drawing.querySelector('[data-node="4"]').parentElement,

@@ -15,6 +15,7 @@ type Response = Partial<Omit<Packet, 'snapshot'>> & {
 type Load = () => Promise<Response>;
 export function refreshController(root: HTMLElement) {
   let generation = 0;
+  let approvedEpic: number | undefined;
   let selection: number | undefined;
   let current: DependencyMap | undefined;
   let stale = false;
@@ -77,14 +78,17 @@ export function refreshController(root: HTMLElement) {
       const prior = current?.snapshot.source;
       const same =
         prior &&
+        approvedEpic === packet.epic &&
         prior.pin.repository === packet.pin?.repository &&
         prior.pin.profile_digest === packet.pin?.profile_digest &&
         prior.profile_key === packet.key;
       if (!same) current = undefined;
+      approvedEpic = packet.epic;
       let replacement: DependencyMap | undefined;
       if (packet.snapshot) {
         const snapshot = admit(packet as Packet);
-        const epic = current?.audit.epic_id ?? packet.epic ?? snapshot.source.stories[0].id;
+        if (!packet.epic) throw Error();
+        const epic = current?.audit.epic_id ?? packet.epic;
         try {
           replacement = projectDependencyMap(snapshot, epic);
         } catch {

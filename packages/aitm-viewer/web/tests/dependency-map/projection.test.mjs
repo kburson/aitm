@@ -25,3 +25,19 @@ test('hold unsupported, incomplete or mismatched input', () => {
     expect(() => projectDependencyMap(admit(p), 1)).toThrow();
   }
 });
+test('optional external gaps keep declarations but required children cannot have gaps', () => {
+  const packet = fixture('partial-outgoing-known');
+  const snapshot = admit(packet);
+  const map = projectDependencyMap(snapshot, 1);
+  expect(map.audit.boundary.length).toBeGreaterThan(0);
+  expect(map.audit.coverage.find((c) => c.id === 2).outgoing).toBe('partial');
+  snapshot.rows.get(2).blockers_incomplete = true;
+  expect(() => projectDependencyMap(snapshot, 1)).toThrow();
+});
+test('omitted lifecycle differs from explicitly unknown', () => {
+  const packet = fixture();
+  for (const row of packet.snapshot.stories) delete row.state;
+  expect(projectDependencyMap(admit(packet), 1).audit.nodes[0].state).toBe('Withheld');
+  for (const row of packet.snapshot.stories) row.state = null;
+  expect(projectDependencyMap(admit(packet), 1).audit.nodes[0].state).toBe('Unknown');
+});

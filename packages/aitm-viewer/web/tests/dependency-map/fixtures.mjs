@@ -21,7 +21,7 @@ for path in CASES.glob("*.json"):
     qualify(case)
     try:
         snapshot=admit(case)
-        out[path.stem]=dict(snapshot=json.loads(snapshot.wire()),pin=snapshot.pin.model_dump(),key=snapshot.profile_key)
+        out[path.stem]=dict(epic=case["epic_id"],snapshot=json.loads(snapshot.wire()),pin=snapshot.pin.model_dump(),key=snapshot.profile_key)
     except api.Unavailable:
         out[path.stem]=None
 print(json.dumps(out))

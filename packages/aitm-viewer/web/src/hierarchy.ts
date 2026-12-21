@@ -1,3 +1,4 @@
+import { identity } from './board.js';
 import { button, el, section } from './dom.js';
 
 export function hierarchyPanel<T extends { id: number; title: string }>(
@@ -14,7 +15,7 @@ export function hierarchyPanel<T extends { id: number; title: string }>(
     if (!items.length) return;
     panel.append(el('h4', name));
     for (const item of items) {
-      const link = button('#' + item.id + ' ' + item.title, () => open(item), 'link');
+      const link = button(identity(item), () => open(item), 'link');
       if (!visible(item)) link.append(el('small', 'Outside filters'));
       panel.append(link);
     }

@@ -81,7 +81,10 @@ export function mapView(
         card.dataset.node = String(i);
         const pick = control('#' + i + ' ' + r.title, 'pick' + i, () => choose(i));
         pick.setAttribute('aria-pressed', String(i === selection));
-        card.append(pick, el('small', (r.state ?? 'Unknown') + ' · ' + coverage(i)));
+        card.append(
+          pick,
+          el('small', ('state' in r ? (r.state ?? 'Unknown') : 'Withheld') + ' · ' + coverage(i)),
+        );
         if (r.children.length) card.append(button('Open map #' + i, () => open(i)));
         if (focus !== i)
           card.append(
@@ -162,15 +165,22 @@ export function mapView(
         pane.append(link);
       }
       if (r) {
-        const parent = r.parent && rows.get(r.parent);
+        const parents: (typeof r)[] = [];
+        let cursor = r.parent;
+        while (cursor !== null) {
+          const parent = rows.get(cursor);
+          if (!parent) break;
+          parents.push(parent);
+          cursor = parent.parent;
+        }
         const children = r.children.flatMap((i) => rows.get(i) ?? []);
         pane.append(
           hierarchyPanel(
-            parent ? [parent] : [],
+            parents,
             children,
             [],
-            !!r.parent && !parent,
-            (item) => open(item.id === r.parent ? item.id : r.id, item.id),
+            cursor !== null,
+            (item) => open(parents.includes(item) ? item.id : r.id, item.id),
             () => true,
           ),
         );

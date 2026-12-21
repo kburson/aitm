@@ -72,3 +72,19 @@ test('authorized stale snapshot survives a cycle with original provenance', asyn
   expect(root.textContent).toContain('Stale');
   expect(root.textContent).toContain(p.pin.commit);
 });
+test('a changed approved epic replaces the map and invalidates prior stale access', async () => {
+  const root = document.createElement('div');
+  const c = refreshController(root);
+  const packet = fixture('nested-boundary');
+  await c.refresh(async () => ({ ...packet, epic: 1 }));
+  await c.refresh(async () => ({ ...packet, epic: 4 }));
+  expect(root.textContent).toContain('Direct children of #4');
+  root.querySelector('[data-action=pick5]').click();
+  expect([...root.querySelectorAll('aside .link')].map((b) => b.textContent)).toEqual([
+    '#4 Story 4',
+    '#1 Story 1',
+    '#6 Story 6',
+  ]);
+  await c.refresh(async () => ({ ...packet, epic: 1, retain: true, snapshot: null }));
+  expect(root.textContent).toContain('Map unavailable.');
+});

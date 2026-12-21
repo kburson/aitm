@@ -6,6 +6,7 @@ export class LayerGraph extends HTMLElement {
   edges: Edge[] = [];
   observer?: ResizeObserver;
   connectedCallback() {
+    this.draw();
     if (typeof ResizeObserver === 'undefined') return;
     this.observer = new ResizeObserver(() => this.draw());
     this.observer.observe(this);
