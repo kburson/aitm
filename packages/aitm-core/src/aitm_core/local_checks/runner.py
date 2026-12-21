@@ -209,6 +209,7 @@ def _execute(snapshot, process, check):
         observed = specification(snapshot, check, process.selection, None)
         _check(observed == process.expected, "identity mismatch")
         return Execution(
+            planning=snapshot.planning,
             specification=process.expected,
             invocation=observed,
             started=start,
@@ -239,6 +240,7 @@ def _execute(snapshot, process, check):
             passes = _passes(raw)
             report = sha256(raw).hexdigest()
         return Execution(
+            planning=snapshot.planning,
             specification=process.expected,
             invocation=_hash(child.argv, str(launch.cwd), launch.environment),
             started=start,

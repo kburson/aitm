@@ -1267,6 +1267,8 @@ def _surface_invalid_result(executable, root, argv, expected, mismatches, label)
     return observed
 
 
+_LOCAL_PATHS = frozenset(("local inspect", "local check", "local verify"))
+
 _C87_MANAGED_PATHS = frozenset(
     (
         "managed",
@@ -1311,12 +1313,30 @@ def _inspect_cli_surface(root, required):
 
     # C87 uses a separate versioned command/result contract. Keep every
     # original C67 parser probe and also audit the additive installed help.
+    for route in sorted(_LOCAL_PATHS):
+        if actual.get(route) != "aitm_core.cli.local_checks":
+            mismatches.append(f"Missing local route: {route}")
+        _surface_invalid_result(
+            executable,
+            root,
+            (*route.split(), "2"),
+            {
+                "exit": 5,
+                "local": "unavailable",
+                "evidence": "local advisory unavailable",
+            },
+            mismatches,
+            route,
+        )
     for route in sorted(_C87_MANAGED_PATHS):
         if actual.get(route) != "aitm_core.cli.managed_lifecycle":
             mismatches.append(f"Missing C87 managed route: {route}")
     mismatches.extend(
         _surface_audit_help(
-            executable, root, (*required, *_C87_MANAGED_PATHS), set(actual.values())
+            executable,
+            root,
+            (*required, *_C87_MANAGED_PATHS, *_LOCAL_PATHS),
+            set(actual.values()),
         )
     )
     unknown, files = _surface_command(
@@ -1335,7 +1355,9 @@ def _inspect_cli_surface(root, required):
     observations.update(
         (route, {"adapter": adapter, "options": ()})
         for route, adapter in actual.items()
-        if route not in required and route not in _C87_MANAGED_PATHS
+        if route not in required
+        and route not in _C87_MANAGED_PATHS
+        and route not in _LOCAL_PATHS
     )
     for route, expectation in required.items():
         path = tuple(route.split())

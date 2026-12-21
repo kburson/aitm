@@ -59,3 +59,29 @@ From `aitm_core.local_checks.runner`, select `Tools(uv, environment)` for Core u
 Pass `Process(selection, tools, reviewed_digest)` as the final argument of `run_check(snapshot, cycle, check, journal, process)`. Only identity and core-unit are available. A replay returns the recorded result without a new launch. Examine the receipt’s passed flag even on replay. A timeout or nonzero exit remains failed. Missing success evidence, conflicting inputs or changed tools hold the check. Never clear a pending claim to retry.
 
 Keep the two private databases and the independent expectation. Validate the journal-matched receipt against that expectation, cycle and check. Receipts contain digests and measurements without raw output. They attest only to what this trusted machine recorded. A dishonest runner, same-user access, simultaneous loss of both databases or an input changed and restored between observations can defeat these controls. Environment isolation is not a hostile-code sandbox. This check does not establish current hosted state or authorize review, delivery, release or closure.
+
+## Inspect, check and verify current evidence
+
+Use the reviewed installation’s absolute launcher in the clean, disposable checkout. Pass an explicit absolute path to a private, owner-only JSON file outside Git. Keep the login home separate from the check environment. No profile, credential or journal is discovered automatically. Do not put tokens in the file.
+
+| Profile entry | Value |
+| --- | --- |
+| `selection` | The approved Selection above, with nested Build, absolute paths encoded as strings and full commit and tree IDs. Keep the original planning base. |
+| `cli`, `cli_digest`, `home`, `actor`, `item` | The approved Access values above, including numeric account and board item IDs. |
+| `parent`, `target`, `dependent` | Each is a two-element array of issue number and immutable database ID. |
+| `acknowledgements` | Optional absolute path to a separate owner-only JSON file outside Git. Its `differences` array contains only independently reviewed reason and fingerprint pairs. |
+| `inspected` | Reviewed snapshot fingerprint from inspection. Required for check and verify. |
+| `identity`, `core_unit` | Separately reviewed specification digest for each enabled check. Core units also require `tools` with absolute `uv` and `environment` paths. |
+| `journal`, `enrollment` | Distinct private directories previously enrolled for this project. Required for check and verify. |
+
+The example uses an existing story number. It does not authorize its execution. First inspect without acknowledgements. If review is required, stop and follow the discrepancy procedure above. After inspection, independently review the fingerprint and specification before adding them to the profile. Do not refresh pins automatically.
+
+```sh
+"$AITM" --json local inspect 1239 --profile "$PROFILE"
+"$AITM" --json local check 1239 --profile "$PROFILE" --check identity --cycle "$CYCLE"
+"$AITM" --json local verify 1239 --profile "$PROFILE" --check identity --cycle "$CYCLE"
+```
+
+Use a canonical UUID for the cycle. Use `core-unit` only with a separately qualified environment and reviewed specification. Each successful assessment obtains two matching fresh reads. A check, including replay, takes another pair after receiving the journal result. Verification never launches work. An unrelated planning descendant can qualify when the six records are unchanged and ancestry from both the approved base and execution revision is confirmed. Keep the original evidence if a later assessment holds. Older receipts without the execution revision cannot establish ancestry.
+
+Only current successful verification exits zero. Failed checks exit 1, stale inputs or missing discrepancy review exit 2, and unavailable authority or evidence exits 5. Inspect is read-only and reports no execution verdict. A change restored between reads or made after the final observation can escape detection. Repeat verification at use. No command awards credit or changes workflow state.

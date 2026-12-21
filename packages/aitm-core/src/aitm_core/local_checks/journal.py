@@ -23,9 +23,14 @@ class Hold(ValueError):
     """Storage, identity or outcome is uncertain. Do not launch."""
 
 
+class Stale(Hold):
+    """An existing claim belongs to different inputs."""
+
+
 class Execution(OperationFact):
     """Sanitized local measurements. No logs, arguments or environment values."""
 
+    planning: str
     specification: DIGEST
     invocation: DIGEST
     started: int
@@ -256,10 +261,8 @@ class Journal:
                 db.execute("INSERT INTO claims VALUES (?,?,?,?)", values)
                 return Attempt(*values)
             attempt = Attempt(*row)
-            _require(
-                (attempt.snapshot, attempt.spec) == (fingerprint, spec_digest),
-                "conflicting snapshot or specification",
-            )
+            if (attempt.snapshot, attempt.spec) != (fingerprint, spec_digest):
+                raise Stale("conflicting snapshot or specification")
             result = db.execute(
                 "SELECT receipt FROM results WHERE key=?", (key,)
             ).fetchone()
