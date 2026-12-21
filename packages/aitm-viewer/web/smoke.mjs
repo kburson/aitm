@@ -75,6 +75,17 @@ try {
     assert.ok((await page.locator("body").textContent()).includes(manifest.planning_sha));
     const obj=JSON.parse(readFileSync(join(folder,"preview.json")));
     assert.equal(obj.planning_sha,manifest.planning_sha);
+    const links=page.locator("a");
+    const target=obj.stories[0].url;
+    assert.equal(await links.count(),target===null?0:1);
+    if(target!==null) {
+      assert.equal(await links.getAttribute("href"),target);
+      assert.equal(await links.getAttribute("rel"),"noreferrer");
+    }
+    if(obj.visibility==="synthetic") {
+      assert.equal(target,manifest.channel.synthetic_issue_url);
+      assert.ok(target===null || target==="https://github.com/synthetic-scope/map-fixture/issues/"+obj.stories[0].id);
+    }
     const mapped=previewMetrics(obj);
     assert.deepEqual(mapped.stories,obj.stories.map(({metrics})=>({metrics})));
     assert.equal(mapped.timing_through_utc,obj.timing_through_utc);

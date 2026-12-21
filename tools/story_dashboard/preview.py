@@ -67,12 +67,27 @@ def _metric_card(key, m):
 
 def _render(obj, hours):
     (story,) = obj["stories"]
+    synthetic = obj["visibility"] == "synthetic"
+    _check(obj["visibility"] in ("synthetic", "local-review"))
+    _check(
+        obj["repository"] == data.REPOSITORY
+        and synthetic == (obj["reader_sha"] is None)
+    )
+    url = data.issue_url(
+        story["id"],
+        obj["reader_sha"],
+        obj["planning_sha"],
+        story["url"] if synthetic else None,
+    )
+    _check(story["url"] == url)
+    label = f"Issue #{story['id']}"
+    issue = f'<a href="{escape(url)}" rel="noreferrer">{label}</a>' if url else label
     template = Template(_FS.load_utf8(Path(__file__).with_name("preview.html")))
     cards = [_metric_card(key, story["metrics"][key]) for key in _LABELS]
     return template.substitute(
         title=escape(story["title"]),
         state=escape(story["state"].title()),
-        link="https://github.com/kburson/aitm/issues/139",
+        issue=issue,
         visibility=escape(obj["visibility"]),
         pin=escape(obj["planning_sha"]),
         built=escape(obj["built_at_utc"]),
@@ -89,6 +104,7 @@ def _channel(obj):
     synthetic = obj["visibility"] == "synthetic"
     return {
         "visibility": obj["visibility"],
+        **({"synthetic_issue_url": obj["stories"][0]["url"]} if synthetic else {}),
         "repository": obj["repository"],
         "project": obj["project"],
         "reader": obj["reader_sha"],
@@ -210,6 +226,9 @@ def main(argv=None):
     parser.add_argument("--built-at", required=True)
     parser.add_argument("--verification-pin")
     parser.add_argument(
+        "--synthetic-issue-url", help="Approved M2 fixture URL (synthetic only)"
+    )
+    parser.add_argument(
         "--reader", choices=["historical", "current"], default="historical"
     )
     parser.add_argument(
@@ -230,6 +249,7 @@ def main(argv=None):
             visibility=args.visibility,
             verification_pin=args.verification_pin,
             reader=args.reader,
+            synthetic_issue_url=args.synthetic_issue_url,
         )
         page = _publish(obj, args.freshness_hours, output, _Git(args.planning_repo))
     except (
