@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "atta
 expansions: []
 trips: []
 title: "Qualify hosted refresh and recovery"
-state: "refine"
+state: "plan"
 parent: 1171
 rank: 55
 children: []
 blocked-by: [1382]
-updated: "2026-12-21T13:49:01Z"
+updated: "2026-12-21T13:49:15Z"
 estimate: {"agent-hours": 3.5, "size": "M", "scope": "preliminary implementation"}
 blocking: [257, 259, 1241]
 ---
