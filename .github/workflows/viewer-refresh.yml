@@ -1,0 +1,33 @@
+name: Refresh pinned Viewer
+on:
+  workflow_dispatch:
+    inputs:
+      coverage_run:
+        description: Successful automatic coverage run on current trunk
+        required: true
+        type: string
+      generation:
+        description: Expected SHA-256 of the operator selection
+        required: true
+        type: string
+      hold:
+        description: Pause before upload for an authorized recovery drill
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  refresh:
+    if: github.repository_id == '1450406435' && github.ref == 'refs/heads/trunk'
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/coverage-pages.yml
+    with:
+      viewer_refresh: true
+      coverage_run: ${{ inputs.coverage_run }}
+      generation: ${{ inputs.generation }}
+      hold: ${{ inputs.hold }}

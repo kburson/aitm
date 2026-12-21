@@ -77,3 +77,52 @@ class ReleasePagesTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 pages.build(self.site, self.fs, self.input)
         self.fs.publish.assert_not_called()
+
+    def test_second_pin(self):
+        with (
+            patch.object(pages, "REFRESH", self.pin),
+            patch.object(Path, "exists", return_value=False),
+            patch.object(Path, "is_symlink", return_value=False),
+        ):
+            pages.build(self.site, self.fs, self.input)
+        self.assertEqual(
+            self.fs.publish.call_args_list[0].args[1]["manifest.json"], self.manifest
+        )
+
+    def test_generation(self):
+        for value in ("withdraw", "synthetic", self.input):
+            expected = hashlib.sha256(value.encode()).hexdigest()
+            with (
+                patch.object(pages, "build") as build,
+                patch.object(Path, "is_file", return_value=True),
+            ):
+                for bad in ("", "old", expected + "\n"):
+                    with self.assertRaises(ValueError):
+                        pages.stage(self.site, self.fs, value, bad)
+                build.assert_not_called()
+                self.assertEqual(
+                    pages.stage(self.site, self.fs, value, expected), expected
+                )
+                build.assert_called_once_with(self.site, self.fs, value)
+
+    def test_withdraw(self):
+        with (
+            patch.object(Path, "exists", return_value=False),
+            patch.object(Path, "is_symlink", return_value=False),
+        ):
+            with patch.object(Path, "is_file", return_value=False):
+                with self.assertRaises(ValueError):
+                    pages.stage(self.site, self.fs, "withdraw", None)
+            with patch.object(Path, "is_file", return_value=True):
+                pages.stage(self.site, self.fs, "withdraw", None)
+        self.fs.publish.assert_not_called()
+
+    def test_withdraw_collision(self):
+        for exists in (True, False):
+            with (
+                patch.object(Path, "exists", return_value=exists),
+                patch.object(Path, "is_symlink", return_value=not exists),
+            ):
+                with self.assertRaises(FileExistsError):
+                    pages.build(self.site, self.fs, "withdraw")
+        self.fs.publish.assert_not_called()

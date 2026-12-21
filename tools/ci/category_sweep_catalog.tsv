@@ -3201,10 +3201,14 @@ tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_planning_c
 tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_planning_git_updates_tracking_ref_offline	local-integration	no	yes
 tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_module_entrypoint_returns_selected_git_status	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_collision	fast-unit	yes	yes
+tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_generation	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_reject_before_publish	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_reject_changed_rollback	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_release	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_rollback	fast-unit	yes	yes
+tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_second_pin	fast-unit	yes	yes
+tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_withdraw	fast-unit	yes	yes
+tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_withdraw_collision	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_cli_rejects_output_aliases_and_preserves_input_and_prior_output	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_invalid_used_fields_fail_before_generating_html	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_malformed_detail_values_cannot_crash_a_disclosure	local-integration	yes	yes
