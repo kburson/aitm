@@ -401,6 +401,7 @@ jobs:
           [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
           echo "name=coverage-site-$SOURCE_SHA-a$attempt" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -420,9 +421,10 @@ jobs:
         id: stage
         env:
           VIEWER_RELEASE: ${{ secrets.AITM_VIEWER_RELEASE_1382 }}
+          CHECKED_OUT: ${{ steps.source.outputs.commit }}
           EXPECTED_GENERATION: ${{ inputs.generation }}
         run: |
-          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$CHECKED_OUT" = "$SOURCE_SHA"
           generation=$(uv run --no-project --python "$PYTHON_VERSION" python -m tools.story_dashboard.release_pages "$RUNNER_TEMP/coverage-site")
           test "$(du -sk "$RUNNER_TEMP/coverage-site" | cut -f1)" -lt 976562
           echo "generation=$generation" >> "$GITHUB_OUTPUT"
