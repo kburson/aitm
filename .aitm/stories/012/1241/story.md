@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-21T07:22:12Z"
+updated: "2026-12-21T16:20:18Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
@@ -40,3 +40,7 @@ Recheck the approved hosting route after #1383. Start with synthetic maps and ob
 No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
 [Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)
+
+## Synthetic pickup · 2026-12-21
+
+Parent #1171 remains Dev at rank 345. All three earlier siblings and all direct prerequisites completed. No active admission hold. Retain the three-hour preliminary estimate, reassess after synthetic results. Codex owns the local checkpoint. Public Pages currently serves the #1383 two-record release. Its approval does not include map fields or a new route. Keep live B unchanged and require separate hosted authorization. No conversion of real planning records.
