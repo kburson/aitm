@@ -1,10 +1,11 @@
+import { hierarchyPanel } from './hierarchy.js';
 import { evidencePanel } from "./evidence.js";
 import { metricsPanel } from "./metrics.js";
 import { discussPanel } from "./discuss.js";
 import { flowPanel, pathPanel } from "./flow.js";
 import type { Snapshot, Story } from './model.js';
 import { ancestry, identity, selectStories } from './board.js';
-import { el, button, readable, section } from './dom.js';
+import { el, button, readable } from './dom.js';
 
 const byId = (id: string) => document.getElementById(id)!;
 const control = (id: string) => byId(id) as HTMLSelectElement;
@@ -48,22 +49,9 @@ function mount(snapshot: Snapshot) {
     const top = el('div', '', 'bar');
     const close = button('Close', () => dialog.close());
     top.append(el('strong', readable(story.state), 'tag'), close);
-    const hierarchy = section('Hierarchy');
     const { parents, held } = ancestry(story, graph);
-    if (held) hierarchy.append(el('p', 'Ancestry held · Some relationships are unavailable.', 'warn'));
-    const related = (name: string, items: Story[]) => {
-      if (!items.length) return;
-      hierarchy.append(el('h4', name));
-      for (const item of items) {
-        const link = button(identity(item), () => openStory(item), 'link');
-        if (!results.includes(item)) link.append(el('small', 'Outside filters'));
-        hierarchy.append(link);
-      }
-    };
-    related('Parent path · nearest first', parents);
-    related('Children', stories.filter(s => s.parent === story.id));
-    related('Dependencies', stories.filter(s => story.dependencies.includes(s.id)));
-    if (hierarchy.childElementCount === 1) hierarchy.append(el('p', 'No visible relationships.'));
+    const hierarchy = hierarchyPanel(parents, stories.filter(s => s.parent === story.id),
+      stories.filter(s => story.dependencies.includes(s.id)), held, openStory, item => results.includes(item));
     dialog.replaceChildren(top, heading, hierarchy, metricsPanel(story), pathPanel(story),
       evidencePanel(story, mode, commit), discussPanel(story, tree));
     if (!dialog.open) dialog.showModal();
@@ -127,6 +115,18 @@ function mount(snapshot: Snapshot) {
 fetch('./data.json', {cache: 'no-store'}).then(response => {
   if (!response.ok) throw Error();
   return response.json();
-}).then(mount).catch(() => {
+}).then(async data => {
+  if (data.mode !== "dependencies") return mount(data);
+  const { refreshController } = await import("./dependency-refresh.js");
+  byId("mode").textContent = "Local dependencies · Read only";
+  const main = document.querySelector("main")!;
+  const root = el("div");
+  main.replaceChildren(el("h1", "Dependency maps"), root);
+  await refreshController(root).refresh(async () => {
+    const response = await fetch("./dependencies.json", {cache: "no-store"});
+    if (!response.ok) throw Error();
+    return response.json();
+  });
+}).catch(() => {
   byId('loading').textContent = 'Snapshot unavailable. Check the source and restart the viewer.';
 });

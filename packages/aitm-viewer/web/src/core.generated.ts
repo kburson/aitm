@@ -16,3 +16,31 @@ export interface IndexRow {
   relationships?: Relationships | null;
   lessons?: Array<string>;
 }
+export interface Pin {
+  repository: string;
+  commit: string;
+  tree: string;
+  profile_digest: string;
+}
+export interface Story {
+  id: number;
+  title: string;
+  link: string | null;
+  parent: number | null;
+  children: Array<number>;
+  blocked_by: Array<number>;
+  blockers_incomplete: boolean;
+  incoming: "complete" | "partial" | "restricted";
+  outgoing: "complete" | "partial" | "restricted";
+  state?: string | null;
+  blocking?: Array<number> | null;
+}
+export interface DependencySnapshot {
+  version: "aitm.private-dependencies/v1";
+  pin: Pin;
+  cutoff: string;
+  lifecycle: "core.native-events/v1";
+  profile_key: string;
+  stories: Array<Story>;
+  unresolved: Array<number>;
+}
