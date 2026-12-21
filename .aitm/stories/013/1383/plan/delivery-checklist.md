@@ -14,3 +14,4 @@ Independent Grok 4.7 accepted [direct binding amendment](direct.md) round 6, SHA
 - In review · [Authenticated CI and trusted verification](direct-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
 - [SAR and XPR](reviews/direct-code.md) accepted the verified candidate. Integrated verification and hosted tests remain.
 - #1393 merged as 88a685b58fd2683e1209152c3b91e99355364986. Verified parents, tree and integrated four-mode rehearsal. Restart hosted qualification from automatic A.
+- Fresh automatic A 50841393255, wrong-generation rejection 50842010175, confirmed hold cancellation 50842154187 and manual A recovery 50842307613 passed. Exact 483-file coverage and authorized Viewer A preserved. Withdrawal and new release pending.
