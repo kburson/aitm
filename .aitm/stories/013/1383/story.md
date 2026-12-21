@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "atta
 expansions: []
 trips: []
 title: "Qualify hosted refresh and recovery"
-state: "plan"
+state: "develop"
 parent: 1171
 rank: 55
 children: []
 blocked-by: [1382]
-updated: "2026-12-21T13:49:15Z"
+updated: "2026-12-21T14:03:28Z"
 estimate: {"agent-hours": 3.5, "size": "M", "scope": "preliminary implementation"}
 blocking: [257, 259, 1241]
 ---
@@ -44,3 +44,7 @@ No activation or release grant. Recheck scope, authorization, estimate, validati
 #1171 Dev, first eligible product epic at rank 345. This is its next open child at rank 55. #1382 is closed and its hosted snapshot is the reference. No active blocker. Native admission clear. The owner requested local qualification before publication. Retain all hosted acceptance criteria. Scope a second private pin of the same selection and test both authorized fallback and withdrawal. A release decision, hosted implementation and independent live verification are still required. No work on #1241.
 
 Retain 3.5 estimated agent-hours pending the local checkpoint. Codex owns implementation and eventual closure. No live dispatch, publication, PR or credential changes during this stage.
+
+## Local checkpoint
+
+Private refresh and recovery rehearsal in progress. Hosted acceptance remains open. Stop before publication.
