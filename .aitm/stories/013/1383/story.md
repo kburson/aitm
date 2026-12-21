@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "atta
 expansions: []
 trips: []
 title: "Qualify hosted refresh and recovery"
-state: "backlog"
+state: "refine"
 parent: 1171
 rank: 55
 children: []
 blocked-by: [1382]
-updated: "2026-12-21T07:22:12Z"
+updated: "2026-12-21T13:49:01Z"
 estimate: {"agent-hours": 3.5, "size": "M", "scope": "preliminary implementation"}
 blocking: [257, 259, 1241]
 ---
@@ -38,3 +38,9 @@ Retain the [original #258 acceptance](https://github.com/kburson/aitm/blob/eed2a
 No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
 [Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)
+
+## Refinement · 2026-12-21
+
+#1171 Dev, first eligible product epic at rank 345. This is its next open child at rank 55. #1382 is closed and its hosted snapshot is the reference. No active blocker. Native admission clear. The owner requested local qualification before publication. Retain all hosted acceptance criteria. Scope a second private pin of the same selection and test both authorized fallback and withdrawal. A release decision, hosted implementation and independent live verification are still required. No work on #1241.
+
+Retain 3.5 estimated agent-hours pending the local checkpoint. Codex owns implementation and eventual closure. No live dispatch, publication, PR or credential changes during this stage.
