@@ -80,7 +80,8 @@ test "$(git rev-parse HEAD)" = "$(get .selection.trunk)"
 test "$(git rev-parse HEAD^{tree})" = "$(get .selection.tree)"
 test "$(git rev-parse trunk)" = "$(get .selection.trunk)"
 test "$(git rev-parse planning)" = "$(get .selection.planning)"
-test -z "$(git status --porcelain --ignored)"
+status=$(git status --porcelain --ignored)
+test -z "$status"
 git show-ref > "$KIT/refs.before"
 private() { env -i HOME="$HOME" PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 "$@"; }
 local_cli() { private "$bin/aitm" --json local "$1" 1239 --profile "$KIT/$2.json" "${@:3}"; }
@@ -138,7 +139,8 @@ stores > "$KIT/reopened"
 cmp "$KIT/saved" "$KIT/reopened"
 git show-ref > "$KIT/refs.after"
 cmp "$KIT/refs.before" "$KIT/refs.after"
-test -z "$(git status --porcelain --ignored)"
+status=$(git status --porcelain --ignored)
+test -z "$status"
 cd "$KIT"
 shasum -a 256 -c checksums > revalidated
 private "$bin/python" -I -B - <<'PY'
