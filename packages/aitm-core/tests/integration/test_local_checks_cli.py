@@ -2,9 +2,10 @@
 
 import json
 import subprocess
+import sys
 from dataclasses import asdict, replace
 from hashlib import sha256
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 from typer.testing import CliRunner
@@ -164,10 +165,22 @@ command="uv run --locked --all-packages python -m pytest packages/aitm-core/test
     monkeypatch.setattr(runner, "_verify_build", Mock())
     cycle = str(uuid4())
 
-    def invoke(action, code=0):
+    def invoke(action, code=0, *, restart=False):
         args = ["--json", "local", action, "2", "--profile", str(profile)]
         if action != "inspect":
             args += ["--check", "identity", "--cycle", cycle]
+        if restart:
+            proc = subprocess.run(
+                [sys.executable, "-I", "-B", __file__, *args],
+                cwd=root,
+                input=json.dumps(asdict(facts)),
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env={"HOME": str(base), "PATH": "/usr/bin:/bin"},
+            )
+            assert proc.returncode == code, (proc.stdout, proc.stderr)
+            return json.loads(proc.stdout)["evidence"]
         result = CliRunner().invoke(
             build_cli(local_reader=factory), args, catch_exceptions=False
         )
@@ -180,7 +193,7 @@ command="uv run --locked --all-packages python -m pytest packages/aitm-core/test
     config["inspected"] = next(
         x.split()[1] for x in evidence if x.startswith("fingerprint ")
     )
-    config["identity"] = runner._hash(
+    identity = config["identity"] = runner._hash(
         "local-check/v1",
         "identity",
         config["inspected"],
@@ -196,6 +209,13 @@ command="uv run --locked --all-packages python -m pytest packages/aitm-core/test
     assert "current" in invoke("verify")[0]
     assert "replay" in invoke("check")
     assert len(calls) == 14
+    assert "current" in invoke("verify", restart=True)[0]
+    config["identity"] = "f" * 64
+    profile.write_text(json.dumps(config, default=str))
+    invoke("check", 2, restart=True)
+    config["identity"] = identity
+    profile.write_text(json.dumps(config, default=str))
+    assert "replay" in invoke("check", restart=True)
     fault = Conflict("private diagnostic")
     invoke("check", 2)
     fault = Unavailable("private diagnostic")
@@ -205,3 +225,24 @@ command="uv run --locked --all-packages python -m pytest packages/aitm-core/test
         f.read_bytes() for d in (j.root, j.enrollment) for f in d.iterdir()
     ]
     assert not git("status", "--porcelain")
+
+
+if __name__ == "__main__":
+    # Only the provider facts cross the process boundary. Reopen all local state.
+    from aitm_core.cli import local_checks
+    from aitm_core.cli.app import main
+
+    row = json.load(sys.stdin)
+    for key in ("parent", "target", "dependent"):
+        row[key] = Issue(**row[key])
+    row["fields"] = tuple(map(tuple, row["fields"]))
+    with (
+        patch.object(inputs, "_verify_build"),
+        patch.object(runner, "_verify_build"),
+        patch.object(
+            local_checks._InstalledReader,
+            "read",
+            side_effect=lambda: HostedFacts(**row),
+        ),
+    ):
+        sys.exit(main())
