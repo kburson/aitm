@@ -248,3 +248,38 @@ the previous pin and retain or advance its cutoff. Use a fresh external
 output root to start a separate replay or change fixed inputs. Preserve
 earlier directories for readback if an interrupted run leaves an unreferenced
 bundle.
+
+## Synthetic Pages qualification
+
+The coverage workflow stages one public control under `/aitm/viewer/`.
+It runs the same staging command without deployment during PR checks.
+Only the pinned fictional fixture and its static presentation are included.
+Never copy private preview directories, credentials, planning data or wheels
+into the site. No remote issue lookup is required. The sample link may
+lead to a missing page.
+
+For a local rehearsal use a fresh directory outside any Git worktree.
+
+```sh
+site=$(mktemp -d)
+python3.13 -m tools.story_dashboard.synthetic_pages "$site"
+shasum -a 256 "$site/viewer/manifest.json"
+```
+
+The manifest digest names the release directory. Verify both listed files
+there, then compare its HTML and manifest with the two files at the Viewer
+root. Check that the coverage root still serves the combined build.
+
+Refresh is manual. Use the installed M2 formatter described above and a
+disposable synthetic Git source. Set the preview cutoff and build time to
+the same UTC instant. Project only the fields in `synthetic_pages.json`.
+Review the exact fixture and SHA-256 change together. The source commit
+belongs to that disposable repository. Redeploying coverage leaves the
+snapshot age unchanged. After 24 hours the browser flags the snapshot.
+
+A failed build stops before upload. Discard partial staging directories.
+To recover, restore a still-approved fixture, template and pin through a
+reviewed change on current trunk, or revert the Viewer addition to return
+to coverage alone. Check the current deployment and direct resource paths
+again. Public copies can persist after removal. Real data and hosted
+dependency maps require separate qualification.

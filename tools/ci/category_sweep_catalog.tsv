@@ -5224,3 +5224,7 @@ tools/ci/tests/test_deferred_sweeps.py::test_wheel_setup_wrapper_is_not_a_confir
 tools/ci/tests/test_deferred_sweeps.py::test_stale_and_defect_have_independent_notifications	fast-unit	yes	yes
 tools/ci/tests/test_deferred_sweeps.py::test_late_failed_retry_overrides_earlier_pass_on_repaired_tree	fast-unit	yes	yes
 tools/ci/tests/test_deferred_sweeps.py::test_binary_receipts_and_colored_logs_are_captured_without_terminal_output	fast-unit	yes	yes
+tools/story_dashboard/tests/test_synthetic_pages.py::SyntheticPagesTests::test_collision_keeps_existing_site	fast-unit	yes	yes
+tools/story_dashboard/tests/test_synthetic_pages.py::SyntheticPagesTests::test_exact_public_projection	fast-unit	yes	yes
+tools/story_dashboard/tests/test_synthetic_pages.py::SyntheticPagesTests::test_manifest_and_coverage_isolation	fast-unit	yes	yes
+tools/story_dashboard/tests/test_synthetic_pages.py::SyntheticPagesTests::test_reject_changed_fixture_before_writes	fast-unit	yes	yes
