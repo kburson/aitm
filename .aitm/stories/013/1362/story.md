@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1362
 title: "Local 6 · Rehearse the installed workflow on #1239 and hand off"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1362"
 parent: 1356
 rank: 60
 children: []
 blocking: []
 created: "2026-12-20T00:33:36Z"
-updated: "2026-12-20T05:00:35Z"
+updated: "2026-12-21T02:17:23Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
@@ -25,7 +25,7 @@ last-branch: "planning"
 
 Qualify identity and baseline unit evidence for #1239 from a fresh installation. This is a tooling rehearsal only.
 
-**Draft for owner review.** Backlog only. No implementation authorization. Parent #1356 · P2 · 4 preliminary agent-hours. Requires #1361.
+Owner approved the revised #1356 plan and #1362 pickup after #1361 passed. P2 · 4 agent-hours. Report qualification before successors.
 
 [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1356/plan/implementation.md) · [Read-only spike #1363](https://github.com/kburson/aitm/issues/1363) · [Target #1239](https://github.com/kburson/aitm/issues/1239)
 
