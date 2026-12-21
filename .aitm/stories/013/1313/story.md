@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/1313"
 parent: 1
 rank: 430
 children: [1314, 1315, 1316, 1317, 1318]
-blocking: []
+blocking: [1380, 1384]
 created: "2026-12-19T06:46:11Z"
 updated: "2026-12-19T06:48:46.117Z"
 estimate: {"agent-hours": 20, "size": "Epic", "scope": "sum of children"}

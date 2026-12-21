@@ -8,7 +8,7 @@ linked-pr: "https://github.com/kburson/aitm/pull/1191"
 issue: "https://github.com/kburson/aitm/issues/524"
 parent: 1
 children: [525, 1178, 1179, 1180, 1181, 1182, 1183, 1184, 1185, 1186, 1187, 1188, 1189, 1190]
-blocking: []
+blocking: [1382]
 blocked-by: [72]
 created: "2026-11-27T06:05:33Z"
 updated: "2026-12-15T05:32:48Z"

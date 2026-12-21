@@ -9,20 +9,25 @@ parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-17T22:37:05.071Z"
+updated: "2026-12-21T07:22:12Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
 expansions: []
 trips: []
-blocked-by: [258, 1240]
+blocked-by: [258, 1240, 1383]
 last-branch: "planning"
+rank: 140.8
 ---
 
 # [Viewer] Qualify hosted dependency maps after local delivery and route approval
 
-Owner-approved transfer of D8 from #264 under #1171. P3 · Rank 140.8 · M · Preliminary 3 implementation agent-hours. Blocked by #1240 and #258. Hosting remains deferred.
+Parent #1171 · Rank 140.8 within parent · 3 estimated agent-hours · P3
+
+Direct prerequisites — #1240, #258, #1383. Parent admission also applies.
+
+Recheck the approved hosting route after #1383. Start with synthetic maps and obtain explicit field, audience and release approval for any real graph.
 
 [Pickup findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/viewer-pickup.md) · [Accepted design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/design/dependency-maps.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/002/264/plan/dependency-maps-implementation-plan.md)
 
@@ -31,3 +36,7 @@ Owner-approved transfer of D8 from #264 under #1171. P3 · Rank 140.8 · M · Pr
 - [ ] Confirm the authorized route and audience, M2 issue-link contract, field approvals and exact release identity for the local add-on. This issue grants no publication or access authorization.
 - [ ] Qualify synthetic inputs first. Verify graph, details, counts, audit, diagnostics, links and metadata disclose no excluded data. Exercise failed and superseded refreshes after audience changes.
 - [ ] After explicit hosting authorization, add the D8 hosted test and verify origin, source pin, freshness and links in a browser. Retain a prior release only while authorized. Record artifact and publication readback, CI, review and signoff. Local evidence alone cannot close this issue.
+
+No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
+
+[Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)

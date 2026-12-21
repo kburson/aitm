@@ -6,11 +6,11 @@ kind: epic
 state: refine
 issue: https://github.com/kburson/aitm/issues/1
 parent: null
-children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243, 1260, 1267, 1274, 1282, 1288, 1293, 1299, 1305, 1313, 1319, 1325, 1331, 1338, 1356]
+children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243, 1260, 1267, 1274, 1282, 1288, 1293, 1299, 1305, 1313, 1319, 1325, 1331, 1338, 1356, 1380, 1381]
 blocking: []
 blocked-by: []
 created: 2026-11-08T19:24:00Z
-updated: "2026-12-20T00:34:50Z"
+updated: "2026-12-21T07:22:12Z"
 last-branch: planning
 last-worktree: /Users/kpburson/projects/aitm-workspace/planning
 estimate: { agent-hours: null, size: null }
@@ -104,3 +104,8 @@ The owner split [private M6](../../002/247/plan/2026-12-13-local/README.md) and 
 13 sibling MVP epics under #1 · 71 new stories · 280 estimated agent-hours. Start with #1249 under #1243. Release the next wave only after both manual closures and the owner decision.
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
+
+
+## Revised Viewer delivery · 21 December 2026
+
+[Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md). #1171 is active at 345. #1380 owns metrics publication and parity at 465. #1381 owns the optional distribution decision at 495. This supersedes earlier M6 grouping. Installation ranks remain unchanged.

@@ -2,7 +2,11 @@
 
 [Specification](../design/2026-12-19-1-installation-design.md) · [Implementation plan](2026-12-19-1-installation.md) · [Opus 5.5 review history](reviews/2026-12-19-1-installation.md) · [Project 24](https://github.com/users/kburson/projects/24)
 
-## Start with #1249
+## Current entry point
+
+[Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md). #1171 at 345 is active before M03. The installation subtotal and its internal dependencies are unchanged. Product siblings at 465 and 495 sit outside that subtotal.
+
+## Historical starting gate · #1249
 
 **Keep [#1249](https://github.com/kburson/aitm/issues/1249) in Dev under [#1243](https://github.com/kburson/aitm/issues/1243).** Start with the owner's decision on an independent fresh private qualification pilot. The original pilot remains held, with no authorization to replace it, change its policy or resume it. A refusal holds the gate. The plan separates Q1–Q8 (27h) from F1–F5 (14h), all at most 4h per session. This remaining-work forecast is separate from the historical 8h #1249 estimate, the #1243 rollup and new MVP totals. Re-estimate before pickup. Activation requires a separate grant and renewed inputs after this publication.
 

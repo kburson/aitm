@@ -2,7 +2,7 @@
 
 [Project 24](https://github.com/users/kburson/projects/24) read back at 2026-12-19T13:41:25Z. The owner renumbered 22 siblings without changing the order of the 50 previously ranked items. #1171 and #1176 received their first ranks at the end. #614 retains rank 5. Ranks below order direct children of #1 only.
 
-On 2026-12-21 UTC #1171 moved at the owner’s direction to 345 for reconciliation before #1260. #1243, #1239 and #1240 are closed on GitHub. See [current refinement](../../../011/1171/story.md).
+[Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md). #1171 is in Dev at 345. The new epics at 465 and 495 are refined. #1243, #1239 and #1240 are closed on GitHub. See [current refinement](../../../011/1171/story.md).
 
 At the December 19 snapshot #1243 was first among open siblings at 320. Its active child #1249 retains rank 60 within #1243. The [MVP delivery index](2026-12-19-1-delivery-index.md) uses the new ranks. Earlier ranks in accepted documents and review records describe the order at review time.
 
@@ -43,7 +43,7 @@ At the December 19 snapshot #1243 was first among open siblings at 320. Its acti
 | 320 | [#1243](../../../012/1243/story.md) | [Epic] AITM self-adoption and housekeeping activation | 283 |
 | 330 | [#1239](../../../012/1239/story.md) | [Core] Supply the private dependency-map export required by the local viewer | 283.1 |
 | 340 | [#1240](../../../012/1240/story.md) | [Viewer] Deliver interactive dependency maps in the private local viewer | 283.2 |
-| 345 | [#1171](../../../011/1171/story.md) | [Epic] Deferred M6 hosting, board parity and optional release decision | 500 |
+| 345 | [#1171](../../../011/1171/story.md) | [Epic] Hosted Viewer and dependency maps | 500 |
 | 350 | [#1260](../../../012/1260/story.md) | [Epic] M03 · Select verified private releases per project | 283.3 |
 | 360 | [#1267](../../../012/1267/story.md) | [Epic] M04 · Bootstrap a configured clone through any supported agent | 283.4 |
 | 370 | [#1274](../../../012/1274/story.md) | [Epic] M05 · Deliver a local epic and story with Git alone | 283.5 |
@@ -56,7 +56,9 @@ At the December 19 snapshot #1243 was first among open siblings at 320. Its acti
 | 440 | [#1319](../../../013/1319/story.md) | [Epic] M12 · Version committed governance and explain its impact | 284.2 |
 | 450 | [#1325](../../../013/1325/story.md) | [Epic] M13 · Reconcile active stories and supplement history | 284.3 |
 | 460 | [#1331](../../../013/1331/story.md) | [Epic] M14 · Collaborate across providers without vendor preferences | 284.4 |
+| 465 | [#1380](../../../013/1380/story.md) | [Epic] Production metrics publication and Viewer parity | New |
 | 470 | [#1338](../../../013/1338/story.md) | [Epic] M15 · Coordinate approved upgrades across selected projects | 284.5 |
 | 480 | [#1238](../../../012/1238/story.md) | [Core] Provide a Python SDK for third-party workflow guards and actions | 285 |
 | 490 | [#523](../../../005/523/story.md) | [Epic] M8 Adaptive agent-effort estimation rubric | 290 |
+| 495 | [#1381](../../../013/1381/story.md) | [Epic] Viewer distribution decision and optional release | New |
 | 510 | [#1176](../../../011/1176/story.md) | [M2/M3] Qualify live governed GitHub PR activation after broker and harness acceptance | Unranked |

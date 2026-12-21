@@ -5,12 +5,12 @@ title: "[M6 V13] Qualify M6 release and publish the viewer tutorial"
 kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/260"
-parent: 1171
+parent: 1381
 children: []
 blocking: []
-blocked-by: [258, 257, 259]
+blocked-by: [258, 257, 259, 1388]
 created: "2026-11-12T00:33:04Z"
-updated: "2026-12-14T04:13:53Z"
+updated: "2026-12-21T07:22:12Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
 priority: "P2"
@@ -18,15 +18,16 @@ origin: ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
 expansions: []
 trips: []
+rank: 70
 ---
 
 # [M6 V13] Qualify M6 release and publish the viewer tutorial
 
-[GitHub issue #260](https://github.com/kburson/aitm/issues/260) · [M6 #247](../247/story.md) · [Decomposition section](../247/plan/2026-11-11-247-m6-viewer-decomposition.md#v13-260)
+Parent #1381 · Rank 70 within parent · 3.5 estimated agent-hours · P2
 
-Proposed implementation estimate **3.5 agent-hours**. Internal predecessors: #258, #257, #259.
+Direct prerequisites — #258, #257, #259, #1388. Parent admission also applies.
 
-Applicable supported hosted and local scope, exact released package dependencies and aggregate verification.
+Conditional on explicit owner approval in #1388. A decline requires documented retirement without delivery or publication.
 
 ## Acceptance criteria
 
@@ -36,6 +37,6 @@ Applicable supported hosted and local scope, exact released package dependencies
 
 Require an independently reviewed and accepted item-specific JIT implementation plan at pickup. Recheck source, prerequisites, scope, file ownership and estimate then.
 
-## Deferred scope
+No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
-[Parent #1171](../../011/1171/story.md) supersedes the original parent. Keep private builds. No deployment or public distribution is authorized. #260 is the last, optional decision.
+[Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)

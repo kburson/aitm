@@ -1,56 +1,48 @@
 ---
 schema: "aitm.story/v0"
 id: 1171
-title: "[Epic] Deferred M6 hosting, board parity and optional release decision"
+title: "[Epic] Hosted Viewer and dependency maps"
 kind: epic
-state: refine
+state: "dev"
 issue: https://github.com/kburson/aitm/issues/1171
 parent: 1
 rank: 345
-children: [258, 257, 259, 260, 1241]
-blocking: []
+children: [258, 1382, 1383, 1241]
+blocking: [1380, 1381, 1388]
 blocked-by: []
 created: "2026-12-14T04:11:08Z"
-updated: "2026-12-21T07:03:44Z"
+updated: "2026-12-21T07:22:12Z"
 last-branch: planning
-estimate: {"agent-hours": 17, "scope": "preliminary deferred subtotal including #1241"}
+estimate: {"agent-hours": 14, "size": "Epic", "scope": "sum including synthetic baseline"}
 priority: "P3"
 origin: ".aitm/stories/002/247/plan/2026-12-13-local/README.md"
-files: {"events":"events.jsonl","design":[],"plan":[],"attachments":[]}
+files: {"events": "events.jsonl", "design": [], "plan": ["plan/delivery.md"], "attachments": []}
 expansions: []
 trips: []
 ---
 
-# Deferred M6 follow-up
+# [Epic] Hosted Viewer and dependency maps
 
-Parent #1 · Rank 345 · Refine
+Parent #1 · Rank 345 within parent · 14 estimated agent-hours · P3
 
-## Current scope · 2026-12-21 UTC
+Direct prerequisites — None. Parent admission also applies.
 
-The owner prioritized reconciliation of this epic after #1240 and before #1260. Child ranks apply within #1171. Project 24 had a Replaced disposition without a successor. The issue remained open with all five children. Cleared that field and verified the issue and project independently. The original 17 agent-hour subtotal remains preliminary. Re-estimate after resolving the measurement and publication requirements.
+## Scope and acceptance
 
-#258 has a verified synthetic checkpoint. [Preview links](https://github.com/kburson/aitm/pull/1378) and [synthetic Pages](https://github.com/kburson/aitm/pull/1379) merged. [Two deployments](https://github.com/kburson/aitm/actions/runs/50744578279) served identical synthetic Viewer bytes and preserved coverage. Real data, changed-snapshot recovery, hosted graph and package release remain outside that evidence. No historical transitions or delivery time inferred.
+Keep the epic open in Dev because implementation has landed. Preserve original events, PRs and estimates. Record current administrative reconciliation only. No invented historical phases, clocks, grants or replacement for the epic. Close after all four children are signed off and the same current, authorized hosted release and local fallback pass combined readback. Metrics and distribution move intact to #1380 and #1381.
 
-### Readiness before development
+## Delivery order
 
-- #258 requires separate approval of the real scope and proof of refresh and recovery. #1241 also needs approved graph fields, hosted tests and source readback.
-- #257 and #259 require live timing and cost parity. [#1199](../../012/1210/plan/live.md) proved private reconciliation. Its in-memory board cannot establish hosted parity. The [#1208 contract](../../012/1208/plan/projection.md) requires a controlled destination with atomic measurement and receipt changes, independent readback and recovery. The existing GraphQL adapter cannot perform that operation.
-- Project 24 has four of thirteen named measurement fields. Missing are Estimate basis, Metrics state, Report revision, Actual basis, Agent Effort, Agent Effort coverage, Agent Effort basis, Cost coverage and Cost basis. Adding fields alone cannot supply the write guarantee. #259 also needs authorized equal-cutoff verified billing evidence. Preserve blanks and distinguish estimates from bills.
-- Assess #1313 projection and #1334 provider evidence contracts before deciding whether to implement prerequisites here or sequence parity later. Neither currently promises full live metrics parity. #523 uses qualified effort as input. No automatic dependency on the estimator. Resolve the target, authority and privacy of any published measurements first.
-- #260 remains an optional final decision after the other acceptance gates, regardless of its earlier numeric child rank. No distribution grant.
+- #258 · [M6 V10] Deliver synthetic GitHub Pages hosting and scoped issue links · Rank 50 · 3.5h
+- #1382 · Publish the approved real Viewer snapshot · Rank 52 · 4h
+- #1383 · Qualify hosted refresh and recovery · Rank 55 · 3.5h
+- #1241 · [Viewer] Qualify hosted dependency maps after local delivery and route approval · Rank 140.8 · 3h
 
-The following original deferral records the historical scope before the synthetic pilot.
+Retain the synthetic deployment as the delivered baseline. Require independent acceptance for the changed snapshot, recovery and hosted graph. No live metrics or distribution work here.
 
-## Deferred by owner · private builds only
+No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
-Keep this work outside the local and CI completion of #247. No public launch is scheduled. No cloud resource, service account, custom domain or distribution channel is approved by this issue. Recheck master #1 before any release decision.
+[Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)
 
-1. Investigate repository-specific private access. Compare a static browser-only interaction model, a narrow Cloudflare Worker serving a sanitized snapshot behind Access, and the existing GitHub Pages test location. Use synthetic data first. Require a separate audience, cost, rollback and access decision for real data. Preserve any existing Pages content.
-2. #258 owns hosted origin and issue-link qualification after #256 and M2 #524. Revisit routing before changing the formal target. #257 and #259 own live board parity after hosting, with #230 and M2 prerequisites for priced Cost. Never infer live parity from CI fixtures.
-3. **Last and optional**, #260 owns the separate release decision and public tutorial after all other gates. Private installation and local instructions ship with #247. Review whether public distribution is needed at all, with remaining master milestones and explicit owner authorization. If unnecessary, record that decision and retire the release requirement without publishing.
 
-Retain the original acceptance details in the [M6 decomposition](https://github.com/kburson/aitm/blob/c7608f69cc3ef9aa424a8e7370f5dc1b5a6e0051/.aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md).
-
-[Cloudflare options and conditions for a future synthetic service test](cloudflare.md)
-
-#1241 owns hosted dependency-map qualification after #258 and local #1240. No deployment is authorized.
+[Independent review and issue bindings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/reviews/2026-12-21-viewer-delivery.md)
