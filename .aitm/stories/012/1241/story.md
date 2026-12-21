@@ -13,7 +13,7 @@ updated: "2026-12-21T16:21:05Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -44,3 +44,5 @@ No activation or release grant. Recheck scope, authorization, estimate, validati
 ## Synthetic pickup · 2026-12-21
 
 Parent #1171 remains Dev at rank 345. All three earlier siblings and all direct prerequisites completed. No active admission hold. Retain the three-hour preliminary estimate, reassess after synthetic results. Codex owns the local checkpoint. Public Pages currently serves the #1383 two-record release. Its approval does not include map fields or a new route. Keep live B unchanged and require separate hosted authorization. No conversion of real planning records.
+
+[Private synthetic plan](plan/synthetic.md) · Independent Grok 4.7 review via scoped CLI. Round 1 requested explicit review authority, publication boundaries, abort conditions and browser isolation. Round 2 PLAN: ACCEPT for SHA-256 6d177d10a930c14ceb9d1891b341ea09caaad82f1627c6b3995701d7271bbe6e. Primary registration unavailable. Raw receipts retained privately.
