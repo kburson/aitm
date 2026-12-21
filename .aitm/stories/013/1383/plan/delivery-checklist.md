@@ -7,3 +7,4 @@
 - Replacement Test · clean head c8168d2dd875ae60b2e782ce43761c4719e3d886 tree c6f909c7d61f28e0c207cd2ecd7d309859bf493c verified on GitHub against the unchanged declared base. Full file checks, exact external call guard and workflow lint passed locally.
 - In review · [Authenticated CI and trusted verification](release-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
 - [SAR and XPR](reviews/hosted-code.md) accepted the verified candidate. Integrated verification and hosted tests remain.
+- PR #1391 merged at bc93a0a49abf788d5f02114f2c3ce574b227bdcc. Both parents and the reviewed tree matched. Installed rehearsal passed on the integrated code for A, B, synthetic and coverage only with 483 coverage files. Remain in review for live qualification.
