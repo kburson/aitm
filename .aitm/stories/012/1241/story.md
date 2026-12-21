@@ -62,3 +62,5 @@ Owner approved #1394 merge and synthetic-only Pages verification. PR #1394 merge
 [Hosted synthetic plan](plan/hosted.md) · independent Grok 4.7 scoped CLI round 5 accepted SHA-256 1501e10d5c23ebdde76b1917a515b4c53f2b48007b8ba6b2bc65b2ef571f7b25. Verified the installed synthetic build reproduced the prior inventory. No real graph.
 
 [Draft PR #1395](https://github.com/kburson/aitm/pull/1395) · hosted synthetic staging. Fifty installed Viewer tests and 189 dashboard tests with 143 subtests passed.
+
+[Hosted code review](plan/hosted-review.md) accepted for temporary synthetic qualification only.
