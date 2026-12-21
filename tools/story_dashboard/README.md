@@ -256,25 +256,39 @@ read-only build stages a fixed Viewer under `/aitm/viewer/` for the combined
 Pages artifact. The deploy job still checks current trunk. PRs exercise the
 synthetic fixture without access to the Pages environment.
 
-Only the staging step maps the `github-pages` environment secret
-`AITM_VIEWER_RELEASE_1382` to `VIEWER_RELEASE`. The operator supplies only
-the approved HTML and snapshot, each standard base64, joined by a dot with
-no whitespace (8192 bytes maximum). Keep the payload out of Git, arguments
-and logs. Missing or malformed inputs and manifest pin mismatches stop
-publication. The historical cutoff stays fixed across coverage updates.
-The browser warns after 24 hours. Never copy a private preview directory.
+The operator sets the existing `github-pages` environment secret
+`AITM_VIEWER_RELEASE_1382` to an authorized selection. Use the exact approved
+HTML and snapshot, each standard base64, joined by a dot without whitespace
+(8192 bytes maximum). The two manifest pins identify historical releases.
+A pin alone does not grant permission. Keep payloads out of Git, inputs and
+logs. Only the staging step and final selection check map the value. The
+browser warns after 24 hours from the fixed cutoff.
 
-Verify the authenticated Pages archive against the approved manifest and
-the separate coverage archive. Verify HTTPS responses for the coverage root,
-Viewer root, manifest and digest directory independently. Check that the
-root has no snapshot and the prior digest is gone.
+### Manual refresh and withdrawal
 
-For authorized rollback, set the same environment input to the literal
-`synthetic`. Rerun the trusted coverage build for the current trunk push
-with its successful source CI artifacts. Each attempt starts with fresh
-coverage and checks the complete synthetic manifest before upload. Verify
-the replacement deployment, coverage and public routes again. Public copies
-may persist. Do not change pins or restore a different release implicitly.
+1. Confirm the approved audience, source eligibility, exact bytes and current
+   trunk. Use one operator. Wait for all prior deploys to finish and reconcile
+   uncertain results before changing the selection.
+2. Use **Refresh pinned Viewer** on trunk with the successful automatic
+   coverage run ID for that commit and the lowercase SHA-256 of the exact
+   environment value without a newline. The build verifies the producer,
+   restores its coverage-only archive and checks the selection and file pins.
+   Deployment rechecks trunk and the fresh selection under the Pages queue.
+3. For a cancellation drill, enable the two-minute hold and cancel before
+   upload. Only for an authorized supersession drill, change the selection
+   during that hold and require the downstream deployment check to fail.
+   Never rotate during deployment. A stale dispatch must fail. Verify the last
+   good release independently before retrying, and only while still eligible.
+4. For withdrawal set the literal `withdraw` and dispatch with its hash.
+   Verify the coverage-only artifact, public coverage and absent Viewer paths.
+   Remove identified ineligible Pages artifacts after retaining private evidence.
+   Never restore withdrawn data. The literal `synthetic` selects the separately
+   pinned synthetic control when authorized. Neither control accepts a payload.
+5. Confirm deployment identity and archive bytes, both Viewer entry points,
+   manifests, snapshot, old paths, conditional requests and cache behavior.
+   Confirm coverage against the source archive. Cached and saved copies may
+   persist after withdrawal. Stop on drift and withdraw if eligibility is lost.
+   These manual controls require a single operator and do not revoke public copies.
 
 ### Synthetic control
 

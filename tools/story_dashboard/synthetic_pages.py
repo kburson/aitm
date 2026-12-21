@@ -43,7 +43,7 @@ def publish(
     fs: DashboardFilesystem,
     files: dict[str, bytes],
     *,
-    expected: str | None,
+    expected: str | tuple[str, ...] | None,
     compact: bool,
 ) -> None:
     """Check the whole manifest before touching the fresh coverage site."""
@@ -56,7 +56,8 @@ def publish(
         + "\n"
     ).encode()
     digest = hashlib.sha256(manifest).hexdigest()
-    if expected is not None and digest != expected:
+    pins = (expected,) if isinstance(expected, str) else expected
+    if pins is not None and digest not in pins:
         raise ValueError("Invalid Pages release")
     release = root / digest
     fs.publish(release, {**files, "manifest.json": manifest}, external_output_path)
