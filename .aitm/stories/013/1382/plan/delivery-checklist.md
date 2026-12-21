@@ -7,3 +7,4 @@ Codex owns delivery and closure. Attempt 1 for the read-only binding under #1171
 - Test · [PR #1389](https://github.com/kburson/aitm/pull/1389) verified clean head 8390a00e8ed01c6db09307f00943cc4dc56dbf67 tree c41e7f70cb913d49bd041fd247e0915a10a9537d against the declared trunk base. Baseline failed to import the new function. Installed wheel passed all 227 provider tests including 38 isolated new cases. No new integration tests. Lint and the 16-case dependency baseline passed.
 - In review · [Authenticated CI and trusted verification](provider-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
 - [Off-platform provider review](reviews/provider-code.md) accepted on the verified head. Native admission clear.
+- [Provider merge and local sign-off](../retro/provider.md) verified. Hold publication and final acceptance for the owner decision.

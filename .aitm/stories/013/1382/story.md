@@ -49,4 +49,4 @@ The earlier [design and order review](../../000/1/plan/reviews/2026-12-21-viewer
 
 ## Owner checkpoint
 
-[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). The owner approved the proposed records and fields. [Provider verification](plan/delivery-checklist.md) is in review. No release authorization.
+[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). The owner approved the proposed records and fields. [Provider PR #1389](https://github.com/kburson/aitm/pull/1389) merged. [Local verification](retro/provider.md) passed. In review pending the release decision. No release authorization.
