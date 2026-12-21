@@ -16,7 +16,7 @@ parent: 1171
 rank: 55
 children: []
 blocked-by: [1382]
-updated: "2026-12-21T14:03:28Z"
+updated: "2026-12-21T14:08:01Z"
 estimate: {"agent-hours": 3.5, "size": "M", "scope": "preliminary implementation"}
 blocking: [257, 259, 1241]
 ---
@@ -47,4 +47,4 @@ Retain 3.5 estimated agent-hours pending the local checkpoint. Codex owns implem
 
 ## Local checkpoint
 
-Private refresh and recovery rehearsal in progress. Hosted acceptance remains open. Stop before publication.
+Private rehearsal passed for changed snapshots, failure, supersession, restart, withdrawal, cache revalidation, coverage and local fallback. Fresh cached copies may outlive origin withdrawal. Hosted acceptance remains open. Hold in Dev pending the owner decision. No publication.
