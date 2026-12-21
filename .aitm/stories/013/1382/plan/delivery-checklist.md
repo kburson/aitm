@@ -12,3 +12,4 @@ Codex owns delivery and closure. Attempt 1 for the read-only binding under #1171
 ## Release attempt 2
 
 - Owner approved the exact local release for GitHub Pages and rollback. Codex owns delivery and closure. [Plan](release.md) and [release review](reviews/release.md). Native admission clear. Original prerequisites remain satisfied. Dev on codex/1382-publish-viewer into trunk at 798128af5100890c373c39e6495a03439369ceeb.
+- Test · [PR #1390](https://github.com/kburson/aitm/pull/1390) verified against declared base with clean head 9f240b1069e6dbcd430158c2f72aa12ee4dc246b and tree 406085d6d14d9d1ddb930f83602ae4b56b1da69f. Import failed before implementation. Five new isolated unit cases, no new integration tests. Dashboard 181 passed and 134 subtests passed. Workflow lint and both release rehearsals passed.
