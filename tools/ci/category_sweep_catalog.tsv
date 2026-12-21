@@ -3819,7 +3819,11 @@ tools/story_dashboard/tests/test_filesystem_unit.py::test_stage_failure_discards
 tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_channel_and_order	fast-unit	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_controlled_cli_errors	fast-unit	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_escaped_text	fast-unit	yes	yes
+tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_local_link_is_bound_to_approved_pilot	fast-unit	yes	yes
+tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_local_review_rejects_fixture_option_before_reading	fast-unit	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_render_and_manifest	fast-unit	yes	yes
+tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_synthetic_default_ignores_input_link	fast-unit	yes	yes
+tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_synthetic_link_is_scoped_and_bound_to_channel	fast-unit	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::PublisherTests::test_competing_older_build_waits_and_rereads	local-integration	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::PublisherTests::test_conflict_and_interruption_preserve_last_valid	local-integration	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::PublisherTests::test_malformed_or_partial_previous_bundle	local-integration	yes	yes
