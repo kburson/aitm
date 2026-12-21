@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "develop"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-21T20:21:21Z"
+updated: "2026-12-21T20:23:47Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
@@ -50,3 +50,5 @@ Parent #1171 remains Dev at rank 345. All three earlier siblings and all direct 
 [Local synthetic results and partial review cost](plan/checkpoint.md) · Hold publication. Native provenance and freshness require a separate public contract. Keep restricted coverage explicit. No live D8 signoff.
 
 [Correction plan](plan/correction.md) · Grok 4.7 scoped independent review. Round 3 requested clearer PR deployment guards and review scope. Round 4 accepted SHA-256 21c2a5fcb28cee76bd6759463417da6b559ecee1da591361744a6bd9bfd7c0d8 before Dev. Hold merge and publication.
+
+[Draft correction PR #1394](https://github.com/kburson/aitm/pull/1394) · local synthetic and dashboard checks passed. Hold merge and publication.
