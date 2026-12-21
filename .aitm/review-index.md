@@ -151,3 +151,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1 · Installation and adoption roadmap
 
 [Claude Opus 5.5 decisions, dispositions and reviewed bytes](stories/000/1/plan/reviews/2026-12-19-1-installation.md)
+
+## #1382 · Viewer snapshot proposal
+
+[Independent JIT review and disposition](stories/013/1382/plan/reviews/proposal.md)

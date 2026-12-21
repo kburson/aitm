@@ -7,7 +7,7 @@ created: "2026-12-21T07:20:52Z"
 last-branch: "planning"
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/checkpoint.md"], "attachments": []}
 expansions: []
 trips: []
 title: "Publish the approved real Viewer snapshot"
@@ -16,7 +16,7 @@ parent: 1171
 rank: 52
 children: []
 blocked-by: [258, 524]
-updated: "2026-12-21T07:32:50Z"
+updated: "2026-12-21T07:40:12Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 blocking: [1383]
 ---
@@ -46,3 +46,7 @@ No activation or release grant. Recheck scope, authorization, estimate, validati
 This story owns a bounded read-only release, independent permission and artifact readback, and local continuity. The proposed scope is one public epic and one selected direct child. The private review package holds exact data, links, cutoff and hashes. No automatic inclusion of other children. Explicit approval is pending. No change to the live synthetic route, repo visibility, Pages permissions or private installation.
 
 The earlier [design and order review](../../000/1/plan/reviews/2026-12-21-viewer-delivery.md) applies. Both direct prerequisites are complete. The native sweep admission check found no hold. Retain the four agent-hour estimate, recheck the public link authority and split any larger work before development. #1383 owns changed-snapshot recovery and #1241 owns dependency maps. Neither is admitted by this refinement.
+
+## Owner checkpoint
+
+[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). Remain in Planning pending owner scope approval. No release authorization.
