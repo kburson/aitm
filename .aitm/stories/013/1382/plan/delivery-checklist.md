@@ -4,3 +4,4 @@ Codex owns delivery and closure. Attempt 1 for the read-only binding under #1171
 
 - Planning passed [independent review](reviews/provider.md). Follow [provider scope and gates](provider.md) and the [manual checklist](../../../../manual-delivery-checklist.md).
 - Dev on codex/1382-read-only-links into trunk at f81c867bb5bcc8891c7c52d972a5b1b536c7fd7a. Native admission passed. Dependencies #258 and #524 closed. Private baseline installation passed 189 provider tests. No changes to hosting or the historical installation.
+- Test · [PR #1389](https://github.com/kburson/aitm/pull/1389) verified clean head 8390a00e8ed01c6db09307f00943cc4dc56dbf67 tree c41e7f70cb913d49bd041fd247e0915a10a9537d against the declared trunk base. Baseline failed to import the new function. Installed wheel passed all 227 provider tests including 38 isolated new cases. No new integration tests. Lint and the 16-case dependency baseline passed.
