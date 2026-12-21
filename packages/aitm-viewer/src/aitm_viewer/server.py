@@ -57,7 +57,7 @@ def handler(token: str, port: int, routes: Assets, refresh_map=None):
             route = self.path[len(self.prefix) :]
             mime, body = routes[route]
             if route == "dependencies.json" and refresh_map is not None:
-                body = json.dumps(refresh_map(), allow_nan=False).encode()
+                body = refresh_map()
             self.send_response(200)
             self.send_header("Content-Type", mime + "; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
