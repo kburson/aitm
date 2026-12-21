@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1375
 title: "[Viewer] D7 · Refresh atomically and qualify installed private maps"
 kind: "story"
-state: "dev"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1375"
 parent: 1240
 rank: 344
 children: []
 blocking: []
 created: "2026-12-21T03:28:53Z"
-updated: "2026-12-21T03:29:21Z"
+updated: "2026-12-21T03:38:02Z"
 estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
 priority: "P3"
 origin: ".aitm/stories/012/1240/story.md"

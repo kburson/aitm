@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1240
 title: "[Viewer] Deliver interactive dependency maps in the private local viewer"
 kind: "epic"
-state: "dev"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1240"
 parent: 1
 rank: 340
 children: [1372, 1373, 1374, 1375]
 blocking: [1241]
 created: "2026-12-17T22:35:25Z"
-updated: "2026-12-21T03:29:21Z"
+updated: "2026-12-21T03:37:39Z"
 estimate: {"agent-hours": 14.0, "size": "Epic", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"

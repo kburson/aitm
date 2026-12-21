@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1373
 title: "[Viewer] D6a · Explore declared paths and restore hidden shortcuts"
 kind: "story"
-state: "dev"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1373"
 parent: 1240
 rank: 342
 children: []
 blocking: []
 created: "2026-12-21T03:28:48Z"
-updated: "2026-12-21T03:29:21Z"
+updated: "2026-12-21T03:38:02Z"
 estimate: {"agent-hours": 2.75, "size": "M", "scope": "implementation"}
 priority: "P3"
 origin: ".aitm/stories/012/1240/story.md"

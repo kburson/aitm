@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1372
 title: "[Viewer] D5 · Pin private Core and prove D2 projection parity"
 kind: "story"
-state: "dev"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1372"
 parent: 1240
 rank: 341
 children: []
 blocking: []
 created: "2026-12-21T03:28:45Z"
-updated: "2026-12-21T03:29:21Z"
+updated: "2026-12-21T03:38:02Z"
 estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
 priority: "P3"
 origin: ".aitm/stories/012/1240/story.md"
