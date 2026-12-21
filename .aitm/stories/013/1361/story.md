@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1361
 title: "Local 5 · Recheck evidence against current authorities at use"
 kind: "story"
-state: "backlog"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1361"
 parent: 1356
 rank: 50
 children: []
 blocking: [1362]
 created: "2026-12-20T00:33:35Z"
-updated: "2026-12-20T05:00:35Z"
+updated: "2026-12-21T00:26:55Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
@@ -25,7 +25,7 @@ last-branch: "planning"
 
 Expose the local checks in Core and make the consumer refresh inputs before reporting evidence as current.
 
-**Draft for owner review.** Backlog only. No implementation authorization. Parent #1356 · P2 · 4 preliminary agent-hours. Requires #1360.
+Owner approved the revised #1356 plan and #1361 pickup after #1360 passed. P2 · 4 agent-hours. Report qualification before successors.
 
 [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1356/plan/implementation.md) · [Read-only spike #1363](https://github.com/kburson/aitm/issues/1363) · [Target #1239](https://github.com/kburson/aitm/issues/1239)
 
