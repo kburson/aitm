@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/ch
 expansions: []
 trips: []
 title: "Publish the approved real Viewer snapshot"
-state: "review"
+state: "plan"
 parent: 1171
 rank: 52
 children: []
 blocked-by: [258, 524]
-updated: "2026-12-21T08:06:23Z"
+updated: "2026-12-21T08:17:55Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 blocking: [1383]
 ---
@@ -49,4 +49,4 @@ The earlier [design and order review](../../000/1/plan/reviews/2026-12-21-viewer
 
 ## Owner checkpoint
 
-[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). The owner approved the proposed records and fields. [Provider PR #1389](https://github.com/kburson/aitm/pull/1389) merged. [Local verification](retro/provider.md) passed. In review pending the release decision. No release authorization.
+[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). The owner approved the proposed records and fields. [Provider PR #1389](https://github.com/kburson/aitm/pull/1389) merged. [Local verification](retro/provider.md) passed. The owner approved the exact verified candidate for Pages and rollback. Planning the release change.
