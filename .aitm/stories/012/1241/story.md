@@ -66,3 +66,5 @@ Owner approved #1394 merge and synthetic-only Pages verification. PR #1394 merge
 [Hosted code review](plan/hosted-review.md) accepted for temporary synthetic qualification only.
 
 Merged #1395 at 114feb35a940bbe43bff83c4e1e688a9d2fc97e6. Verified parents, tree and eight integrated staging cases. Continue in review through temporary Pages readback and withdrawal.
+
+[Hosted synthetic run 50913648569](https://github.com/kburson/aitm/actions/runs/50913648569) verified the exact 11-file fixture on Pages with Viewer B and 485 coverage files. Actual and controlled Chrome clocks passed. Withdrawal and replay verification pending.
