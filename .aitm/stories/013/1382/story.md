@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/ch
 expansions: []
 trips: []
 title: "Publish the approved real Viewer snapshot"
-state: "test"
+state: "review"
 parent: 1171
 rank: 52
 children: []
 blocked-by: [258, 524]
-updated: "2026-12-21T07:53:32Z"
+updated: "2026-12-21T08:06:23Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 blocking: [1383]
 ---
@@ -49,4 +49,4 @@ The earlier [design and order review](../../000/1/plan/reviews/2026-12-21-viewer
 
 ## Owner checkpoint
 
-[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). Remain in Planning pending owner scope approval. No release authorization.
+[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). The owner approved the proposed records and fields. [Provider verification](plan/delivery-checklist.md) is in review. No release authorization.
