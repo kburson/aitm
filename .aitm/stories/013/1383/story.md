@@ -7,16 +7,16 @@ created: "2026-12-21T07:20:53Z"
 last-branch: "planning"
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/hosted.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 title: "Qualify hosted refresh and recovery"
-state: "plan"
+state: "develop"
 parent: 1171
 rank: 55
 children: []
 blocked-by: [1382]
-updated: "2026-12-21T14:53:29Z"
+updated: "2026-12-21T15:03:06Z"
 estimate: {"agent-hours": 3.5, "size": "M", "scope": "preliminary implementation"}
 blocking: [257, 259, 1241]
 ---
@@ -52,3 +52,5 @@ Private rehearsal passed for changed snapshots, failure, supersession, restart, 
 ## Hosted checkpoint
 
 The owner approved publication of the exact locally verified candidate and the hosted refresh and recovery tests. The local hold above records the prior checkpoint. No expansion of the dataset, fields, audience or route. Review dispatch, recovery and withdrawal before development. Codex owns delivery and closure.
+
+[Hosted delivery checklist](plan/delivery-checklist.md)
