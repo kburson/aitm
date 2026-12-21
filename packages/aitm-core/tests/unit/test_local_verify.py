@@ -119,7 +119,7 @@ def case(tmp_path, monkeypatch):
     return request, reader, reads, finish, repo, snap
 
 
-def test_repeated_verify_and_comment_only_metadata(case):
+def test_repeated_verify_leaves_journal_unchanged(case):
     req, reader, reads, finish, repo, snap = case
     recorded = finish()
 
@@ -132,60 +132,27 @@ def test_repeated_verify_and_comment_only_metadata(case):
 
     before = state()
 
-    def commented():
-        obj = reader()
-        obj.updated_at = len(reads)
-        return obj
-
-    for i in range(2):
-        assert v.assess(req, recorded.receipt, commented).status == "current"
+    for _ in range(2):
+        assert v.assess(req, recorded.receipt, reader).status == "current"
     assert len(reads) == 4 and all(r.read.call_count == 1 for r in reads)
     assert state() == before
 
 
 @pytest.mark.parametrize(
-    "change",
-    [
-        "closure",
-        "board",
-        "parent",
-        "dependency",
-        "base",
-        "timeout",
-        "partial",
-        "missing",
-    ],
+    "error,status",
+    [(Conflict("moved"), "stale"), (Unavailable("missing"), "unavailable")],
 )
-def test_second_read_holds(case, change, monkeypatch):
+def test_second_read_holds(case, error, status):
     req, reader, reads, finish, repo, snap = case
     finish()
-    original = v.resolve
-
-    def resolve(o, acks):
-        result = original(o, acks)
-        if change == "parent":
-            return replace(result, files=(("parent", "edited"), *result.files[1:]))
-        return result
-
-    monkeypatch.setattr(v, "resolve", resolve)
 
     def factory():
         r = reader()
         if len(reads) == 2:
-            if change == "board":
-                r.read.return_value = replace(
-                    r.read.return_value, fields=(("rank", 2),)
-                )
-            elif change in ("timeout", "partial", "missing"):
-                r.read.side_effect = Unavailable("private")
-            elif change != "parent":
-                r.read.side_effect = Conflict(change)
+            r.read.side_effect = error
         return r
 
-    result = v.assess(req, None, factory)
-    assert result.status == (
-        "unavailable" if change in ("timeout", "partial", "missing") else "stale"
-    )
+    assert v.assess(req, None, factory).status == status
     assert len(reads) == 2
 
 

@@ -327,3 +327,180 @@ def test_comment_metadata_does_not_change_observation(access, data):
     assert observe() == initial
     data["target"]["body"] = data["target"]["body"].replace("check", "Check")
     assert observe().target.acceptance_digest != initial.target.acceptance_digest
+
+
+@pytest.fixture
+def recorded_identity(tmp_path, access, data, monkeypatch):
+    """Run the installed reader logic with only transport, Git and build I/O doubled."""
+    from uuid import uuid4
+
+    from aitm_core.local_checks import inputs, resolve, runner, verify
+    from aitm_core.local_checks.journal import Journal
+
+    root = tmp_path.resolve()
+    project = str(uuid4())
+    policy = root / "aitm.user.toml"
+    policy.write_text(f"""[store]
+uuid="{project}"
+repository="kburson/aitm"
+code_repository="kburson/aitm"
+remote="origin"
+branch="planning"
+trunk="trunk"
+[extensions]
+enabled=["github"]
+[test]
+command="uv run --locked --all-packages python -m pytest packages/aitm-core/tests/unit"
+""")
+    files = {"aitm.user.toml": policy.read_bytes()}
+    for role in ("parent", "target", "dependent"):
+        item = data[role]
+        n = item["number"]
+        parent = None if role == "parent" else 1
+        header = dict(
+            schema="aitm.story/v0",
+            id=n,
+            title=item["title"],
+            issue=item["html_url"],
+            state="backlog",
+            parent=parent,
+            children=[2, 3] if n == 1 else [],
+            blocking=[3] if n == 2 else [],
+            priority="P3",
+            rank=330,
+            estimate={"size": "M", "agent-hours": 4},
+        )
+        header["blocked-by"] = [2] if n == 3 else []
+        prefix = f".aitm/stories/000/{n}/"
+        files[prefix + "story.md"] = (
+            f"---\n{json.dumps(header)}\n---\n\n# Title\n\n{item['body']}\n".encode()
+        )
+        events = [
+            ("story.graduated", dict(issue=item["html_url"], parent=parent)),
+            ("state.entered", dict(state="backlog")),
+        ]
+        files[prefix + "events.jsonl"] = b"".join(
+            json.dumps(dict(v=0, type="core." + kind, story=n, data=payload)).encode()
+            + b"\n"
+            for kind, payload in events
+        )
+
+    heads = {"refs/heads/" + k: data[k]["object"]["sha"] for k in ("trunk", "planning")}
+    repo = Mock()
+    repo.require_direct_ref.side_effect = heads.__getitem__
+    repo.is_ancestor.return_value = True
+    repo.is_commit.return_value = True
+    repo.read_head.return_value = "a" * 40
+    repo.commit_tree_oid.return_value = "c" * 40
+    repo._git.side_effect = lambda cmd, *args: (
+        b"https://github.com/kburson/aitm" if cmd == "remote" else b""
+    )
+    repo.tree_path_names_under.side_effect = lambda *_: tuple(files)
+    repo.has_regular_blob.side_effect = lambda tree, path: path in files
+    repo.read_blobs.side_effect = lambda tree, paths: {p: files[p] for p in paths}
+    for module in (inputs, resolve, runner, verify):
+        monkeypatch.setattr(module, "ReadRepository", Mock(return_value=repo))
+    for module in (inputs, runner):
+        monkeypatch.setattr(module, "_verify_build", Mock())
+    selection = inputs.Selection(
+        root,
+        inputs.Build(root / "manifest", "m", "p", "l"),
+        project,
+        42,
+        "a" * 40,
+        "b" * 40,
+        "a" * 40,
+        "c" * 40,
+    )
+    for name in ("db", "pin"):
+        (root / name).mkdir(mode=0o700)
+    journal = Journal(root / "db", root / "pin", project)
+    journal.create()
+
+    def factory():
+        return m.LocalGitHubReader(access, source(access, data))
+
+    snapshot = resolve.resolve(inputs.observe(selection, factory()))
+    spec = runner.specification(snapshot, "identity", selection, None)
+    req = verify.Request(
+        selection,
+        (),
+        snapshot.fingerprint,
+        "identity",
+        str(uuid4()),
+        spec,
+        None,
+        journal,
+    )
+    assert verify.check(req, factory).status == "current"
+    return req, factory, files, heads, snapshot
+
+
+@pytest.mark.parametrize("changed", ["comments", "story.md", "events.jsonl"])
+def test_verify_real_parent_pins_and_comment_metadata(recorded_identity, data, changed):
+    from dataclasses import replace
+
+    from aitm_core.local_checks import inputs, resolve, verify
+
+    req, factory, files, heads, before = recorded_identity
+    if changed == "comments":
+        data["target"].update(comments=5, updated_at="2026-12-21T00:00:00Z")
+    else:
+        data["planning"]["object"]["sha"] = heads["refs/heads/planning"] = "d" * 40
+        path = ".aitm/stories/000/1/" + changed
+        files[path] = (
+            files[path] + b"incidental note\n"
+            if changed == "story.md"
+            else b" " + files[path]
+        )
+    live = replace(req.selection, planning=heads["refs/heads/planning"])
+    after = resolve.resolve(inputs.observe(live, factory()))
+    assert len(before.files) == len(after.files) == 6
+    assert set(before.files) - set(after.files) == (
+        set() if changed == "comments" else {(path, dict(before.files)[path])}
+    )
+    assert verify.assess(req, None, factory).status == (
+        "current" if changed == "comments" else "stale"
+    )
+
+
+@pytest.mark.parametrize(
+    "fault", ["closure", "dependency", "base", "timeout", "partial", "missing", "board"]
+)
+def test_verify_second_rest_observation(recorded_identity, data, access, fault):
+    from dataclasses import replace
+
+    from aitm_core.local_checks import verify
+
+    req, reader, *_ = recorded_identity
+    calls = []
+
+    def factory():
+        calls.append(1)
+        if len(calls) == 1:
+            return reader()
+        if fault == "closure":
+            data["target"]["state"] = "closed"
+        if fault == "dependency":
+            data["blocked"].clear()
+        if fault == "base":
+            data["trunk"]["object"]["sha"] = "f" * 40
+        if fault == "partial":
+            data["target"].pop("body")
+        if fault == "board":
+            data["item"][0]["fields"][3]["value"] = 331
+        if fault == "missing":
+            return m.LocalGitHubReader(
+                replace(access, home=access.home / "absent"), source(access, data)
+            )
+        if fault == "timeout":
+            return m.LocalGitHubReader(
+                access, Mock(side_effect=subprocess.TimeoutExpired("gh", 15))
+            )
+        return reader()
+
+    status = verify.assess(req, None, factory).status
+    assert len(calls) == 2
+    assert status == (
+        "unavailable" if fault in ("timeout", "partial", "missing") else "stale"
+    )
