@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/ho
 expansions: []
 trips: []
 title: "Qualify hosted refresh and recovery"
-state: "review"
+state: "done"
 parent: 1171
 rank: 55
 children: []
 blocked-by: [1382]
-updated: "2026-12-21T15:56:55Z"
+updated: "2026-12-21T16:18:03Z"
 estimate: {"agent-hours": 3.5, "size": "M", "scope": "preliminary implementation"}
 blocking: [257, 259, 1241]
 ---
@@ -29,9 +29,9 @@ Direct prerequisites — #1382. Parent admission also applies.
 
 ## Acceptance criteria
 
-- [ ] Exercise approved manual dispatch with two distinct authorized snapshots. Verify changed pin and digest, UTC cutoff and stale indication, coverage and local continuity. Independently check direct and alternate paths and cached responses.
-- [ ] Fail a refresh, supersede another, recover after interruption and prove last-good readback only while still authorized. On narrowing or revocation withdraw ineligible artifacts and pointers and verify origin behavior. Public copies cannot be recalled. No restoration of revoked data.
-- [ ] Retain deployment, readback and recovery evidence with source and artifact identities. #1241 then repeats its D8 controls on the approved route, synthetic first, with separate approval for graph fields and hosted release. Preserve the complete #1241 acceptance including indirect disclosure, audience change and failed refresh tests.
+- [x] Exercise approved manual dispatch with two distinct authorized snapshots. Verify changed pin and digest, UTC cutoff and stale indication, coverage and local continuity. Independently check direct and alternate paths and cached responses.
+- [x] Fail a refresh, supersede another, recover after interruption and prove last-good readback only while still authorized. On narrowing or revocation withdraw ineligible artifacts and pointers and verify origin behavior. Public copies cannot be recalled. No restoration of revoked data.
+- [x] Retain deployment, readback and recovery evidence with source and artifact identities. #1241 then repeats its D8 controls on the approved route, synthetic first, with separate approval for graph fields and hosted release. Preserve the complete #1241 acceptance including indirect disclosure, audience change and failed refresh tests.
 
 Retain the [original #258 acceptance](https://github.com/kburson/aitm/blob/eed2a042cc142e8a4b8707a8cf192bec1d20864f/.aitm/stories/002/258/story.md). No real publication follows from this plan.
 
@@ -54,3 +54,30 @@ Private rehearsal passed for changed snapshots, failure, supersession, restart, 
 The owner approved publication of the exact locally verified candidate and the hosted refresh and recovery tests. The local hold above records the prior checkpoint. No expansion of the dataset, fields, audience or route. Review dispatch, recovery and withdrawal before development. Codex owns delivery and closure.
 
 [Hosted delivery checklist](plan/delivery-checklist.md)
+
+## Delivered
+
+[PR #1391](https://github.com/kburson/aitm/pull/1391) and [PR #1393](https://github.com/kburson/aitm/pull/1393) merged and [hosted acceptance](retro/hosted.md) passed. GitHub closed completed, Project 24 Done and Delivered, rank 55 under #1171. Actual coverage partial. No subsequent pickup.
+
+## Agent Cost
+
+Partial coverage. Grok receipts report uncached input separately, and total tokens equal cached input plus new input plus output. Output includes reasoning. No reliable Codex turn split, implementation clock or verified billed cost is available. The subtotal covers only the listed review turns. Do not add the individual review records again.
+
+| Agent activity | Cached input tokens | New input tokens | Output tokens | Provider-reported USD | Billed USD |
+|---|---:|---:|---:|---:|---:|
+| Codex · delivery turns | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Grok 4.7 · Local plan 1 | 9728 | 11050 | 2428 | 0.01412088 | Unknown |
+| Grok 4.7 · Local plan 2 | 9728 | 11315 | 3393 | 0.01626968 | Unknown |
+| Grok 4.7 · Local plan 3 | 1536 | 19734 | 5985 | 0.02588964 | Unknown |
+| Grok 4.7 · Local plan 4 | 1536 | 20142 | 3727 | 0.02156076 | Unknown |
+| Grok 4.7 · Local plan 5 | 9728 | 11402 | 3944 | 0.01745288 | Unknown |
+| Grok 4.7 · Local plan 6 | 9728 | 11974 | 7115 | 0.02431068 | Unknown |
+| Grok 4.7 · Hosted plan 1 | 2304 | 18911 | 6094 | 0.02568292 | Unknown |
+| Grok 4.7 · Hosted plan 2 | 1280 | 20480 | 11544 | 0.03769376 | Unknown |
+| Grok 4.7 · Hosted plan 3 | 9728 | 12082 | 5227 | 0.0205326 | Unknown |
+| Grok 4.7 · Hosted plan 4 | 1536 | 20118 | 5211 | 0.0245718 | Unknown |
+| Grok 4.7 · Hosted plan 5 | 1152 | 20507 | 4970 | 0.0242794 | Unknown |
+| Grok 4.7 · Hosted SAR/XPR | 2304 | 35420 | 32777 | 0.09134236 | Unknown |
+| Grok 4.7 · Direct amendment 6 | 9728 | 12197 | 5607 | 0.021386 | Unknown |
+| Grok 4.7 · Direct SAR/XPR | 1536 | 34615 | 14255 | 0.05287952 | Unknown |
+| Known review subtotal | 71552 | 259947 | 112277 | 0.41797288 | Unknown |
