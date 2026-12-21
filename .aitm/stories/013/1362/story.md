@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1362
 title: "Local 6 · Rehearse the installed workflow on #1239 and hand off"
 kind: "story"
-state: "develop"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1362"
 parent: 1356
 rank: 60
 children: []
 blocking: []
 created: "2026-12-20T00:33:36Z"
-updated: "2026-12-21T02:17:23Z"
+updated: "2026-12-21T02:23:09Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
