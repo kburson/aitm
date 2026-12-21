@@ -78,3 +78,7 @@ Merged #1395 at 114feb35a940bbe43bff83c4e1e688a9d2fc97e6. Verified parents, tree
 The owner requested private definition and independent peer review of the proposed dataset, allowlist, audience and release identity. Synthetic signoff stands. Keep the candidate private and the existing hosted release unchanged. No implementation or publication grant.
 
 [Private scope review checkpoint](plan/real-scope-review.md) · independent acceptance recorded. Await owner decision before implementation. No publication approval.
+
+## Private implementation
+
+The owner approved the exact private scope after JIT 7. Qualify locally and report before publication. Keep the operator inputs, package and release identity private. No merge, real graph dispatch or activation.
