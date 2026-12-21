@@ -6,7 +6,7 @@ import hashlib
 import os
 from pathlib import Path
 
-from . import synthetic_pages
+from . import hosted_map, synthetic_pages
 from .filesystem import DashboardFilesystem
 
 APPROVED = "6f8ca8b80918c186c9bfeebc31622d8dda6d665c9339ec6b9785976e961140cd"
@@ -41,7 +41,13 @@ def build(site: Path, fs: DashboardFilesystem, payload: str) -> None:
 
 
 def stage(
-    site: Path, fs: DashboardFilesystem, payload: str, expected: str | None
+    site: Path,
+    fs: DashboardFilesystem,
+    payload: str,
+    expected: str | None,
+    *,
+    map_generation: str = "",
+    rehearsal: str = "",
 ) -> str:
     """Bind a dispatch to the operator selection, independently of file pins."""
     if not all((site / name).is_file() for name in ("index.html", "coverage.json")):
@@ -50,6 +56,8 @@ def stage(
     if expected is not None and generation != expected:
         raise ValueError("Superseded Viewer selection")
     build(site, fs, payload)
+    if map_generation:
+        hosted_map.stage(site, fs, rehearsal, map_generation, REFRESH)
     return generation
 
 
@@ -62,5 +70,7 @@ if __name__ == "__main__":
             DashboardFilesystem(),
             os.environ.pop("VIEWER_RELEASE", ""),
             os.environ.get("EXPECTED_GENERATION"),
+            map_generation=os.environ.get("MAP_GENERATION", ""),
+            rehearsal=os.environ.pop("MAP_REHEARSAL", ""),
         )
     )

@@ -126,3 +126,26 @@ class ReleasePagesTests(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     pages.build(self.site, self.fs, "withdraw")
         self.fs.publish.assert_not_called()
+
+    @patch.object(Path, "is_file", return_value=True)
+    @patch.object(pages, "build")
+    @patch.object(pages.hosted_map, "stage")
+    def test_map_opt_in(self, stage, build, _):
+        value = "operator"
+        generation = hashlib.sha256(value.encode()).hexdigest()
+        pages.stage(self.site, self.fs, value, generation, rehearsal="fixture")
+        stage.assert_not_called()
+        with self.assertRaises(ValueError):
+            pages.stage(self.site, self.fs, value, "stale", map_generation="requested")
+        stage.assert_not_called()
+        pages.stage(
+            self.site,
+            self.fs,
+            value,
+            generation,
+            rehearsal="fixture",
+            map_generation="requested",
+        )
+        stage.assert_called_once_with(
+            self.site, self.fs, "fixture", "requested", pages.REFRESH
+        )

@@ -3202,6 +3202,7 @@ tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_planning_g
 tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_module_entrypoint_returns_selected_git_status	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_collision	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_generation	fast-unit	yes	yes
+tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_map_opt_in	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_reject_before_publish	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_reject_changed_rollback	fast-unit	yes	yes
 tools/story_dashboard/tests/test_release_pages.py::ReleasePagesTests::test_release	fast-unit	yes	yes
