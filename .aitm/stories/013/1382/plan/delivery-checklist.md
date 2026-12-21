@@ -8,3 +8,7 @@ Codex owns delivery and closure. Attempt 1 for the read-only binding under #1171
 - In review · [Authenticated CI and trusted verification](provider-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
 - [Off-platform provider review](reviews/provider-code.md) accepted on the verified head. Native admission clear.
 - [Provider merge and local sign-off](../retro/provider.md) verified. Hold publication and final acceptance for the owner decision.
+
+## Release attempt 2
+
+- Owner approved the exact local release for GitHub Pages and rollback. Codex owns delivery and closure. [Plan](release.md) and [release review](reviews/release.md). Native admission clear. Original prerequisites remain satisfied. Dev on codex/1382-publish-viewer into trunk at 798128af5100890c373c39e6495a03439369ceeb.

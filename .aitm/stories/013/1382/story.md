@@ -7,16 +7,16 @@ created: "2026-12-21T07:20:52Z"
 last-branch: "planning"
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/checkpoint.md", "plan/provider.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/checkpoint.md", "plan/provider.md", "plan/release.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 title: "Publish the approved real Viewer snapshot"
-state: "plan"
+state: "develop"
 parent: 1171
 rank: 52
 children: []
 blocked-by: [258, 524]
-updated: "2026-12-21T08:17:55Z"
+updated: "2026-12-21T08:25:28Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 blocking: [1383]
 ---
@@ -49,4 +49,4 @@ The earlier [design and order review](../../000/1/plan/reviews/2026-12-21-viewer
 
 ## Owner checkpoint
 
-[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). The owner approved the proposed records and fields. [Provider PR #1389](https://github.com/kburson/aitm/pull/1389) merged. [Local verification](retro/provider.md) passed. The owner approved the exact verified candidate for Pages and rollback. Planning the release change.
+[Private proposal status](plan/checkpoint.md) · [JIT review record](plan/reviews/proposal.md). The owner approved the proposed records and fields. [Provider PR #1389](https://github.com/kburson/aitm/pull/1389) merged. [Local verification](retro/provider.md) passed. The owner approved the exact verified candidate for Pages and rollback. See the release checklist.
