@@ -268,7 +268,17 @@ jobs:
             | tee -a "$GITHUB_STEP_SUMMARY"
 
   build:
-    if: github.event_name == 'workflow_run'
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.repository_id == '1450406435' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.workflow_id == 412848571 &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'trunk' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id
+    environment:
+      name: github-pages
+      deployment: false
     name: Build and archive the HTML coverage report
     needs: measure
     permissions:
@@ -320,16 +330,20 @@ jobs:
             --source-run-url "$run_url/$SOURCE_RUN/attempts/$SOURCE_ATTEMPT" \
             --core "$inputs/core/coverage.json" --usage "$inputs/usage/product-coverage.json" \
             --tooling "$inputs/tooling/coverage.json"
-          uv run --no-project --python "$PYTHON_VERSION" python -m tools.story_dashboard.synthetic_pages "$RUNNER_TEMP/coverage-site"
-          size=$(du -sk "$RUNNER_TEMP/coverage-site" | cut -f1)
-          printf 'Coverage site for %s weighs %s KiB.\n' "$SOURCE_SHA" "$size" >> "$GITHUB_STEP_SUMMARY"
-          test "$size" -lt 976562
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-site-${{ github.event.workflow_run.head_sha }}-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/coverage-site
           if-no-files-found: error
           retention-days: 30
+      - name: Stage the pinned Viewer only for Pages
+        env:
+          VIEWER_RELEASE: ${{ secrets.AITM_VIEWER_RELEASE_1382 }}
+        run: |
+          uv run --no-project --python "$PYTHON_VERSION" python -m tools.story_dashboard.release_pages "$RUNNER_TEMP/coverage-site"
+          size=$(du -sk "$RUNNER_TEMP/coverage-site" | cut -f1)
+          printf 'Coverage site for %s weighs %s KiB.\n' "$SOURCE_SHA" "$size" >> "$GITHUB_STEP_SUMMARY"
+          test "$size" -lt 976562
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: github-pages-a${{ github.run_attempt }}

@@ -33,14 +33,32 @@ def render(raw: bytes) -> dict[str, bytes]:
     return {"index.html": html.encode(), "fixture.json": raw}
 
 
-def build(site: Path, fs: DashboardFilesystem) -> None:
+def build(site: Path, fs: DashboardFilesystem, *, expected: str | None = None) -> None:
     files = render(fs.read_prospective(FIXTURE, 1024))
+    publish(site, fs, files, expected=expected, compact=False)
+
+
+def publish(
+    site: Path,
+    fs: DashboardFilesystem,
+    files: dict[str, bytes],
+    *,
+    expected: str | None,
+    compact: bool,
+) -> None:
+    """Check the whole manifest before touching the fresh coverage site."""
     root = site / "viewer"
     if root.exists() or root.is_symlink():
         raise FileExistsError("Viewer destination must be new")
     hashes = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
-    manifest = (json.dumps(hashes, sort_keys=True) + "\n").encode()
-    release = root / hashlib.sha256(manifest).hexdigest()
+    manifest = (
+        json.dumps(hashes, sort_keys=True, separators=(",", ":") if compact else None)
+        + "\n"
+    ).encode()
+    digest = hashlib.sha256(manifest).hexdigest()
+    if expected is not None and digest != expected:
+        raise ValueError("Invalid Pages release")
+    release = root / digest
     fs.publish(release, {**files, "manifest.json": manifest}, external_output_path)
     fs.publish(
         root,
