@@ -64,3 +64,5 @@ Owner approved #1394 merge and synthetic-only Pages verification. PR #1394 merge
 [Draft PR #1395](https://github.com/kburson/aitm/pull/1395) · hosted synthetic staging. Fifty installed Viewer tests and 189 dashboard tests with 143 subtests passed.
 
 [Hosted code review](plan/hosted-review.md) accepted for temporary synthetic qualification only.
+
+Merged #1395 at 114feb35a940bbe43bff83c4e1e688a9d2fc97e6. Verified parents, tree and eight integrated staging cases. Continue in review through temporary Pages readback and withdrawal.
