@@ -107,9 +107,14 @@ without interval evidence do not create synthetic actor spans.
 Use the installed Python API with a trusted operator callback. Follow the
 [private export contract](../../docs/learn/private-dependency-export.md)
 for the validated native repository, independent pin and approved profile.
-Use a required epic and required direct children. The callback runs on
-every read, including Refresh. Serialize changes to local authority and
-raise if access has expired. Never accept authorization from the browser.
+Use a required epic and required direct children. The callback must be
+read-only, repeatable and safe for concurrent requests.
+The Viewer checks it before export and again after encoding a response,
+including a stale-data decision. Return the current approval each time
+and raise if access has expired. A changed grant clears the response.
+The final check cannot recall bytes already handed to the HTTP server.
+Serialize authority changes with delivery if stronger guarantees are needed.
+Never accept authorization from the browser.
 
 ```python
 from aitm_viewer.dependencies import dependency_server
