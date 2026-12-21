@@ -16,3 +16,4 @@ Codex owns delivery and closure. Attempt 1 for the read-only binding under #1171
 - In review · [Authenticated CI and trusted verification](release-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
 - [Independent release SAR and XPR](reviews/release-code.md) accepted the exact verified change. No native review required.
 - [Hosted verification and signed delivery](../retro/release.md) passed. Close and verify both PR links, disposition and partial actual coverage.
+- GitHub closed completed 2026-12-21T08:53:19Z. Project 24 confirmed Done, Delivered, partial actual coverage and native PR links #1389 and #1390. Planning Done 2026-12-21T08:54:45Z. #1383 remains Backlog with its closed prerequisite retained and active blocker projection cleared. #1171 stays Dev. No new pickup.
