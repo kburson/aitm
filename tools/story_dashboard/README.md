@@ -225,9 +225,12 @@ comparison use `--reader current` without `--verification-pin`. This selects
 the reviewed source baseline recorded in the preview, with its own hashes.
 Synthetic controls use generated data and cannot accept a verification pin.
 They show the issue number as text with a null JSON URL by default.
-For private link qualification only, pass the approved M2 fixture URL
-with `--synthetic-issue-url`. Only the canonical GitHub issue URL for
-the pilot ID in `synthetic-scope/map-fixture` is accepted. Never infer
+For private link qualification only, pass the approved M2 fixture reference
+with `--synthetic-issue "$ref"`. Set `ref` to the output of
+`python -IB tools/qualification/preview_issue.py` using the pinned
+private GitHub provider installation. Only namespace 321 and the
+canonical GitHub issue URL for the pilot ID in `synthetic-scope/map-fixture`
+are accepted. Never infer
 approval from a story field. Verify the destination without following it.
 The option is rejected for local-review. The two approved pilot pins keep
 their existing local issue destination.

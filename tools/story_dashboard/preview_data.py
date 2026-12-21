@@ -245,16 +245,15 @@ def _verify(raw, pilot, metrics, digest, pin, cutoff, built):
         metric["last_verified_at_utc"] = stamp
 
 
-def issue_url(story_id, reader_sha, pin, synthetic_issue_url=None):
+def issue_url(story_id, reader_sha, pin, namespace):
     """Only the reviewed pilot and the separate M2 fixture can supply a link."""
     _check(type(story_id) is int and story_id == PILOT_ID)
     if reader_sha is None:
-        if synthetic_issue_url is None:
+        if namespace is None:
             return None
-        expected = f"https://github.com/{_SYNTHETIC_ISSUER}/issues/{story_id}"
-        _check(synthetic_issue_url == expected)
-        return expected
-    _check(synthetic_issue_url is None and (reader_sha, pin) in _ORACLES)
+        _check(namespace == "321")
+        return f"https://github.com/{_SYNTHETIC_ISSUER}/issues/{story_id}"
+    _check(namespace is None and (reader_sha, pin) in _ORACLES)
     return f"https://github.com/{REPOSITORY}/issues/{story_id}"
 
 
@@ -265,7 +264,7 @@ def _project(
     builder_sha,
     built_at_utc,
     metric_verifications=(),
-    synthetic_issue_url=None,
+    synthetic_issue=None,
     reader_sha=None,
 ):
     snapshot = json.loads(snapshot_bytes)
@@ -316,13 +315,19 @@ def _project(
             default=None,
         )
 
+    namespace = None
+    if synthetic_issue is not None:
+        namespace, _, supplied_url = synthetic_issue.partition("=")
+    url = issue_url(pilot["id"], reader_sha, pin, namespace)
+    if synthetic_issue is not None:
+        _check(supplied_url == url)
     story = {
         "id": pilot["id"],
         "title": "Classify the pytest inventory"
         if reader_sha
         else "Synthetic timing fixture",
         "state": pilot["state"],
-        "url": issue_url(pilot["id"], reader_sha, pin, synthetic_issue_url),
+        "url": url,
         "descendant_count": None if restricted else 0,
         "metrics": metrics,
     }
@@ -332,6 +337,7 @@ def _project(
         "project": "aitm",
         "visibility": "local-review" if reader_sha else "synthetic",
         "reader_sha": reader_sha,
+        **({"issue_namespace": namespace} if reader_sha is None else {}),
         "planning_sha": pin,
         "as_of_utc": cutoff,
         "builder_sha": builder_sha,
@@ -350,7 +356,7 @@ def build_preview(
     builder_sha,
     built_at_utc,
     metric_verifications=(),
-    synthetic_issue_url=None,
+    synthetic_issue=None,
 ):
     """Pure projection for fixture tests. External bytes cannot authorize a real preview."""
     try:
@@ -360,7 +366,7 @@ def build_preview(
             builder_sha=builder_sha,
             built_at_utc=built_at_utc,
             metric_verifications=metric_verifications,
-            synthetic_issue_url=synthetic_issue_url,
+            synthetic_issue=synthetic_issue,
         )
     except (KeyError, TypeError, ValueError, IndexError, RecursionError):
         raise ValueError("Invalid preview input") from None
@@ -454,7 +460,7 @@ def rebuild_preview(
     visibility: str,
     verification_pin: str | None = None,
     reader: str = "historical",
-    synthetic_issue_url: str | None = None,
+    synthetic_issue: str | None = None,
 ) -> dict:
     """Rebuild reviewed pilot bytes, or generate the independent synthetic control."""
     try:
@@ -464,7 +470,7 @@ def rebuild_preview(
             and re.fullmatch("[0-9a-f]{40}", builder_sha)
         )
         _check(_utc(as_of_utc) <= _utc(built_at_utc))
-        _check(visibility == "synthetic" or synthetic_issue_url is None)
+        _check(visibility == "synthetic" or synthetic_issue is None)
         source = _Git(Path(__file__).resolve().parents[2])
         _check(source.run("rev-parse", "HEAD") == f"{builder_sha}\n".encode())
         repo = Path(planning_repo)
@@ -476,7 +482,7 @@ def rebuild_preview(
                 *_serialize(*_synthetic(planning_sha, as_of_utc)),
                 builder_sha=builder_sha,
                 built_at_utc=built_at_utc,
-                synthetic_issue_url=synthetic_issue_url,
+                synthetic_issue=synthetic_issue,
             )
         revision = _READERS[reader]
         _check(as_of_utc == CUTOFF and planning_sha in (BEFORE, AFTER))

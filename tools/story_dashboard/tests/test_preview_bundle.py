@@ -17,13 +17,13 @@ def fixture(
     cutoff=data.CUTOFF,
     built="2026-11-13T00:00:00Z",
     *,
-    synthetic_issue_url=None,
+    synthetic_issue=None,
 ):
     return data.build_preview(
         *data._serialize(*data._synthetic(pin, cutoff)),
         builder_sha=data.CURRENT,
         built_at_utc=built,
-        synthetic_issue_url=synthetic_issue_url,
+        synthetic_issue=synthetic_issue,
     )
 
 
@@ -44,7 +44,13 @@ class BundleTests(unittest.TestCase):
     def test_synthetic_link_is_scoped_and_bound_to_channel(self):
         url = "https://github.com/synthetic-scope/map-fixture/issues/139"
         obj = fixture()
-        linked = fixture(synthetic_issue_url=url)
+        linked = fixture(synthetic_issue="321=" + url)
+        for bad in (url, "654=" + url, "321=", "0321=" + url):
+            with self.subTest(reference=bad), self.assertRaises(ValueError):
+                fixture(synthetic_issue=bad)
+        self.assertEqual(linked["issue_namespace"], "321")
+        with self.assertRaises(ValueError):
+            preview._bundle(linked | {"issue_namespace": "654"}, 12)
         files = preview._bundle(linked, 12)
         self.assertEqual(json.loads(files["preview.json"])["stories"][0]["url"], url)
         self.assertIn(
@@ -60,7 +66,7 @@ class BundleTests(unittest.TestCase):
             "https://github.com/kburson/aitm/issues/139",
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                fixture(synthetic_issue_url=bad)
+                fixture(synthetic_issue="321=" + bad)
             linked["stories"][0]["url"] = bad
             with self.assertRaises(ValueError):
                 preview._bundle(linked, 12)
@@ -123,7 +129,7 @@ class BundleTests(unittest.TestCase):
                 builder_sha=data.CURRENT,
                 built_at_utc="2026-11-13T00:00:00Z",
                 visibility="local-review",
-                synthetic_issue_url="https://github.com/synthetic-scope/map-fixture/issues/139",
+                synthetic_issue="321=https://github.com/synthetic-scope/map-fixture/issues/139",
             )
         git.assert_not_called()
 

@@ -77,7 +77,7 @@ def _render(obj, hours):
         story["id"],
         obj["reader_sha"],
         obj["planning_sha"],
-        story["url"] if synthetic else None,
+        obj.get("issue_namespace"),
     )
     _check(story["url"] == url)
     label = f"Issue #{story['id']}"
@@ -104,7 +104,7 @@ def _channel(obj):
     synthetic = obj["visibility"] == "synthetic"
     return {
         "visibility": obj["visibility"],
-        **({"synthetic_issue_url": obj["stories"][0]["url"]} if synthetic else {}),
+        **({"issue_namespace": obj["issue_namespace"]} if synthetic else {}),
         "repository": obj["repository"],
         "project": obj["project"],
         "reader": obj["reader_sha"],
@@ -226,7 +226,7 @@ def main(argv=None):
     parser.add_argument("--built-at", required=True)
     parser.add_argument("--verification-pin")
     parser.add_argument(
-        "--synthetic-issue-url", help="Approved M2 fixture URL (synthetic only)"
+        "--synthetic-issue", help="Approved M2 fixture NAMESPACE=URL (synthetic only)"
     )
     parser.add_argument(
         "--reader", choices=["historical", "current"], default="historical"
@@ -249,7 +249,7 @@ def main(argv=None):
             visibility=args.visibility,
             verification_pin=args.verification_pin,
             reader=args.reader,
-            synthetic_issue_url=args.synthetic_issue_url,
+            synthetic_issue=args.synthetic_issue,
         )
         page = _publish(obj, args.freshness_hours, output, _Git(args.planning_repo))
     except (

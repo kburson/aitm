@@ -76,6 +76,9 @@ try {
     const obj=JSON.parse(readFileSync(join(folder,"preview.json")));
     assert.equal(obj.planning_sha,manifest.planning_sha);
     const links=page.locator("a");
+    assert.equal(obj.stories.length,1);
+    assert.equal(obj.stories[0].id,139);
+    const real="https://github.com/kburson/aitm/issues/139";
     const target=obj.stories[0].url;
     assert.equal(await links.count(),target===null?0:1);
     if(target!==null) {
@@ -83,8 +86,14 @@ try {
       assert.equal(await links.getAttribute("rel"),"noreferrer");
     }
     if(obj.visibility==="synthetic") {
-      assert.equal(target,manifest.channel.synthetic_issue_url);
-      assert.ok(target===null || target==="https://github.com/synthetic-scope/map-fixture/issues/"+obj.stories[0].id);
+      assert.equal(obj.issue_namespace,manifest.channel.issue_namespace);
+      assert.equal(obj.issue_namespace,target===null?null:"321");
+      assert.ok(target===null || target==="https://github.com/synthetic-scope/map-fixture/issues/139");
+      for(const name of ["index.html","preview.json","manifest.json"])
+        assert.ok(!readFileSync(join(folder,name),"utf8").includes(real));
+    } else {
+      assert.equal(obj.visibility,"local-review");
+      assert.equal(target,real);
     }
     const mapped=previewMetrics(obj);
     assert.deepEqual(mapped.stories,obj.stories.map(({metrics})=>({metrics})));

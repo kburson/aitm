@@ -31,16 +31,18 @@ jobs:
           python-version: '3.13.9'
           version: '0.10.6'
           enable-cache: false
-      - name: Reproduce private Core and verify both pins
+      - name: Reproduce and verify private Core and GitHub provider pins
         working-directory: private-core
         run: |
           uv python install 3.13.9
           uv build --offline --wheel --no-sources --out-dir "$RUNNER_TEMP" packages/aitm-core
+          uv build --offline --wheel --no-sources --out-dir "$RUNNER_TEMP" packages/aitm-github
           uv export --locked --package aitm-core --no-emit-workspace --no-header --no-annotate \
             --output-file "$RUNNER_TEMP/requirements.txt" >/dev/null
           cd "$RUNNER_TEMP"
           echo '3e4e521da0e379da810ec6ac2d309bc66d7038125423b0216b8687fe2b0565e3  aitm_core-0.1.0-py3-none-any.whl' | sha256sum -c -
           echo '0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd  requirements.txt' | sha256sum -c -
+          echo '24dd7c630338cc9db33fe697800cfb0d34a715710789d75b89dbb671418dbd5d  aitm_github-0.2.0-py3-none-any.whl' | sha256sum -c -
           uv venv --python 3.13.9 venv
           uv pip install --python venv/bin/python --require-hashes -r requirements.txt
           uv pip install --python venv/bin/python --no-deps aitm_core-*.whl
@@ -64,11 +66,19 @@ jobs:
           uv pip check --python "$VIEWER_PYTHON"
           uv pip install --python "$VIEWER_PYTHON" -c "$RUNNER_TEMP/requirements.txt" pytest==9.2.0
           "$VIEWER_PYTHON" -m pytest -q packages/aitm-viewer/tests --ignore=packages/aitm-viewer/tests/test_metrics_read.py tools/story_dashboard/tests/test_preview*.py
-          file=$("$VIEWER_PYTHON" -m tools.story_dashboard.preview --planning-repo "$PWD" \
-            --planning-sha "$GITHUB_SHA" --builder-sha "$GITHUB_SHA" --visibility synthetic \
-            --as-of 2026-11-12T00:17:40Z --built-at 2026-11-13T00:00:00Z --reader historical \
-            --freshness-hours 24 --output "$RUNNER_TEMP/pilot")
-          CHROME_PATH="$(command -v google-chrome)" node packages/aitm-viewer/web/smoke.mjs "$file"
+          uv pip install --python "$VIEWER_PYTHON" --no-deps "$RUNNER_TEMP"/aitm_github-*.whl
+          uv pip check --python "$VIEWER_PYTHON"
+          ref=$("$VIEWER_PYTHON" -IB tools/qualification/preview_issue.py)
+          preview() {
+            "$VIEWER_PYTHON" -m tools.story_dashboard.preview --planning-repo "$PWD" \
+              --planning-sha "$GITHUB_SHA" --builder-sha "$GITHUB_SHA" --visibility synthetic \
+              --as-of 2026-11-12T00:17:40Z --built-at 2026-11-13T00:00:00Z --reader historical \
+              --freshness-hours 24 --output "$RUNNER_TEMP/pilot" "$@"
+          }
+          file=$(preview)
+          linked=$(preview --synthetic-issue "$ref")
+          test "$file" != "$linked"
+          CHROME_PATH="$(command -v google-chrome)" node packages/aitm-viewer/web/smoke.mjs "$file" "$linked"
       - name: Verify trusted metrics against current Core
         env:
           PYTHONPATH: packages/aitm-viewer/src
