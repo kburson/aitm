@@ -3,3 +3,7 @@ paths:
     ignore:
       # GitHub supports queue: max. actionlint 1.7.12 predates this concurrency key.
       - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
+  .github/workflows/viewer-refresh.yml:
+    ignore:
+      # GitHub supports queue: max. actionlint 1.7.12 predates this concurrency key.
+      - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
