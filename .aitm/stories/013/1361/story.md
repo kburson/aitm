@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1361
 title: "Local 5 · Recheck evidence against current authorities at use"
 kind: "story"
-state: "develop"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1361"
 parent: 1356
 rank: 50
 children: []
 blocking: [1362]
 created: "2026-12-20T00:33:35Z"
-updated: "2026-12-21T00:26:55Z"
+updated: "2026-12-21T00:35:41Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 priority: "P2"
 origin: ".aitm/stories/013/1356/plan/implementation.md"
