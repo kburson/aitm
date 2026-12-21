@@ -1,0 +1,13 @@
+{
+  "cutoff": "2026-12-21T06:17:13Z",
+  "issue_namespace": "321",
+  "source": "a06b10ef080785da04eb598f035ab9d21a74ec16",
+  "story": {
+    "descendant_count": 0,
+    "id": 139,
+    "state": "test",
+    "title": "Synthetic timing fixture",
+    "url": "https://github.com/synthetic-scope/map-fixture/issues/139"
+  },
+  "synthetic": true
+}

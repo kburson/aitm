@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>$title · AITM Viewer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f4;color:#143137;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:56rem;margin:auto;padding:clamp(18px,5vw,64px)}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+header{border-bottom:2px solid #14494e;padding-bottom:1rem;font-weight:700}
+header span,dt,summary{font-size:.84rem;font-weight:650}
+header span{background:#ffedbd;color:#694706;border-radius:4px;padding:.25rem .6rem}
+h1{font-size:clamp(1.75rem,5vw,2.8rem);line-height:1.14;letter-spacing:-.04em;margin:1.25rem 0}
+article{margin:2rem 0;background:white;border:1px solid #cbdad7;border-radius:12px;padding:clamp(16px,4vw,36px)}
+dl{margin:0}article dl{display:flex;flex-wrap:wrap;gap:1.5rem;border-top:1px solid #d5e0de;padding-top:1rem}
+dt{color:#486169}dd{margin:.25rem 0 0}details dt{margin-top:1rem}
+a,summary{color:#00675d;font-weight:650}summary{cursor:pointer}
+:focus-visible{outline:3px solid #1755ad;outline-offset:4px}
+code{overflow-wrap:anywhere}#stale{padding:.8rem;background:#ffedbd;color:#694706}
+</style>
+</head>
+<body>
+<main>
+<header>AITM Viewer <span>Synthetic demo</span></header>
+<p>This fictional story tests the hosted Viewer. The issue link shows a sample destination and may not resolve.</p>
+<p id="stale" role="status" hidden>Stale snapshot. This demo was generated more than 24 hours ago.</p>
+<noscript>Check the generation time against the 24-hour freshness window.</noscript>
+<article>
+<div class="row"><a href="$url" rel="noreferrer">Issue #$issue</a><span>synthetic-scope/map-fixture</span></div>
+<h1>$title</h1>
+<dl>
+<div><dt>State</dt><dd>$state</dd></div>
+<div><dt>Descendants</dt><dd>$count</dd></div>
+<div><dt>Generated (UTC)</dt><dd><time datetime="$cutoff">$cutoff</time></dd></div>
+</dl>
+</article>
+<details>
+<summary>Verify this snapshot</summary>
+<dl>
+<dt>Synthetic source commit</dt><dd><code>$source</code></dd>
+<dt>Fixture SHA-256</dt><dd><code>$digest</code></dd>
+</dl>
+</details>
+</main>
+<script>
+const cutoff = Date.parse(document.querySelector("time").dateTime);
+function updateAge() {
+  document.getElementById("stale").hidden = Date.now() - cutoff <= 86400000;
+}
+updateAge();
+setInterval(updateAge, 60000);
+addEventListener("pageshow", updateAge);
+</script>
+</body>
+</html>

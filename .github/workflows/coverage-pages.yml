@@ -102,6 +102,11 @@ jobs:
         run: |
           uv run --project packages/aitm-usage --locked python -m coverage run -m pytest -v \
             tools/ci/tests tools/board_sync/tests tools/story_dashboard/tests
+      - name: Stage the synthetic Viewer in isolation
+        if: matrix.component == 'tooling'
+        run: |
+          uv run --no-project --python "$PYTHON_VERSION" python -m tools.story_dashboard.synthetic_pages "$RUNNER_TEMP/viewer-check"
+          test -s "$RUNNER_TEMP/viewer-check/viewer/manifest.json"
       - name: Measure Core developer tooling and combine tooling coverage
         if: matrix.component == 'tooling'
         env:
@@ -315,6 +320,7 @@ jobs:
             --source-run-url "$run_url/$SOURCE_RUN/attempts/$SOURCE_ATTEMPT" \
             --core "$inputs/core/coverage.json" --usage "$inputs/usage/product-coverage.json" \
             --tooling "$inputs/tooling/coverage.json"
+          uv run --no-project --python "$PYTHON_VERSION" python -m tools.story_dashboard.synthetic_pages "$RUNNER_TEMP/coverage-site"
           size=$(du -sk "$RUNNER_TEMP/coverage-site" | cut -f1)
           printf 'Coverage site for %s weighs %s KiB.\n' "$SOURCE_SHA" "$size" >> "$GITHUB_STEP_SUMMARY"
           test "$size" -lt 976562
