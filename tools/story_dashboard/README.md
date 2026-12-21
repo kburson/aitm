@@ -266,6 +266,11 @@ browser warns after 24 hours from the fixed cutoff.
 
 ### Manual refresh and withdrawal
 
+The manual workflow binds both staging and deployment directly to the
+trunk-only github-pages environment. An empty selection stops staging.
+Check the failed step and reason before counting a rejected generation
+as a successful negative test. Both publishers share the deployment queue.
+
 1. Confirm the approved audience, source eligibility, exact bytes and current
    trunk. Use one operator. Wait for all prior deploys to finish and reconcile
    uncertain results before changing the selection.
