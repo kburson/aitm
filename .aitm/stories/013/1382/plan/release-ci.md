@@ -38,3 +38,8 @@ Authenticated GitHub readback and trusted verifier passed 2026-12-21T08:41:18.76
 | [Core test plan](https://github.com/kburson/aitm/actions/runs/50760174314/job/156637349221) | SUCCESS |
 | [Core hosted published-wheel qualification](https://github.com/kburson/aitm/actions/runs/50760174358/job/156637352806) | SKIPPED |
 | [Core released wheel (${{ matrix.host }})](https://github.com/kburson/aitm/actions/runs/50760174358/job/156637351458) | SKIPPED |
+
+## Same-head retries
+
+- [Coverage attempt 1](https://github.com/kburson/aitm/actions/runs/50760174246/attempts/1) failed before tooling tests on an HTTP 403 from the Microsoft Ubuntu mirror. Attempt 2 passed. Story integration 591/10,551 (5.60%), all 162 protected files above the floor.
+- [CI attempt 1](https://github.com/kburson/aitm/actions/runs/50760174237/attempts/1) failed in the Usage metadata inventory race test, which passed in local isolation and on the hosted retry. [Attempt 2](https://github.com/kburson/aitm/actions/runs/50760174237/attempts/2) failed artifact custody verification following a partial rerun. Full [attempt 3](https://github.com/kburson/aitm/actions/runs/50760174237/attempts/3) passed including collection and trusted verification. No source change or exception.
