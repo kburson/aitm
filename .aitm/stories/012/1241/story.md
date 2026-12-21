@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "develop"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-21T21:50:48Z"
+updated: "2026-12-21T21:53:08Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
@@ -60,3 +60,5 @@ Parent #1171 remains Dev at rank 345. All three earlier siblings and all direct 
 Owner approved #1394 merge and synthetic-only Pages verification. PR #1394 merged at 48c197205169625aa358dc84c2ddf216eb3cadb9 after refreshed gates. Both parents and the accepted tree matched. Return through Dev to Planning for a temporary hosted qualification. Real graph data remains outside scope.
 
 [Hosted synthetic plan](plan/hosted.md) · independent Grok 4.7 scoped CLI round 5 accepted SHA-256 1501e10d5c23ebdde76b1917a515b4c53f2b48007b8ba6b2bc65b2ef571f7b25. Verified the installed synthetic build reproduced the prior inventory. No real graph.
+
+[Draft PR #1395](https://github.com/kburson/aitm/pull/1395) · hosted synthetic staging. Fifty installed Viewer tests and 189 dashboard tests with 143 subtests passed.
