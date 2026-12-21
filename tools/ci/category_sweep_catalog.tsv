@@ -3239,6 +3239,9 @@ tools/story_dashboard/tests/test_delivery_actual.py::test_epic_sums_pinned_child
 tools/story_dashboard/tests/test_delivery_actual.py::test_early_work_and_pre_pickup_parking_have_separate_bounds	fast-unit	yes	yes
 tools/story_dashboard/tests/test_delivery_actual.py::test_unrelated_in_flight_work_never_extends_a_user_pause	fast-unit	yes	yes
 tools/story_dashboard/tests/test_delivery_actual.py::test_additive_delivery_v1_stays_v1	fast-unit	yes	yes
+tools/story_dashboard/tests/test_synthetic_map.py::SyntheticMapTests::test_hidden_revision_and_source_time_do_not_change_release	fast-unit	yes	yes
+tools/story_dashboard/tests/test_synthetic_map.py::SyntheticMapTests::test_only_pinned_assets	fast-unit	yes	yes
+tools/story_dashboard/tests/test_synthetic_map.py::SyntheticMapTests::test_reject_changed_authority_or_record	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_backlog_and_ready_for_plan_can_have_all_phase_age	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_calibration_requires_exact_estimate_scope_and_complete_actual	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_conflicting_same_attempt_delivery_boundaries_remain_unknown	fast-unit	yes	yes

@@ -313,3 +313,20 @@ root. Check that the coverage root still serves the combined build.
 
 The synthetic fixture and template are rollback inputs. Changes require
 separate review and a new approved rollback pin.
+
+### Synthetic dependency map rehearsal
+
+Use `tools.story_dashboard.synthetic_map.render` only with the verified local
+installation and its synthetic four-row restricted fixture. The caller verifies
+the source revision, authority and installed wheels privately. Pass the decoded
+Core snapshot and a mapping of installed asset names to bytes. The result is a
+fresh in-memory file set for isolated browser checks. No workflow publishes it.
+
+The public example has its own release cutoff, fixed independently of native
+edits. Its SHA-256 covers the canonical map JSON. The trusted page checks this
+digest before rendering. This detects mixed files but does not authenticate a
+replacement page. Keep a separate inventory digest for the entire file set.
+The age warning uses the browser clock and starts strictly after 24 hours.
+Restricted coverage applies to every row, including empty dependency lists.
+Static files cannot revoke previously delivered copies. Real records, hosted
+qualification and deployment each need separate approval.
