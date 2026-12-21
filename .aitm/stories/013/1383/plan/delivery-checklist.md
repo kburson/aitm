@@ -9,3 +9,4 @@
 - [SAR and XPR](reviews/hosted-code.md) accepted the verified candidate. Integrated verification and hosted tests remain.
 - PR #1391 merged at bc93a0a49abf788d5f02114f2c3ce574b227bdcc. Both parents and the reviewed tree matched. Installed rehearsal passed on the integrated code for A, B, synthetic and coverage only with 483 coverage files. Remain in review for live qualification.
 - Returned to Dev and Planning · automatic A passed on 50836057974. Invalid dispatch 50836674057 and valid dispatch 50836786833 both stopped before upload. Empty environment value on manual path invalidates the negative control. Repeat all drills after correction.
+Independent Grok 4.7 accepted [direct binding amendment](direct.md) round 6, SHA-256 dae9ef8ec497ebcd4ea0873f4da1ba71d66c95fe008ce7eb12d314e10a524a7a. No material findings.
