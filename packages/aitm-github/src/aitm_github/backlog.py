@@ -1,5 +1,6 @@
 """Issue identities and relationships. A write claim survives an uncertain reply."""
 
+import re
 from dataclasses import dataclass
 
 from aitm_core.models.config import BacklogIssuer
@@ -24,6 +25,90 @@ class EdgeResult:
 
 
 INVALID = (KeyError, TypeError, IndexError, AttributeError, ValueError)
+
+
+def _issue_url(issuer, repository, ref):
+    if ref.issuer != issuer or not positive(ref.number):
+        raise ValueError("Foreign issue")
+    return f"https://github.com/{repository}/issues/{ref.number}"
+
+
+def _require_binding(valid):
+    if not valid:
+        raise ValueError("Invalid public issue binding")
+
+
+def _matches(observed, expected):
+    return (
+        type(observed) is dict
+        and all(type(key) is str for key in observed)
+        and observed.keys() == expected.keys()
+        and all(
+            type(observed[k]) is type(v) and observed[k] == v
+            for k, v in expected.items()
+        )
+    )
+
+
+def public_issue_urls(
+    issuer: BacklogIssuer,
+    approved: tuple[tuple[int, str], ...],
+    repository: dict,
+    issues: tuple[dict, ...],
+) -> tuple[str, ...]:
+    """Bind preapproved identities to a trusted coordinator's fresh GitHub projection."""
+    _require_binding(type(issuer) is BacklogIssuer and issuer.backlog == "github")
+    name = issuer.backlog_repository
+    namespace = issuer.numbering_namespace
+    _require_binding(
+        type(name) is str
+        and re.fullmatch(
+            r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9_.-]{1,100}", name
+        )
+        and name.split("/")[1] not in {".", ".."}
+        and not name.lower().endswith(".git")
+        and type(namespace) is str
+        and re.fullmatch(r"[1-9][0-9]{0,15}", namespace)
+        and positive(int(namespace))
+    )
+    _require_binding(
+        _matches(
+            repository,
+            dict(
+                databaseId=int(namespace),
+                nameWithOwner=name,
+                url=f"https://github.com/{name}",
+                visibility="PUBLIC",
+                isPrivate=False,
+                isArchived=False,
+            ),
+        )
+    )
+    _require_binding(
+        type(approved) is tuple
+        and type(issues) is tuple
+        and len(approved) == len(issues) > 0
+    )
+    numbers, nodes = set(), set()
+    urls = []
+    for pin, row in zip(approved, issues, strict=True):
+        _require_binding(type(pin) is tuple and len(pin) == 2)
+        number, node = pin
+        _require_binding(
+            positive(number)
+            and type(node) is str
+            and re.fullmatch(r"[A-Za-z0-9_-]+={0,2}", node)
+            and number not in numbers
+            and node not in nodes
+        )
+        numbers.add(number)
+        nodes.add(node)
+        url = _issue_url(issuer, name, IssueRef(issuer=issuer, number=number))
+        _require_binding(
+            _matches(row, dict(__typename="Issue", id=node, number=number, url=url))
+        )
+        urls.append(url)
+    return tuple(urls)
 
 
 class Backlog:
@@ -52,9 +137,7 @@ class Backlog:
         return scope, port
 
     def issue_url(self, ref):
-        if ref.issuer != self.issuer or not positive(ref.number):
-            raise ValueError("Foreign issue")
-        return f"https://github.com/{self.host.scope.repository}/issues/{ref.number}"
+        return _issue_url(self.issuer, self.host.scope.repository, ref)
 
     def _valid(self, row, n):
         return (

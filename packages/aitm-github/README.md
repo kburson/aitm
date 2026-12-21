@@ -127,3 +127,19 @@ the original estimate pair on rollback.
 
 The in-memory fixture retains the journal across simulated lost responses.
 Process durability, hosted parity and live activation remain unqualified.
+
+### Read-only public issue links
+
+An installed caller can use `aitm_github.backlog.public_issue_urls(issuer, approved, repository, issues)`.
+The trusted coordinator pins the GitHub BacklogIssuer (owner/repository and decimal
+repository database ID) and an ordered tuple of approved (number, issue node ID)
+pairs independently of the observation. It authenticates a fresh GitHub response,
+checks anonymous visibility and redirects, and supplies these exact projections:
+
+- A repository dictionary with nameWithOwner, databaseId, url, visibility, isPrivate and isArchived.
+- An ordered tuple of issue dictionaries with __typename, id, number and url.
+
+The function returns a tuple of canonical GitHub.com URLs or raises ValueError for
+a mismatched batch. It performs no I/O and cannot prove the provenance or freshness
+of supplied observations. It grants no host access or publication authority.
+The disposable private host restrictions still apply.
