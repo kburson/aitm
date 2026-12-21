@@ -23,7 +23,7 @@ def assets() -> Assets:
     return result
 
 
-def handler(token: str, port: int, routes: Assets):
+def handler(token: str, port: int, routes: Assets, refresh_map=None):
     host = f"127.0.0.1:{port}"
     origin = f"http://{host}"
 
@@ -54,7 +54,10 @@ def handler(token: str, port: int, routes: Assets):
             ):
                 self.send_error(404)
                 return
-            mime, body = routes[self.path[len(self.prefix) :]]
+            route = self.path[len(self.prefix) :]
+            mime, body = routes[route]
+            if route == "dependencies.json" and refresh_map is not None:
+                body = json.dumps(refresh_map(), allow_nan=False).encode()
             self.send_response(200)
             self.send_header("Content-Type", mime + "; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -72,7 +75,7 @@ def handler(token: str, port: int, routes: Assets):
     return Viewer
 
 
-def server(data: dict, static: Assets):
+def server(data: dict, static: Assets, refresh_map=None):
     routes = {
         **static,
         "data.json": (
@@ -80,9 +83,11 @@ def server(data: dict, static: Assets):
             json.dumps(data, sort_keys=True, allow_nan=False).encode(),
         ),
     }
+    if refresh_map is not None:
+        routes["dependencies.json"] = ("application/json", b"")
     http = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
     http.RequestHandlerClass = handler(
-        secrets.token_urlsafe(32), http.server_port, routes
+        secrets.token_urlsafe(32), http.server_port, routes, refresh_map
     )
     return http
 

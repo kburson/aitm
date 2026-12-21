@@ -1,8 +1,8 @@
 # Private M6 viewer
 
-Use a private Core 0.1.0 wheel from #72 and its matching requirements export.
+Use a private Core 0.1.0 wheel from #1239 and its matching requirements export.
 The [Core build procedure](../../docs/release/core-m1.md) applies at
-`ad86ece8ca4d7158a35603cf4da48c64007eaecb`. From the viewer source checkout
+`e7423ac8712555a33785e199267167f8e95bad4e`. From the viewer source checkout
 set PRIVATE to the absolute path of the local directory containing those two
 files. Use uv 0.10.6, Python 3.13.9 and Node 24 for the build.
 
@@ -10,7 +10,7 @@ files. Use uv 0.10.6, Python 3.13.9 and Node 24 for the build.
 set -e
 build=$(mktemp -d)
 (cd "$PRIVATE" && shasum -a 256 -c <<'CHECK'
-83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df  aitm_core-0.1.0-py3-none-any.whl
+3e4e521da0e379da810ec6ac2d309bc66d7038125423b0216b8687fe2b0565e3  aitm_core-0.1.0-py3-none-any.whl
 0bd9a5299eb0f4f663b1178ed4f2bd79f6e9665bb6204ed47b1090c358c99ebd  requirements.txt
 CHECK
 )
@@ -24,7 +24,7 @@ uv pip install --python "$py" --no-deps "$PRIVATE/aitm_core-0.1.0-py3-none-any.w
   "$py" generate.py > "$build/generated.ts"
   cmp src/core.generated.ts "$build/generated.ts"
   npm run build
-  npm test
+  VIEWER_PYTHON="$py" npm test
 )
 uv build --offline --wheel --no-sources --out-dir "$build" packages/aitm-viewer
 uv pip install --python "$py" --no-deps "$build"/aitm_viewer-*.whl
@@ -101,3 +101,37 @@ Without the option, the viewer needs no v2 imports. Actor aliases are local
 to the selected report. Unrecognized reasons display as other gaps. The
 timeline shows only evidenced intervals from the manifest. Attribution totals
 without interval evidence do not create synthetic actor spans.
+
+## Private dependency maps
+
+Use the installed Python API with a trusted operator callback. Follow the
+[private export contract](../../docs/learn/private-dependency-export.md)
+for the validated native repository, independent pin and approved profile.
+Use a required epic and required direct children. The callback runs on
+every read, including Refresh. Serialize changes to local authority and
+raise if access has expired. Never accept authorization from the browser.
+
+```python
+from aitm_viewer.dependencies import dependency_server
+
+def authorize():
+    repo, pin, profile, epic = current_operator_approval()
+    return repo, pin, profile, epic, False
+
+with dependency_server(authorize) as http:
+    print(f"http://127.0.0.1:{http.server_port}{http.RequestHandlerClass.prefix}")
+    http.serve_forever()
+```
+
+Keep the loopback URL private. The final flag may be true only if the
+operator still authorizes **all previous snapshots** of that repository
+and profile on export failure. Revocation or an unreadable authorization
+clears the map on refresh. No background revocation polling occurs.
+Use Refresh after authority changes or close the page to end access.
+
+The map uses the Viewer hierarchy with dependency-specific detail.
+Choose a child to inspect direct declarations and witness paths. Focus
+a child for one-hop expansion, or use Hide and Show to change the view.
+Overview resets branches and filters. Text view exposes the same controls.
+Boundary and gate checks cover incident declarations only. No readiness
+decision is computed. Fixed board and demo snapshots lack this authority.
