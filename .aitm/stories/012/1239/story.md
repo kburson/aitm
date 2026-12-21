@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1239
 title: "[Core] Supply the private dependency-map export required by the local viewer"
 kind: "story"
-state: "backlog"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1239"
 parent: 1
 rank: 330
 children: []
 blocking: [1240]
 created: "2026-12-17T22:35:09Z"
-updated: "2026-12-17T22:37:05.071Z"
+updated: "2026-12-21T03:17:06Z"
 estimate: {"agent-hours": 3.75, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
