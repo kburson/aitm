@@ -11,3 +11,4 @@
 - Returned to Dev and Planning · automatic A passed on 50836057974. Invalid dispatch 50836674057 and valid dispatch 50836786833 both stopped before upload. Empty environment value on manual path invalidates the negative control. Repeat all drills after correction.
 Independent Grok 4.7 accepted [direct binding amendment](direct.md) round 6, SHA-256 dae9ef8ec497ebcd4ea0873f4da1ba71d66c95fe008ce7eb12d314e10a524a7a. No material findings.
 - [Correction PR #1393](https://github.com/kburson/aitm/pull/1393) · Test on bda38bf3a0daab1125b8521e4740b2c1b34efebb. Red then green direct binding and deployment parity. Applied the existing queue-only actionlint exception to the manual workflow. Lint, guard, 185 tests with 134 subtests and all four installed modes passed.
+- In review · [Authenticated CI and trusted verification](direct-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
