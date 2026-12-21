@@ -224,6 +224,20 @@ Only Actual and working wall have retained verification, both at
 comparison use `--reader current` without `--verification-pin`. This selects
 the reviewed source baseline recorded in the preview, with its own hashes.
 Synthetic controls use generated data and cannot accept a verification pin.
+They show the issue number as text with a null JSON URL by default.
+For private link qualification only, pass the approved M2 fixture reference
+with `--synthetic-issue "$ref"`. Set `ref` to the output of
+`python -IB tools/qualification/preview_issue.py` using the pinned
+private GitHub provider installation. Only namespace 321 and the
+canonical GitHub issue URL for the pilot ID in `synthetic-scope/map-fixture`
+are accepted. Never infer
+approval from a story field. Verify the destination without following it.
+The option is rejected for local-review. The two approved pilot pins keep
+their existing local issue destination.
+
+Linked and unlinked synthetic runs use separate channels. Earlier synthetic
+outputs remain on disk in their original channel. Regenerate previews and
+use the path printed by the new build.
 
 Each channel directory binds visibility, repository, project, reader, report
 and rate basis. Historical replays cannot move a current-reader pointer.

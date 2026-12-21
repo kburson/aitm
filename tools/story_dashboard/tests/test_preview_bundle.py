@@ -12,15 +12,87 @@ from tools.story_dashboard import preview
 from tools.story_dashboard import preview_data as data
 
 
-def fixture(pin=data.BEFORE, cutoff=data.CUTOFF, built="2026-11-13T00:00:00Z"):
+def fixture(
+    pin=data.BEFORE,
+    cutoff=data.CUTOFF,
+    built="2026-11-13T00:00:00Z",
+    *,
+    synthetic_issue=None,
+):
     return data.build_preview(
         *data._serialize(*data._synthetic(pin, cutoff)),
         builder_sha=data.CURRENT,
         built_at_utc=built,
+        synthetic_issue=synthetic_issue,
     )
 
 
 class BundleTests(unittest.TestCase):
+    def test_synthetic_default_ignores_input_link(self):
+        snapshot, report = data._synthetic(data.BEFORE, data.CUTOFF)
+        snapshot["stories"][0]["url"] = "https://github.com/kburson/aitm/issues/139"
+        obj = data.build_preview(
+            *data._serialize(snapshot, report),
+            builder_sha=data.CURRENT,
+            built_at_utc="2026-11-13T00:00:00Z",
+        )
+        self.assertIsNone(obj["stories"][0]["url"])
+        files = preview._bundle(obj, 12)
+        self.assertNotIn(b"href=", files["index.html"])
+        self.assertNotIn(b"github.com", files["preview.json"])
+
+    def test_synthetic_link_is_scoped_and_bound_to_channel(self):
+        url = "https://github.com/synthetic-scope/map-fixture/issues/139"
+        obj = fixture()
+        linked = fixture(synthetic_issue="321=" + url)
+        for bad in (url, "654=" + url, "321=", "0321=" + url):
+            with self.subTest(reference=bad), self.assertRaises(ValueError):
+                fixture(synthetic_issue=bad)
+        self.assertEqual(linked["issue_namespace"], "321")
+        with self.assertRaises(ValueError):
+            preview._bundle(linked | {"issue_namespace": "654"}, 12)
+        files = preview._bundle(linked, 12)
+        self.assertEqual(json.loads(files["preview.json"])["stories"][0]["url"], url)
+        self.assertIn(
+            f'href="{url}" rel="noreferrer">Issue #139</a>'.encode(),
+            files["index.html"],
+        )
+        self.assertNotEqual(preview._channel(obj), preview._channel(linked))
+        for bad in (
+            url + "?extra",
+            url + "/other",
+            url[:-1],
+            "javascript:alert(1)",
+            "https://github.com/kburson/aitm/issues/139",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                fixture(synthetic_issue="321=" + bad)
+            linked["stories"][0]["url"] = bad
+            with self.assertRaises(ValueError):
+                preview._bundle(linked, 12)
+
+    def test_local_link_is_bound_to_approved_pilot(self):
+        obj = data._project(
+            *data._serialize(*data._synthetic(data.BEFORE, data.CUTOFF)),
+            builder_sha=data.CURRENT,
+            built_at_utc="2026-11-13T00:00:00Z",
+            reader_sha=data.HISTORICAL,
+        )
+        url = "https://github.com/kburson/aitm/issues/139"
+        self.assertEqual(obj["stories"][0]["url"], url)
+        self.assertIn(url.encode(), preview._render(obj, 24))
+        for key, value in (
+            ("repository", "other/repo"),
+            ("visibility", "synthetic"),
+            ("reader_sha", None),
+            ("planning_sha", "f" * 40),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                preview._bundle(obj | {key: value}, 24)
+        obj["stories"][0]["id"] = 7
+        with self.assertRaises(ValueError):
+            preview._render(obj, 24)
+
     def test_render_and_manifest(self):
         obj = fixture()
         files = preview._bundle(obj, 12)
@@ -47,6 +119,19 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(files, preview._bundle(obj, 12))
         with self.assertRaises(ValueError):
             preview._bundle(obj, 0)
+
+    def test_local_review_rejects_fixture_option_before_reading(self):
+        with patch.object(data, "_Git") as git, self.assertRaises(ValueError):
+            data.rebuild_preview(
+                Path("."),
+                data.BEFORE,
+                data.CUTOFF,
+                builder_sha=data.CURRENT,
+                built_at_utc="2026-11-13T00:00:00Z",
+                visibility="local-review",
+                synthetic_issue="321=https://github.com/synthetic-scope/map-fixture/issues/139",
+            )
+        git.assert_not_called()
 
     def test_channel_and_order(self):
         first = fixture()

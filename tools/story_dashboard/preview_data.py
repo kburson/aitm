@@ -11,6 +11,8 @@ from .evidence import STATES, _Git
 from .preview_io import run_reader
 from .snapshot import REPOSITORY, SCHEMA, VALIDATION_SCHEMA, _canonical
 
+PILOT_ID = 139
+_SYNTHETIC_ISSUER = "synthetic-scope/map-fixture"
 BEFORE = "5aa53d3c9a1dfb2c49a91cac45aadb37a1d5088d"
 AFTER = "374ca84f9707e95e30a81f6bb5a24ad226dfdcd5"
 CUTOFF = "2026-11-12T00:17:40Z"
@@ -129,7 +131,7 @@ def _pilot(rows, report):
         index[key] = row
     # Audit the known input omission before applying the visibility policy.
     _check(209 not in index)
-    pilot = index[139]
+    pilot = index[PILOT_ID]
     _check(pilot["state"] in STATES)
     children = pilot["descendants"]
     _check(type(children) is list and all(type(x) is int for x in children))
@@ -141,13 +143,13 @@ def _pilot(rows, report):
             _check(cursor not in seen)
             seen.add(cursor)
             cursor = index[cursor]["parent"]
-        if 139 in seen:
+        if PILOT_ID in seen:
             _check(cursor is None)
-            if key != 139:
+            if key != PILOT_ID:
                 descendants.add(key)
     _check(len(children) == len(descendants) and set(children) == descendants)
     for gap in report["input_gaps"]:
-        if gap["story"] in descendants | {139}:
+        if gap["story"] in descendants | {PILOT_ID}:
             _check("ancestry" not in gap["code"])
     return pilot
 
@@ -211,7 +213,7 @@ def _verify(raw, pilot, metrics, digest, pin, cutoff, built):
         record["schema"] == "aitm.m6-preview-metric-verification/v1"
         and record["repository"] == REPOSITORY
         and record["project"] == "aitm"
-        and record["story"] == 139
+        and record["story"] == PILOT_ID
         and record["after_pin"] == pin == AFTER
         and record["as_of_utc"] == cutoff == CUTOFF
         and record["snapshot_sha256"] == digest == _ORACLES[HISTORICAL, AFTER][0]
@@ -243,6 +245,18 @@ def _verify(raw, pilot, metrics, digest, pin, cutoff, built):
         metric["last_verified_at_utc"] = stamp
 
 
+def issue_url(story_id, reader_sha, pin, namespace):
+    """Only the reviewed pilot and the separate M2 fixture can supply a link."""
+    _check(type(story_id) is int and story_id == PILOT_ID)
+    if reader_sha is None:
+        if namespace is None:
+            return None
+        _check(namespace == "321")
+        return f"https://github.com/{_SYNTHETIC_ISSUER}/issues/{story_id}"
+    _check(namespace is None and (reader_sha, pin) in _ORACLES)
+    return f"https://github.com/{REPOSITORY}/issues/{story_id}"
+
+
 def _project(
     snapshot_bytes,
     validation_bytes,
@@ -250,6 +264,7 @@ def _project(
     builder_sha,
     built_at_utc,
     metric_verifications=(),
+    synthetic_issue=None,
     reader_sha=None,
 ):
     snapshot = json.loads(snapshot_bytes)
@@ -300,13 +315,19 @@ def _project(
             default=None,
         )
 
+    namespace = None
+    if synthetic_issue is not None:
+        namespace, _, supplied_url = synthetic_issue.partition("=")
+    url = issue_url(pilot["id"], reader_sha, pin, namespace)
+    if synthetic_issue is not None:
+        _check(supplied_url == url)
     story = {
-        "id": 139,
+        "id": pilot["id"],
         "title": "Classify the pytest inventory"
         if reader_sha
         else "Synthetic timing fixture",
         "state": pilot["state"],
-        "url": "https://github.com/kburson/aitm/issues/139",
+        "url": url,
         "descendant_count": None if restricted else 0,
         "metrics": metrics,
     }
@@ -316,6 +337,7 @@ def _project(
         "project": "aitm",
         "visibility": "local-review" if reader_sha else "synthetic",
         "reader_sha": reader_sha,
+        **({"issue_namespace": namespace} if reader_sha is None else {}),
         "planning_sha": pin,
         "as_of_utc": cutoff,
         "builder_sha": builder_sha,
@@ -334,6 +356,7 @@ def build_preview(
     builder_sha,
     built_at_utc,
     metric_verifications=(),
+    synthetic_issue=None,
 ):
     """Pure projection for fixture tests. External bytes cannot authorize a real preview."""
     try:
@@ -343,6 +366,7 @@ def build_preview(
             builder_sha=builder_sha,
             built_at_utc=built_at_utc,
             metric_verifications=metric_verifications,
+            synthetic_issue=synthetic_issue,
         )
     except (KeyError, TypeError, ValueError, IndexError, RecursionError):
         raise ValueError("Invalid preview input") from None
@@ -376,7 +400,7 @@ def _synthetic(pin, cutoff):
         for key in ("direct", "inclusive")
     }
     row = {
-        "id": 139,
+        "id": PILOT_ID,
         "parent": None,
         "descendants": [],
         "state": "test",
@@ -436,6 +460,7 @@ def rebuild_preview(
     visibility: str,
     verification_pin: str | None = None,
     reader: str = "historical",
+    synthetic_issue: str | None = None,
 ) -> dict:
     """Rebuild reviewed pilot bytes, or generate the independent synthetic control."""
     try:
@@ -445,6 +470,7 @@ def rebuild_preview(
             and re.fullmatch("[0-9a-f]{40}", builder_sha)
         )
         _check(_utc(as_of_utc) <= _utc(built_at_utc))
+        _check(visibility == "synthetic" or synthetic_issue is None)
         source = _Git(Path(__file__).resolve().parents[2])
         _check(source.run("rev-parse", "HEAD") == f"{builder_sha}\n".encode())
         repo = Path(planning_repo)
@@ -456,6 +482,7 @@ def rebuild_preview(
                 *_serialize(*_synthetic(planning_sha, as_of_utc)),
                 builder_sha=builder_sha,
                 built_at_utc=built_at_utc,
+                synthetic_issue=synthetic_issue,
             )
         revision = _READERS[reader]
         _check(as_of_utc == CUTOFF and planning_sha in (BEFORE, AFTER))
