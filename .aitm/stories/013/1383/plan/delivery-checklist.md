@@ -6,3 +6,4 @@
 - [First file check](https://github.com/kburson/aitm/actions/runs/50829565438/job/156872972560) failed for 397a01831 on the checkout comparison and coverage API call. Return to Dev. Use checkout action output and add the single required exact runner inventory record for the already planned read-only authentication check. No guard or permissions change.
 - Replacement Test · clean head c8168d2dd875ae60b2e782ce43761c4719e3d886 tree c6f909c7d61f28e0c207cd2ecd7d309859bf493c verified on GitHub against the unchanged declared base. Full file checks, exact external call guard and workflow lint passed locally.
 - In review · [Authenticated CI and trusted verification](release-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
+- [SAR and XPR](reviews/hosted-code.md) accepted the verified candidate. Integrated verification and hosted tests remain.
