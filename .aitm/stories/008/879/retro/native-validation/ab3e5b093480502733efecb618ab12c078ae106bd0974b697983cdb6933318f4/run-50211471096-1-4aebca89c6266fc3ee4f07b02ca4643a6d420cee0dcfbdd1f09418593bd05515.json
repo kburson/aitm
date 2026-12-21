@@ -1,0 +1,20 @@
+{
+  "attempt": 1,
+  "checks": {
+    "windows-observer": {
+      "artifact": 17189940567,
+      "digest": "sha256:8ff7544c734cafff8fb740cc179f38fa627c8406591211ae4dee79106eeabd0c",
+      "state": "success",
+      "tests": [
+        "windows-tests.test_effort_ntfs::test_ntfs_installed_report_writes_exact_redirected_bytes",
+        "windows-tests.test_effort_ntfs::test_ntfs_reads_exact_inputs_and_refuses_native_custody"
+      ]
+    }
+  },
+  "clears": [],
+  "observed_at": "2026-12-18T02:42:59Z",
+  "request": "879/1037/2026-12-04T23:41Z",
+  "run": 50211471096,
+  "story": 879,
+  "tested": "bcd4add840a0a04f216a9e9d0780f46278e8aca4"
+}
