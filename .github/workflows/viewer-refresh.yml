@@ -10,6 +10,10 @@ on:
         description: Expected SHA-256 of the operator selection
         required: true
         type: string
+      map_generation:
+        description: Optional authorized synthetic rehearsal generation (blank omits maps)
+        type: string
+        default: ''
       hold:
         description: Pause before upload for an authorized recovery drill
         type: boolean
@@ -76,6 +80,8 @@ jobs:
       - name: Validate selection and stage Viewer
         id: stage
         env:
+          MAP_GENERATION: ${{ inputs.map_generation }}
+          MAP_REHEARSAL: ${{ secrets.AITM_MAP_REHEARSAL_1241 }}
           VIEWER_RELEASE: ${{ secrets.AITM_VIEWER_RELEASE_1382 }}
           CHECKED_OUT: ${{ steps.source.outputs.commit }}
           EXPECTED_GENERATION: ${{ inputs.generation }}
@@ -119,6 +125,8 @@ jobs:
         env:
           CURRENT_TRUNK: ${{ steps.latest.outputs.commit }}
           GENERATION: ${{ needs.refresh.outputs.generation }}
+          MAP_GENERATION: ${{ inputs.map_generation }}
+          MAP_REHEARSAL: ${{ secrets.AITM_MAP_REHEARSAL_1241 }}
           VIEWER_RELEASE: ${{ secrets.AITM_VIEWER_RELEASE_1382 }}
         run: |
           test -n "$CURRENT_TRUNK" && test -n "$VIEWER_RELEASE" || exit 1
@@ -127,6 +135,13 @@ jobs:
           if [[ "$current" != "$GENERATION" ]]; then
             echo "::error::Superseded Viewer selection"
             exit 1
+          fi
+          if [[ -n "$MAP_GENERATION" ]]; then
+            active=$(printf %s "$MAP_REHEARSAL" | sha256sum | cut -d' ' -f1)
+            if [[ -z "$MAP_REHEARSAL" || "$active" != "$MAP_GENERATION" ]]; then
+              echo "::error::Superseded map rehearsal"
+              exit 1
+            fi
           fi
       - id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

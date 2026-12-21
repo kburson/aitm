@@ -330,3 +330,24 @@ The age warning uses the browser clock and starts strictly after 24 hours.
 Restricted coverage applies to every row, including empty dependency lists.
 Static files cannot revoke previously delivered copies. Real records, hosted
 qualification and deployment each need separate approval.
+
+### Temporary synthetic Pages qualification
+
+Only the manual **Refresh pinned Viewer** workflow accepts an optional
+`map_generation`. Omitting it leaves maps out of the fresh Pages archive.
+The automatic publisher also omits maps. Only the approved B manifest can
+accompany this exact synthetic fixture at `viewer/maps/`.
+
+1. With explicit authorization, reproduce the reviewed files from the installed
+   Viewer. Match the full inventory pin in `hosted_map.py`. Stop on drift or an
+   existing rehearsal value. Use a single operator and reconcile pending jobs.
+2. In the trunk-only github-pages environment set `AITM_MAP_REHEARSAL_1241`
+   via stdin to a fresh 32-character lowercase random hex nonce, a dot and the
+   canonical base64 of the concatenated files in LENGTHS order. No newline.
+   Never supply a real graph. Pass only the SHA-256 of that value as
+   `map_generation`, alongside the regular generation and coverage run.
+3. Verify the Pages archive, deployment and anonymous browser readback.
+   The deploy job independently checks both generations. To end the rehearsal
+   remove the temporary value and dispatch the regular B refresh without maps.
+   Verify the old paths return 404. Removal alone does not withdraw a live site.
+   Never reuse a generation. Previously cached or saved copies can survive.
