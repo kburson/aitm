@@ -13,7 +13,7 @@ updated: "2026-12-21T22:09:53Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -34,8 +34,8 @@ Recheck the approved hosting route after #1383. Start with synthetic maps and ob
 ## Acceptance
 
 - [ ] Confirm the authorized route and audience, M2 issue-link contract, field approvals and exact release identity for the local add-on. This issue grants no publication or access authorization.
-- [ ] Qualify synthetic inputs first. Verify graph, details, counts, audit, diagnostics, links and metadata disclose no excluded data. Exercise failed and superseded refreshes after audience changes.
-- [ ] After explicit hosting authorization, add the D8 hosted test and verify origin, source pin, freshness and links in a browser. Retain a prior release only while authorized. Record artifact and publication readback, CI, review and signoff. Local evidence alone cannot close this issue.
+- [x] Qualify synthetic inputs first. Verify graph, details, counts, audit, diagnostics, links and metadata disclose no excluded data. Exercise failed and superseded refreshes after audience changes.
+- [x] After explicit hosting authorization, add the D8 hosted test and verify origin, source pin, freshness and links in a browser. Retain a prior release only while authorized. Record artifact and publication readback, CI, review and signoff. Local evidence alone cannot close this issue.
 
 No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
@@ -68,3 +68,7 @@ Owner approved #1394 merge and synthetic-only Pages verification. PR #1394 merge
 Merged #1395 at 114feb35a940bbe43bff83c4e1e688a9d2fc97e6. Verified parents, tree and eight integrated staging cases. Continue in review through temporary Pages readback and withdrawal.
 
 [Hosted synthetic run 50913648569](https://github.com/kburson/aitm/actions/runs/50913648569) verified the exact 11-file fixture on Pages with Viewer B and 485 coverage files. Actual and controlled Chrome clocks passed. Withdrawal and replay verification pending.
+
+## Hosted synthetic checkpoint
+
+[Signed D8 qualification and partial cost](retro/hosted.md) · [#264 record](../../002/264/retro/1241-hosted-synthetic.md). Both PRs merged after verification. Temporary synthetic publication, supersession denial, withdrawal and replay rejection passed. Viewer B restored with coverage. No real graph published. Remain in review for owner decision on the separate real field and release scope. Prior holds and interim status entries above are historical.
