@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "atta
 expansions: []
 trips: []
 title: "Publish the approved real Viewer snapshot"
-state: "ready-for-plan"
+state: "plan"
 parent: 1171
 rank: 52
 children: []
 blocked-by: [258, 524]
-updated: "2026-12-21T07:32:46Z"
+updated: "2026-12-21T07:32:50Z"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
 blocking: [1383]
 ---
