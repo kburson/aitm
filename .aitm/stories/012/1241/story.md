@@ -13,7 +13,7 @@ updated: "2026-12-21T20:19:12Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -48,3 +48,5 @@ Parent #1171 remains Dev at rank 345. All three earlier siblings and all direct 
 [Private synthetic plan](plan/synthetic.md) · Independent Grok 4.7 review via scoped CLI. Round 1 requested explicit review authority, publication boundaries, abort conditions and browser isolation. Round 2 PLAN: ACCEPT for SHA-256 6d177d10a930c14ceb9d1891b341ea09caaad82f1627c6b3995701d7271bbe6e. Primary registration unavailable. Raw receipts retained privately.
 
 [Local synthetic results and partial review cost](plan/checkpoint.md) · Hold publication. Native provenance and freshness require a separate public contract. Keep restricted coverage explicit. No live D8 signoff.
+
+[Correction plan](plan/correction.md) · Grok 4.7 scoped independent review. Round 3 requested clearer PR deployment guards and review scope. Round 4 accepted SHA-256 21c2a5fcb28cee76bd6759463417da6b559ecee1da591361744a6bd9bfd7c0d8 before Dev. Hold merge and publication.
