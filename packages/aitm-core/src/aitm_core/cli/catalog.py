@@ -4,10 +4,14 @@ from collections.abc import Iterator, Mapping
 from functools import cache
 from types import MappingProxyType
 
+LOCAL_MODULE = "aitm_core.cli.local_checks"
 MANAGED_MODULE = "aitm_core.cli.managed_lifecycle"
 
 _FIXED_ROUTES = MappingProxyType(
     {
+        ("local", "inspect"): LOCAL_MODULE,
+        ("local", "check"): LOCAL_MODULE,
+        ("local", "verify"): LOCAL_MODULE,
         ("managed",): MANAGED_MODULE,
         ("metrics",): "aitm_core.cli.metrics",
         ("init",): "aitm_core.cli.setup",
