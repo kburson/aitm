@@ -11,6 +11,7 @@ from aitm_core.index.schema import IndexRow
 from aitm_core.models.lifecycle import Relationships
 from aitm_core.models.operations import story_event_path
 from aitm_core.store.backend import Snapshot
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_viewer.local import check_contract
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,14 +101,16 @@ def project(snapshot, epic):
     )
 
     rows = snapshot.stories
+    fields = {"id", "title", "parent", "children", "blocked-by"}
+    for field in ("state", "blocking"):
+        if rows and all(field in row.model_fields_set for row in rows):
+            fields.add(field)
     profile = Profile(
         snapshot.pin.commit,
         snapshot.profile_key,
         snapshot.pin.profile_digest,
         None,
-        frozenset(
-            {"id", "title", "parent", "children", "blocked-by", "blocking", "state"}
-        ),
+        frozenset(fields),
     )
     source = AdmittedSnapshot(
         snapshot.pin.commit,
@@ -175,4 +178,11 @@ if __name__ == "__main__":
     paths = sorted(CASES.glob("*.json"))
     assert len(paths) >= 16
     for path in paths:
-        print(path.stem, qualify(json.loads(path.read_bytes())))
+        case = json.loads(STATE_FILESYSTEM.read(path))
+        print(path.stem, qualify(case))
+        if path.stem == "reverse-only":
+            case["profile"]["fields"].remove("blocking")
+            projection = project(admit(case), case["epic_id"])
+            assert (
+                not projection["extra_reverse"] and not projection["unreadable_reverse"]
+            )

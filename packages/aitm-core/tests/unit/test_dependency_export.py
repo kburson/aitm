@@ -184,3 +184,16 @@ def test_unreadable_hint_is_not_empty(source):
     assert view.stories[0].blocking is None
     assert '"blocking":null' in view.wire()
     assert view.stories[1].blocked_by == (1,)
+
+
+def test_full_scope_checks_even_withheld_references(source):
+    source[1][1] = Relationships(blocking=(77,))
+    with pytest.raises(dep.Unavailable):
+        read(source, include_blocking=False)
+
+
+def test_unresolved_child_cannot_have_two_parents(source):
+    for number in (1, 2):
+        source[1][number] = Relationships(children=(3,))
+    with pytest.raises(dep.Unavailable):
+        read(source, ONE, TWO, dep.Permission(id=3, title="External", required=False))

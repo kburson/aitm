@@ -64,7 +64,7 @@ class Pin(_Record):
 
 class _OptionalFields(TypedDict, total=False):
     state: str | None
-    blocking: tuple[StoryId, ...]
+    blocking: tuple[StoryId, ...] | None
 
 
 class Story(_Record):
@@ -121,17 +121,20 @@ def _filter(rel: Relationships, allowed: set[int], profile: Profile) -> Relation
         parent=parents[0] if parents else None,
         children=admit(rel.children),
         blocked_by=admit(rel.blocked_by),
-        blocking=admit(rel.blocking) if profile.include_blocking else (),
+        blocking=admit(rel.blocking),
     )
 
 
 def _containment(rows: dict[int, Relationships]) -> None:
     # Reciprocal containment on resolved endpoints only. Never synthesize a parent.
+    claimed = set()
     done = set()
     for number, row in rows.items():
         if row.parent in rows:
             _require(number in rows[row.parent].children)
         for child in row.children:
+            _require(child not in claimed)
+            claimed.add(child)
             if child in rows:
                 _require(rows[child].parent == number)
         path = set()
