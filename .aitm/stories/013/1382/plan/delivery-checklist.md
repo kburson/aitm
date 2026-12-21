@@ -15,3 +15,4 @@ Codex owns delivery and closure. Attempt 1 for the read-only binding under #1171
 - Test · [PR #1390](https://github.com/kburson/aitm/pull/1390) verified against declared base with clean head 9f240b1069e6dbcd430158c2f72aa12ee4dc246b and tree 406085d6d14d9d1ddb930f83602ae4b56b1da69f. Import failed before implementation. Five new isolated unit cases, no new integration tests. Dashboard 181 passed and 134 subtests passed. Workflow lint and both release rehearsals passed.
 - In review · [Authenticated CI and trusted verification](release-ci.md) passed for the PR candidate. Independent SAR and XPR required before merge.
 - [Independent release SAR and XPR](reviews/release-code.md) accepted the exact verified change. No native review required.
+- [Hosted verification and signed delivery](../retro/release.md) passed. Close and verify both PR links, disposition and partial actual coverage.
