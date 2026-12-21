@@ -11,12 +11,12 @@ files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "atta
 expansions: []
 trips: []
 title: "Qualify hosted refresh and recovery"
-state: "develop"
+state: "plan"
 parent: 1171
 rank: 55
 children: []
 blocked-by: [1382]
-updated: "2026-12-21T14:08:01Z"
+updated: "2026-12-21T14:53:29Z"
 estimate: {"agent-hours": 3.5, "size": "M", "scope": "preliminary implementation"}
 blocking: [257, 259, 1241]
 ---
@@ -48,3 +48,7 @@ Retain 3.5 estimated agent-hours pending the local checkpoint. Codex owns implem
 ## Local checkpoint
 
 Private rehearsal passed for changed snapshots, failure, supersession, restart, withdrawal, cache revalidation, coverage and local fallback. Fresh cached copies may outlive origin withdrawal. Hosted acceptance remains open. Hold in Dev pending the owner decision. No publication.
+
+## Hosted checkpoint
+
+The owner approved publication of the exact locally verified candidate and the hosted refresh and recovery tests. The local hold above records the prior checkpoint. No expansion of the dataset, fields, audience or route. Review dispatch, recovery and withdrawal before development. Codex owns delivery and closure.
