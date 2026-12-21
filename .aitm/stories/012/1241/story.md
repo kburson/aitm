@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "review"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-21T22:09:53Z"
+updated: "2026-12-21T22:59:57Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
@@ -72,3 +72,7 @@ Merged #1395 at 114feb35a940bbe43bff83c4e1e688a9d2fc97e6. Verified parents, tree
 ## Hosted synthetic checkpoint
 
 [Signed D8 qualification and partial cost](retro/hosted.md) · [#264 record](../../002/264/retro/1241-hosted-synthetic.md). Both PRs merged after verification. Temporary synthetic publication, supersession denial, withdrawal and replay rejection passed. Viewer B restored with coverage. No real graph published. Remain in review for owner decision on the separate real field and release scope. Prior holds and interim status entries above are historical.
+
+## Real graph definition checkpoint
+
+The owner requested private definition and independent peer review of the proposed dataset, allowlist, audience and release identity. Synthetic signoff stands. Keep the candidate private and the existing hosted release unchanged. No implementation or publication grant.
