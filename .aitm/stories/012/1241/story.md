@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "develop"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-21T16:23:55Z"
+updated: "2026-12-21T20:19:12Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
