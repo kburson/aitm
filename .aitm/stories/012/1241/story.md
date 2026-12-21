@@ -84,3 +84,5 @@ The owner requested private definition and independent peer review of the propos
 The owner approved the exact private scope after JIT 7. Qualify locally and report before publication. Keep the operator inputs, package and release identity private. No merge, real graph dispatch or activation.
 
 [Private implementation plan](plan/private-implementation.md) · Independent Grok 4.7 CLI JIT round 8 accepted SHA-256 64cebd6f922e384c95c40581c30b68276c158d675b18b4501c60736a782c395e. Primary registration unavailable. No deployment scope.
+
+[Draft PR #1396](https://github.com/kburson/aitm/pull/1396) contains generic offline code and invented tests. Local checks passed. Await exact CI and independent code review. Keep the draft open.
