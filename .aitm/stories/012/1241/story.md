@@ -13,7 +13,7 @@ updated: "2026-12-21T22:59:57Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md", "plan/real-scope-review.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md", "plan/real-scope-review.md", "plan/private-implementation.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -82,3 +82,5 @@ The owner requested private definition and independent peer review of the propos
 ## Private implementation
 
 The owner approved the exact private scope after JIT 7. Qualify locally and report before publication. Keep the operator inputs, package and release identity private. No merge, real graph dispatch or activation.
+
+[Private implementation plan](plan/private-implementation.md) · Independent Grok 4.7 CLI JIT round 8 accepted SHA-256 64cebd6f922e384c95c40581c30b68276c158d675b18b4501c60736a782c395e. Primary registration unavailable. No deployment scope.
