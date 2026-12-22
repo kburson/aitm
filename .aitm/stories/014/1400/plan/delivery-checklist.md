@@ -10,9 +10,9 @@ Installed GitHub 0.2.0 read Project 24 fields. The disposable Host expects Owner
 
 ## Work and gates
 
-- [ ] Define the operation-bound source of the expected field set and its publication revision. Bind project, item, issue, actor, operation, policy, intent and observation. Retain pending on missing proof, malformed receipts, stale identity, drift, expired grant or uncertainty. Keep local receipt validation unchanged.
-- [ ] Test lost responses before and after each write with injected fakes. Resume from durable authority, never replay an uncertain mutation blindly. Verify an absent action, a partial action, both operator resolutions, wrong operation ID and duplicate prevention.
-- [ ] Verify installed cold restart on controlled resources with a fresh grant. Independently compare actual board and durable operation records. Preserve previous evidence.
+- [x] Define the operation-bound source of the expected field set and its publication revision. Bind project, item, issue, actor, operation, policy, intent and observation. Retain pending on missing proof, malformed receipts, stale identity, drift, expired grant or uncertainty. Keep local receipt validation unchanged.
+- [x] Test lost responses before and after each write with injected fakes. Resume from durable authority, never replay an uncertain mutation blindly. Verify an absent action, a partial action, both operator resolutions, wrong operation ID and duplicate prevention.
+- [x] Verify installed cold restart on controlled resources with a fresh grant. Independently compare actual board and durable operation records. Preserve previous evidence.
 - [ ] Confirm scope and estimate, obtain independent plan and JIT approval. Use isolated codex/1400-projection-recovery targeting trunk, tests first, draft PR, exact CI, trusted verification, SAR/XPR and gated merge. Sign installed results, reconcile native links, partial Actual and costs, check closure and board.
 
 ## 2026-12-22 · Publication recovery decision
@@ -50,3 +50,7 @@ Verified Dev in planning and Project 24 before creating codex/1400-projection-re
 ## Review · 2026-12-22 UTC
 
 [Installed controls and authenticated candidate checks](installed-1409.md) passed on head 9d0356bf4 and base 58655ed3b. Independent SAR and XPR pending.
+
+## Integrated verification · 2026-12-22T17:21:33Z
+
+[Signed delivery and Agent Cost](../retro/close.md). Landed and replayed, test Project cleanup verified. Owner UI repository cleanup and closure readback pending.
