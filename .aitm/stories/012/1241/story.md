@@ -98,3 +98,7 @@ Owner approved #1396 merge, staging safeguards and synthetic hosted regression. 
 #1398 merged at 5a2b0f7897272eae3c89d2b16337d6c9d44b798f. Independent Grok 4.7 SAR and XPR accepted after installed framing tests and authenticated Git tree proof. Integrated tree matches tested 39f8f81cc6ffed52971ac94ffcf8d1d1cd042ebf. Remain In review pending synthetic hosted verification and owner decision.
 
 [Staging and recovery verification](plan/staging-results.md) · Synthetic acceptance passed. B restored. Owner decision required before real graph publication.
+
+## Publication decision
+
+The owner explicitly authorized the exact previously qualified #1241 candidate on GitHub Pages, with rollback on verification failure. Recheck source, eligibility, freshness, inventory and recovery before upload. Remain In review through signed hosted acceptance.
