@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "plan"
+state: "develop"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-22T02:52:20Z"
+updated: "2026-12-22T02:55:28Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
@@ -88,3 +88,7 @@ The owner approved the exact private scope after JIT 7. Qualify locally and repo
 [Draft PR #1396](https://github.com/kburson/aitm/pull/1396) contains generic offline code and invented tests. Local checks passed. Await exact CI and independent code review. Keep the draft open.
 
 [Private qualification results](plan/private-results.md) · CI, trusted verification and independent source reviews passed. Keep #1396 in draft and #1241 In review pending owner direction. No graph publication.
+
+## Staging and recovery
+
+Owner approved #1396 merge, staging safeguards and synthetic hosted regression. Merged c82e1e4528829e28828606a501941b0f8814ae54 after renewed checks. JIT 9 raised authority, protocol and timing issues. Independent Grok 4.7 JIT 10 accepted a54fe8b3fec65825266f2744644c74fd96c11d271a3b2b25d4d712f09dde9d3a after clarification. Primary registration unavailable, scoped CLI fallback. Implement a separate manual selection, complete site binding and fresh deploy check. Rehearse revocation, B recovery, replay denial and artifact cleanup with invented records only. No real graph transfer.
