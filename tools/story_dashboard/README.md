@@ -362,3 +362,38 @@ Never derive approval from the supplied records or expose this as a request
 handler. Keep inputs, output and inventory outside Git. Verify every file
 against the reviewed inventory before use. The synthetic hosting validator
 remains restricted to its fixture. This module grants no publication authority.
+
+## Manual graph staging and withdrawal
+
+Only a trusted operator with separate owner approval for the exact public
+site may set the temporary github-pages environment selection
+`AITM_GRAPH_STAGE_1241`. Upload itself discloses content. Treat downloads
+and caches as permanent. An environment administrator is trusted, and the
+workflow cannot establish owner consent or live issue visibility. Recheck
+both, source bindings, archive and audience before staging and deployment.
+Keep all payloads and approval records outside Git and logs.
+
+Use the current successful automatic coverage run and Viewer B. Join these
+ASCII fields with literal dots, without a terminal newline.
+
+1. Fresh 128-bit random nonce as lowercase hex
+2. Expiry in UTC epoch seconds
+3. Current trunk commit SHA
+4. Automatic coverage run ID
+5. Approved canonical data SHA-256
+6. Approved site inventory SHA-256 using `graph_release.inventory_pin` over
+   every relative POSIX filename mapped to its lowercase SHA-256
+7. Standard padded base64 of the eight installed assets in ascending
+   filename order at fixed lengths, followed by canonical packet bytes
+
+Set only `release_generation` for this graph, the lowercase SHA-256 of the
+whole selection. Keep legacy `map_generation` empty. A fresh deployment job
+checks the selection again. Use the post-upload hold only with synthetic
+data. Secrets are job snapshots. Revocation cannot cancel an already
+authorized deployment atomically.
+
+For recovery stop concurrent writers, remove the owned selection, reconcile
+pending jobs and dispatch with both graph inputs blank. Restore B only while
+eligible, otherwise follow the coverage-only withdrawal procedure. Inspect
+the complete archive, deployment and direct anonymous routes, retire affected
+artifacts and verify absence. Never reuse an old generation.

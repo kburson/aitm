@@ -1,11 +1,12 @@
 """In-memory, invented records only."""
 
+import base64
 import hashlib
 import json
 import unittest
 from unittest.mock import patch
 
-from tools.story_dashboard import map_candidate as candidate
+from tools.story_dashboard import map_candidate as candidate, graph_release as release
 
 
 def digest(data):
@@ -110,3 +111,60 @@ class CandidateTests(unittest.TestCase):
         ]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 candidate.render(self.records, **(self.opts | change))
+
+    def envelope(self, raw=None):
+        raw = self.raw if raw is None else raw
+        return ".".join(
+            (
+                "a" * 32,
+                "2000000000",
+                "b" * 40,
+                "91",
+                digest(raw),
+                "c" * 64,
+                base64.b64encode(b"test" + raw).decode(),
+            )
+        )
+
+    def decode(self, value):
+        return release.decode(value, digest(value.encode()), "b" * 40, "91", 1999999900)
+
+    @patch.dict(release.LENGTHS, {"style.css": 4})
+    def test_release_matches_reviewed_files(self):
+        files, pin = self.decode(self.envelope())
+        self.assertEqual(pin, "c" * 64)
+        self.assertEqual(files, candidate.render(self.records, **self.opts))
+        self.assertEqual(
+            release.inventory_pin({"z": "a", "a": "b"}), digest(b'{"a": "b", "z": "a"}')
+        )
+
+    @patch.dict(release.LENGTHS, {"style.css": 4})
+    def test_release_rejects_authority_drift(self):
+        value = self.envelope()
+        for change in (
+            "",
+            value + ".",
+            value[1:],
+            value.replace("b" * 40, "d" * 40),
+            value.replace(".91.", ".92."),
+            value.replace("2000000000", "1999999900"),
+            value.replace(digest(self.raw), "a" * 64),
+            value + "=",
+        ):
+            with self.assertRaises(ValueError):
+                self.decode(change)
+        with self.assertRaises(ValueError):
+            release.decode(value, "0" * 64, "b" * 40, "91", 1)
+
+    @patch.dict(release.LENGTHS, {"style.css": 4})
+    def test_release_rejects_noncanonical_even_if_pinned(self):
+        for raw in (
+            self.raw + b" ",
+            b"[]",
+            b"{}",
+            b"invalid",
+            self.raw.replace(b'"id":11', b'"state":"hidden","id":11'),
+            self.raw.replace(b'"blocked_by":[15]', b'"blocked_by":[]'),
+        ):
+            with self.assertRaisesRegex(ValueError, "Invalid graph release"):
+                self.decode(self.envelope(raw))
