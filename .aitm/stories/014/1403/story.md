@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1403
 title: "[Spike] Can retained graduation and authenticated board reads reconstruct exact pending work?"
 kind: "spike"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1403"
 parent: null
 children: []
 blocking: []
 created: "2026-12-22T14:29:18Z"
-updated: "2026-12-22T14:29:46Z"
+updated: "2026-12-22T14:30:06Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: "#1400"
@@ -34,3 +34,5 @@ Replay the #1344 failure with a fresh process model. Compare retained operation 
 - [ ] Report supported, refuted or inconclusive. Identify the smallest reliable next decision and a no-change option. Stop at the timebox or when the question is answered.
 
 Read-only observations, offline disposable probes and synthetic inputs only. No product changes, new hosted resources, credential changes, operational writes, release or cutover. No expansion of the manual delivery exception. Replan after all four investigations.
+
+Delivery status · Refine · Owner-requested investigation only. Compare existing behavior with negative controls before sizing implementation.
