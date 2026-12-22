@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1410
 title: "[Spike] Can #1401 separate writer, CI and reviewer without installing a GitHub App?"
 kind: "spike"
-state: "refine"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1410"
 parent: null
 children: []
 blocking: []
 created: "2026-12-22T17:59:25Z"
-updated: "2026-12-22T18:30:57Z"
+updated: "2026-12-22T18:44:55Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: "#1401 and #1176"
@@ -36,4 +36,4 @@ Determine whether the existing GitHub account, trusted workflows and independent
 
 Read-only research and offline controls. No new App, accounts, credentials, invitations, test resources, settings changes, live writes through the product or cutover. No expansion of the bootstrap exception.
 
-Delivery status · Refine · [Research and recommendation](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1410/plan/findings.md) · [Reproducible controls](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1410/plan/controls.md). Shared credentials failed. Isolated machine review merits a controlled trial. Hosted independence and landing remain unproved. Await owner decision before #1401.
+Delivery status · Done · [Research signoff and Agent Cost](https://github.com/kburson/aitm/blob/73e5b12b588e0b6cde231f63b37bd03d4a1649da/.aitm/stories/014/1410/retro/close.md). Administrative research only. No product delivery credit.
