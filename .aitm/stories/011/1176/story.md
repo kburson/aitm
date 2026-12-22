@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/1176"
 parent: 1
 rank: 510
 children: []
-blocking: []
+blocking: [1402]
 blocked-by: [1401]
 created: "2026-12-15T03:50:38Z"
 updated: "2026-12-22T13:36:55Z"
