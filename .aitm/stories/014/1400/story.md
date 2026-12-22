@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1400
 title: "[Defect] Prevent retained graduation from masking missing GitHub projection"
 kind: "defect"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1400"
 parent: 1
 rank: 347
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T17:21:38Z"
+updated: "2026-12-22T17:59:05Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
@@ -33,4 +33,4 @@ The #1344 experiment and #1249 operator card separate a retained graduation from
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · In review · [PR #1409](https://github.com/kburson/aitm/pull/1409) merged and [installed replay signed](https://github.com/kburson/aitm/blob/24fa06747df63cfcf65f94b31fd48a81920afbe6/.aitm/stories/014/1400/retro/close.md). Test Project removed. Repository cleanup verification pending before Done.
+Delivery status · Done · [PR #1409](https://github.com/kburson/aitm/pull/1409) merged and [installed replay signed](https://github.com/kburson/aitm/blob/24fa06747df63cfcf65f94b31fd48a81920afbe6/.aitm/stories/014/1400/retro/close.md). Test Project removed. [Repository removal verified](https://github.com/kburson/aitm/blob/f2c277f8d6b19e3222d659aa7f0f81aa1b5c7a17/.aitm/stories/014/1400/retro/cleanup.md).
