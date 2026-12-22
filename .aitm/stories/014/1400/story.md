@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T17:14:53Z"
+updated: "2026-12-22T17:21:38Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
@@ -27,10 +27,10 @@ Parent #1 · P1 · Rank 347 · Defect from #1249 · 4 agent-hours · M
 
 The #1344 experiment and #1249 operator card separate a retained graduation from verified board completion. The disposable fixture called provider components directly. Recovery of a full installed Core operation after process loss remains unproved.
 
-- [ ] Reproduce missing or partial Project receipts after restart with injected fakes. Recover original claim and exact field intent without local-format success on GitHub identities.
-- [ ] Require authenticated readback of ownership and status. Preserve uncertainty on stale or incomplete observations and refuse duplicate dispatch. Cover lost acknowledgements, drift, both owner resolutions and replay.
-- [ ] Demonstrate recovery through installed Core on controlled resources under a fresh grant. Keep prior pilot records and outboxes untouched.
+- [x] Reproduce missing or partial Project receipts after restart with injected fakes. Recover original claim and exact field intent without local-format success on GitHub identities.
+- [x] Require authenticated readback of ownership and status. Preserve uncertainty on stale or incomplete observations and refuse duplicate dispatch. Cover lost acknowledgements, drift, both owner resolutions and replay.
+- [x] Demonstrate recovery through installed Core on controlled resources under a fresh grant. Keep prior pilot records and outboxes untouched.
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · In review · [PR #1409](https://github.com/kburson/aitm/pull/1409) passed applicable exact CI, [trusted verifier and installed recovery checks](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1400/plan/installed-1409.md). Independent SAR and XPR pending.
+Delivery status · In review · [PR #1409](https://github.com/kburson/aitm/pull/1409) merged and [installed replay signed](https://github.com/kburson/aitm/blob/24fa06747df63cfcf65f94b31fd48a81920afbe6/.aitm/stories/014/1400/retro/close.md). Test Project removed. Repository cleanup verification pending before Done.
