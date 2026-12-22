@@ -16,7 +16,7 @@ updated: "2026-12-22T14:12:30Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1176"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/hosted-preflight.md"], "attachments": []}
 expansions: []
 trips: []
 ---
