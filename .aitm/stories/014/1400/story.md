@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1400
 title: "[Defect] Prevent retained graduation from masking missing GitHub projection"
 kind: "defect"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1400"
 parent: 1
 rank: 347
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T13:36:55Z"
+updated: "2026-12-22T14:10:35Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1249"
@@ -32,3 +32,5 @@ The #1344 experiment and #1249 operator card separate a retained graduation from
 - [ ] Demonstrate recovery through installed Core on controlled resources under a fresh grant. Keep prior pilot records and outboxes untouched.
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
+
+Delivery status · Refine · Reproduced missing pending actions in 24 restart observations. Scope durable proof and controlled recovery without changing Project 24 fields.
