@@ -12,11 +12,11 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T14:10:35Z"
+updated: "2026-12-22T15:43:14Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1249"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/2026-12-22-1400-restart.md"], "attachments": []}
 expansions: []
 trips: []
 ---

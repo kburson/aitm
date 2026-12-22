@@ -12,7 +12,7 @@ children: []
 blocking: [1176]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T14:12:30Z"
+updated: "2026-12-22T15:43:14Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1176"
