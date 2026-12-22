@@ -15,3 +15,7 @@ Local candidate aa31eb9f6 on 5a2b0f789. 18 new cases red, 27 focused green. Core
 ### 2026-12-22 · Isolated trial reviewed
 
 [Experiment, private build identity, controls and costs](experiment.md) · [Independent results](reviews/repair.md). Return to Planning for a decision on product scope. The implementation and delivery gates remain open. Do not promote the hardcoded prototype or infer permission from the replay.
+
+### Product work · 2026-12-22
+
+Owner approved #1399 product work. Independent plan and JIT accepted 7442a633a. New codex/1399-migration-history directly from trunk 5a2b0f789, pinned rehearsal e3c942db5. No admission hold. Earlier branch remains a private experiment. Delivery gates above remain open.
