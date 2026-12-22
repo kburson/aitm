@@ -7,3 +7,7 @@ Codex implements and owns signoff. Owner extended manual bootstrap only to #1399
 - [ ] Draft PR, head, tree, base, authenticated CI, trusted verifier and independent SAR/XPR
 - [ ] Recheck admission, gated merge, ancestry, installed rehearsal and rollback
 - [ ] Signed retrospective, platform requests if affected, costs, Actual, issue and board closure
+
+### 13:58 UTC · First candidate held
+
+Local candidate aa31eb9f6 on 5a2b0f789. 18 new cases red, 27 focused green. Core unit and migration integration tests passed (5,157). Ruff passed on changed files. Offline installed wheel on disconnected planning 7df64e773 preserved 744 parent pairs, 1,437 dependencies, all three reconciliation digests and all 52 issuance holds. Bound dry run refused a terminal header without state history for #594 and #595. No PR, hosted CI, apply or merge. Owner approved one extension to test read-only history preserving relationships without inferred transitions. Return to Planning for independent review.
