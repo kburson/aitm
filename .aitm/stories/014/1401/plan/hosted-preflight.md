@@ -17,3 +17,11 @@ Record exact initial refs, rules, actors, PR IDs, test tree, authorization gener
 ## Current evidence
 
 At trunk 5a2b0f789 the effective rules included PR and strict status checks, no merge queue, zero approving reviews required. The inspected active ruleset returned an empty bypass list. The current session could not list app installations (HTTP 403, GitHub App token required). This provides no evidence about the existence of a qualified broker or available test actors. Existing injected controls establish refusal only. Until approved resources and effective identity separation are demonstrated, leave governed dispatch unavailable. #1176 retains full hosted qualification and separately approved activation.
+
+## Owner resource decision · 2026-12-22
+
+This supersedes the earlier restriction on creating a disposable repository. The owner authorizes new test repositories in their GitHub subscription as needed and requires deletion at the end of the trial. Do not create GitHub Apps requiring installation into GitHub. No authority to change production settings, create another project, install a new service or invite actors follows from that permission.
+
+Before creating a private disposable repository, confirm a working deletion route, capture the operator, chosen unique name and timebox, and rule out a pre-existing repository. On creation record its immutable ID. On completion or failure recheck ID, owner and name, delete only that repository, then verify absence with the authenticated owner. Do not reuse or remove unrelated repositories. Preserve sanitized receipts outside the disposable repository.
+
+The active CLI session advertises repository and project scopes and omits delete_repo. The owner is the only direct collaborator returned on kburson/aitm. Neither observation establishes separate trial credentials. No repository was created. Check available existing identities and a scoped cleanup route first. Evaluate the built-in Actions identity for CI observations only after verifying its permissions and trusted workflow. Never count two actions from the same unseparated identity as independent writer and reviewer proof.
