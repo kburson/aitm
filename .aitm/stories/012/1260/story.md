@@ -14,7 +14,7 @@ updated: "2026-12-22T04:18:58Z"
 estimate: {"agent-hours": 24, "size": "Epic", "scope": "sum of children"}
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/release.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [1243]
