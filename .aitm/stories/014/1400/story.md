@@ -1,0 +1,34 @@
+---
+schema: "aitm.story/v0"
+id: 1400
+title: "[Defect] Prevent retained graduation from masking missing GitHub projection"
+kind: "defect"
+state: "backlog"
+issue: "https://github.com/kburson/aitm/issues/1400"
+parent: 1
+rank: 347
+priority: "P1"
+children: []
+blocking: [1402]
+blocked-by: []
+created: "2026-12-22T13:35:44Z"
+updated: "2026-12-22T13:36:55Z"
+last-branch: "planning"
+estimate: {"agent-hours": null, "size": null}
+origin: "https://github.com/kburson/aitm/issues/1249"
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+expansions: []
+trips: []
+---
+
+# [Defect] Prevent retained graduation from masking missing GitHub projection
+
+Parent #1 · P1 · Rank 347 · Defect from #1249 · Estimate pending refinement
+
+The #1344 experiment and #1249 operator card separate a retained graduation from verified board completion. The disposable fixture called provider components directly. Recovery of a full installed Core operation after process loss remains unproved.
+
+- [ ] Reproduce missing or partial Project receipts after restart with injected fakes. Recover original claim and exact field intent without local-format success on GitHub identities.
+- [ ] Require authenticated readback of ownership and status. Preserve uncertainty on stale or incomplete observations and refuse duplicate dispatch. Cover lost acknowledgements, drift, both owner resolutions and replay.
+- [ ] Demonstrate recovery through installed Core on controlled resources under a fresh grant. Keep prior pilot records and outboxes untouched.
+
+[Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)

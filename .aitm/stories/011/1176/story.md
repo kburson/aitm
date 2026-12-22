@@ -9,9 +9,9 @@ parent: 1
 rank: 510
 children: []
 blocking: []
-blocked-by: []
+blocked-by: [1401]
 created: "2026-12-15T03:50:38Z"
-updated: "2026-12-15T03:50:38Z"
+updated: "2026-12-22T13:36:55Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: ".aitm/stories/005/524/plan/provider.md"

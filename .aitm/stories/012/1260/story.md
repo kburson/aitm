@@ -10,14 +10,14 @@ rank: 350
 children: [1261, 1262, 1263, 1264, 1265, 1266]
 blocking: [1267]
 created: "2026-12-19T06:41:43Z"
-updated: "2026-12-22T04:24:40Z"
+updated: "2026-12-22T13:36:55Z"
 estimate: {"agent-hours": 24, "size": "Epic", "scope": "sum of children"}
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/release.md"], "attachments": []}
 expansions: []
 trips: []
-blocked-by: [1243]
+blocked-by: [1243, 1402]
 last-branch: "planning"
 ---
 
@@ -25,7 +25,7 @@ last-branch: "planning"
 
 Parent #1 · P2 · Rank 350 · Epic · 24 agent-hours
 
-Requires #1243. Owner authorized M03 after #1243 and #1171 completed. Production activation stays separate.
+Requires #1243. Owner authorized M03 after #1243 and #1171 completed. Native self-adoption verification in #1402 is required before Dev.
 
 ## Release acceptance
 
@@ -44,7 +44,7 @@ Requires #1243. Owner authorized M03 after #1243 and #1171 completed. Production
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
 
-Delivery status · Planning · [Plan accepted](plan/reviews/release.md). [Delivery checklist](plan/delivery-checklist.md) awaits owner decision on v0 delivery through closeout.
+Delivery status · Planning · [Prior review](plan/reviews/release.md). Native delivery required. Refresh plan and review after #1402. No manual exception.
 
 ## Child issues
 
