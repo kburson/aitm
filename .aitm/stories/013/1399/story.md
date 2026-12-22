@@ -16,7 +16,7 @@ updated: "2026-12-22T14:39:48Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/investigation.md", "plan/repair.md", "plan/delivery-checklist.md", "plan/experiment.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/investigation.md", "plan/repair.md", "plan/delivery-checklist.md", "plan/experiment.md", "plan/2026-12-22-1399-migration-history.md"], "attachments": []}
 expansions: []
 trips: []
 ---
