@@ -31,8 +31,12 @@ Owner approved creating and removing one dedicated private test Project mirrorin
 
 ## Pickup · 2026-12-22 UTC
 
-Current trunk 58655ed3b, planning 669f6830e, no native admission holds, no open predecessor, bug label, P1 rank 347. Codex owns implementation and signoff. Owner will remove disposable test repositories in GitHub UI after receiving an exact linked list. Record immutable identity and confirm absence. A dedicated private Project is approved for creation and removal. No host resources created yet.
+Historical first preflight on trunk 58655ed3b before round 1, no native admission holds, no open predecessor, bug label, P1 rank 347. Codex owns implementation and signoff. Owner will remove disposable test repositories in GitHub UI after receiving an exact linked list. Record immutable identity and confirm absence. A dedicated private Project is approved for creation and removal. This initial observation predates the approved trial.
 
 Authenticated GraphQL observations of #1399 and #1400 on Project 24 separately identify the Status value creator as github-project-automation and the latest transition actor as kburson. The event contains project, previous and new status, actor, timestamp and ID. Introspection confirms no operation key. The write response exposes clientMutationId and projectV2Item. Never infer action ownership from current state, creator or timeline alone. Use a trusted operator receipt of the exact acknowledged request, protected independently from the caller and editable board. Loss before durable acknowledgement must hold. A lost return to Core after that receipt can be reconciled without writing. This distinction makes the earlier evidence gap testable.
 
 The former private PilotIssuer and CLI injection patch are absent on trunk. Use the existing installed cli.stories.handle injected identity path on controlled resources. Preserve default unconfigured refusal. No dependency on retired fixtures. #1402 separately owns launcher activation and real repository acceptance.
+
+## Round 2 pickup
+
+Sole planning input a0582b119476db642c0de22849951913df8753e3, trunk 58655ed3b. See [feasibility](feasibility.md) and [review dispositions](reviews/restart.md). Prior observations are historical only.
