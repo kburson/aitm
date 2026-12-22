@@ -9,11 +9,11 @@ parent: null
 children: []
 blocking: []
 created: "2026-12-22T14:29:18Z"
-updated: "2026-12-22T14:30:06Z"
+updated: "2026-12-22T14:34:49Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: "#1400"
-files: {"events": "events.jsonl", "plan": []}
+files: {"events": "events.jsonl", "plan": ["plan/findings.md"]}
 expansions: []
 trips: []
 blocked-by: []
@@ -30,9 +30,9 @@ Replay the #1344 failure with a fresh process model. Compare retained operation 
 
 ## Evidence and stopping rule
 
-- [ ] Pin revisions, inputs, expected outcomes and negative controls. Save reproducible results and limits.
-- [ ] Report supported, refuted or inconclusive. Identify the smallest reliable next decision and a no-change option. Stop at the timebox or when the question is answered.
+- [x] Pin revisions, inputs, expected outcomes and negative controls. Save reproducible results and limits.
+- [x] Report supported, refuted or inconclusive. Identify the smallest reliable next decision and a no-change option. Stop at the timebox or when the question is answered.
 
 Read-only observations, offline disposable probes and synthetic inputs only. No product changes, new hosted resources, credential changes, operational writes, release or cutover. No expansion of the manual delivery exception. Replan after all four investigations.
 
-Delivery status · Refine · Owner-requested investigation only. Compare existing behavior with negative controls before sizing implementation.
+Delivery status · Refine · [Investigation findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1403/plan/findings.md) · [Replan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-22-self-adoption-replan.md). No product delivery.
