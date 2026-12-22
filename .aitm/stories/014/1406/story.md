@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1406
 title: "[Spike] Can installed evidence distinguish real self-adoption from a disposable success?"
 kind: "spike"
-state: "refine"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1406"
 parent: null
 children: []
 blocking: []
 created: "2026-12-22T14:29:20Z"
-updated: "2026-12-22T14:34:49Z"
+updated: "2026-12-22T14:51:14Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: "#1399 and #1402"
@@ -35,4 +35,4 @@ Inspect the actual installed runtime, repository bindings and retained evidence.
 
 Read-only observations, offline disposable probes and synthetic inputs only. No product changes, new hosted resources, credential changes, operational writes, release or cutover. No expansion of the manual delivery exception. Replan after all four investigations.
 
-Delivery status · Refine · [Investigation findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1406/plan/findings.md) · [Replan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-22-self-adoption-replan.md). No product delivery.
+Delivery status · Done · [Research signoff and Agent Cost](https://github.com/kburson/aitm/blob/7896c2a739fbbd08bf5427d1ea30be2ee1216bd0/.aitm/stories/014/1406/retro/close.md). Administrative research only. No product delivery credit.
