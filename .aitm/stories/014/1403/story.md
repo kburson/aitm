@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1403
 title: "[Spike] Can retained graduation and authenticated board reads reconstruct exact pending work?"
 kind: "spike"
-state: "refine"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1403"
 parent: null
 children: []
 blocking: []
 created: "2026-12-22T14:29:18Z"
-updated: "2026-12-22T14:34:49Z"
+updated: "2026-12-22T14:50:31Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: "#1400"
@@ -35,4 +35,4 @@ Replay the #1344 failure with a fresh process model. Compare retained operation 
 
 Read-only observations, offline disposable probes and synthetic inputs only. No product changes, new hosted resources, credential changes, operational writes, release or cutover. No expansion of the manual delivery exception. Replan after all four investigations.
 
-Delivery status · Refine · [Investigation findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1403/plan/findings.md) · [Replan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-22-self-adoption-replan.md). No product delivery.
+Delivery status · Done · [Research signoff and Agent Cost](https://github.com/kburson/aitm/blob/7896c2a739fbbd08bf5427d1ea30be2ee1216bd0/.aitm/stories/014/1403/retro/close.md). Administrative research only. No product delivery credit.
