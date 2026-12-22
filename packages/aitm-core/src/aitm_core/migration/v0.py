@@ -53,7 +53,7 @@ _RECORDED_CORE_TYPES = frozenset(
     core.scope.refreshed core.scope.resolved core.session.started core.signoff.recorded
     core.source-delivery.recorded core.source-review.recorded core.spike.acceptance.recorded
     core.state.entered core.story.graduated core.story.signed-off core.test.candidate-updated
-    core.test.receipt core.story.note core.children.added
+    core.test.receipt core.story.note core.children.added core.children.reconciled
     """.split()
 )
 _LINK_RULES = {
@@ -148,6 +148,16 @@ def _normalize(record: LegacyRecord) -> MappedLegacyEvent:
         and data.get("phase") == "parent-plan-decomposition"
     ):
         data = {**data, "phase": "decomposition"}
+    if event_type == "core.children.reconciled":
+        children = data.get("children")
+        if (
+            set(data) != {"basis", "children"}
+            or not _text(data["basis"])
+            or not isinstance(children, list)
+            or any(_id(child) is None or child == story for child in children)
+            or len(set(children)) != len(children)
+        ):
+            raise ValueError("invalid child membership snapshot")
     if event_type == "core.children.added" and (
         not isinstance(data.get("children"), list) or not data["children"]
     ):
@@ -318,6 +328,7 @@ _PARENT_ROWS = {
 }
 _CHILD_ROWS = {
     "core.children.added": (("children", True),),
+    "core.children.reconciled": (("children", True),),
     "core.link.child-added": (("child", True), ("children", True)),
     "core.link.child-removed": (("child", False),),
     "core.link.dependency-reconciled": (
@@ -337,11 +348,18 @@ def _parentage(
     blockers: list[MigrationBlocker],
 ) -> tuple[MappedLegacyParentage, ...]:
     declared: dict[int, tuple[int | None, LegacyOccurrence]] = {}
+    reconciled: set[int] = set()
     memberships: dict[tuple[int, int], tuple[bool, LegacyOccurrence]] = {}
     for event in events:
         story = event.story
         if story is None:
             continue
+        if event.event_type == "core.children.reconciled":
+            # Replace only the parent's side. Child claims must still agree.
+            reconciled.add(story)
+            memberships = {
+                pair: fact for pair, fact in memberships.items() if pair[1] != story
+            }
         if event.event_type in _PARENT_ROWS:
             parent_field = next(
                 (key for key in ("parent", "new_parent") if key in event.data), None
@@ -380,6 +398,8 @@ def _parentage(
             parent is not None or header.fields["parent"] is None
         ):
             declared.setdefault(header.story, (parent, origin))
+        if header.story in reconciled:
+            continue
         children = header.fields.get("children")
         if isinstance(children, list):
             for raw_child in children:

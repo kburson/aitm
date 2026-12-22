@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from aitm_core.events import StoryState, core_reducers, fold
+from aitm_core.migration.history import PATH, Historical
 from aitm_core.models.events import EventEnvelope
 from aitm_core.models.lifecycle import (
     LifecycleFact,
@@ -44,11 +45,13 @@ class StoryGraph:
     stories: dict[int, LifecycleState]
     states: dict[int, StoryState]
     logs: dict[str, bytes | None]
+    history: Historical | None = None
 
 
 def read_graph(repo: Repository, snapshot: Snapshot) -> StoryGraph:
     paths = []
-    for path in _entries(repo, snapshot):
+    entries = _entries(repo, snapshot)
+    for path in entries:
         if path.endswith("/events.jsonl"):
             story = story_scope(path)
             if story is not None and path == story_event_path(story):
@@ -65,14 +68,30 @@ def read_graph(repo: Repository, snapshot: Snapshot) -> StoryGraph:
         if isinstance(life, LifecycleState):
             stories[state.story_id] = life
             states[state.story_id] = state
-    return StoryGraph(stories, states, logs)
+    history = None
+    if PATH in entries:
+        from aitm_core.store.validation import read_history
+
+        history = read_history(repo, snapshot)
+    graph = StoryGraph(stories, states, logs, history)
+    if history:
+        checked_relations(graph, {})
+    return graph
 
 
 def validate_graph(
     relations: dict[int, Relationships],
     kinds: dict[int, str],
     replacements: dict[int, int],
+    historical: tuple[tuple[int, int], ...] = (),
 ) -> None:
+    for child, parent in historical:
+        if (
+            child not in relations
+            or relations[child].parent != parent
+            or kinds.get(parent) in (None, "epic")
+        ):
+            raise GraphConflict("changed historical parent pair")
     parents = {}
     prerequisites = {}
     for number, facts in relations.items():
@@ -84,7 +103,7 @@ def validate_graph(
         if any(target not in relations for target in associated):
             raise GraphConflict("A related story has no initialized identity.")
         if facts.parent is not None and (
-            kinds[facts.parent] != "epic"
+            (kinds[facts.parent] != "epic" and (number, facts.parent) not in historical)
             or number not in relations[facts.parent].children
         ):
             raise GraphConflict("An epic parent requires a reciprocal child link.")
@@ -130,7 +149,19 @@ def checked_relations(
     relations.update(changes)
     if new is not None:
         kinds[new[0]] = new[1]
-    validate_graph(relations, kinds, replacements)
+    if graph.history:
+        for row in graph.history.records:
+            if (
+                row.story in relations
+                or row.story in kinds
+                or row.story in replacements.values()
+            ):
+                raise GraphConflict("historical identity is read-only")
+            relations[row.story] = row.links
+            kinds[row.story] = row.kind
+    validate_graph(
+        relations, kinds, replacements, graph.history.parents if graph.history else ()
+    )
 
 
 def link_changes(graph: StoryGraph, request: LinkRequest) -> dict[int, Relationships]:

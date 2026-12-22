@@ -174,3 +174,101 @@ def test_cutover_uses_verified_snapshot_for_reservation(monkeypatch):
         attempt("old")
     assert attempt("other") is None
     assert seen == [TIP, TIP]
+
+
+def snapshot(children, **values):
+    return record(
+        1,
+        "core.children.reconciled",
+        {"basis": "approved.md", "children": children, **values},
+    )
+
+
+def test_snapshot_replaces_prior_children_in_file_order_and_keeps_other_parents():
+    latest = snapshot([3])
+    latest["ts"] = "2025-12-11T00:00:00Z"
+    files = {
+        ".aitm/stories/000/1/story.md": header(1, "epic").replace(
+            b"id:", b"children: [2, 6]\nid:"
+        ),
+        ".aitm/stories/000/1/events.jsonl": records(
+            record(1, "core.children.added", {"children": [2]}),
+            snapshot([2]),
+            latest,
+            record(1, "core.children.added", {"children": [4]}),
+        ),
+        ".aitm/stories/000/5/story.md": header(5, "epic").replace(
+            b"id:", b"children: [2]\nid:"
+        ),
+    }
+    for child, parent in ((2, 5), (3, 1), (4, 1)):
+        files[f".aitm/stories/000/{child}/story.md"] = header(child, "story").replace(
+            b"id:", f"parent: {parent}\nid:".encode()
+        )
+    source = inventory(files)
+    result = map_v0(source)
+    assert result == map_v0(source)
+    assert not result.blockers
+    assert [(p.child, p.parent) for p in result.parentage] == [(2, 5), (3, 1), (4, 1)]
+    assert result.parentage[1].parent_fact == source.records[2].origin
+    assert result.events[2].data == latest["data"]
+
+
+def test_snapshot_can_clear_membership_without_erasing_reverse_claims():
+    assert not mapped(snapshot([2]), snapshot([]), snapshot([])).blockers
+    result = map_v0(
+        inventory(
+            {
+                ".aitm/stories/000/1/story.md": header(1, "epic"),
+                ".aitm/stories/000/1/events.jsonl": records(
+                    record(1, "core.link.child-removed", {"child": 2}), snapshot([])
+                ),
+                ".aitm/stories/000/2/story.md": header(2, "story").replace(
+                    b"id:", b"parent: 1\nid:"
+                ),
+            }
+        )
+    )
+    assert [b.code for b in result.blockers] == ["unpaired-parentage"]
+    assert [b.code for b in mapped(snapshot([2])).blockers] == ["unpaired-parentage"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"children": []},
+        {"basis": "doc"},
+        {"basis": " ", "children": []},
+        {"basis": "doc", "children": [], "extra": True},
+        *(
+            {"basis": "doc", "children": value}
+            for value in (None, 2, [2, 2], [True], [1], [0], [-1], ["2"], [{}])
+        ),
+    ],
+)
+def test_malformed_snapshot_blocks_migration(data):
+    result = mapped(record(1, "core.children.reconciled", data))
+    assert [(b.code, b.affected_operation) for b in result.blockers] == [
+        ("unresolved-legacy-envelope", "cutover")
+    ]
+
+
+@pytest.mark.parametrize(
+    "parent,code", [(3, "conflicting-parentage"), (1, "cyclic-parentage")]
+)
+def test_snapshot_preserves_conflict_and_cycle_checks(parent, code):
+    result = map_v0(
+        inventory(
+            {
+                ".aitm/stories/000/1/story.md": header(1, "epic").replace(
+                    b"id:", b"parent: 2\nid:"
+                ),
+                ".aitm/stories/000/1/events.jsonl": records(snapshot([2])),
+                ".aitm/stories/000/2/story.md": header(2, "epic").replace(
+                    b"id:", f"parent: {parent}\nchildren: [1]\nid:".encode()
+                ),
+            }
+        )
+    )
+    assert code in {b.code for b in result.blockers}
