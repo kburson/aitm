@@ -12,11 +12,11 @@ children: []
 blocking: [1176]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T15:43:14Z"
+updated: "2026-12-22T18:44:36Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1176"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/hosted-preflight.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/hosted-preflight.md", "plan/2026-12-22-1401-machine-review.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -33,4 +33,4 @@ At 5a2b0f789 GitHub.publish and perform_managed return unsupported and qualify_o
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Refine · [Hosted preflight](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/hosted-preflight.md) requires distinct actors and an approved cleanup route. See #1408.
+Delivery status · Refine · [Machine account replan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/2026-12-22-1401-machine-review.md) after #1410. Owner setup, isolated authority and private protection preflight pending. Merge remains disabled.

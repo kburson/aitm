@@ -183,3 +183,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1400 · Recovery
 
 [Plan, JIT and review history](stories/014/1400/plan/reviews/restart.md)
+
+## #1410 · Research and #1401 refinement
+
+[Independent findings and sequence review](stories/014/1410/plan/reviews/findings.md)
