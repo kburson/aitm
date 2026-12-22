@@ -16,7 +16,7 @@ updated: "2026-12-22T13:51:56Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/investigation.md", "plan/repair.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 ---
