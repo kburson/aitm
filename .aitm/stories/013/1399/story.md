@@ -33,4 +33,4 @@ Installed Core at 5a2b0f789 against planning 19272643b rejects core.children.rec
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Planning · Independent review accepted the [isolated experiment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1399/plan/experiment.md). Separate product scope and fresh plan acceptance required. No prototype promotion.
+Delivery status · Planning · Owner approved product work after the [isolated experiment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1399/plan/experiment.md). [Product plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1399/plan/2026-12-22-1399-migration-history.md) under independent review. No prototype promotion.
