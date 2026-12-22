@@ -3834,6 +3834,7 @@ tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_failure_re
 tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_refuses_directory_identity_drift	fast-unit	yes	yes
 tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_rejects_path_escape_and_authority_drift_before_opening	fast-unit	yes	yes
 tools/story_dashboard/tests/test_filesystem_unit.py::test_render_paths_reject_symlink_and_same_file_before_publication	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_site_inventory_recurse_and_reject_nonregular	fast-unit	yes	yes
 tools/story_dashboard/tests/test_filesystem_unit.py::test_stage_failure_discards_unpublished_bytes	fast-unit	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_channel_and_order	fast-unit	yes	yes
 tools/story_dashboard/tests/test_preview_bundle.py::BundleTests::test_controlled_cli_errors	fast-unit	yes	yes

@@ -206,3 +206,31 @@ def test_existing_artifact_requires_regular_directory_entry(monkeypatch):
         monkeypatch.setattr(filesystem, "os", ports)
         with pytest.raises(ValueError, match="exact regular files"):
             fs._artifact(3, "snapshot.json")
+
+
+def test_site_inventory_recurse_and_reject_nonregular(monkeypatch):
+    fs = filesystem.DashboardFilesystem()
+    root = Path("site")
+    folder = root / "viewer"
+    page = folder / "index.html"
+    modes = {root: stat.S_IFDIR, folder: stat.S_IFDIR, page: stat.S_IFREG}
+    tree = {root: [folder], folder: [page]}
+    monkeypatch.setattr(Path, "iterdir", lambda path: iter(tree[path]))
+    monkeypatch.setattr(Path, "lstat", lambda path: inode(1, mode=modes[path]))
+    read = Mock(return_value=b"abc")
+    monkeypatch.setattr(fs, "read_prospective", read)
+    assert fs.site_digests(root) == {
+        "viewer/index.html": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    }
+    read.assert_called_once_with(page, 1_000_000_000)
+    read.reset_mock()
+    for path, mode in (
+        (page, stat.S_IFIFO),
+        (folder, stat.S_IFLNK),
+        (root, stat.S_IFLNK),
+    ):
+        previous, modes[path] = modes[path], mode
+        with pytest.raises(ValueError, match="Unexpected site entry"):
+            fs.site_digests(root)
+        modes[path] = previous
+    read.assert_not_called()

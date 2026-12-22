@@ -187,5 +187,7 @@ class DashboardFilesystem:
                 else:
                     raise ValueError("Unexpected site entry")
 
+        if not stat.S_ISDIR(site.lstat().st_mode):
+            raise ValueError("Unexpected site entry")
         visit(site)
         return entries
