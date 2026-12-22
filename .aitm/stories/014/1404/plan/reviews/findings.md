@@ -1,0 +1,3 @@
+# #1404 · Research evidence review
+
+2026-12-22 UTC · Independent Grok 4.7 fallback · Accepted for research only. Primary registration unavailable. One scoped turn with tools disabled. Shared #1403–1406 report, outputs and replan digest 8bc7d106ff60dd03a4985664e0b1a309e7f8b716b31dc3e20548a161352cf5c5. Private verified receipt SHA-256 1527f958d578c98688c85adecefad70d6724650cc48978b4fbd4918fbc74583a. [Reviewed findings](https://github.com/kburson/aitm/blob/b4daeb674d8e5fe12466ef062c37d2c8eb14eca3/.aitm/stories/014/1404/plan/findings.md) · SHA-256 b2ce1cbfa573c84d43b29ff6b265ee8b72134660d46bd6d3ff978f98402263a1. No product approval.

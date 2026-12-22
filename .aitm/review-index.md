@@ -163,3 +163,19 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1399 · Migration repair
 
 [Plan and JIT review](stories/013/1399/plan/reviews/repair.md)
+
+## #1403 · Research
+
+[Findings review](stories/014/1403/plan/reviews/findings.md)
+
+## #1404 · Research
+
+[Findings review](stories/014/1404/plan/reviews/findings.md)
+
+## #1405 · Research
+
+[Findings review](stories/014/1405/plan/reviews/findings.md)
+
+## #1406 · Research
+
+[Findings review](stories/014/1406/plan/reviews/findings.md)
