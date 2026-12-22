@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1400
 title: "[Defect] Prevent retained graduation from masking missing GitHub projection"
 kind: "defect"
-state: "plan"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1400"
 parent: 1
 rank: 347
@@ -12,9 +12,9 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T16:26:16Z"
+updated: "2026-12-22T16:30:21Z"
 last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
+estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1249"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/2026-12-22-1400-restart.md"], "attachments": []}
 expansions: []
@@ -23,7 +23,7 @@ trips: []
 
 # [Defect] Prevent retained graduation from masking missing GitHub projection
 
-Parent #1 · P1 · Rank 347 · Defect from #1249 · 4 agent-hours · M
+Parent #1 · P1 · Rank 347 · Defect from #1249 · Estimate pending refinement
 
 The #1344 experiment and #1249 operator card separate a retained graduation from verified board completion. The disposable fixture called provider components directly. Recovery of a full installed Core operation after process loss remains unproved.
 
@@ -33,4 +33,4 @@ The #1344 experiment and #1249 operator card separate a retained graduation from
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Planning · Require independent plan and JIT acceptance for installed recovery with a disposable repository and Project.
+Delivery status · Refine · [Review round 1](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1400/plan/reviews/restart.md) requested live negative controls and re-estimation before Dev.
