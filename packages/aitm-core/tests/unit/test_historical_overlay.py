@@ -222,20 +222,22 @@ A, C, P, ROOT = (x * 40 for x in "acde")
 APPROVAL = "aitm-history-approval.json"
 
 
-def approved_repo(raw, pin):
+def approved_repo(raw, pin, *, tip=P, root=ROOT):
     from aitm_core.config import CommittedFile
     from aitm_core.store.validation import MIGRATION_RECEIPT_PATH
-    from tests.support.c07 import WORKFLOW, WORKFLOW_BYTES, settings_at
+    from tests.integration.test_c28 import PROFILE as WORKFLOW_BYTES
+    from tests.support.c07 import WORKFLOW, settings_at
 
-    base = settings_at(ROOT)
+    uuid = "b19c7c80-64bd-40be-a9d2-b317c949af71"
+    base = settings_at(root).replace("fixture-store", uuid)
     config = (
         base
         + f"""
 [store.legacy_root]
-root_commit = "{ROOT}"
-approved_tip = "{P}"
+root_commit = "{root}"
+approved_tip = "{tip}"
 adapter_version = "aitm-v0/v1"
-allowed_deviations = ["{pin}"]
+allowed_deviations = ["{pin}","legacy-actor-unavailable"]
 """
     ).encode()
     policy = CommittedFile("aitm.user.toml", config).digest
@@ -243,13 +245,13 @@ allowed_deviations = ["{pin}"]
     approval = rfc8785.dumps(
         dict(
             schema="aitm.history-approval/v1",
-            store_uuid="fixture-store",
+            store_uuid=uuid,
             code_repository="fixture-code",
             planning_repository="fixture-records",
             code_ref="refs/heads/trunk",
             planning_ref="refs/heads/records",
-            root=ROOT,
-            tip=P,
+            root=root,
+            tip=tip,
             adapter="aitm-v0/v1",
             declaration=policy,
             workflow=workflow,
@@ -263,8 +265,8 @@ allowed_deviations = ["{pin}"]
                 schema="aitm.migration-receipt/v1",
                 deviations=[pin],
                 code_revision=C,
-                input_tip=P,
-                approved_prefix=P,
+                input_tip=tip,
+                approved_prefix=tip,
                 declaration_hash=policy,
                 workflow_digest=workflow,
             )
@@ -350,7 +352,7 @@ def test_retained_approval_is_independent(change):
         r["deviations"] = ["read-only-" + sha256(files[PATH]).hexdigest()]
     if change in ("store", "malformed"):
         blob = (
-            repo.trees[A][APPROVAL].replace(b"fixture-store", b"other")
+            repo.trees[A][APPROVAL].replace(b"b19c7c80", b"other")
             if change == "store"
             else b"{}"
         )
@@ -452,3 +454,80 @@ def test_historical_signoff_refuses_before_writing(monkeypatch):
     auth = activation.ReviewAuthority(workspace, 2, "bound", 1, "author")
     with pytest.raises(activation.ReviewUnavailable, match="Story event history"):
         signoff(auth, NS(story=2, by=NS(session="author")))
+
+
+def test_cutover_reserves_approved_terminal_without_a_live_stream():
+    from aitm_core.migration.apply import (
+        _read_declaration,
+        _source_context,
+        build_cutover,
+    )
+    from aitm_core.relationships import read_graph
+    from aitm_core.store.validation import _entries
+    from tests.support.c07 import DEFAULT
+
+    from .test_c46_mapping import TIP, TREE, header, inventory, record, records
+
+    folder = ".aitm/stories/000/2/"
+    old = header(2, "story").replace(b"id:", b"state: done\nid:")
+    events = records(
+        *(
+            record(
+                2,
+                "core." + kind,
+                {},
+                provenance={"route": "manual-bootstrap", "runtime_transition": False},
+            )
+            for kind in (
+                "epic-supplement.recorded",
+                "delivery.recorded",
+                "evidence.recorded",
+            )
+        )
+    )
+    inputs = {folder + "story.md": old, folder + "events.jsonl": events}
+    inv = inventory(inputs)
+    raw = rfc8785.dumps(
+        dict(
+            records=[
+                dict(
+                    story=2,
+                    kind="story",
+                    links=Relationships().model_dump(mode="json"),
+                    header=sha256(old).hexdigest(),
+                    events=sha256(events).hexdigest(),
+                )
+            ],
+            parents=[],
+        )
+    )
+    pin = "read-only-" + sha256(raw).hexdigest()
+    repo, _ = approved_repo(raw, pin, tip=TIP, root=TIP)
+    repo.trees[TREE] = inputs
+    repo.read_tree_entries = lambda t: b"".join(
+        f"100644 blob {'5' * 40}\t{k}\0".encode() for k in repo.trees[t]
+    )
+    repo.read_commit_object = lambda _: (
+        b"committer fixture <fixture@example.invalid> 1770000000 +0000\n\nfixture"
+    )
+    declaration = _read_declaration(repo, inv, C)
+    context = _source_context(repo, inv, declaration, DEFAULT)
+    result = build_cutover(inv, declaration, context)
+    assert result.files[PATH] == raw
+    assert result.files[folder + "evidence/migration/legacy-story.md"] == old
+    assert folder + "events.jsonl" not in result.files
+    assert result.receipt.input_tip == result.receipt.approved_prefix == TIP
+    assert result.receipt.code_revision == C
+    repo.trees["8" * 40] = result.files
+    snap = NS(tree="8" * 40)
+    _check_tree(
+        repo,
+        NS(store_uuid=declaration.store_uuid),
+        NS(tree=TREE),
+        snap,
+        {},
+        _entries(repo, snap),
+        cutover=True,
+    )
+    graph = read_graph(repo, snap)
+    assert 2 not in graph.stories and graph.history.records[0].story == 2
