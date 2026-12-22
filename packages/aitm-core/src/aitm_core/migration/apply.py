@@ -110,6 +110,7 @@ class SourceContext:
     evidence_cutoff: str
     modes: dict[str, str]
     historical_hashes: dict[tuple[str, str], str]
+    history_approval: str | None = None
 
 
 def _timestamp(raw: object) -> str:
@@ -544,7 +545,42 @@ def build_cutover(
         blocking[link.prerequisite].append(link.story)
         blocked_by[link.story].append(link.prerequisite)
 
+    from aitm_core.migration.history import PATH, PREFIX, historical_overlay
+    from aitm_core.relationships import validate_graph
+
     deviations = set()
+    historical = None
+    terminals = {}
+    if any(d.startswith(PREFIX) for d in declaration.deviations):
+        kinds = {s.story: s.current_kind for s in mapped.stories}
+        relations = {
+            n: Relationships(
+                parent=parents.get(n),
+                children=tuple(sorted(children[n])),
+                blocking=tuple(sorted(blocking[n])),
+                blocked_by=tuple(sorted(blocked_by[n])),
+            )
+            for n in kinds
+        }
+        for item in mapped.stories:
+            n = item.story
+            if item.state == "done" and not any(
+                e.event_type in {"core.state.entered", "core.lifecycle.transitioned"}
+                for e in events[n]
+            ):
+                if opaque[n] or item.current_kind is None:
+                    raise AdoptionConflict("unresolved historical record")
+                terminals[n] = (headers[n].path, events[n])
+        historical = historical_overlay(
+            kinds=kinds,
+            links=relations,
+            terminals=terminals,
+            inputs=build_context.inputs,
+            deviations=declaration.deviations,
+            approved=build_context.history_approval,
+        )
+        validate_graph(relations, kinds, {}, historical.parents)
+        deviations.add(historical.pin)
     if any(row.actor is None for row in mapped.events):
         deviations.add("legacy-actor-unavailable")
     if any(
@@ -593,7 +629,15 @@ def build_cutover(
         if role == PlanningPath.DATA:
             files[target] = raw
             retained[folder].append(target)
+    if historical:
+        files[PATH] = historical.encoded()
     for story in mapped.stories:
+        if story.story in terminals:
+            folder = f".aitm/stories/{story.story // 100:03d}/{story.story}/"
+            files[folder + "evidence/migration/legacy-story.md"] = build_context.inputs[
+                headers[story.story].path
+            ]
+            continue
         files.update(
             _story_files(
                 headers[story.story],
@@ -865,12 +909,26 @@ def _source_context(
             "The committed declaration has no single committer time."
         )
     cutoff = datetime.fromtimestamp(int(timestamps[0]), UTC)
+    from aitm_core.migration.history import PREFIX, verify_approval
+
+    approval = None
+    if any(s.startswith(PREFIX) for s in declaration.deviations):
+        approval = verify_approval(
+            repository,
+            code_revision,
+            inventory.input_tip,
+            config_blob.digest,
+            profile.source.digest,
+            declaration.deviations,
+            code_default_ref,
+        )
     return SourceContext(
         profile,
         inputs,
         cutoff.isoformat(),
         modes,
         _historical_source_hashes(repository, inventory),
+        approval,
     )
 
 

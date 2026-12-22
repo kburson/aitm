@@ -131,7 +131,8 @@ def classify_planning_path(path: str) -> PlanningPath:
     if path == MIGRATION_RECEIPT_PATH:
         return PlanningPath.MIGRATION_RECEIPT
     if path.startswith(MIGRATION_ARCHIVE) and re.fullmatch(
-        r"index\.json|[0-9a-f]{64}\.txt", path.removeprefix(MIGRATION_ARCHIVE)
+        r"(?:index|history)\.json|[0-9a-f]{64}\.txt",
+        path.removeprefix(MIGRATION_ARCHIVE),
     ):
         return PlanningPath.MIGRATION_SOURCE
     if len(parts) == 3 and suffix == ".json":
@@ -230,6 +231,31 @@ def _typed_json(data: bytes, path: str) -> dict[str, JsonValue]:
     return row
 
 
+def read_history(repo, snapshot):
+    from aitm_core.migration.history import PATH, Historical, verify_approval
+
+    blobs = repo.read_blobs(snapshot.tree, (PATH, MIGRATION_RECEIPT_PATH))
+    receipt = _typed_json(blobs[MIGRATION_RECEIPT_PATH], MIGRATION_RECEIPT_PATH)
+    required = ("code_revision", "input_tip", "declaration_hash", "workflow_digest")
+    if (
+        receipt.get("schema") != "aitm.migration-receipt/v1"
+        or not all(isinstance(receipt.get(k), str) for k in required)
+        or receipt["input_tip"] != receipt.get("approved_prefix")
+        or not isinstance(receipt.get("deviations"), list)
+        or not all(isinstance(d, str) for d in receipt["deviations"])
+    ):
+        raise ValueError("invalid historical receipt")
+    approved = verify_approval(
+        repo,
+        receipt["code_revision"],
+        receipt["input_tip"],
+        receipt["declaration_hash"],
+        receipt["workflow_digest"],
+        receipt["deviations"],
+    )
+    return Historical.load(blobs[PATH], receipt["deviations"], approved)
+
+
 def _check_tree(
     repository: Repository,
     anchor: StoreAnchor,
@@ -242,6 +268,13 @@ def _check_tree(
 ) -> None:
     if cutover and MIGRATION_RECEIPT_PATH not in new:
         raise ValueError("migration cutover requires its receipt")
+    from aitm_core.migration.history import PATH
+
+    if PATH in old and not cutover:
+        history = read_history(repository, before)
+        for path in old.keys() | new.keys():
+            if old.get(path) != new.get(path):
+                history.check_path(path)
     typed = {}
     extension_changes = set()
     extension_authorizations = set()
@@ -397,6 +430,10 @@ def _check_tree(
                     ):
                         raise ValueError(f"ambiguous extension write receipt: {owned}")
                     extension_authorizations.add(owned)
+    if PATH in new and (cutover or PlanningPath.EVENTS in typed.values()):
+        from aitm_core.relationships import read_graph
+
+        read_graph(repository, candidate)
     unproven = extension_changes - extension_authorizations
     if unproven:
         raise ValueError(
