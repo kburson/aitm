@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1408
 title: "[Spike] How can we safely remove orphaned test repositories with GitHub CLI or GraphQL?"
 kind: "spike"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1408"
 parent: null
 children: []
 blocking: []
 created: "2026-12-22T15:38:37Z"
-updated: "2026-12-22T15:38:49Z"
+updated: "2026-12-22T15:39:01Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: "#1400 and #1401"
@@ -31,3 +31,5 @@ Compare GitHub CLI, REST through gh and GraphQL against live schema, local authe
 - [ ] Specify owner evidence, exact candidate list, post-delete checks, failure handling and a no-change option. Document findings and decision.
 
 Research only. No product change or expanded manual delivery. Do not create or delete resources for this spike. The owner requires a presented list and explicit approval for any repository deletion.
+
+Delivery status · Refine · Read-only capability discovery and offline deletion safeguards. No authorized repository deletion.
