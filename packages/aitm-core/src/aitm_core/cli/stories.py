@@ -23,6 +23,7 @@ from aitm_core.providers.identity import (
     ReservationRecord,
 )
 from aitm_core.providers.local import LocalBacklog
+from aitm_core.providers.projection_recovery import ProjectionReader
 from aitm_core.relationships import GraphConflict, LinkRequest
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.objects import GitCommandError, Repository
@@ -39,6 +40,7 @@ def handle(
     arguments: tuple[str, ...],
     *,
     identity_provider: IdentityProvider | None = None,
+    projection_reader: ProjectionReader | None = None,
     local_authority: LocalGraduationAuthority | None = None,
 ) -> CommandResult:
     parser = argparse.ArgumentParser(
@@ -66,6 +68,7 @@ def handle(
         service = GraduationService(
             installation,
             OperationOwner(actor=EventActor(kind="tool", harness="aitm-cli")),
+            projection_reader=projection_reader,
         )
         if route == ("link",):
             relation = "parent" if args.parent is not None else "blocked-by"
