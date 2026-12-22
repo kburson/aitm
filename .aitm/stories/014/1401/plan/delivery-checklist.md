@@ -1,0 +1,16 @@
+# #1401 · Attempt 1 · Prerequisite audit
+
+Codex implements and owns closure. Owner authorized bootstrap only for #1399–1402 and #1176. No live qualification, changed protection or production credential authority. Trunk 5a2b0f789, planning 11ed7d75a. Native admission clear.
+
+## Evidence · 2026-12-22 UTC
+
+Ran the broker, Git host, projection, backlog and live housekeeping test modules against privately installed Core and GitHub at 5a2b0f789. All 16 tests passed. These controls explicitly expect missing qualification and dispatch refusal. The simulated broker rejects all merge methods. The installed GitHub runtime resolves no PR mutation session. An ordinary GitHub CLI credential cannot supply operation-specific authority.
+
+[Core contracts #233](https://github.com/kburson/aitm/issues/233), [claims #234](https://github.com/kburson/aitm/issues/234) and [managed policy #241](https://github.com/kburson/aitm/issues/241) are delivered. The [harness draft](../../../../drafts/2026-11/20261108-1310-harness/draft.md) still budgets separate work for runtime identity and broker scope, and for tool, credential and network containment. Neither is implemented by the [M2 fixtures](../../../005/524/plan/provider.md). The [#158 evidence](../../../001/133/attachments/2026-11-11-merge-fence-design-evidence.md) shows why a head-only merge cannot establish a safe landing. The current trunk rule requires a PR and the strict coverage check, with zero required approving reviews. No inference of atomic authorization from these settings.
+
+## Gates
+
+- [ ] Establish trusted harness and broker implementation scope before Dev. Keep unqualified routes refused. No in-process fallback for independent authorization.
+- [ ] Inject a scoped capability provider and exercise operation identity, authenticated proof binding and refusal before effect. Verify lost-reply recovery by observation, including concurrent hold and moved-base cases.
+- [ ] Use an isolated codex/1401-governed-provider branch targeting trunk after independent plan and JIT acceptance. Require failing unit tests, coverage limits, draft PR, exact authenticated CI, trusted verifier and independent SAR/XPR before merge.
+- [ ] Verify installed delivery with signed evidence, costs, partial Actual, native links and board reconciliation. #1176 separately owns live qualification on approved resources.
