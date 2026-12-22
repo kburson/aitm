@@ -40,14 +40,19 @@ def authored(scope, retro):
 
 
 def _dependencies(graph, story, outcome, projection, scope):
+    def live(n):
+        if n not in graph.stories:
+            raise Hold(f"historical dependency {n} lacks native delivery proof")
+        return graph.stories[n]
+
     def active(n):
         if n == story:
             return outcome in ("open", "reopened")
-        return not graph.stories[n].workflow_state.terminal
+        return not live(n).workflow_state.terminal
 
     rows = []
-    for n in (story, *graph.stories[story].relationships.blocking):
-        declared = graph.stories[n].relationships.blocked_by
+    for n in (story, *live(story).relationships.blocking):
+        declared = live(n).relationships.blocked_by
         prior = projection.observe(scope, Target(scope.repo, n, "blocked")).value
         external = tuple(k for k in prior if k not in graph.stories)
         rows.append((n, declared, tuple(k for k in declared if active(k)), external))

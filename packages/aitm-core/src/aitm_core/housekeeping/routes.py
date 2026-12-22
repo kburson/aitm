@@ -77,6 +77,8 @@ def child_records(graph, children, journal, profile, policy):
         if child in seen:
             continue
         seen.add(child)
+        if child not in graph.stories:
+            raise Hold(f"historical child {child} lacks native terminal proof")
         life = graph.stories[child]
         if (
             not life.workflow_state.terminal

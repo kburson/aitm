@@ -5,8 +5,8 @@ from types import SimpleNamespace as NS
 
 import pytest
 import rfc8785
-from aitm_core.migration.history import PATH, Historical, historical_overlay
 
+from aitm_core.migration.history import PATH, Historical, historical_overlay
 from aitm_core.relationships import (
     GraphConflict,
     LinkRequest,
@@ -367,3 +367,88 @@ def test_unapproved_and_unknown_witness_fail():
     args["terminals"][2][1].pop()
     with pytest.raises(ValueError):
         historical_overlay(**args)
+
+
+def test_historical_links_hold_closeout_without_live_proofs():
+    from aitm_core.housekeeping.basis import _dependencies
+    from aitm_core.housekeeping.routes import child_records
+    from aitm_core.providers.housekeeping import Hold
+
+    args, _, _ = fixture()
+    history = historical_overlay(**args)
+    graph = StoryGraph(
+        {n: NS(relationships=r) for n, r in args["links"].items() if n != 2},
+        {},
+        {},
+        history,
+    )
+    projection = NS(observe=lambda *_: NS(value=()))
+    with pytest.raises(Hold, match="historical"):
+        _dependencies(graph, 3, "delivered", projection, NS(repo="repo"))
+    with pytest.raises(Hold, match="historical"):
+        child_records(graph, (2,), None, None, None)
+
+
+def test_historical_id_cannot_be_picked_up_or_satisfy_a_dependency():
+    from aitm_core.jit import Baseline
+    from aitm_core.machine.guards import _dependencies
+    from aitm_core.machine.pickup_basis import (
+        PickupBasisRequest,
+        SourceObservation,
+        StandaloneBasis,
+        evaluate_pickup_basis,
+    )
+    from aitm_core.models.attempts import SourceSnapshot
+    from aitm_core.store.memory_backend import MemoryBackend
+
+    _, raw, pin = fixture()
+    _, files = approved_repo(raw, pin)
+    files[".aitm/stories/000/2/evidence/migration/legacy-story.md"] = b"done"
+    backend = MemoryBackend(files)
+    source = SourceObservation(
+        Baseline(kind="deliverable", snapshot=SourceSnapshot(commit=C, tree=A))
+    )
+    policy = "a" * 64
+    result = evaluate_pickup_basis(
+        backend,
+        backend.snapshot(),
+        PickupBasisRequest(2, policy, StandaloneBasis(policy, source)),
+    )
+    assert (result.status, result.reason) == (
+        "unavailable",
+        "story history is unavailable",
+    )
+    guard = _dependencies(
+        NS(story=NS(relationships=Relationships(blocked_by=(2,))), blobs=files)
+    )
+    assert guard.status == "unavailable" and guard.code == "dependency-evidence-missing"
+
+
+def test_historical_signoff_refuses_before_writing(monkeypatch):
+    from contextlib import nullcontext
+
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.reviews import activation
+    from aitm_core.signoff import signoff
+
+    _, raw, pin = fixture()
+    repo, files = approved_repo(raw, pin)
+    files[".aitm/stories/000/2/evidence/migration/legacy-story.md"] = b"done"
+    stage = NS(
+        outcome=LocalOutcome.COMPLETED,
+        policy=object(),
+        views=NS(planning=NS(observed_commit="2" * 40)),
+    )
+    monkeypatch.setattr(activation, "preflight_policy", lambda *a, **kw: stage)
+    monkeypatch.setattr(
+        activation, "backend", lambda *_: NS(read_tree=lambda x: NS(tree=x))
+    )
+    workspace = NS(
+        lock=nullcontext,
+        repo=repo,
+        installation=NS(store=NS(planning_remote=None)),
+        require=lambda *_: NS(purpose=activation.BindingPurpose.IMPLEMENTATION),
+    )
+    auth = activation.ReviewAuthority(workspace, 2, "bound", 1, "author")
+    with pytest.raises(activation.ReviewUnavailable, match="Story event history"):
+        signoff(auth, NS(story=2, by=NS(session="author")))
