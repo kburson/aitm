@@ -92,3 +92,5 @@ The owner approved the exact private scope after JIT 7. Qualify locally and repo
 ## Staging and recovery
 
 Owner approved #1396 merge, staging safeguards and synthetic hosted regression. Merged c82e1e4528829e28828606a501941b0f8814ae54 after renewed checks. JIT 9 raised authority, protocol and timing issues. Independent Grok 4.7 JIT 10 accepted a54fe8b3fec65825266f2744644c74fd96c11d271a3b2b25d4d712f09dde9d3a after clarification. Primary registration unavailable, scoped CLI fallback. Implement a separate manual selection, complete site binding and fresh deploy check. Rehearse revocation, B recovery, replay denial and artifact cleanup with invented records only. No real graph transfer.
+
+[Draft #1398](https://github.com/kburson/aitm/pull/1398) · #1396 integrated with seven successful workflows, authenticated archive and anonymous B checks. New safeguards passed 15 local staging cases and installed synthetic browser controls. CI pending.
