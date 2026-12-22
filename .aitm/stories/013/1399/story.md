@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1399
 title: "[Defect] Recover child reconciliation during v0 migration"
 kind: "defect"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1399"
 parent: 1
 rank: 346
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:43Z"
-updated: "2026-12-22T14:56:06Z"
+updated: "2026-12-22T15:03:29Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
@@ -33,4 +33,4 @@ Installed Core at 5a2b0f789 against planning 19272643b rejects core.children.rec
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Dev · Independent [plan and JIT](https://github.com/kburson/aitm/blob/planning/.aitm/stories/013/1399/plan/reviews/repair.md) accepted 7442a633a. Separate product branch codex/1399-migration-history from trunk 5a2b0f789.
+Delivery status · Test · Draft [PR #1407](https://github.com/kburson/aitm/pull/1407) targets trunk 5a2b0f789. Testing e3b9920c3. Independent source review and installed acceptance pending.

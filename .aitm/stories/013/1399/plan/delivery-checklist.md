@@ -19,3 +19,7 @@ Local candidate aa31eb9f6 on 5a2b0f789. 18 new cases red, 27 focused green. Core
 ### Product work · 2026-12-22
 
 Owner approved #1399 product work. Independent plan and JIT accepted 7442a633a. New codex/1399-migration-history directly from trunk 5a2b0f789, pinned rehearsal e3c942db5. No admission hold. Earlier branch remains a private experiment. Delivery gates above remain open.
+
+### Test · 2026-12-22
+
+[Draft PR #1407](https://github.com/kburson/aitm/pull/1407) verified against literal trunk 5a2b0f7897272eae3c89d2b16337d6c9d44b798f. Clean head e3b9920c3ac377c3201d957e21182a9a51fd5253 tree d4c86798e58db333ba7328cbd3be50e07b51ee9c. Snapshot regression 18 red, approval tests 18 red, dependency and child controls each reproduced an unhandled missing lifecycle. All 56 focused tests passed plus 9 external API integration cases. Core Ruff passed. Private wheel rebuilt byte-identically after final test-only change. Hosted checks, installed evidence, trusted verification and independent SAR and XPR pending.
