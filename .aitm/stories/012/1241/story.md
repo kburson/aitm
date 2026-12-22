@@ -13,7 +13,7 @@ updated: "2026-12-22T03:19:34Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md", "plan/real-scope-review.md", "plan/private-implementation.md", "plan/private-results.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/synthetic.md", "plan/checkpoint.md", "plan/correction.md", "plan/correction-results.md", "plan/hosted.md", "plan/hosted-review.md", "plan/real-scope-review.md", "plan/private-implementation.md", "plan/private-results.md", "plan/staging-results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: [258, 1240, 1383]
@@ -96,3 +96,5 @@ Owner approved #1396 merge, staging safeguards and synthetic hosted regression. 
 [Draft #1398](https://github.com/kburson/aitm/pull/1398) · #1396 integrated with seven successful workflows, authenticated archive and anonymous B checks. New safeguards passed 15 local staging cases and installed synthetic browser controls. CI pending.
 
 #1398 merged at 5a2b0f7897272eae3c89d2b16337d6c9d44b798f. Independent Grok 4.7 SAR and XPR accepted after installed framing tests and authenticated Git tree proof. Integrated tree matches tested 39f8f81cc6ffed52971ac94ffcf8d1d1cd042ebf. Remain In review pending synthetic hosted verification and owner decision.
+
+[Staging and recovery verification](plan/staging-results.md) · Synthetic acceptance passed. B restored. Owner decision required before real graph publication.
