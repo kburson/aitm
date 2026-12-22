@@ -155,3 +155,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1382 · Viewer snapshot proposal
 
 [Independent JIT review and disposition](stories/013/1382/plan/reviews/proposal.md)
+
+## #1260 · Private release selection
+
+[Plan review and disposition](stories/012/1260/plan/reviews/release.md)

@@ -10,7 +10,7 @@ rank: 350
 children: [1261, 1262, 1263, 1264, 1265, 1266]
 blocking: [1267]
 created: "2026-12-19T06:41:43Z"
-updated: "2026-12-22T04:18:58Z"
+updated: "2026-12-22T04:24:40Z"
 estimate: {"agent-hours": 24, "size": "Epic", "scope": "sum of children"}
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
@@ -44,7 +44,7 @@ Requires #1243. Owner authorized M03 after #1243 and #1171 completed. Production
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
 
-Delivery status · Planning · Verify exact release selection, independent trust, atomic recovery and entry point parity. Independent plan review required before Dev.
+Delivery status · Planning · [Plan accepted](plan/reviews/release.md). [Delivery checklist](plan/delivery-checklist.md) awaits owner decision on v0 delivery through closeout.
 
 ## Child issues
 
