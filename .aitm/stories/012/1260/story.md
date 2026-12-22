@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1260
 title: "[Epic] M03 · Select verified private releases per project"
 kind: "epic"
-state: "ready-for-plan"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1260"
 parent: 1
 rank: 350
 children: [1261, 1262, 1263, 1264, 1265, 1266]
 blocking: [1267]
 created: "2026-12-19T06:41:43Z"
-updated: "2026-12-22T04:18:52Z"
+updated: "2026-12-22T04:18:58Z"
 estimate: {"agent-hours": 24, "size": "Epic", "scope": "sum of children"}
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
@@ -44,7 +44,7 @@ Requires #1243. Owner authorized M03 after #1243 and #1171 completed. Production
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
 
-Delivery status · Ready for Planning · Accepted installation design §03. Native admission clean. Six direct-to-trunk PRs in dependency order, then signed aggregate qualification.
+Delivery status · Planning · Verify exact release selection, independent trust, atomic recovery and entry point parity. Independent plan review required before Dev.
 
 ## Child issues
 
