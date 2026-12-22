@@ -40,3 +40,7 @@ The former private PilotIssuer and CLI injection patch are absent on trunk. Use 
 ## Round 2 pickup
 
 Sole planning input a0582b119476db642c0de22849951913df8753e3, trunk 58655ed3b. See [feasibility](feasibility.md) and [review dispositions](reviews/restart.md). Prior observations are historical only.
+
+## Dev to Test · 2026-12-22 UTC
+
+Verified Dev in planning and Project 24 before creating codex/1400-projection-recovery from trunk 58655ed3bdb9499cfa3958d0132235abc8853944. [Draft PR #1409](https://github.com/kburson/aitm/pull/1409) head 9d0356bf41b55fa69f6790f78a8c4f3553505d09, tree 2a2797b8f107dd5f69454a21f7a7f2b8de6052ad. Parent and child both returned empty pending before fix. Missing reader API reproduced. Additional workflow-only change falsely cleared an action and was corrected. All 26 focused tests and Core Ruff passed. Installed wheel SHA-256 f60a177c36c1adfdcae9340fc1037cd99b11467b694dbf37b0ff1616f5b208da. Full checks in progress.

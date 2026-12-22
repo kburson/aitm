@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1400
 title: "[Defect] Prevent retained graduation from masking missing GitHub projection"
 kind: "defect"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1400"
 parent: 1
 rank: 347
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T16:39:43Z"
+updated: "2026-12-22T16:44:06Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
@@ -33,4 +33,4 @@ The #1344 experiment and #1249 operator card separate a retained graduation from
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Dev · [Plan and JIT accepted](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1400/plan/reviews/restart.md) on cbbb43cd8. Isolated codex/1400-projection-recovery from trunk 58655ed3b.
+Delivery status · Test · [Draft PR #1409](https://github.com/kburson/aitm/pull/1409) on 9d0356bf4. Verify exact CI, installed controls and independent review.
