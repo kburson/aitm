@@ -159,3 +159,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1260 · Private release selection
 
 [Plan review and disposition](stories/012/1260/plan/reviews/release.md)
+
+## #1399 · Migration repair
+
+[Plan and JIT review](stories/013/1399/plan/reviews/repair.md)
