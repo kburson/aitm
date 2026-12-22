@@ -179,3 +179,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1406 · Research
 
 [Findings review](stories/014/1406/plan/reviews/findings.md)
+
+## #1400 · Recovery
+
+[Plan, JIT and review history](stories/014/1400/plan/reviews/restart.md)
