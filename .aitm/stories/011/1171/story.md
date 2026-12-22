@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1171
 title: "[Epic] Hosted Viewer and dependency maps"
 kind: epic
-state: "review"
+state: "done"
 issue: https://github.com/kburson/aitm/issues/1171
 parent: 1
 rank: 345
@@ -11,7 +11,7 @@ children: [258, 1382, 1383, 1241]
 blocking: [1380, 1381, 1388]
 blocked-by: []
 created: "2026-12-14T04:11:08Z"
-updated: "2026-12-22T04:13:52Z"
+updated: "2026-12-22T04:15:12Z"
 last-branch: planning
 estimate: {"agent-hours": 14, "size": "Epic", "scope": "sum including synthetic baseline"}
 priority: "P3"
@@ -50,3 +50,20 @@ No activation or release grant. Recheck scope, authorization, estimate, validati
 ## Combined acceptance
 
 Fresh installed fallback and hosted readback passed. Reviewing delivery evidence for all four children before closure.
+
+## Delivered
+
+[Signed epic acceptance](retro/acceptance.md) · All four children Done and Delivered. Hosted and local readback passed on the same approved release. Closed completed at rank 345. Numeric Actual and Cost remain unknown.
+
+## Agent Cost
+
+Partial coverage. The four child rows roll up the original provider receipts once. Individual turns are in the linked child records. Codex usage, billable cost and actual engagement are unknown. No elapsed-time substitution or additional charge for the product restructuring review.
+
+| Activity | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|
+| Codex epic verification | Unknown | Unknown | Unknown | Unknown | Unknown |
+| #258 · 7 review records | 59520 | 136637 | 79367 | 0.26494024 | Unknown |
+| #1382 · 15 review records | 68096 | 270582 | 94975 | 0.38932108 | Unknown |
+| #1383 · 14 review records | 71552 | 259947 | 112277 | 0.41797288 | Unknown |
+| #1241 · 19 review records | 132352 | 375193 | 174448 | 0.63350500 | Unknown |
+| Known review subtotal | 331520 | 1042359 | 461067 | 1.70573920 | Unknown |
