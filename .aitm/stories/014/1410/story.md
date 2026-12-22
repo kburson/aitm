@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1410
 title: "[Spike] Can #1401 separate writer, CI and reviewer without installing a GitHub App?"
 kind: "spike"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1410"
 parent: null
 children: []
 blocking: []
 created: "2026-12-22T17:59:25Z"
-updated: "2026-12-22T18:27:01Z"
+updated: "2026-12-22T18:27:37Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 priority: "P1"
 origin: "#1401 and #1176"
@@ -35,3 +35,5 @@ Determine whether the existing GitHub account, trusted workflows and independent
 - [ ] Report supported, refuted or inconclusive with source links, limits and the smallest safe trial or no-change option.
 
 Read-only research and offline controls. No new App, accounts, credentials, invitations, test resources, settings changes, live writes through the product or cutover. No expansion of the bootstrap exception.
+
+Delivery status · Refine · Owner-requested read-only investigation and offline controls. Report before #1401 proceeds.
