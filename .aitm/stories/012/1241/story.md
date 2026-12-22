@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1241
 title: "[Viewer] Qualify hosted dependency maps after local delivery and route approval"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1241"
 parent: 1171
 children: []
 blocking: []
 created: "2026-12-17T22:35:26Z"
-updated: "2026-12-22T03:19:34Z"
+updated: "2026-12-22T04:08:46Z"
 estimate: {"agent-hours": 3.0, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
@@ -33,7 +33,7 @@ Recheck the approved hosting route after #1383. Start with synthetic maps and ob
 
 ## Acceptance
 
-- [ ] Confirm the authorized route and audience, M2 issue-link contract, field approvals and exact release identity for the local add-on. This issue grants no publication or access authorization.
+- [x] Confirm the authorized route and audience, M2 issue-link contract, field approvals and exact release identity for the local add-on. This issue grants no publication or access authorization.
 - [x] Qualify synthetic inputs first. Verify graph, details, counts, audit, diagnostics, links and metadata disclose no excluded data. Exercise failed and superseded refreshes after audience changes.
 - [x] After explicit hosting authorization, add the D8 hosted test and verify origin, source pin, freshness and links in a browser. Retain a prior release only while authorized. Record artifact and publication readback, CI, review and signoff. Local evidence alone cannot close this issue.
 
@@ -102,3 +102,35 @@ Owner approved #1396 merge, staging safeguards and synthetic hosted regression. 
 ## Publication decision
 
 The owner explicitly authorized the exact previously qualified #1241 candidate on GitHub Pages, with rollback on verification failure. Recheck source, eligibility, freshness, inventory and recovery before upload. Remain In review through signed hosted acceptance.
+
+## Delivered
+
+[Signed publication](retro/publication.md) passed after explicit owner approval. GitHub closed completed. Project 24 Done and Delivered with #1394, #1395, #1396 and #1398 linked. Actual coverage partial. No rollback required. #1171 remains Dev.
+
+## Agent Cost
+
+Partial across all #1241 slices. These are the same review receipts recorded at the individual checkpoints. Codex token usage, engagement time and final billing are unknown. The estimate is unchanged.
+
+| Activity | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|
+| Codex implementation, verification and release | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Grok 4.7 · Plan 1 | 1536 | 19224 | 4308 | 0.02212176 | Unknown |
+| Grok 4.7 · Plan 2 | 1152 | 19936 | 5124 | 0.02420528 | Unknown |
+| Grok 4.7 · Evidence 1 | 1152 | 27003 | 7056 | 0.03295212 | Unknown |
+| Grok 4.7 · Evidence 2 | 9728 | 21147 | 6062 | 0.0284002 | Unknown |
+| Grok 4.7 · Plan 3 | 9728 | 11086 | 3508 | 0.01634856 | Unknown |
+| Grok 4.7 · Plan 4 | 2304 | 18916 | 4459 | 0.02235092 | Unknown |
+| Grok 4.7 · Correction SAR/XPR | 9728 | 18897 | 15842 | 0.0468214 | Unknown |
+| Grok 4.7 · Hosted plan 5 | 9728 | 11299 | 6270 | 0.02212788 | Unknown |
+| Grok 4.7 · Hosted SAR/XPR | 2304 | 29101 | 20510 | 0.06202076 | Unknown |
+| Grok 4.7 · JIT 6 | 9728 | 11931 | 14077 | 0.03848392 | Unknown |
+| Grok 4.7 · JIT 7 | 9728 | 13064 | 10535 | 0.03202868 | Unknown |
+| Grok 4.7 · JIT 8 | 9728 | 11176 | 5360 | 0.02018784 | Unknown |
+| Grok 4.7 · SAR and XPR · initial | 1152 | 29440 | 12942 | 0.04661672 | Unknown |
+| Grok 4.7 · SAR and XPR · follow-up | 9728 | 24557 | 4272 | 0.0270674 | Unknown |
+| Grok 4.7 · JIT 9 | 9728 | 11008 | 3604 | 0.01649136 | Unknown |
+| Grok 4.7 · JIT 10 | 9728 | 11405 | 5575 | 0.02078216 | Unknown |
+| Grok 4.7 · SAR and XPR initial | 6016 | 28908 | 19826 | 0.0611252 | Unknown |
+| Grok 4.7 · SAR and XPR framing | 9728 | 28040 | 13700 | 0.04866896 | Unknown |
+| Grok 4.7 · SAR and XPR tree | 9728 | 29055 | 11418 | 0.04470388 | Unknown |
+| Known review subtotal | 132352 | 375193 | 174448 | 0.63350500 | Unknown |
