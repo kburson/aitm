@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1260
 title: "[Epic] M03 · Select verified private releases per project"
 kind: "epic"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1260"
 parent: 1
 rank: 350
 children: [1261, 1262, 1263, 1264, 1265, 1266]
 blocking: [1267]
 created: "2026-12-19T06:41:43Z"
-updated: "2026-12-19T06:48:46.117Z"
+updated: "2026-12-22T04:18:42Z"
 estimate: {"agent-hours": 24, "size": "Epic", "scope": "sum of children"}
 priority: "P2"
 origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
@@ -25,7 +25,7 @@ last-branch: "planning"
 
 Parent #1 · P2 · Rank 350 · Epic · 24 agent-hours
 
-Requires #1243. All new delivery waits for #1243 closeout and the next-wave decision.
+Requires #1243. Owner authorized M03 after #1243 and #1171 completed. Production activation stays separate.
 
 ## Release acceptance
 
@@ -44,7 +44,7 @@ Requires #1243. All new delivery waits for #1243 closeout and the next-wave deci
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
 
-Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live change approved.
+Delivery status · Refine · Codex owns delivery and closeout. Six sequential four-hour leaves. Retain private installed proof, recovery and independent project pins.
 
 ## Child issues
 
