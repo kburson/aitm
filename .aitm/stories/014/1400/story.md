@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1400
 title: "[Defect] Prevent retained graduation from masking missing GitHub projection"
 kind: "defect"
-state: "ready-for-plan"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1400"
 parent: 1
 rank: 347
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T16:26:09Z"
+updated: "2026-12-22T16:26:16Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
@@ -33,4 +33,4 @@ The #1344 experiment and #1249 operator card separate a retained graduation from
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Ready for Planning · Bound recovery to the original transaction, trusted acknowledgement and independent readback. Four agent-hour ceiling. No activation.
+Delivery status · Planning · Require independent plan and JIT acceptance for installed recovery with a disposable repository and Project.
