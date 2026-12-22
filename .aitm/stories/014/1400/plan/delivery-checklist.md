@@ -28,3 +28,11 @@ Two isolated reruns of the twelve origin cases found core.story.graduated at the
 Owner approved creating and removing one dedicated private test Project mirroring relevant fields. No existing pilot may be repurposed. [#1408](../../1408/plan/findings.md) governs cleanup investigation. The latest owner decision requires presentation and explicit approval of an exact list before any repository deletion, including new fixtures. No credential or app installation grant.
 
 [Refinement draft and installed status drift controls](2026-12-22-1400-restart.md) · Pending proof of ownership and cleanup route.
+
+## Pickup · 2026-12-22 UTC
+
+Current trunk 58655ed3b, planning 669f6830e, no native admission holds, no open predecessor, bug label, P1 rank 347. Codex owns implementation and signoff. Owner will remove disposable test repositories in GitHub UI after receiving an exact linked list. Record immutable identity and confirm absence. A dedicated private Project is approved for creation and removal. No host resources created yet.
+
+Authenticated GraphQL observations of #1399 and #1400 on Project 24 separately identify the Status value creator as github-project-automation and the latest transition actor as kburson. The event contains project, previous and new status, actor, timestamp and ID. Introspection confirms no operation key. The write response exposes clientMutationId and projectV2Item. Never infer action ownership from current state, creator or timeline alone. Use a trusted operator receipt of the exact acknowledged request, protected independently from the caller and editable board. Loss before durable acknowledgement must hold. A lost return to Core after that receipt can be reconciled without writing. This distinction makes the earlier evidence gap testable.
+
+The former private PilotIssuer and CLI injection patch are absent on trunk. Use the existing installed cli.stories.handle injected identity path on controlled resources. Preserve default unconfigured refusal. No dependency on retired fixtures. #1402 separately owns launcher activation and real repository acceptance.
