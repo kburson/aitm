@@ -9,6 +9,7 @@ from types import MappingProxyType
 from typing import Callable, Literal, Mapping
 from uuid import uuid4
 
+from aitm_core.config import PolicySnapshot
 from aitm_core.description import (
     DescriptionInput,
     DescriptionTarget,
@@ -26,7 +27,7 @@ from aitm_core.events import StoryState, core_reducers, fold
 from aitm_core.machine.profile import load_profile
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
-from aitm_core.models.events import DIGEST
+from aitm_core.models.events import DIGEST, validate_envelope
 from aitm_core.models.identity import (
     DeliveryTarget,
     DraftSource,
@@ -56,6 +57,9 @@ from aitm_core.models.operations import (
 )
 from aitm_core.providers.backlog import GraduationIntent, IdentityReservation, IssueRef
 from aitm_core.providers.identity import IdentityAuthority, reservation_root
+from aitm_core.providers.projection_recovery import Binding as ProjectionBinding
+from aitm_core.providers.projection_recovery import ProjectionReader
+from aitm_core.providers.projection_recovery import verified as projection_verified
 from aitm_core.relationships import (
     EventContext,
     GraphConflict,
@@ -70,6 +74,7 @@ from aitm_core.services import PolicyPreflight, ServicePorts, mutate, preflight_
 from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import Freshness
+from aitm_core.store.git_backend import _Record, _record_path
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import Repository
 from aitm_core.store.render import ViewState, render
@@ -588,6 +593,7 @@ class GraduationService:
     stamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     registry: FinalizerRegistry = FinalizerRegistry()
     ports: ServicePorts = ServicePorts()
+    projection_reader: ProjectionReader | None = None
 
     def policy(self) -> PolicyPreflight:
         prepared = preflight_policy(self.installation, ports=self.ports)
@@ -770,6 +776,92 @@ class GraduationService:
             message,
         )
 
+    def _projection_pending(
+        self, record: GraduatedRecord, snapshot: Snapshot, policy: PolicySnapshot
+    ) -> tuple[str, ...]:
+        """Recover the committed obligation. Never dispatch from an observation."""
+        repo = self.installation.repository
+        intent = record.intent
+        source = intent.source
+        assert source is not None
+        action = f"project-backlog:{intent.operation_id}"
+        path = _record_path(record.operation)
+        marker = graduation_path(source)
+        origin = repo.record_origin(snapshot, marker)
+        raw = repo.read_blobs(snapshot.tree, (path,))[path]
+        if raw is None or repo.record_origin(snapshot, path) != origin:
+            raise GraduationConflict("Graduation publication cannot be verified.")
+        stored = _Record.model_validate_json(raw)
+        command = stored.command
+        if (
+            repo.parent(origin) != stored.base
+            or command.operation_id != record.operation
+            or command.local != LocalOutcome.COMPLETED
+            or command.pending.count(action) != 1
+        ):
+            raise GraduationConflict("Graduation obligation does not match its record.")
+        reader = self.projection_reader
+        if reader is None or not intent.shared:
+            return command.pending
+        number = record.issue.number
+        stream = story_event_path(number)
+        original = repo.read_blobs(origin.tree, (stream,))[stream]
+        current = repo.read_blobs(snapshot.tree, (stream,))[stream]
+        if not original or not current or not current.startswith(original):
+            raise GraduationConflict("Graduation stream is missing or changed.")
+        first = validate_envelope(original.splitlines(keepends=True)[0])
+        life = fold(current.splitlines(keepends=True), core_reducers()).domains[
+            "lifecycle"
+        ]
+        graduation = life.graduation
+        state = graduation.initial_state
+        if (
+            first.type != "core.story.graduated"
+            or first.story != number
+            or first.operation_id != record.operation
+            or first.policy_digest != policy.source.digest
+            or graduation.source_intent != intent.operation_id
+            or graduation.source_id != source.identity
+            or graduation.source_digest != source.digest
+            or graduation.issue != f"github:{intent.issuer.backlog_repository}#{number}"
+            or state.revision != record.workflow_digest
+            or state.revision != load_profile(policy).source.digest
+            or state.terminal
+            or life.transitions
+        ):
+            return command.pending
+        binding = ProjectionBinding(
+            routing=sha256(
+                self.installation.routing.model_dump_json().encode()
+            ).hexdigest(),
+            repository=intent.issuer.backlog_repository,
+            namespace=intent.issuer.numbering_namespace,
+            issue=number,
+            source=source.semantic_key,
+            operation=intent.operation_id,
+            transaction=record.operation,
+            publication=origin.revision,
+            policy=policy.source.digest,
+            workflow=state.revision,
+            state=state.state_id,
+        )
+
+        def current_publication() -> bool:
+            refreshed = self.policy()
+            return (
+                refreshed.policy is not None
+                and refreshed.policy.revision == policy.revision
+                and refreshed.policy.source.digest == policy.source.digest
+                and self.snapshot(refreshed) == snapshot
+            )
+
+        try:
+            if not projection_verified(reader, binding, current_publication):
+                return command.pending
+        except (OSError, ValueError, RuntimeError):
+            return command.pending
+        return tuple(item for item in command.pending if item != action)
+
     def finalize_external_identity(
         self,
         authority: IdentityAuthority,
@@ -805,7 +897,7 @@ class GraduationService:
                 raise GraduationConflict(
                     "The source already finalized under another identity."
                 )
-            return self.result(
+            retained = self.result(
                 intent.operation_id,
                 snapshot,
                 LocalOutcome.COMPLETED,
@@ -813,6 +905,14 @@ class GraduationService:
                 PublicationOutcome.VERIFIED
                 if intent.shared
                 else PublicationOutcome.NOT_APPLICABLE,
+            )
+            if intent.issuer.backlog != "github":
+                return retained
+            assert prepared.policy is not None
+            pending = self._projection_pending(existing, snapshot, prepared.policy)
+            return replace(
+                retained,
+                command=retained.command.model_copy(update={"pending": pending}),
             )
         workspace = Workspace(self.installation)
         try:

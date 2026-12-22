@@ -87,3 +87,38 @@ native evidence. Keep the original records and all existing issuance holds.
    The receipt binds the code revision and planning prefix. On input drift,
    renew approval. On ambiguous publication inspect both refs and reconcile
    before retrying. Never force-push a shared planning ref or infer signoff.
+
+### Recover a GitHub graduation after restart
+
+A verified shared publication proves that the story was created. Check the
+command's pending list separately. A retained GitHub graduation reports
+`project-backlog:<operation>` until Core can verify the corresponding
+acknowledgement and current board observation. Do not graduate the draft
+again to repair a missing projection.
+
+The installed Python entry point `aitm_core.cli.stories.handle` accepts
+`projection_reader` separately from `identity_provider`. The default has no
+reader. An operator must supply a trusted read-only implementation of
+`providers.projection_recovery.ProjectionReader`. This interface has no
+dispatch capability. Never source it from a story, request, editable Project
+field or untrusted checkout.
+
+* Resolve a pinned grant from the original publication and operation, including
+  the independent actor, repository, issue, Project, item, field, option and
+  expiry. Derive the option from the approved workflow mapping.
+* Authenticate the exact request digest and durable success receipt in an
+  independent operator journal. Require a unique claim before any host write.
+  A missing reply before receipt commit requires reconciliation. Neither a
+  client ID echo nor a matching status proves which operation wrote it.
+* Observe the complete live target through authenticated reads. Return the
+  observed coordinates and revision, including evidence that distinguishes
+  changing a value away and back. Reject partial or ambiguous observations.
+  Recheck authority and expiry. Report unavailable reads with OSError or
+  return no proof.
+
+A lost response after durable acknowledgement can be resolved by a fresh
+read without another send. On drift, defer or use a separately authorized
+verified restoration. Board status cannot be adopted as planning state.
+A later lifecycle transition invalidates the original status grant. Local
+projection records and the existing disposable GitHub provider keep their
+own validation rules. This interface grants no production authorization.
