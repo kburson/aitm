@@ -13,3 +13,11 @@ Independent Grok 4.7 CLI fallback, primary registration unavailable. Single-turn
 4. Changes requested. Require a pinned allowlist and explicit promotion hold. Plan `76b5de13154ffd06819f5d6bcfd74009ad982a91f5d67806b2c4f3e33f417bd9` · receipt `ff346cd0b5ddbca29f02901d3ee8429e3ca221fc787b9bfc98fddcf97808c5c5`
 
 5. Plan and JIT accepted for the isolated experiment. No live changes or promotion. Exact approval digest for the two records and 104 pairs is da08f68910089d4f5dfe71789c336acdb6823861779b336248e2519aa0686994. Plan `02b369188256c7b19600cdbdac59200cb0410f7fed90c14a21819e79453efa86` · receipt `4021a43e2fd436192bc496c2f68c93d1c8cbb7b534d71fbb9199f59e73eda0fb`
+
+### Isolated results · 2026-12-22 UTC
+
+Same private fallback. Verified each single-turn receipt, exact report and patch digest and reviewed revision. No tools. These reviews cover local experiment evidence only. [Report](../experiment.md).
+
+1. Changes requested on 21a8d3d60. Add independent approval binding, evidence of unchanged store protections, delivery controls and integration share. Input 157652e1a936160e3d9f425218d7106cf73dc6ee87cb9d12933b698b89308e2a · receipt daa9e6b97d0ec89ecc791f08c0ac4bf34f7b4e7e6be74efdb6a2bdb9b20408e2.
+2. Changes requested on c9f9a828b. Remove synthetic reauthorization and repeat apply and restoration from scratch on the corrected wheel. Input 389e22b7321e9bafbe073550fc1151b08c1ce1350a2598a65d7a7988c08391c3 · receipt 761ffae88e9d9eb62435fc58c6411d1442d445b9e6b6c292599220146d6eb34c.
+3. Accepted on b76c06c7c for isolated evidence only. Input 4257a9a92ac001c4bfe8e8826b88f827ff097a3841d1e4bbe346b623a087a26b · receipt 3935908486a7dd0097a86b35812e3758c9ccb306b1e28b4a089cf8258862191c. No promotion or live authority.
