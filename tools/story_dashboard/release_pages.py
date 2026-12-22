@@ -4,9 +4,10 @@ import argparse
 import base64
 import hashlib
 import os
+import time
 from pathlib import Path
 
-from . import hosted_map, synthetic_pages
+from . import graph_release, hosted_map, synthetic_pages
 from .filesystem import DashboardFilesystem
 
 APPROVED = "6f8ca8b80918c186c9bfeebc31622d8dda6d665c9339ec6b9785976e961140cd"
@@ -48,6 +49,10 @@ def stage(
     *,
     map_generation: str = "",
     rehearsal: str = "",
+    release_generation: str = "",
+    selection: str = "",
+    source: str = "",
+    run: str = "",
 ) -> str:
     """Bind a dispatch to the operator selection, independently of file pins."""
     if not all((site / name).is_file() for name in ("index.html", "coverage.json")):
@@ -55,7 +60,18 @@ def stage(
     generation = hashlib.sha256(payload.encode()).hexdigest()
     if expected is not None and generation != expected:
         raise ValueError("Superseded Viewer selection")
+    if release_generation and map_generation:
+        raise ValueError("Ambiguous graph selection")
     build(site, fs, payload)
+    if release_generation:
+        graph_release.stage(
+            site,
+            fs,
+            REFRESH,
+            graph_release.decode(
+                selection, release_generation, source, run, int(time.time())
+            ),
+        )
     if map_generation:
         hosted_map.stage(site, fs, rehearsal, map_generation, REFRESH)
     return generation
@@ -70,6 +86,10 @@ if __name__ == "__main__":
             DashboardFilesystem(),
             os.environ.pop("VIEWER_RELEASE", ""),
             os.environ.get("EXPECTED_GENERATION"),
+            release_generation=os.environ.get("RELEASE_GENERATION", ""),
+            selection=os.environ.pop("GRAPH_STAGE", ""),
+            source=os.environ.get("SOURCE_SHA", ""),
+            run=os.environ.get("COVERAGE_RUN", ""),
             map_generation=os.environ.get("MAP_GENERATION", ""),
             rehearsal=os.environ.pop("MAP_REHEARSAL", ""),
         )

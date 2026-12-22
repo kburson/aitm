@@ -3197,6 +3197,9 @@ tools/story_dashboard/tests/test_evidence.py::test_prospective_cli_routes_exact_
 tools/story_dashboard/tests/test_evidence.py::test_prospective_filesystem_reads_bounded_bytes_and_refuses_unsafe_leaves	local-integration	no	yes
 tools/story_dashboard/tests/test_git_adapter.py::NativeDashboardGitTests::test_selected_runtime_reads_exact_path_mode_and_bytes	systems-integration	yes	yes
 tools/story_dashboard/tests/test_map_candidate.py::CandidateTests::test_closed_inventory_and_hidden_edits	fast-unit	yes	yes
+tools/story_dashboard/tests/test_map_candidate.py::CandidateTests::test_release_matches_reviewed_files	fast-unit	yes	yes
+tools/story_dashboard/tests/test_map_candidate.py::CandidateTests::test_release_rejects_authority_drift	fast-unit	yes	yes
+tools/story_dashboard/tests/test_map_candidate.py::CandidateTests::test_release_rejects_noncanonical_even_if_pinned	fast-unit	yes	yes
 tools/story_dashboard/tests/test_map_candidate.py::CandidateTests::test_source_and_relationship_drift	fast-unit	yes	yes
 tools/story_dashboard/tests/test_map_candidate.py::CandidateTests::test_wrong_authority_or_assets	fast-unit	yes	yes
 tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_make_keeps_fetch_output_and_stops_before_snapshot_on_failure	local-integration	no	yes

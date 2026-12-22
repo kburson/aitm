@@ -14,8 +14,12 @@ on:
         description: Optional authorized synthetic rehearsal generation (blank omits maps)
         type: string
         default: ''
+      release_generation:
+        description: Optional manual graph selection (exclusive with map_generation)
+        type: string
+        default: ''
       hold:
-        description: Pause before upload for an authorized recovery drill
+        description: Pause for an authorized recovery drill (after upload for release_generation)
         type: boolean
         default: false
 
@@ -80,9 +84,12 @@ jobs:
       - name: Validate selection and stage Viewer
         id: stage
         env:
+          RELEASE_GENERATION: ${{ inputs.release_generation }}
+          GRAPH_STAGE: ${{ secrets.AITM_GRAPH_STAGE_1241 }}
           MAP_GENERATION: ${{ inputs.map_generation }}
           MAP_REHEARSAL: ${{ secrets.AITM_MAP_REHEARSAL_1241 }}
           VIEWER_RELEASE: ${{ secrets.AITM_VIEWER_RELEASE_1382 }}
+          COVERAGE_RUN: ${{ inputs.coverage_run }}
           CHECKED_OUT: ${{ steps.source.outputs.commit }}
           EXPECTED_GENERATION: ${{ inputs.generation }}
         run: |
@@ -92,12 +99,30 @@ jobs:
           test "$(du -sk "$RUNNER_TEMP/coverage-site" | cut -f1)" -lt 976562
           echo "generation=$generation" >> "$GITHUB_OUTPUT"
       - name: Hold before upload
-        if: inputs.hold
+        if: inputs.hold && inputs.release_generation == ''
         run: sleep 120
+      - name: Check graph selection before upload
+        if: inputs.release_generation != ''
+        env:
+          RELEASE_GENERATION: ${{ inputs.release_generation }}
+          GRAPH_STAGE: ${{ secrets.AITM_GRAPH_STAGE_1241 }}
+        run: |
+          if [[ -n "$RELEASE_GENERATION" ]]; then
+            active=$(printf %s "$GRAPH_STAGE" | sha256sum | cut -d' ' -f1)
+            IFS=. read -r _ expiry _ <<< "$GRAPH_STAGE"
+            if [[ -z "$GRAPH_STAGE" || "$active" != "$RELEASE_GENERATION" ||
+                  ! "$expiry" =~ ^[1-9][0-9]{9}$ || "$expiry" -le "$(date +%s)" ]]; then
+              echo "::error::Superseded graph release"
+              exit 1
+            fi
+          fi
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: github-pages-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/coverage-site
+      - name: Hold after synthetic upload
+        if: inputs.hold && inputs.release_generation != ''
+        run: sleep 120
 
   deploy:
     name: Refresh GitHub Pages
@@ -125,6 +150,8 @@ jobs:
         env:
           CURRENT_TRUNK: ${{ steps.latest.outputs.commit }}
           GENERATION: ${{ needs.refresh.outputs.generation }}
+          RELEASE_GENERATION: ${{ inputs.release_generation }}
+          GRAPH_STAGE: ${{ secrets.AITM_GRAPH_STAGE_1241 }}
           MAP_GENERATION: ${{ inputs.map_generation }}
           MAP_REHEARSAL: ${{ secrets.AITM_MAP_REHEARSAL_1241 }}
           VIEWER_RELEASE: ${{ secrets.AITM_VIEWER_RELEASE_1382 }}
@@ -140,6 +167,15 @@ jobs:
             active=$(printf %s "$MAP_REHEARSAL" | sha256sum | cut -d' ' -f1)
             if [[ -z "$MAP_REHEARSAL" || "$active" != "$MAP_GENERATION" ]]; then
               echo "::error::Superseded map rehearsal"
+              exit 1
+            fi
+          fi
+          if [[ -n "$RELEASE_GENERATION" ]]; then
+            active=$(printf %s "$GRAPH_STAGE" | sha256sum | cut -d' ' -f1)
+            IFS=. read -r _ expiry _ <<< "$GRAPH_STAGE"
+            if [[ -z "$GRAPH_STAGE" || "$active" != "$RELEASE_GENERATION" ||
+                  ! "$expiry" =~ ^[1-9][0-9]{9}$ || "$expiry" -le "$(date +%s)" ]]; then
+              echo "::error::Superseded graph release"
               exit 1
             fi
           fi

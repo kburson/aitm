@@ -1,5 +1,6 @@
 """Native filesystem operations for dashboard artifacts and selected inputs."""
 
+import hashlib
 import os
 import secrets
 import stat
@@ -169,3 +170,22 @@ class DashboardFilesystem:
                         f"dashboard publication rollback incomplete: {rollback_error}"
                     ) from publication_error
                 raise
+
+    def site_digests(self, site: Path) -> dict[str, str]:
+        """Hash a freshly staged site, failing on unreadable or special entries."""
+        entries = {}
+
+        def visit(folder: Path) -> None:
+            for item in folder.iterdir():
+                mode = item.lstat().st_mode
+                if stat.S_ISDIR(mode):
+                    visit(item)
+                elif stat.S_ISREG(mode):
+                    entries[item.relative_to(site).as_posix()] = hashlib.sha256(
+                        self.read_prospective(item, 1_000_000_000)
+                    ).hexdigest()
+                else:
+                    raise ValueError("Unexpected site entry")
+
+        visit(site)
+        return entries
