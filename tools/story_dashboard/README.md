@@ -351,3 +351,14 @@ accompany this exact synthetic fixture at `viewer/maps/`.
    remove the temporary value and dispatch the regular B refresh without maps.
    Verify the old paths return 404. Removal alone does not withdraw a live site.
    Never reuse a generation. Previously cached or saved copies can survive.
+
+## Offline restricted candidate
+
+`map_candidate.render` accepts three verified v0 headers in ascending order
+(an epic and two children, with the second depending on the first).
+The private operator must independently establish source revision, public
+visibility, issuer, canonical links, scope, cutoff and approved data digest.
+Never derive approval from the supplied records or expose this as a request
+handler. Keep inputs, output and inventory outside Git. Verify every file
+against the reviewed inventory before use. The synthetic hosting validator
+remains restricted to its fixture. This module grants no publication authority.
