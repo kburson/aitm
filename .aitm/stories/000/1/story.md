@@ -6,7 +6,7 @@ kind: epic
 state: refine
 issue: https://github.com/kburson/aitm/issues/1
 parent: null
-children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243, 1260, 1267, 1274, 1282, 1288, 1293, 1299, 1305, 1313, 1319, 1325, 1331, 1338, 1356, 1380, 1381, 1399, 1400, 1401, 1402]
+children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 614, 1141, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243, 1260, 1267, 1274, 1282, 1288, 1293, 1299, 1305, 1313, 1319, 1325, 1331, 1338, 1356, 1380, 1381, 1399, 1400, 1401, 1402]
 blocking: []
 blocked-by: []
 created: 2026-11-08T19:24:00Z
@@ -109,3 +109,7 @@ The owner split [private M6](../../002/247/plan/2026-12-13-local/README.md) and 
 ## Revised Viewer delivery · 21 December 2026
 
 [Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md). #1171 is active at 345. #1380 owns metrics publication and parity at 465. #1381 owns the optional distribution decision at 495. This supersedes earlier M6 grouping. Installation ranks remain unchanged.
+
+## Native adoption prerequisite · December 22, 2026
+
+Preserve the historical closures of #1243 and #1249. Track defects #1399, #1400 and #1401, with hosted qualification under #1176. Require #1402 before #1260 can enter Dev. Keep release versions below 1.0.0 through initiative #1. [Investigation, build receipt and proposed publication cadence](plan/2026-12-22-adoption-and-release.md).
