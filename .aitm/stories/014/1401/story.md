@@ -33,4 +33,4 @@ At 5a2b0f789 GitHub.publish and perform_managed return unsupported and qualify_o
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Refine · Installed tests confirm deliberate refusal. Size the trusted broker and harness prerequisites before implementation.
+Delivery status · Refine · [Hosted preflight](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/hosted-preflight.md) requires distinct actors and an approved cleanup route. See #1408.

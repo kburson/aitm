@@ -33,4 +33,4 @@ The #1344 experiment and #1249 operator card separate a retained graduation from
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Refine · Reproduced missing pending actions in 24 restart observations. Scope durable proof and controlled recovery without changing Project 24 fields.
+Delivery status · Refine · [Restart evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1400/plan/delivery-checklist.md) now includes status intent. Fresh private test Project authorized. Repository cleanup gated by #1408.

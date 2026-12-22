@@ -32,4 +32,4 @@ Compare GitHub CLI, REST through gh and GraphQL against live schema, local authe
 
 Research only. No product change or expanded manual delivery. Do not create or delete resources for this spike. The owner requires a presented list and explicit approval for any repository deletion.
 
-Delivery status · Refine · Read-only capability discovery and offline deletion safeguards. No authorized repository deletion.
+Delivery status · Refine · [Findings and offline controls](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1408/plan/findings.md) recorded. REST needs authorization. No GraphQL deletion mutation found. No deletion approved.
