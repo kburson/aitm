@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1399
 title: "[Defect] Recover child reconciliation during v0 migration"
 kind: "defect"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1399"
 parent: 1
 rank: 346
@@ -12,9 +12,9 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-22T13:35:43Z"
-updated: "2026-12-22T13:36:48Z"
+updated: "2026-12-22T13:51:43Z"
 last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
+estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1249"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
 expansions: []
@@ -23,7 +23,7 @@ trips: []
 
 # [Defect] Recover child reconciliation during v0 migration
 
-Parent #1 · P1 · Rank 346 · Defect from #1249 · Estimate pending refinement
+Parent #1 · P1 · Rank 346 · Defect from #1249 · 4 agent-hours · M
 
 Installed Core at 5a2b0f789 against planning 19272643b rejects core.children.reconciled at #1171 line 5 and #1380 and #1381 line 6. Three required events prevent cutover across 795 stories. The separate 52 unresolved plan sources affect issuance.
 
@@ -32,3 +32,5 @@ Installed Core at 5a2b0f789 against planning 19272643b rejects core.children.rec
 - [ ] Demonstrate a reproducible prediction, restart and restoration with zero unresolved cutover blockers. Never rewrite shared history.
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
+
+Delivery status · Refine · Restore full child-list snapshots with provenance. Rehearse on private copies of planning and retain all issuance restrictions.
