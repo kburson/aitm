@@ -203,3 +203,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1414 · Provisioning
 
 [Independent reviews](stories/014/1414/plan/reviews/provision.md)
+
+## #1415 · Retirement
+
+[Independent reviews](stories/014/1415/plan/reviews/retire.md)
