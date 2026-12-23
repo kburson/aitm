@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1402
 title: "[Defect] Require real self-adoption evidence before releasing the next wave"
 kind: "epic"
-state: "ready-for-plan"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1402"
 parent: 1
 rank: 349
@@ -12,7 +12,7 @@ children: [1420, 1421, 1422]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-23T05:12:58Z"
+updated: "2026-12-23T05:13:05Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
