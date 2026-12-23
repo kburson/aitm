@@ -12,7 +12,7 @@ children: []
 blocking: [1422]
 blocked-by: [1420]
 created: "2026-12-23T05:07:22Z"
-updated: "2026-12-23T14:09:07Z"
+updated: "2026-12-23T18:40:03Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
 origin: ".aitm/stories/014/1402/plan/split.md"
@@ -52,3 +52,7 @@ Partial Actual. Engaged time and billed cost unknown. New input includes cache c
 | Claude direction 4 | 649 | 98649 | 7588 | Unknown | 0.94107380 | Unknown |
 | Claude acceptance 5 | 649 | 18986 | 2764 | Unknown | 0.20728980 | Unknown |
 | Known subtotals | 22290 | 287791 | 37500 | 0.17465664 | 1.14836360 | Unknown |
+
+**Assessment only** · No product change or delivery PR. [Installed results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/plan/results.md) · [Signed acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/retro/close.md)
+
+**Partial Actual** · 0.2860 executor agent-hours. [Engagement and cost correction](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/retro/aggregate.md)

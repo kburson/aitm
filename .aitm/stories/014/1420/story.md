@@ -12,7 +12,7 @@ children: []
 blocking: [1421]
 blocked-by: []
 created: "2026-12-23T05:07:09Z"
-updated: "2026-12-23T13:25:36Z"
+updated: "2026-12-23T18:40:03Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
 origin: ".aitm/stories/014/1402/plan/split.md"
@@ -63,3 +63,5 @@ Partial Actual. Engaged time, Codex usage and billed cost unknown. The joint fir
 | [XPR 12](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1420/plan/reviews/source-1424.md) | 1152 | 94836 | 14991 | 0.09526596 | Unknown |
 | [Evidence 13](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1420/plan/reviews/evidence-13.md) | 9728 | 76199 | 10493 | 0.07487480 | Unknown |
 | Known subtotal | 51200 | 529060 | 136747 | 0.64742868 | Unknown |
+
+**Partial Actual** · 1.4957 executor agent-hours. [Engagement and cost correction](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/retro/aggregate.md)

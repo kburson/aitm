@@ -12,7 +12,7 @@ children: [1420, 1421, 1422]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-23T14:49:53Z"
+updated: "2026-12-23T18:40:03Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
@@ -44,3 +44,5 @@ Parent #1 · P1 · Rank 349 · Defect from #1243 · Offline subtotal 12 agent-ho
 **Owner-approved first-cycle amendment · December 23, 2026** · [Scope, risks and exclusions](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/design/adoption.md#first-cycle-amendment). For the disposable private repository only, allow independently documented exact-head approval, exact CI, manual merge and independent verification of the resulting parents, tree and target in place of unavailable host enforcement. Keep all available rules. Hold on missing evidence or unexpected writes. This does not clear the separate installed planning-branch readiness check. Never report manual status as applied protection.
 
 The single-writer exception can lose a concurrent external edit. Only explicitly approved, reconstructible projections qualify. No pilot, repairs or real writes are authorized by this amendment.
+
+**Aggregate validation** · 3.7703 observed agent-hours including children, partial coverage. [Evidence, cost and remaining adoption gates](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/retro/aggregate.md)
