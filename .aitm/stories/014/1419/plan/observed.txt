@@ -1,0 +1,21 @@
+exclude B open
+exclude B reserved
+exclude B sent
+exclude B stopped
+exclude B verified
+exclude B held
+lock contention refused
+preflight rejected twin
+preflight rejected approval
+preflight rejected ci
+host refused base
+host refused head
+host refused witness
+acknowledged stop blocked send
+normal verified (1, 1) ['A']
+stop-during verified (1, 1) ['A']
+loss-before held (1, 0) []
+loss-after verified (1, 1) ['A']
+drift held (1, 1) ['A']
+outside-twin held (1, 1) ['A', 'B']
+unsafe preflight only merged both

@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1419
 title: "[Spike] Can one local writer bind the designated PR and order stop requests?"
 kind: "spike"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1419"
 parent: null
 priority: "P1"
 children: []
 blocking: [1176]
 created: "2026-12-23T04:12:02Z"
-updated: "2026-12-23T04:16:24Z"
+updated: "2026-12-23T04:17:25Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 origin: "https://github.com/kburson/aitm/issues/1176"
 files: {"events": "events.jsonl", "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1419-landing.md", "plan/findings.md"]}
@@ -28,4 +28,4 @@ Independent investigation for #1176 following #1412 · P1 · S · Two-hour ceili
 - [ ] Order stop before and during dispatch. Simulate process loss and restart. Verify stale pins and unresolved effects fail closed.
 - [ ] Record reproducible evidence, limitations and a recommendation. Report before any live trial. No hosted test resources, product code, activation or production changes.
 
-Delivery status · Dev · Independent PLAN and JIT accepted 40270059e0c2e2bea4993cfa7d01da1eaf1a900cee90851526de5e43bef1b5ad. Local model only.
+Delivery status · Test · Local model completed with the external twin counterexample. Rechecking in a separate process.

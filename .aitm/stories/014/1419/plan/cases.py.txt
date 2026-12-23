@@ -1,0 +1,193 @@
+"""#1419. Execute with Python -IB cases.py in an isolated temporary directory."""
+import sys
+if not __debug__:
+    sys.exit("assertions required")
+
+
+def check():
+    for state in "open reserved sent stopped verified held".split():
+        with World() as w:
+            if state != "open":
+                assert w.reserve("A")
+            if state == "stopped":
+                assert w.stop() == "cancelled"
+            if state in ("sent", "verified", "held"):
+                assert w.dispatch()
+            if state == "verified":
+                assert w.cas() and w.recover() == state
+            if state == "held":
+                assert w.recover() == state
+            assert w.state() == state
+            assert not w.create("B") and not w.reserve("B")
+            assert w.state() == state and w.names() == ["A"]
+        print("exclude B", state)
+
+    with World() as w:
+        with w.tx("gate"):
+            try:
+                w.reserve("A")
+            except sqlite3.OperationalError as e:
+                assert e.sqlite_errorcode == sqlite3.SQLITE_BUSY
+            else:
+                raise AssertionError("writer did not contend")
+        assert w.reserve("A")
+    print("lock contention refused")
+
+    for fault in ["twin", "approval", "ci"]:
+        with World() as w:
+            assert w.reserve("A")
+            w.change(fault)
+            assert not w.dispatch() and w.counts() == (0, 0)
+        print("preflight rejected", fault)
+
+    for fault in ("base","head","witness"):
+        with World() as w:
+            assert w.reserve("A") and w.dispatch()
+            w.change(fault)
+            assert not w.cas() and w.counts()==(1,0)
+            assert w.recover()=="held" and not w.dispatch()
+        print("host refused",fault)
+
+    with World() as w:
+        assert w.reserve("A") and w.stop()=="cancelled"
+        assert not w.dispatch() and w.counts()==(0,0)
+    print("acknowledged stop blocked send")
+
+    for fault in ("normal","stop-during","loss-before","loss-after","drift","outside-twin"):
+        with World() as w:
+            assert w.reserve("A") and w.dispatch()
+            if fault=="stop-during":
+                assert w.stop()=="pending" and not w.dispatch()
+            if fault=="outside-twin":
+                w.change("twin")
+            if fault!="loss-before":
+                assert w.cas()
+            if fault=="drift":
+                w.change("base")
+            # Every operation opens a fresh connection. Lose transport state.
+            assert not w.dispatch()
+            result=w.recover()
+            expected="held" if fault in ("loss-before","drift","outside-twin") else "verified"
+            assert result==expected and not w.dispatch()
+            assert w.counts()==(1,int(fault!="loss-before"))
+            assert w.names(merged=True)==([] if fault=="loss-before" else ["A","B"] if fault=="outside-twin" else ["A"])
+            if fault=="stop-during":
+                assert w.stop()=="already landed"
+            print(fault,result,w.counts(),w.names(merged=True))
+
+    with World() as w:
+        assert w.preflight()
+        w.change("twin")
+        assert w.cas() and w.names(merged=True)==["A","B"]
+    print("unsafe preflight only merged both")
+
+
+import sqlite3
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+KEY=("repo","main","base","head","merge")
+
+
+class World:
+    def __enter__(self):
+        self.temp=tempfile.TemporaryDirectory()
+        with self.tx("gate") as g:
+            g.execute("CREATE TABLE claims(repo,target,base,head,obj,pr PRIMARY KEY,state,sends,stop, UNIQUE(repo,target,base,head,obj))")
+        with self.tx("host") as h:
+            h.execute("CREATE TABLE refs(base,head,witness,updates)")
+            h.execute("INSERT INTO refs VALUES('base','head','go',0)")
+            h.execute("CREATE TABLE prs(repo,target,base,head,obj,pr PRIMARY KEY,source,approved,ci,merged)")
+        assert self.create("A")
+        return self
+
+    def __exit__(self,*args):
+        self.temp.cleanup()
+
+    @contextmanager
+    def tx(self,db):
+        con=sqlite3.connect(Path(self.temp.name)/db,timeout=0)
+        try:
+            with con:
+                con.execute("BEGIN IMMEDIATE")
+                yield con
+        finally:
+            con.close()
+
+    def add(self,pr):
+        with self.tx("host") as h:
+            h.execute("INSERT INTO prs VALUES(?,?,?,?,?,?,?,?,1,0)",(*KEY,pr,"branch-"+pr,int(pr=="A")))
+
+    def create(self,pr):
+        with self.tx("gate") as g:
+            if not g.execute("INSERT OR IGNORE INTO claims VALUES(?,?,?,?,?,?,'open',0,0)",(*KEY,pr)).rowcount:
+                return False
+        self.add(pr)
+        return True
+
+    def reserve(self,pr):
+        with self.tx("gate") as g:
+            return bool(g.execute("UPDATE claims SET state='reserved' WHERE pr=? AND state='open' AND stop=0",(pr,)).rowcount)
+
+    def state(self):
+        with self.tx("gate") as g:
+            return g.execute("SELECT state FROM claims WHERE pr='A'").fetchone()[0]
+
+    def stop(self):
+        with self.tx("gate") as g:
+            s=g.execute("SELECT state FROM claims WHERE pr='A'").fetchone()[0]
+            if s=="verified":
+                return "already landed"
+            pending=s in ("sent","held")
+            g.execute("UPDATE claims SET stop=1,state=? WHERE pr='A'",(s if pending else "stopped",))
+            return "pending" if pending else "cancelled"
+
+    def preflight(self):
+        with self.tx("host") as h:
+            return h.execute("SELECT * FROM refs").fetchall()==[("base","head","go",0)] and h.execute("SELECT * FROM prs").fetchall()==[(*KEY,"A","branch-A",1,1,0)]
+
+    def dispatch(self):
+        with self.tx("gate") as g:
+            if g.execute("SELECT state,stop FROM claims WHERE pr='A'").fetchone()!=("reserved",0) or not self.preflight():
+                return False
+            g.execute("UPDATE claims SET state='sent',sends=sends+1 WHERE pr='A'")
+            return True
+
+    def change(self,fault):
+        if fault=="twin":
+            self.add("B")
+            return
+        with self.tx("host") as h:
+            h.execute({"approval":"UPDATE prs SET approved=0","ci":"UPDATE prs SET ci=0",
+                       "base":"UPDATE refs SET base='changed'","head":"UPDATE refs SET head='changed'",
+                       "witness":"UPDATE refs SET witness='stop'"}[fault])
+
+    def cas(self):
+        # The host input is the ref tuple. No PR ID, review or CI parameter.
+        with self.tx("host") as h:
+            if not h.execute("UPDATE refs SET base='merge',witness='spent',updates=updates+1 WHERE base='base' AND head='head' AND witness='go'").rowcount:
+                return False
+            h.execute("UPDATE prs SET merged=1 WHERE (repo,target,base,head,obj)=(?,?,?,?,?)",KEY)
+            return True
+
+    def recover(self):
+        with self.tx("gate") as g:
+            assert g.execute("SELECT state FROM claims WHERE pr='A'").fetchone()==("sent",)
+            with self.tx("host") as h:
+                valid=h.execute("SELECT * FROM refs").fetchall()==[("merge","head","spent",1)] and h.execute("SELECT * FROM prs").fetchall()==[(*KEY,"A","branch-A",1,1,1)]
+            result="verified" if valid else "held"
+            g.execute("UPDATE claims SET state=? WHERE pr='A'",(result,))
+            return result
+
+    def counts(self):
+        with self.tx("gate") as g, self.tx("host") as h:
+            return g.execute("SELECT sends FROM claims WHERE pr='A'").fetchone()[0],h.execute("SELECT updates FROM refs").fetchone()[0]
+
+    def names(self,merged=False):
+        with self.tx("host") as h:
+            return [r[0] for r in h.execute("SELECT pr FROM prs WHERE merged>=? ORDER BY pr",(int(merged),))]
+
+
+if __name__=="__main__":
+    check()
