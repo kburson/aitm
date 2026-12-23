@@ -29,7 +29,7 @@ Owner approved up to four agent-hours for the read-only provider despite the pri
 
 - [x] Admission clear, ranks and native links verified. Primary peer review registration unavailable. Claude Opus 5.5 independent round 6 requested clarity on scope, stale receipts, pagination and pins. Round 7 accepted the revised plan b5dd0af35ac83c0b55e381d93b61f1d48134b61f5eadf8856ba20da3773b2751. Private no-tools receipts 91bada4366b7a1d0d6f3226ee90dd266d3a17e28f0180e65684fbd007c3d11d3 and 6e209cfed02a235cb49778a61718c19b5159f3242bca18f0ce6207cb98a14ccf.
 - [x] Failing tests, candidate wheel, compatibility, independent local checks and read-only observation. See evidence below.
-- [ ] Manual draft PR, exact head CI including Private GitHub provider and integration/coverage gates, trusted verifier, SAR and XPR, manual authorized landing, installed validation and signed housekeeping. Hold incomplete gates.
+- [x] Manual draft PR, authenticated checks, trusted verifier, SAR and XPR, ordinary merge and [installed verification and sign-off](../retro/provider.md). Parent remains Dev.
 
 ### December 23 · Provider source checkpoint
 
