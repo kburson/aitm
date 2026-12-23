@@ -75,3 +75,7 @@ PR #1424 clean codex/1420-child-pickup head dc233eadfafd3da9eceb131d137a2d0b873e
 ### Test checkpoint · 2ec988d39
 
 PR #1424 clean codex/1420-child-pickup head 2ec988d396660d24caa567559c4b9b5a60bb4909, tree 1e756c78435001fa2deca19566c6ab6d0ff56f90, target and baseline trunk ca640e817bca1aa4966670f6344bfad802a63ce0. Red independent control confirmed a custom coordinator hold had been ignored. Select the existing explicit policy first, with no fallback from a refused check. The GitHub pickup projection still supplies only preparation and binding. Same accepted plan. Core unit 5,254, provider 434, Ruff and two installed replays passed. Lifecycle.py 95.03% statements and 93.75% branches. Admission, board and links rechecked. Require C87, fresh exact authenticated checks, trusted verification and independent reviews.
+
+### Pickup repair Review checkpoint
+
+[Installed evidence](installed-1424.md) · [authenticated actions](checks-1424.json) · [trusted verifier](verified-1424.json). PR #1424 candidate 2ec988d396660d24caa567559c4b9b5a60bb4909 on trunk ca640e817bca1aa4966670f6344bfad802a63ce0. Preview 8ac4fad834349f02e2825d859c665f0185579b18 with ordered parents trunk then candidate. Tree 1e756c78435001fa2deca19566c6ab6d0ff56f90 matches the candidate. All 29 applicable checks passed including C87, no release or publication. Two independent current-policy offline installations passed with all fourteen results and verified acknowledgements. Independent SAR and XPR required for repair and offline qualification. No other authority.
