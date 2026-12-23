@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1414
 title: "Provision a governed branch and draft PR through the installed provider"
 kind: "story"
-state: "review"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1414"
 parent: 1
 priority: "P1"
 children: []
 blocking: [1176, 1415]
 created: "2026-12-23T01:41:46Z"
-updated: "2026-12-23T03:10:54Z"
+updated: "2026-12-23T03:13:48Z"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
 files: {"events": "events.jsonl", "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1414-provision.md"]}
@@ -29,4 +29,4 @@ Parent #1 · P1 · Rank 348.2 · Prerequisite for #1176 · 4 agent-hours · M
 - [ ] Exercise branch-only partial success, lost reply and cold restart. Reject name reuse and foreign PR substitution without duplicate effects or destructive cleanup.
 - [ ] Preserve receipts for #1176. Keep production disabled.
 
-Delivery status · In review · [PR #1417](https://github.com/kburson/aitm/pull/1417) at 2b0ef076f06e0acf036935954698d42ca255813c passed installed tests and authenticated verification. Independent review pending.
+Delivery status · Dev · [PR #1417](https://github.com/kburson/aitm/pull/1417) returned for explicit mode evidence, ambiguous host error handling and CI recovery tests.
