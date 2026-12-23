@@ -8,6 +8,7 @@ from aitm_core.delivery.intent import DeliveryIntent
 from aitm_core.delivery.mutate import execute_delivery
 from aitm_core.delivery.reconcile import reconcile_delivery
 from aitm_core.delivery.record import record_archive, record_delivery
+from aitm_core.delivery.remote import installed_observer
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable
 from aitm_core.services import ServicePorts, UnavailablePort
@@ -62,7 +63,13 @@ def handle(
                     "Ordinary observation requires one review, merge base and method."
                 )
             return record_delivery(
-                authority, args.review, args.merge_base, args.method
+                authority,
+                args.review,
+                args.merge_base,
+                args.method,
+                observer_factory=installed_observer
+                if ports is None and args.method == "merge"
+                else None,
             ).command
         if any((args.review, args.merge_base, args.method)):
             raise ValueError(

@@ -398,7 +398,12 @@ def _retain_verified(
 
 
 def record_delivery(
-    authority: ReviewAuthority, review_id: str, merge_base: str, method
+    authority: ReviewAuthority,
+    review_id: str,
+    merge_base: str,
+    method,
+    *,
+    observer_factory=None,
 ) -> OperationResult:
     """Retain a current positive observation in one planning operation."""
     with authority.workspace.lock():
@@ -427,6 +432,8 @@ def record_delivery(
         )
         remote = authority.workspace.installation.code_remote
         observer = authority.ports.ordinary_delivery_observation
+        if remote is not None and method == "merge" and observer_factory is not None:
+            observer = observer_factory(view, inputs)
 
         def read() -> DeliveryResult:
             return observe_delivery(view.repo, inputs, remote=remote, observer=observer)
