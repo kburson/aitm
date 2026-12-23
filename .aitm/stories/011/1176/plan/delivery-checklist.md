@@ -1,0 +1,9 @@
+# #1176 · Live GitHub qualification
+
+Attempt 1 · 2026-12-23 UTC · Codex implements and owns closure under the limited bootstrap exception. Base trunk 897c216680e0b4ea188d5a82318467a25fc1bb42, planning cc8d0784d1a15f08af32faf48eda39b0111e739a. Native admission clear. [#1401 delivery and limitations](../../../014/1401/retro/close.md). Its disposable machine-account trial tested review attribution. Keep #1402 and #1260 gated.
+
+- [x] Verify completed dependency, active board projection and admission.
+- [ ] Establish installed identity, independent authority, host policies and supported operations. Recheck #158 and #159. Scope and estimate from evidence before plan and JIT review.
+- [ ] Obtain independent acceptance, explicit resource scope and test first on an isolated codex branch. Retain refusal, recovery and operation evidence per target.
+- [ ] Require draft PR to trunk, exact CI including coverage and integration, trusted verifier, independent SAR and XPR, normal merge, installed replay and verified cleanup.
+- [ ] Sign delivery, reconcile native links, Agent Cost, Actual coverage and Project 24. No production authorization follows.

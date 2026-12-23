@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1176
 title: "[M2/M3] Qualify live governed GitHub PR activation after broker and harness acceptance"
 kind: "story"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1176"
 parent: 1
 rank: 510
@@ -11,7 +11,7 @@ children: []
 blocking: [1402]
 blocked-by: [1401]
 created: "2026-12-15T03:50:38Z"
-updated: "2026-12-22T13:36:55Z"
+updated: "2026-12-23T01:38:22Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -32,3 +32,5 @@ Owner-approved follow-up to #524 under #1. Keep live governed PR mutations disab
 - Require separate production approval. No production activation, cutover or public package publication follows from #524.
 
 Estimate and implementation plan pending M3 intake.
+
+Delivery status · Refine · Verified #1401 delivery. Rechecking the installed provider, broker authority and GitHub landing requirements before live qualification.
