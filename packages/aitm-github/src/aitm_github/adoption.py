@@ -93,7 +93,37 @@ class Runtime:
             return self.session.resolve(operation, expected)
         return project(self, operation, expected)
 
+    def observe_ordinary_merge(self, request):
+        """Delegate one complete, pinned read to the current authenticated session."""
+        from aitm_core.delivery.remote import OrdinaryMergeReceipt, OrdinaryMergeRequest
+
+        def active():
+            return (
+                _bound.get() is self.session
+                and self.session.authenticated() is True
+                and self.session.matches(self.installation, self.policy) is True
+                and request.matches(self.installation, self.policy)
+            )
+
+        try:
+            if type(request) is not OrdinaryMergeRequest or not active():
+                return None
+            pin = request.operation_id
+            result = self.session.observe_ordinary_merge(request)
+            if (
+                type(result) is OrdinaryMergeReceipt
+                and result.operation_id == pin == request.operation_id
+                and active()
+            ):
+                return result
+            return None
+        except Exception:
+            # No coordinator diagnostics or credentials cross the read boundary.
+            return None
+
     def resolve_hosted_phase(self, request):
+        if getattr(request, "operation", None) in (None, "delivery.observe"):
+            return None
         from aitm_core.managed.lifecycle_runtime import HostedPhaseInvocation
 
         if (

@@ -384,3 +384,131 @@ def test_partial_close_probe_and_published_audit():
         assert not bound.published_manifest(scope, "bad")
     with pytest.raises(Hold):
         bound.housekeeping_audit(3)
+
+
+def test_ordinary_observer_is_not_a_general_phase():
+    from types import SimpleNamespace as NS
+
+    from aitm_github.adoption import Runtime, authorized_session
+
+    session = NS(
+        authenticated=lambda: True,
+        matches=lambda *_: True,
+        phase=lambda _: pytest.fail("unexpected generic phase"),
+    )
+    with authorized_session(session):
+        runtime = Runtime(session, "installation", "policy")
+        generic = NS(operation="delivery.observe")
+        assert runtime.resolve_hosted_phase(generic) is None
+        assert runtime.observe_ordinary_merge(generic) is None
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "ok",
+        "expired",
+        "binding",
+        "withdrawn",
+        "bad_receipt",
+        "missing",
+        "unbound",
+        "unavailable",
+    ],
+)
+def test_scoped_merge_receipt(case):
+    from types import SimpleNamespace as NS
+
+    from aitm_core.delivery.remote import OrdinaryMergeReceipt, OrdinaryMergeRequest
+
+    from aitm_github.adoption import Runtime, authorized_session
+
+    policy = NS(
+        revision="1" * 40, source=NS(digest="b" * 64), workflow=NS(digest="c" * 64)
+    )
+    install = NS(
+        store=NS(store_uuid="fixture"),
+        code_remote="origin",
+        code_repository="fixture-code",
+    )
+    target = dict(repository="fixture-code", ref="refs/heads/trunk")
+    source = dict(
+        kind="code",
+        repository="fixture-code",
+        scope=target["ref"],
+        base="1" * 40,
+        head="2" * 40,
+        tree="3" * 40,
+        input_manifest="d" * 64,
+    )
+    review = dict(
+        story=12,
+        attempt="a",
+        generation=2,
+        review_id="r",
+        activation_event="e",
+        capsule_digest="a" * 64,
+        policy_digest=policy.source.digest,
+        activation_capture="e" * 64,
+        reviewed=source,
+        proof_refs=("review",),
+    )
+    request = OrdinaryMergeRequest(
+        inputs=dict(
+            target=target,
+            previous_target=source["base"],
+            merge_base=source["base"],
+            method="merge",
+            review=review,
+        ),
+        installation="fixture",
+        remote="origin",
+        generation=2,
+        binding="lease",
+        session="holder",
+        planning="4" * 40,
+        policy=policy.source.digest,
+        workflow=policy.workflow.digest,
+        revision=policy.revision,
+    )
+    seen = []
+
+    def read(req):
+        seen.append(req)
+        if case == "withdrawn":
+            session.authenticated = lambda: False
+        if case == "unavailable":
+            raise OSError("private details")
+        return OrdinaryMergeReceipt(
+            operation_id=req.operation_id if case != "bad_receipt" else "0" * 64,
+            observation=dict(
+                target=target,
+                previous=source["base"],
+                result="5" * 40,
+                method="merge",
+                authority="origin",
+                proof_refs=("pr:12",),
+            ),
+        )
+
+    session = NS(
+        authenticated=lambda: True,
+        matches=lambda *_: case != "binding",
+        observe_ordinary_merge=read,
+        phase=lambda _: pytest.fail("generic phase"),
+    )
+    runtime = Runtime(session, install, policy)
+    with authorized_session(session):
+        assert runtime.resolve_hosted_phase(request) is None
+        if case == "expired":
+            session.authenticated = lambda: False
+        if case == "missing":
+            del session.observe_ordinary_merge
+        if case != "unbound":
+            result = runtime.observe_ordinary_merge(request)
+    if case == "unbound":
+        result = runtime.observe_ordinary_merge(request)
+    assert (result is not None) == (case == "ok")
+    if seen:
+        assert seen[0] is request
+    assert len(seen) == int(case in ("ok", "withdrawn", "bad_receipt", "unavailable"))

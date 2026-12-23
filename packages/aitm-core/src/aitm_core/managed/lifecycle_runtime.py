@@ -186,7 +186,9 @@ class InstalledManagedRuntime:
     def resolve_hosted_phase(
         self, request: HostedPhaseRequest
     ) -> HostedPhaseInvocation | None:
-        if not isinstance(self.runtime, HostedPhaseRuntime):
+        if request.operation == "delivery.observe" or not isinstance(
+            self.runtime, HostedPhaseRuntime
+        ):
             return None
         invocation = self.runtime.resolve_hosted_phase(request)
         if not isinstance(invocation, HostedPhaseInvocation) or not isinstance(
