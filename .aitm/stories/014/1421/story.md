@@ -36,3 +36,19 @@ Requires #1420. Owner-approved offline qualification only. Use installed private
 [Independent assessment and partial costs](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/retro/assessment.md) · [Withdrawn repair proposal](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/plan/decision.md)
 
 [Owner amendment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/plan/amendment.md) · The proposed repair split is withdrawn. The transferred proof remains mandatory for #1402. No pilot authorization.
+
+**Offline delivery accepted** · [Signed signoff and evidence qualifications](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/retro/close.md). No product PR applies.
+
+### Agent Cost
+
+Partial Actual. Engaged time and billed cost unknown. New input includes cache creation. Claude costs are list estimates. Grok amounts are provider reports. No combined billed amount is known.
+
+| Activity | Cached input tokens | New input tokens | Output tokens | Provider USD | List estimate USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Codex | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Grok plan 1 | 9728 | 35069 | 9580 | 0.04504388 | Unknown | Unknown |
+| Grok plan 2 | 9728 | 42763 | 6641 | 0.04428024 | Unknown | Unknown |
+| Grok evidence 3 | 1536 | 92324 | 10927 | 0.08533252 | Unknown | Unknown |
+| Claude direction 4 | 649 | 98649 | 7588 | Unknown | 0.94107380 | Unknown |
+| Claude acceptance 5 | 649 | 18986 | 2764 | Unknown | 0.20728980 | Unknown |
+| Known subtotals | 22290 | 287791 | 37500 | 0.17465664 | 1.14836360 | Unknown |

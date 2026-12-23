@@ -26,3 +26,5 @@ The primary inspection returned APR_PRIMARY_AUTHORITY_UNAVAILABLE. The approved 
 - [x] Exact plan accepted before Dev. Read back Ready for Planning, Planning and Dev, current admission and unchanged dependencies. Parent in Dev first.
 - [x] Independent [partial evidence verdict, signed assessment and costs](../retro/assessment.md). No new PR. Private fixtures retained separately. Both original proofs reverified.
 - [ ] [Delivered reopen decision](decision.md), nonempty reversal, restored blockers and new qualified cycle. No completion or advancement.
+
+- [x] Owner amendment supersedes earlier hold. [Signed delivery](../retro/close.md) after Test and independent acceptance. No PR applicable. Transferred obligations remain mandatory in the pilot.
