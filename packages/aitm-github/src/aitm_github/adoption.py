@@ -91,6 +91,10 @@ class Runtime:
             if not self.session.matches(self.installation, self.policy):
                 return None
             return self.session.resolve(operation, expected)
+        if operation == "core.managed.pickup":
+            from .pickup import project as pickup
+
+            return pickup(self, expected)
         return project(self, operation, expected)
 
     def observe_ordinary_merge(self, request):
