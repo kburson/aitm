@@ -31,3 +31,7 @@ Partial Actual. Dev re-entry at 06:31:15 UTC through landing at 07:28:10 include
 Signed by Codex, implementer and closure owner · 2026-12-23T07:37:21Z · engineering scope only.
 
 A fresh archive of the [merged source](../plan/binding-1424.json) reproduced both wheel hashes. All 309 installed package files matched. Repeated positive and negative installed observer controls passed. The table is cumulative through round 12 and includes the [observer](observer.md) subtotal once. Rounds 11 and 12 withheld lifecycle acceptance. Codex retains responsibility for the open qualification.
+
+### Post-merge qualification checkpoint
+
+From 07:28:37 through 07:45 UTC, both fresh [offline replays](../plan/landed-1424.md) passed the technical checks, including independent fixture readback. This elapsed window includes waits. Actual remains Partial. No additional review cost. The clean merged worktree and exact merged topic refs were retired after remote verification. Signed by Codex for this checkpoint only. No story closure.

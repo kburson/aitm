@@ -8,3 +8,7 @@ Codex owns implementation and closure. Parent #1 remains Refine. No Dev, branch,
 - [ ] For source changes require isolated codex/ worktree, tests first, draft PR against pinned trunk, coverage and integration below 8%, authenticated CI and trusted verifier, exact independent SAR/XPR, controlled merge and installed verification.
 - [ ] Separately approved pilot, signed restoration and classification, explicit live authorization, controlled switch and fresh audit. No #1260 Dev until adoption, renewed plan and JIT.
 - [ ] Signed retrospective, partial Actual and #443 cost evidence, native links and housekeeping. Reconcile and verify all records before close.
+
+## December 23 · Offline checkpoint after the original preflight
+
+#1 entered Dev for coordination only before #1402 Dev and #1420 Dev. Rank 349 preserved. [#1420 engineering](../../1420/retro/pickup.md) landed through #1423 and #1424. Two [offline leaf replays](../../1420/plan/landed-1424.md) passed. The original independent evidence hold remains until the corrected evidence is accepted. #1421 and #1422 stay in Backlog. No live authority, #1260 bootstrap or #1176 work.

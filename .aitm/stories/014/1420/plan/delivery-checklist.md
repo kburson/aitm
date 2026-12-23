@@ -85,3 +85,5 @@ PR #1424 clean codex/1420-child-pickup head 2ec988d396660d24caa567559c4b9b5a60bb
 - [x] [Independent SAR and XPR](reviews/source-1424.md) accepted the exact engineering candidate and held the original lifecycle packet. Standard 12 rounds exhausted. No further review without express owner authority.
 - [x] Ordinary [merge #1424](https://github.com/kburson/aitm/pull/1424) verified on remote trunk. [Signed partial delivery and costs](../retro/pickup.md) and [verified archive and installed files](binding-1424.json).
 - [ ] Separate acceptance of corrected offline evidence and full story housekeeping. Hold in Dev. No sibling, live trial or operational acceptance.
+
+- [x] Two clean [offline runs](landed-1424.md) passed the technical lifecycle gates using the default installed observer. Private records retained. Clean merged worktree, local and remote topic refs retired. Fresh admission clear. #1420 remains Dev pending independent evidence acceptance.
