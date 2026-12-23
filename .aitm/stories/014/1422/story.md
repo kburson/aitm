@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1422
 title: "Verify installed native parent delivery against current child proof"
 kind: "story"
-state: "ready-for-plan"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1422"
 parent: 1402
 rank: 30
@@ -12,7 +12,7 @@ children: []
 blocking: []
 blocked-by: [1421]
 created: "2026-12-23T05:07:24Z"
-updated: "2026-12-23T14:11:12Z"
+updated: "2026-12-23T14:11:21Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
 origin: ".aitm/stories/014/1402/plan/split.md"
