@@ -168,3 +168,35 @@ The package supplies no live broker, account switch or default credentials.
 The disposable host remains restricted to its fixture namespace. Installation
 alone grants no write access. Legacy publication, redraft and merge remain
 unavailable. Live qualification is tracked in #1176.
+
+### Local readiness coordinator
+
+An operator can mount a single readiness invocation with
+`aitm_github.local_ready.Session` and `adoption.authorized_session`. Other
+operations and unmounted writes remain unavailable through this path.
+
+1. Keep the ledger at a stable absolute path inside an operator-owned private
+   directory outside the checkout. Initialize it once with `Ledger.create()`.
+   Never replace or roll back the database to resume a send. Preserve the
+   operator's grant and the independent host journal for recovery.
+2. After Core admission the independent operator checks the exact intent,
+   installation, build, policy, workflow, session, attempt, actors, evidence
+   and host pins. Issue a `Permit` with `Ledger.issue` only for an authorized
+   draft-to-ready transition. Keep issuance separate from the invoking agent.
+   Supply live operator attestation independently of command arguments.
+3. Bind the installed policy and managed authority to the invocation and
+   provide a trusted `ConditionalHost`. It must authenticate the published
+   claim, bind current CI and review evidence, check all pins, stop and
+   revocation at the actual conditional write, and durably attribute the
+   receipt. An ordinary GitHub API call cannot supply these guarantees.
+   This package ships no live implementation or default credentials.
+4. Reservation is permanent. Revocation fences new reservations and retains
+   evidence. A crash after reservation, even before delivery to the host,
+   requires read-only reconciliation through a fresh authorized session.
+   A missing attributable receipt leaves the operation pending. Never
+   reissue or reset a spent permit. Treat ledger loss as a recovery incident.
+
+This cooperative local profile assumes trusted operator storage, clock and
+callbacks. It provides no OS isolation against other processes on the Mac.
+The SQLite transaction serializes local sends only. Live qualification and
+production activation remain separate decisions.

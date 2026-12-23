@@ -484,3 +484,308 @@ def test_request_for_another_route_cannot_ride_ready_access(context):
         c.binding, invocation=replace(c.binding.invocation, request=other)
     )
     assert c.runtime.resolve(READY, c.args) is None
+
+
+@pytest.fixture
+def local(context, tmp_path):
+    from aitm_github.local_ready import Attestation, Ledger, Permit, Session
+
+    c = context
+    c.ledger = Ledger(tmp_path / "private.sqlite")
+    c.ledger.create()
+    c.permit = Permit(c.intent, c.broker.grant, "d" * 64, "e" * 64)
+    c.ledger.issue(c.permit)
+    c.published = c.broker.send
+    c.current = c.permit
+    c.atomic = True
+    c.write = True
+    c.read = True
+    c.facts = Attestation("d" * 64, "e" * 64, c.intent.policy, "try", 7)
+    c.policy = object()
+    c.host = NS(
+        current=lambda p: c.atomic and c.write and c.current == p,
+        published=lambda p: c.published,
+        apply=lambda p, s: c.broker.consume(p.grant, s),
+        observe=lambda p, s: (
+            c.broker.observe(s, 42, p.grant.actors) if c.read else None
+        ),
+    )
+
+    def session():
+        return Session(
+            c.ledger,
+            c.permit,
+            c.binding.invocation,
+            c.binding.managed,
+            c.binding.host,
+            c.host,
+            c.policy,
+            lambda: c.facts if c.active else None,
+        )
+
+    c.session_factory = session
+    return c
+
+
+def test_local_lost_reply_reopens_read_only(local):
+    c = local
+    with authorized_session(c.session_factory()):
+        c.runtime = extension().managed_lifecycle.factory(c.install, c.policy)
+        p = resolve(c)
+        c.broker.lose = True
+        with pytest.raises(OSError):
+            p.dispatch_ordered(c.broker.send, proof(p, c))
+    c.ledger.revoke(c.permit)
+    call = c.binding.invocation
+    c.binding = replace(
+        c.binding,
+        invocation=GovernedPrRecoveryInvocation(
+            replace(call.access, capability=RECOVER),
+            call.service,
+            RetainedGovernedIntent(c.intent, None, None),
+        ),
+    )
+    c.write = False
+    for _ in range(2):
+        with authorized_session(c.session_factory()):
+            c.runtime = extension().managed_lifecycle.factory(c.install, c.policy)
+            p = resolve(c)
+            assert observe(p, c) == c.broker.observed
+            assert proof(p, c) is None
+            c.read = False
+            assert observe(p, c) is None
+            c.read = True
+    assert c.broker.count == 1
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "attempt",
+        "policy",
+        "workflow",
+        "role",
+        "operation_id",
+        "proof_refs",
+        "pull_request",
+        "draft",
+        "source",
+        "target_base",
+        "authorization_epoch",
+        "hold",
+        "repair",
+    ],
+)
+def test_local_exact_intent(local, change):
+    c = local
+    work = c.intent
+    s = c.request.scope
+    expected = s.expected
+    if change == "attempt":
+        work = work.model_copy(
+            update={"custody": work.custody.model_copy(update={"attempt": "other"})}
+        )
+    elif change in ("policy", "workflow"):
+        work = work.model_copy(update={change: "f" * 64})
+    elif change in ("hold", "repair"):
+        s = s.model_copy(
+            update={
+                "hold": OrderedHold(
+                    ref="refs/heads/stop",
+                    revision="d" * 40,
+                    decision=change,
+                    **(
+                        {
+                            "repair_pull_request": "4",
+                            "repair_head": expected.source.commit,
+                        }
+                        if change == "repair"
+                        else {}
+                    ),
+                )
+            }
+        )
+    elif change in ("role", "operation_id", "proof_refs"):
+        s = s.model_copy(
+            update={change: ("other",) if change == "proof_refs" else "other"}
+        )
+    else:
+        value = dict(
+            pull_request="5",
+            draft=False,
+            source=source("e"),
+            target_base="e" * 40,
+            authorization_epoch=1,
+        )[change]
+        s = s.model_copy(
+            update={"expected": expected.model_copy(update={change: value})}
+        )
+    work = work.model_copy(
+        update={"request": c.request.model_copy(update={"scope": s})}
+    )
+    session = c.session_factory()
+    assert session.qualify(work, None) is None
+    if change in ("hold", "repair", "draft"):
+        with pytest.raises(ValueError):
+            replace(
+                c.permit, intent=work, grant=replace(c.permit.grant, intent=work.digest)
+            )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "installation",
+        "build",
+        "actors",
+        "expired",
+        "atomic",
+        "revoked",
+        "unpublished",
+        "dispatch",
+        "claim",
+        "stop",
+        "missing",
+        "session",
+    ],
+)
+def test_local_refusals(local, change):
+    c = local
+    session = c.session_factory()
+    token = session.qualify(c.intent, None)
+    assert token == c.permit.grant
+    if change in ("installation", "build"):
+        c.permit = replace(c.permit, **{change: "9" * 64})
+        c.current = c.permit
+        session = c.session_factory()
+    elif change == "actors":
+        token = replace(token, actors=replace(token.actors, reviewer=12))
+    elif change == "expired":
+        token = replace(token, expires=1)
+    elif change == "atomic":
+        c.atomic = False
+    elif change == "revoked":
+        c.ledger.revoke(c.permit)
+    elif change == "missing":
+        c.ledger.path.unlink()
+    elif change == "unpublished":
+        c.published = None
+    elif change == "session":
+        c.active = False
+    elif change == "stop":
+        c.write = False
+    else:
+        c.published = c.published.model_copy(update={change: "e" * 64})
+    assert not session.consume(token, c.broker.send)
+    assert c.broker.count == 0
+    if change == "missing":
+        assert session.observe(c.broker.send, 42, c.binding.actors) is None
+        assert not c.ledger.path.exists()
+
+
+def test_local_competing_reservations(local):
+    import sqlite3
+    from concurrent.futures import ThreadPoolExecutor
+
+    c = local
+    sends = []
+    c.host.apply = lambda p, s: sends.append(s) is None
+
+    def send(_):
+        return c.session_factory().consume(c.permit.grant, c.broker.send)
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(send, range(2))) == [False, True]
+    assert sends == [c.broker.send]
+    assert c.session_factory().qualify(c.intent, None) is None
+    with pytest.raises(sqlite3.IntegrityError):
+        c.ledger.issue(
+            replace(c.permit, grant=replace(c.permit.grant, reference="another"))
+        )
+
+
+def test_local_stop_between_reserve_and_host(local):
+    c = local
+    calls = iter([True, False])
+    c.host.current = lambda p: next(calls)
+    with pytest.raises(OSError):
+        c.session_factory().consume(c.permit.grant, c.broker.send)
+    c.host.current = lambda p: True
+    fresh = c.session_factory()
+    assert not fresh.consume(c.permit.grant, c.broker.send)
+    assert fresh.observe(c.broker.send, 42, c.binding.actors) is None
+    assert c.broker.count == 0
+
+
+@pytest.mark.parametrize(
+    "pin",
+    ["build", "installation", "policy", "attempt", "actor", "session", "operation_id"],
+)
+def test_local_live_attestation_rechecked(local, pin):
+    c = local
+    session = c.session_factory()
+    assert session.qualify(c.intent, None)
+    if pin in ("session", "operation_id"):
+        call = session.invocation
+        session = replace(
+            session,
+            invocation=replace(call, access=replace(call.access, **{pin: "changed"})),
+        )
+    else:
+        c.facts = replace(c.facts, **{pin: 12 if pin == "actor" else "9" * 64})
+    assert not session.consume(c.permit.grant, c.broker.send)
+    assert c.broker.count == 0
+
+
+def test_local_denies_different_mount_and_unknown_revocation(local):
+    c = local
+    session = c.session_factory()
+    assert session.ordered("core.managed.pr.push", c.args) is None
+    with authorized_session(session):
+        factory = extension().managed_lifecycle.factory
+        assert factory(c.install, object()) is None
+        assert factory(NS(code_repository=c.install.code_repository), c.policy) is None
+    with pytest.raises(ValueError):
+        c.ledger.revoke(replace(c.permit, build="9" * 64))
+
+
+def test_local_storage_disappears_before_commit(local):
+    c = local
+
+    def lookup(p):
+        c.ledger.path.unlink()
+        return c.published
+
+    c.host.published = lookup
+    with pytest.raises(OSError):
+        c.session_factory().consume(c.permit.grant, c.broker.send)
+    assert not c.ledger.path.exists()
+    assert c.broker.count == 0
+
+
+def test_local_host_drift_after_commit_cannot_replay(local):
+    c = local
+    c.host.apply = lambda p, s: False
+    with pytest.raises(OSError):
+        c.session_factory().consume(c.permit.grant, c.broker.send)
+    assert not c.session_factory().consume(c.permit.grant, c.broker.send)
+    assert c.broker.count == 0
+
+
+def test_local_rejects_observation_drift(local):
+    c = local
+    assert c.session_factory().consume(c.permit.grant, c.broker.send)
+    bad = c.broker.observed.model_copy(update={"coordinates": c.request.scope.expected})
+    c.host.observe = lambda p, s: bad
+    assert c.session_factory().observe(c.broker.send, 42, c.binding.actors) is None
+    assert c.session_factory().observe(c.broker.send, 43, c.binding.actors) is None
+
+
+def test_local_expired_permit_cannot_send(local):
+    c = local
+    c.permit = replace(c.permit, grant=replace(c.permit.grant, expires=1))
+    c.ledger = replace(c.ledger, path=c.ledger.path.with_name("expired"))
+    c.ledger.create()
+    c.ledger.issue(c.permit)
+    c.current = c.permit
+    assert c.session_factory().qualify(c.intent, None) is None
