@@ -16,7 +16,7 @@ updated: "2026-12-23T14:11:21Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
 origin: ".aitm/stories/014/1402/plan/split.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/parent.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 ---
