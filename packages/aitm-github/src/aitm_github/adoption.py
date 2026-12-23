@@ -83,8 +83,9 @@ class Runtime:
     policy: object
 
     def resolve(self, operation, expected):
-        # PR mutation and general managed operations remain outside this grant.
-        return None
+        from .ordered import project
+
+        return project(self, operation, expected)
 
     def resolve_hosted_phase(self, request):
         from aitm_core.managed.lifecycle_runtime import HostedPhaseInvocation
