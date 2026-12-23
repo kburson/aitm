@@ -211,3 +211,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1419 · Synthetic landing feasibility
 
 [Independent trial review](stories/014/1419/plan/reviews/landing.md)
+
+## #1176 · Exclusive writer feasibility
+
+[Independent reviews](stories/011/1176/plan/reviews/exclusive.md)
