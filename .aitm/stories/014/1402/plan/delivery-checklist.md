@@ -12,3 +12,5 @@ Codex owns implementation and closure. Parent #1 remains Refine. No Dev, branch,
 ## December 23 · Offline checkpoint after the original preflight
 
 #1 entered Dev for coordination only before #1402 Dev and #1420 Dev. Rank 349 preserved. [#1420 engineering](../../1420/retro/pickup.md) landed through #1423 and #1424. Two [offline leaf replays](../../1420/plan/landed-1424.md) passed. The original independent evidence hold remains until the corrected evidence is accepted. #1421 and #1422 stay in Backlog. No live authority, #1260 bootstrap or #1176 work.
+
+[Leaf #1420 closed](../../1420/retro/closure.md) after [round 13](../../1420/plan/reviews/evidence-13.md) accepted the corrected evidence. The owner raised the review limit to [16 per level including SAR](../../../../manual-delivery-checklist.md#review-limit). No rank or link changes to the remaining stories. #1421 and #1422 remain Backlog. Parent, real adoption and activation gates remain open.
