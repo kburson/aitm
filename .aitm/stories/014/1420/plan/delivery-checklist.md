@@ -45,3 +45,7 @@ The earlier non-source assessment remains held. [Replacement plan](dedicated.md)
 
 - [x] Repair only · [SAR and XPR](reviews/source-1423.md), normal merge and [signed installed verification](../retro/observer.md).
 - [ ] Full qualification held at missing managed pickup. No closure or downstream release.
+
+### Owner-requested investigation · 2026-12-23
+
+[Spike 1 · Impact](pickup-extent.md) · [Spike 2 · Repair options](pickup-options.md). Diagnostic evidence only. Keep Dev held. No additional source repair or bootstrap scope approved.
