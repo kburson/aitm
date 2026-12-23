@@ -1,7 +1,9 @@
 """Installed graduation and graph link commands."""
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
+from typing import Protocol
 from uuid import uuid4
 
 from aitm_core.graduation import (
@@ -15,7 +17,11 @@ from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.events import EventActor
 from aitm_core.models.lifecycle import StoryKind
 from aitm_core.models.operations import OperationOwner
-from aitm_core.providers.backlog import GraduationResult, LocalGraduationAuthority
+from aitm_core.providers.backlog import (
+    GraduationIntent,
+    GraduationResult,
+    LocalGraduationAuthority,
+)
 from aitm_core.providers.identity import (
     IdentityAuthority,
     IdentityConflict,
@@ -31,6 +37,10 @@ from aitm_core.store.validation import _entries
 from aitm_core.store.workspace import BindingConflict
 
 
+class ScopedDraftIssuer(IdentityProvider, Protocol):
+    def allows(self, intent: GraduationIntent) -> bool: ...
+
+
 class GraduateCommand(CommandResult):
     issue: int | None = None
 
@@ -40,6 +50,7 @@ def handle(
     arguments: tuple[str, ...],
     *,
     identity_provider: IdentityProvider | None = None,
+    draft_issuer: ScopedDraftIssuer | None = None,
     projection_reader: ProjectionReader | None = None,
     local_authority: LocalGraduationAuthority | None = None,
 ) -> CommandResult:
@@ -81,6 +92,14 @@ def handle(
         allocator = (
             LocalBacklog(service) if installation.issuer.backlog == "local" else None
         )
+        if draft_issuer is not None:
+            if (
+                allocator is not None
+                or local_authority is not None
+                or identity_provider is not None
+            ):
+                return _unavailable(identity)
+            identity_provider = draft_issuer
         if route == ("graduate", "resume"):
             if allocator is not None and identity_provider is None:
                 resumed = allocator.resume(args.operation)
@@ -91,7 +110,12 @@ def handle(
                 return _command(resumed)
             if identity_provider is None:
                 return _unavailable(identity)
-            return resume_external(service, identity_provider, args.operation)
+            return resume_external(
+                service,
+                identity_provider,
+                args.operation,
+                authorize=draft_issuer.allows if draft_issuer is not None else None,
+            )
         if local_authority is None and identity_provider is None and allocator is None:
             return _unavailable(identity)
         target = DeliveryTarget(
@@ -126,6 +150,8 @@ def handle(
             graduated = local_authority.graduate(intent, ordinary_finalization())
             return _command(graduated)
         assert identity_provider is not None
+        if draft_issuer is not None and draft_issuer.allows(intent) is not True:
+            return _unavailable(identity)
         authority = IdentityAuthority(installation, identity_provider)
         return _external(service, authority, authority.reserve_identity(intent))
     except (
@@ -158,7 +184,11 @@ def _command(result: GraduationResult) -> CommandResult:
 
 
 def resume_external(
-    service: GraduationService, provider: IdentityProvider, operation: str
+    service: GraduationService,
+    provider: IdentityProvider,
+    operation: str,
+    *,
+    authorize: Callable[[GraduationIntent], bool] | None = None,
 ) -> CommandResult:
     repository = service.installation.repository
     snapshot = service.snapshot(service.policy())
@@ -171,6 +201,8 @@ def resume_external(
         assert raw is not None
         reservation = ReservationRecord.model_validate_json(raw).reservation
         if operation in {reservation.intent.operation_id, reservation.key}:
+            if authorize is not None and authorize(reservation.intent) is not True:
+                return _unavailable(operation)
             return _external(
                 service, IdentityAuthority(service.installation, provider), reservation
             )
