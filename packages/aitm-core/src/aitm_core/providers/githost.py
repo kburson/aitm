@@ -132,7 +132,32 @@ class ProtectionRules(_HostContract):
     bypass_actors: tuple[Name, ...] = ()
 
 
+class ProtectionLimitation(_HostContract):
+    """Authenticated, positive evidence that only these controls are unavailable."""
+
+    provider: Name
+    host: Name
+    actor: Name
+    repository_id: Name
+    visibility: Literal["private", "internal", "public"]
+    reason: Name
+    missing: tuple[
+        Literal["deletion", "non_fast_forward", "required_linear_history"], ...
+    ] = Field(min_length=1)
+    tip: Oid
+    authorized: Literal[True]
+    remaining_verified: Literal[True]
+
+    @model_validator(mode="after")
+    def unique_controls(self) -> Self:
+        if len(set(self.missing)) != len(self.missing):
+            raise ValueError("Duplicate missing control")
+        return self
+
+
 class ProtectResult(_HostContract):
+    limitation: ProtectionLimitation | None = None
+    invalidate_acceptance: bool = False
     target: RemoteRef
     rules: ProtectionRules
     status: Literal["applied", "already-protected", "manual", "pending", "unsupported"]
@@ -142,11 +167,23 @@ class ProtectResult(_HostContract):
 
     @model_validator(mode="after")
     def check_protection(self) -> Self:
+        if self.limitation and (
+            self.status != "unsupported" or self.invalidate_acceptance
+        ):
+            raise ValueError("Only confirmed unavailable controls can be acknowledged")
         if self.status == "manual" and not self.instructions:
             raise ValueError("manual protection requires instructions")
         if self.status in ("applied", "already-protected") and not self.evidence:
             raise ValueError("an asserted protection state requires evidence")
         return self
+
+
+class ProtectionInspector(Protocol):
+    """Observe only. Never install rules or change repository settings."""
+
+    def inspect_protection(
+        self, branch: RemoteRef, rules: ProtectionRules
+    ) -> ProtectResult: ...
 
 
 class BranchProtectionProvider(Protocol):

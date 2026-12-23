@@ -63,6 +63,7 @@ class ProviderConfig(BacklogIssuer):
 
 
 class EnforcementConfig(ConfigSection):
+    planning_protection: Literal["required", "allow_acknowledgement"] = "required"
     mode: Literal["advisory", "enforce"]
 
 
