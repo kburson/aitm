@@ -5,7 +5,7 @@ from hashlib import sha256
 import pytest
 
 from aitm_core.cli import lifecycle, plan
-from aitm_core.machine.guards import ImplementationBinding
+from aitm_core.machine.guards import GuardDecision, ImplementationBinding
 from aitm_core.machine.preparation import PreparationReceipt
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.binding import BoundPath
@@ -105,7 +105,7 @@ def setup(f, monkeypatch, workflow=None, name="project", fault=""):
     return lease, target
 
 
-@pytest.mark.parametrize("fault", ["", "parent", "scope", "withdraw"])
+@pytest.mark.parametrize("fault", ["", "parent", "scope", "withdraw", "custom-hold"])
 def test_cli_child(lifecycle_worktree, monkeypatch, fault):
     f = lifecycle_worktree({})
     lease, target = setup(f, monkeypatch, fault=fault)
@@ -137,13 +137,19 @@ def test_cli_child(lifecycle_worktree, monkeypatch, fault):
         ("promote",),
         (*ARGS, "--target", "dev"),
         ports=ServicePorts(
-            transition_preparation=prepare, implementation_binding=observe
+            kind_requirements=(
+                lambda call: GuardDecision("blocked", "coordinator-hold")
+            )
+            if fault == "custom-hold"
+            else None,
+            transition_preparation=prepare,
+            implementation_binding=observe,
         ),
         installed=f.installation,
         managed_pickup=True,
     )
     assert (result.local == "completed") == (not fault), result
-    assert len(prepared) == (0 if fault in ("parent", "scope") else 1)
+    assert len(prepared) == (0 if fault in ("parent", "scope", "custom-hold") else 1)
     assert life(
         f.repo.read_blobs(f.repo.tip().tree, (CP,))[CP]
     ).workflow_state.state_id == ("plan" if fault else "dev")

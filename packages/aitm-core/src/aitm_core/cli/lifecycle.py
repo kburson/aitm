@@ -537,6 +537,9 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
                 )
             return result
 
+    # Explicit coordinator policies own their complete pickup contract.
+    # The read-only GitHub adapter supplies only preparation and binding.
+    native_pickup = managed_pickup and not callable(ports.kind_requirements)
     child_binding = None
 
     def observe_binding(call):
@@ -547,7 +550,7 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
             or not implementation_head_is_current()
         ):
             return None
-        if not managed_pickup or call.story.graduation.source_kind != "plan-entry":
+        if not native_pickup or call.story.graduation.source_kind != "plan-entry":
             return ports.implementation_binding(call, lease)
         # Preparation may refresh path revisions. Only accept unchanged content
         # and custody, then fence the entire refreshed binding through commit.
@@ -595,7 +598,7 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
 
     def guard(call):
         if (
-            managed_pickup
+            native_pickup
             and call.identifier == HOSTED_DELIVERY.pickup_guard
             and call.story.kind in ("story", "defect")
             and call.story.graduation.source_kind == "plan-entry"
