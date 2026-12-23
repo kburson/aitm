@@ -15,3 +15,7 @@ Keep autonomous landing disabled after #1412. Supply genuine current attestation
 The first candidate failed file checks on Ledger._open. The revised candidate declares only that SQLite boundary. The local guard reported exactly one production violation under the old policy, accepted the revised production inventory and continued to flag a different opening symbol. An additional corruption test failed before converting unknown database state to OSError for Core pending. Both hold and matching repair controls passed before and after the change. The broker requires a draft with literal true.
 
 [First attempt of the corrected commit](https://github.com/kburson/aitm/actions/runs/51228076940/attempts/1) failed the unchanged Usage test test_native_inventory_rejects_raced_membership_and_replaced_inode at initial catalog revalidation. File metadata differed. The same test passed locally. Cause unconfirmed. Requested all jobs again on the same head. No test or threshold changes.
+
+## Final verification · 2026-12-23T02:44:50.797478+00:00
+
+The trusted trunk verifier [passed](verified-1416.json) with [reviewed tree disposition](reviews/source-1416.md). Native admission clear. All executed checks passed. Skips uncredited.
