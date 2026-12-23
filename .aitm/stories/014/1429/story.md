@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1429
 title: "Connect the installed launcher to the scoped GitHub root draft issuer"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1429"
 parent: 1402
 rank: 50
@@ -12,11 +12,11 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-23T23:17:32Z"
-updated: "2026-12-23T23:45:29Z"
+updated: "2026-12-23T23:53:15Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "offline installed root issuer ceiling"}
 origin: ".aitm/stories/014/1428/plan/results.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/launcher.md", "plan/results.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/launcher.md", "plan/results.md", "plan/review.md"], "attachments": []}
 expansions: []
 trips: []
 ---
