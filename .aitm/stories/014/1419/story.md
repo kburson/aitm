@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1419
 title: "[Spike] Can one local writer bind the designated PR and order stop requests?"
 kind: "spike"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1419"
 parent: null
 priority: "P1"
 children: []
 blocking: [1176]
 created: "2026-12-23T04:12:02Z"
-updated: "2026-12-23T04:12:30Z"
+updated: "2026-12-23T04:12:35Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 origin: "https://github.com/kburson/aitm/issues/1176"
 files: {"events": "events.jsonl", "plan": []}
@@ -27,3 +27,5 @@ Independent investigation for #1176 following #1412 · P1 · S · Two-hour ceili
 - [ ] Use local synthetic inputs to test equivalent PRs, including an independent actor between final read and conditional write. Distinguish cooperative agent rules from actual host enforcement.
 - [ ] Order stop before and during dispatch. Simulate process loss and restart. Verify stale pins and unresolved effects fail closed.
 - [ ] Record reproducible evidence, limitations and a recommendation. Report before any live trial. No hosted test resources, product code, activation or production changes.
+
+Delivery status · Refine · Local model only. Test whether serializing one writer excludes an equivalent PR and orders stop. No live tests.
