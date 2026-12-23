@@ -78,3 +78,7 @@ Codex verified [draft PR #1427](https://github.com/kburson/aitm/pull/1427) targe
 ### Configurable protection · Review checkpoint · December 23, 2026 UTC
 
 [PR #1427](https://github.com/kburson/aitm/pull/1427) · [authenticated jobs](checks-1427.json) · [trusted trunk verifier](verified-1427.json). Same draft candidate and parents. GitHub Actions application 15368. [Integration and coverage](https://github.com/kburson/aitm/actions/runs/51449105484/job/158987476858) passed at 591/10720 (5.51%) with 162 protected files above 90% on applicable metrics. [Provider](https://github.com/kburson/aitm/actions/runs/51449106076) reproduced the local wheel and passed 199 legacy and 330 candidate Core tests. Scope limited to engineering delivery. #1402 remains Dev.
+
+### Configurable protection · Back to development · December 23, 2026 UTC
+
+[Both independent reviews requested changes](review-1427.md). PR #1427 stays draft pending corrections and fresh gates. Parent Dev 349.
