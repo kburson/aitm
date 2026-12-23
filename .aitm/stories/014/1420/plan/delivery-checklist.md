@@ -38,3 +38,7 @@ The earlier non-source assessment remains held. [Replacement plan](dedicated.md)
 ### Test checkpoint
 
 [Draft PR #1423](https://github.com/kburson/aitm/pull/1423) against trunk 2c4ce949be8032b184e0e74c2d11653437c16e1b. Verified branch codex/1420-ordinary-observer, clean head 571fefd51a78bc79297eb50fcdd1d13f02ffc13d, tree 341c0942e22df5b8679003f5375a196de21e9217. The original default CLI test failed for unavailable authenticated remote history. Generic dispatch, missing provider callback and unavailable provider also failed as expected. First full GitHub run exposed two malformed-input regressions. Fixed rejection before generic dispatch. Repeat passed 417 provider tests. No live product activity.
+
+### Review checkpoint
+
+[Authenticated job inventory](checks-1423.json) · [Trusted trunk verifier](verified-1423.json) · [Installed requalification and limits](installed-1423.md). Verified synthetic merge b0e7d4b303c3f27977b08da2a5686b3df6476ac9 with ordered parents trunk 2c4ce949be8032b184e0e74c2d11653437c16e1b and head 571fefd51a78bc79297eb50fcdd1d13f02ffc13d. Tree 341c0942e22df5b8679003f5375a196de21e9217 matches head. Publication and release jobs skipped. Independent review limited to the repair. Full qualification remains held.
