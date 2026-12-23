@@ -33,10 +33,30 @@ class _Ineligible(Exception):
     """Confirmed change invalidates any prior acknowledgement."""
 
 
+def planning_reads(get):
+    """Adapt an authorized GET returning status, headers and complete decoded JSON."""
+
+    def exchange(method, path, body):
+        if method != "GET" or body is not None:
+            raise ValueError("Expected a read-only planning request")
+        status, headers, data = get(path)
+        if status != 200:
+            message = data.get("message") if isinstance(data, dict) else None
+            raise ProtectionFailure(status, headers, message)
+        return data
+
+    return exchange
+
+
 class ProtectionFailure(Failure):
     """Trusted GET transport reports only a normalized plan restriction."""
 
     def __init__(self, status, headers, message):
+        headers = {
+            name.lower(): str(value)
+            for name, value in headers.items()
+            if name.lower() in ("retry-after", "x-ratelimit-remaining")
+        }
         super().__init__(status, headers)
         self.upgrade = (
             status == 403
@@ -285,7 +305,7 @@ class PlanningProtection:
                         remaining_verified=True,
                     ),
                     instructions=(
-                        "Upgrade to GitHub Pro to stay private, or make the repository public on GitHub Free only if everyone may see the code, planning records and commit history. Configure the rules and rerun setup.",
+                        "GitHub Free doesn’t support these protections for your private planning branch. You can upgrade to GitHub Pro to keep the repository private, or make the repository public on GitHub Free. Only choose public visibility if anyone may see the code, planning records and commit history. Either way, configure the branch rules and rerun setup.",
                     ),
                 )
             snapshot = self._snapshot()

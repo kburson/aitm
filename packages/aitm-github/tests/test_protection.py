@@ -514,3 +514,42 @@ def test_canonical_name_change_requires_valid_observation(pinned, name):
     held(result)
     if "limitation" in ProtectResult.model_fields:
         assert result.invalidate_acceptance is (name == "example/renamed")
+
+
+@pytest.mark.parametrize(
+    "headers", [{}, {"Retry-After": "1"}, {"X-RateLimit-Remaining": "0"}]
+)
+def test_registered_private_reads(headers, monkeypatch):
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        version("aitm-github")
+    except PackageNotFoundError:  # Source-only checkout without wheel metadata.
+        monkeypatch.setattr("aitm_github.version", lambda _: "0.2.0")
+    from aitm_github import extension
+    from aitm_github.host import configured
+    from aitm_github.protection import planning_reads
+
+    fixture = PrivateExchange()
+
+    def get(path):
+        if path.endswith(("/rulesets", "/branches/planning/protection")):
+            return (
+                403,
+                headers,
+                {
+                    "message": "Upgrade to GitHub Pro or make this repository public to enable this feature."
+                },
+            )
+        return 200, {}, fixture("GET", path, None)
+
+    exchange = planning_reads(get)
+    with pytest.raises(ValueError):
+        exchange("POST", "graphql", {})
+    with configured(replace(provider(exchange), private=True, ruleset_id=None)):
+        result = extension().githost_factory().inspect_protection(TARGET, RULES)
+    if headers or "limitation" not in ProtectResult.model_fields:
+        held(result)
+    else:
+        assert result.limitation.actor == "17"
+        assert "GitHub Free doesn’t support" in str(result.instructions)

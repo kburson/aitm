@@ -11,8 +11,10 @@ from aitm_core.setup.journal import state_directory
 from aitm_core.store.gate import _atomic_write
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
+REPAIR = "Planning protection pending. Check permissions and repair the local risk record before retrying."
+
 _LOSS = {
-    "deletion": "delete the planning branch",
+    "deletion": "delete the branch",
     "non_fast_forward": "replace recorded history with a force push",
     "required_linear_history": "introduce merge commits that complicate recovery",
 }
@@ -137,8 +139,8 @@ def assess(context, host, *, provider, confirm=None, retain=False):
     label = f"{target.repository} {target.ref.name}"
     losses = " or ".join(_LOSS[k] for k in gap.missing)
     warning = (
-        f"WARNING: {label} lacks protection. A writer could {losses}. "
-        "Local checks cannot stop other clients.",
+        f"WARNING: {label} lacks protection. Someone with sufficient write access could {losses}. "
+        "AITM’s local checks cannot stop changes made by other clients.",
         *result.instructions,
     )
     if not saved:

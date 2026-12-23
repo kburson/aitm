@@ -85,6 +85,15 @@ def _diagnose_protection(context: Installation) -> tuple[tuple[str, ...], bool]:
 
 
 def _planning_status(context, policy, ports):
+    from aitm_core.setup.protection import REPAIR
+
+    try:
+        return _check_planning(context, policy, ports)
+    except OSError:
+        return (REPAIR,), True
+
+
+def _check_planning(context, policy, ports):
     from aitm_core.ext.registry import load_extensions
     from aitm_core.setup.protection import assess, revoke
 

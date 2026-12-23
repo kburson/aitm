@@ -505,24 +505,33 @@ def _readiness(
 
     messages = []
     pending = []
-    from aitm_core.setup.protection import assess, revoke
+    from aitm_core.setup.protection import REPAIR, assess, revoke
 
     allow = (
         config is not None
         and config.enforcement.planning_protection == "allow_acknowledgement"
     )
-    if config is not None and not allow:
-        revoke(installation)
-    if installation.store.planning_remote is None:
+    local = installation.store.planning_remote is None
+    repair = False
+    try:
+        if config is not None and (local or not allow):
+            revoke(installation)
+        if allow and not local:
+            detail, held = assess(
+                installation,
+                ports.init_git_host,
+                provider=config.providers.githost,
+                confirm=ports.confirm_planning_risk,
+                retain=True,
+            )
+    except OSError:
+        repair = True
+    if repair:
+        messages.append(REPAIR)
+        pending.append("init_git_host")
+    elif local:
         messages.append(MANUAL_PROTECTION)
     elif allow:
-        detail, held = assess(
-            installation,
-            ports.init_git_host,
-            provider=config.providers.githost,
-            confirm=ports.confirm_planning_risk,
-            retain=True,
-        )
         messages.extend(detail)
         if held:
             pending.append("init_git_host")

@@ -378,3 +378,36 @@ def test_embedded_doctor_does_not_repeat_or_override_init(ctx, host, monkeypatch
     assert host.inspect_protection.call_count == 2
     assert "protection" in doctor.doctor(ctx, ports).pending
     assert not risk.path(ctx).exists()
+
+
+@pytest.mark.parametrize("failure", ["read", "remove", "local"])
+def test_consent_io_failure_holds_setup_and_doctor(ctx, host, monkeypatch, failure):
+    from aitm_core.setup.doctor import _planning_status
+
+    assert not check(ctx, host, yes)[1]
+    config = NS(
+        providers=NS(githost="other"),
+        enforcement=EnforcementConfig(
+            mode="enforce",
+            planning_protection="required"
+            if failure == "remove"
+            else "allow_acknowledgement",
+        ),
+    )
+    if failure == "local":
+        ctx.store.planning_remote = None
+    ports = ServicePorts(init_git_host=host)
+
+    def fail(*args, **kwargs):
+        raise PermissionError("private path")
+
+    monkeypatch.setattr(
+        type(risk.STATE_FILESYSTEM), "read" if failure == "read" else "remove", fail
+    )
+    messages, pending = _readiness(ctx, ports, config)
+    assert "init_git_host" in pending
+    assert {"init_hooks", "init_doctor", "init_provider"} <= set(pending)
+    detail, held = _planning_status(ctx, NS(config=config), ports)
+    assert held
+    for lines in (messages, detail):
+        assert "repair" in str(lines) and "private path" not in str(lines)
