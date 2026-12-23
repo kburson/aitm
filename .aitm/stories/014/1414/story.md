@@ -3,15 +3,15 @@ schema: "aitm.story/v0"
 id: 1414
 title: "Provision a governed branch and draft PR through the installed provider"
 kind: "story"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1414"
 parent: 1
 priority: "P1"
 children: []
 blocking: [1176, 1415]
 created: "2026-12-23T01:41:46Z"
-updated: "2026-12-23T01:42:32Z"
-estimate: {"agent-hours": null, "size": null}
+updated: "2026-12-23T02:46:15Z"
+estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
 files: {"events": "events.jsonl", "plan": []}
 expansions: []
@@ -23,8 +23,10 @@ rank: 348.2
 
 # Provision a governed branch and draft PR through the installed provider
 
-Parent #1 · P1 · Rank 348.2 · Prerequisite for #1176 · Estimate pending refinement
+Parent #1 · P1 · Rank 348.2 · Prerequisite for #1176 · 4 agent-hours · M
 
 - [ ] Prove unqualified create refusal first. Require exact authorized branch, base, target, actor and draft identity through the installed lifecycle.
 - [ ] Exercise branch-only partial success, lost reply and cold restart. Reject name reuse and foreign PR substitution without duplicate effects or destructive cleanup.
 - [ ] Preserve receipts for #1176. Keep production disabled.
+
+Delivery status · Refine · Verified #1413 delivery and native dependency readback. Reuse Core branch and draft claims with a controlled GitHub host.
