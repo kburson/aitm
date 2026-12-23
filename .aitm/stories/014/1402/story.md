@@ -10,7 +10,7 @@ rank: 349
 priority: "P1"
 children: []
 blocking: [1260]
-blocked-by: [1176, 1399, 1400]
+blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
 updated: "2026-12-22T13:36:55Z"
 last-branch: "planning"
