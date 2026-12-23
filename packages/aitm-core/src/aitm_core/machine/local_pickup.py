@@ -84,7 +84,10 @@ def _stale_plan(reason: str) -> LocalPickupHold:
     return LocalPickupHold("blocked", "local-pickup-plan-stale", reason)
 
 
-def _observe_holder(workspace: Workspace, lease: Binding, call: GuardCall, raw: bytes):
+def observe_implementation_holder(
+    installation: Installation, lease: Binding, call: GuardCall, raw: bytes
+):
+    """Check retained implementation custody for either local or hosted pickup."""
     state = fold(raw.splitlines(keepends=True), core_reducers())
     attempts = state.domains.get("attempts")
     if isinstance(attempts, AttemptState) and lease.attempt in attempts.attempts:
@@ -127,7 +130,7 @@ def _observe_holder(workspace: Workspace, lease: Binding, call: GuardCall, raw: 
             tuple(path.path for path in lease.paths),
         )
         or (detail.authority_store, detail.source)
-        != (workspace.installation.store.store_uuid, lease.source)
+        != (installation.store.store_uuid, lease.source)
     ):
         return _conflict(
             "The current receipt differs from the retained implementation holder."
@@ -338,7 +341,7 @@ def observe_local_pickup(
     raw = call.blobs.get(events)
     if not raw:
         return _unavailable("The retained story journal is missing.")
-    holder = _observe_holder(workspace, lease, call, raw)
+    holder = observe_implementation_holder(workspace.installation, lease, call, raw)
     if isinstance(holder, LocalPickupHold):
         return holder
     jit = _observe_jit(call, lease, raw)

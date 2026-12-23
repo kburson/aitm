@@ -459,6 +459,15 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
                     and change == operation.change
                     and local_review_current()
                 )
+                if allowed and child_binding is not None:
+                    call, proof, child_lease = child_binding
+                    allowed = (
+                        proof is not None
+                        and call.snapshot == expected
+                        and current_binding() == child_lease
+                        and implementation_head_is_current()
+                        and ports.implementation_binding(call, child_lease) == proof
+                    )
                 if allowed and local_pin is not None:
                     for guard, call, observed_lease, proof in local_proofs:
                         if (
@@ -528,14 +537,28 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
                 )
             return result
 
+    child_binding = None
+
     def observe_binding(call):
+        nonlocal child_binding
         if (
             lease.purpose != BindingPurpose.IMPLEMENTATION
             or not callable(ports.implementation_binding)
             or not implementation_head_is_current()
         ):
             return None
-        return ports.implementation_binding(call, lease)
+        if not managed_pickup or call.story.graduation.source_kind != "plan-entry":
+            return ports.implementation_binding(call, lease)
+        # Preparation may refresh path revisions. Only accept unchanged content
+        # and custody, then fence the entire refreshed binding through commit.
+        pinned = current_binding()
+        if pinned.model_copy(update={"paths": lease.paths}) != lease or tuple(
+            (p.path, p.digest) for p in pinned.paths
+        ) != tuple((p.path, p.digest) for p in lease.paths):
+            return None
+        proof = ports.implementation_binding(call, pinned)
+        child_binding = (call, proof, pinned)
+        return proof
 
     def observe_candidate_source(call, basis, *, composed=None):
         with workspace.lock():
@@ -571,6 +594,17 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
     )
 
     def guard(call):
+        if (
+            managed_pickup
+            and call.identifier == HOSTED_DELIVERY.pickup_guard
+            and call.story.kind in ("story", "defect")
+            and call.story.graduation.source_kind == "plan-entry"
+        ):
+            from aitm_core.machine.child_pickup import qualify_child
+
+            return qualify_child(
+                call, store, lease, installation, owner, profile.source.digest
+            )
         if getattr(
             call, "identifier", None
         ) == HOSTED_DELIVERY.delivered_guard and local_code(
