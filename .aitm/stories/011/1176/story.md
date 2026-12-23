@@ -15,7 +15,7 @@ updated: "2026-12-23T04:29:03Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: ".aitm/stories/005/524/plan/provider.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1176-intake.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1176-intake.md", "plan/2026-12-23-1176-exclusive.md"], "attachments": []}
 expansions: []
 trips: []
 ---
