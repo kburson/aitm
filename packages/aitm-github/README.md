@@ -200,3 +200,18 @@ This cooperative local profile assumes trusted operator storage, clock and
 callbacks. It provides no OS isolation against other processes on the Mac.
 The SQLite transaction serializes local sends only. Live qualification and
 production activation remain separate decisions.
+
+### Controlled provisioning
+
+An operator can mount a single-use `provision.Session` for installed Core
+create or reconcile. The operator supplies an independently pinned permit,
+managed authority and conditional port. The port must authenticate current
+pins and enforce protection, stop, ownership, target and dispatch uniqueness
+at the write itself. A preflight followed by an unconditional write is unsafe.
+
+Create requires an empty reservation. After response loss, mount a fresh
+reconcile session for the exact retained incarnation. Previously sent effects
+are observation-only. A newly sent draft requires a settled branch matching
+the independent creation journal and current readback. Missing proof leaves
+work pending without cleanup. This adapter supplies no live GitHub transport
+or production grant.
