@@ -4,4 +4,6 @@ Codex, attempt 1, 2026-12-23 UTC. [Accepted plan](reviews/landing.md). No produc
 
 - [x] Verify roles, protections, #1405 inputs, negative and positive CI and stage exact synthetic objects.
 - [x] Evaluate write behavior and recovery. Stop on first counterexample.
-- [ ] Verify cleanup, archive restore, cost and administrative signoff.
+- [x] Verify cleanup, archive restore, cost and administrative signoff.
+
+[Cleanup and research signed](../retro/close.md) 2026-12-23T02:09:11Z.

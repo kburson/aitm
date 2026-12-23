@@ -21,3 +21,7 @@ Partial coverage for #1412 including the synthetic landing experiment and indepe
 | Grok 4.7 source1 | 8192 | 14208 | 6156 | 0.02361232 | Unknown |
 | Grok 4.7 source2 | 1664 | 26477 | 4953 | 0.02839136 | Unknown |
 | Known subtotal | 39168 | 124916 | 37443 | 0.16798516 | Unknown |
+
+## Signed cleanup · 2026-12-23T02:09:11Z
+
+Codex · Owner authorized administrative research closure. I verified HTTP 404 by repository name, NOT_FOUND by immutable node and absence of both name and ID 1507979592 from the authenticated owner inventory while control repository 1450406435 remained visible. I rechecked all archive hashes and both recorded twin outcomes. The accepted protocol stopped at the first counterexample. The remaining race cases are unqualified. No product PR applies.
