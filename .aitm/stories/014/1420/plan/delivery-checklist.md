@@ -63,3 +63,7 @@ RED missing evaluator, unavailable CLI path, missing provider, withdrawal wrongl
 ### Returned to Dev · candidate 687475318
 
 [GitHub provider compatibility job](https://github.com/kburson/aitm/actions/runs/51269791958/job/158371580070) collected the current adoption test on legacy Core without housekeeping. Fix test placement in the existing current coordinator suite. Preserve legacy coverage and both CI jobs. No review credit or product scope change.
+
+### Pickup repair Test checkpoint · revised candidate
+
+PR #1424 clean codex/1420-child-pickup head dc233eadfafd3da9eceb131d137a2d0b873ecaf9 and tree f22c5f5ec1b6f93ac6e79959b504d2584dc5c168, target and baseline trunk ca640e817bca1aa4966670f6344bfad802a63ce0. All 17 new provider cases now run in the existing current-Core coordinator suite. No changes to product, workflow, legacy coverage, Core or scope. Ruff and full 434 provider cases passed. Same accepted plan, ownership and authorities. Require fresh checks on this head.
