@@ -73,19 +73,28 @@ def _inspect(context, host):
     return None
 
 
-def assess(context, host, *, provider, confirm=None, retain=False):
-    """Return observations and whether this readiness facet remains pending."""
+def reconcile_scope(context, *, provider: str | None):
+    """Retire out-of-scope consent before adopting policy or assessing a host."""
+    if provider is None or context.store.planning_remote is None:
+        revoke(context)
+        return None
     saved = _saved(context)
-    target = protection_target(context)
-    route = target.model_dump(mode="json")
-    store = context.store.store_uuid
     if saved and (
-        saved.target != route
-        or saved.store_uuid != store
+        saved.target != protection_target(context).model_dump(mode="json")
+        or saved.store_uuid != context.store.store_uuid
         or saved.risk.get("provider") != provider
     ):
         revoke(context)
-        saved = None
+        return None
+    return saved
+
+
+def assess(context, host, *, provider, confirm=None, retain=False):
+    """Return observations and whether this readiness facet remains pending."""
+    saved = reconcile_scope(context, provider=provider)
+    target = protection_target(context)
+    route = target.model_dump(mode="json")
+    store = context.store.store_uuid
     result = _inspect(context, host)
     if result is not None and retain:
         retain_protection(context, result)
