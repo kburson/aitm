@@ -18,3 +18,7 @@ Ran the broker, Git host, projection, backlog and live housekeeping test modules
 ## Refinement · 2026-12-23 UTC
 
 Owner selected cooperative agent roles using a single GitHub machine reviewer. [Qualification and verified teardown](2026-12-22-1401-roles.md). No Codespace or second OS login. This updates the proposed containment model. Scope is the installed provider path with controlled doubles. The coordinator owns its authenticated external authority and durable journal. No new operating service, product credentials, machine account access to kburson/aitm, merge permission or #1176 live grant. Estimate four agent-hours including tests, provider bridge, installed validation, review and closeout. Reassess after the first installed operation. Hosted qualification remains separate.
+
+## Dev checkpoint · 2026-12-23T00:53:07Z
+
+Installed readiness proof at d70c6b0b3. [Catalog scope](2026-12-23-1401-catalog.md) independently reviewed and accepted before expansion. No increase to the four-hour estimate.
