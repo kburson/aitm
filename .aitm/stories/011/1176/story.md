@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1176
 title: "[M2/M3] Qualify live governed GitHub PR activation after broker and harness acceptance"
 kind: "story"
-state: "refine"
+state: "ready-for-plan"
 issue: "https://github.com/kburson/aitm/issues/1176"
 parent: 1
 rank: 510
@@ -11,9 +11,9 @@ children: []
 blocking: [1402]
 blocked-by: [1401, 1412, 1413, 1414, 1415, 1419]
 created: "2026-12-15T03:50:38Z"
-updated: "2026-12-23T04:21:38Z"
+updated: "2026-12-23T04:28:56Z"
 last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
+estimate: {"agent-hours": 4, "size": "M"}
 origin: ".aitm/stories/005/524/plan/provider.md"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1176-intake.md"], "attachments": []}
 expansions: []
@@ -31,6 +31,6 @@ Owner-approved follow-up to #524 under #1. Keep live governed PR mutations disab
 - Exercise authorized provision, push, ready, retarget, merge, retirement and ambiguous-response recovery on explicitly approved resources. Preserve operation receipts and refusal evidence.
 - Require separate production approval. No production activation, cutover or public package publication follows from #524.
 
-Estimate and implementation plan pending M3 intake.
+Exclusive writer trial estimate 4 agent-hours · M. Remaining live work requires re-estimation.
 
-Delivery status · Refine · #1413–1415 passed combined controlled replay. [#1419 local writer limits](https://github.com/kburson/aitm/blob/15100d0d5366a1927488a89042957f1919097c8c/.aitm/stories/014/1419/plan/findings.md) and #1412 prevent automatic landing qualification. Owner report required before live trials. No production grant.
+Delivery status · Ready for Planning · Six predecessors closed. One approved public collaborator-only writer trial. No product or production authorization.
