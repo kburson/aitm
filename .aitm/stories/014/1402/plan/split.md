@@ -20,4 +20,6 @@ Each unit depends on the prior result. Refresh estimates before pickup. Submit e
 
 ## Owner amendment · December 23, 2026 UTC
 
-The [amended #1421 acceptance](../../1421/plan/amendment.md) supersedes the original #1421 row. Retain interrupted recovery, rejection controls and preservation of prior evidence offline. Delivered reopen, reversal with blocker restoration and second-cycle proof remain mandatory at the separately authorized controlled hosted pilot. The proposed additional repair split is withdrawn. #1422 verifies current parent and child chains offline after #1421 closes.
+The [amended #1421 acceptance](../../1421/plan/amendment.md) supersedes the original #1421 row. Retain interrupted recovery, rejection controls and preservation of prior evidence offline. Delivered reopen, reversal with blocker restoration and second-cycle proof were originally assigned to the hosted pilot and are now deferred by the amendment below. The proposed additional repair split is withdrawn. #1422 verifies current parent and child chains offline after #1421 closes.
+
+2026-12-23T14:49:53Z · [Owner-approved first-cycle amendment](../design/adoption.md#first-cycle-amendment). Qualify one leaf and parent cycle. Reopen and reversal stay disabled. Apply the bounded projection exception and private pilot clarification only within their stated limits. One hour maximum for local feasibility. Report gaps and costs before repairs or hosted pilot writes. No new split or execution grant. Real adoption and #1260 gates remain open.

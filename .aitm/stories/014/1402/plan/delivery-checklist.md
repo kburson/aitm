@@ -20,3 +20,5 @@ December 23 · [#1421 recovery](../../1421/retro/assessment.md) tested with two 
 [#1421 Done and Delivered](../../1421/retro/closure.md). The previous hold is superseded by the owner amendment. Reopen, reversal with blockers and second-cycle proof remain required at the controlled pilot. The dependency for #1422 is satisfied.
 
 [#1422 Done and Delivered](../../1422/retro/closure.md). The offline tranche is complete. #1402 remains in Dev before the separately authorized hosted pilot. Delivered reopen, reversal with blockers, second cycle and real adoption remain unverified.
+
+2026-12-23T14:49:53Z · [Owner-approved first-cycle amendment](../design/adoption.md#first-cycle-amendment). Qualify one leaf and parent cycle. Reopen and reversal stay disabled. Apply the bounded projection exception and private pilot clarification only within their stated limits. One hour maximum for local feasibility. Report gaps and costs before repairs or hosted pilot writes. No new split or execution grant. Real adoption and #1260 gates remain open.

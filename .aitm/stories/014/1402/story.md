@@ -12,7 +12,7 @@ children: [1420, 1421, 1422]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-23T14:06:45Z"
+updated: "2026-12-23T14:49:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
@@ -27,8 +27,8 @@ Parent #1 · P1 · Rank 349 · Defect from #1243 · Offline subtotal 12 agent-ho
 
 #1249 and #1243 were marked Delivered on December 19 using a packaged walk and a disposable host fixture. Neither demonstrated activation in kburson/aitm. Preserve both closures. The real planning streams still record Dev. #1260 must use the native workflow.
 
-- [ ] Reproduce the false positive. A fixture, a closed issue and a configured guard list cannot satisfy installed runtime acceptance. Require all 14 guard results, authoritative receipts and fresh independent reads. Prove blocked close, recovery and reopen.
-- [ ] Qualify installed epic and leaf delivery on approved disposable resources. An already approved manual merge may supply delivery evidence after independent verification of the exact PR, base, head, review, CI and landed content. Keep automated PR mutations disabled. #1176 owns their separate qualification. Freeze only after independent review, verified restore, fully classified migration inventory and specific live authorization. Enforce writer suppression, immutable inputs and expected-tip publication.
+- [ ] Reproduce the false positive. A fixture, a closed issue and a configured guard list cannot satisfy installed runtime acceptance. Require all 14 guard results, authoritative receipts and fresh independent reads. Prove that an incomplete close is blocked before irreversible effects and that interrupted first delivery recovers by observation without duplicate sends. Qualify one delivered cycle per native leaf and parent. Keep delivered reopen, reversal, restoration of blockers on reopen and a second cycle disabled until independently qualified. Preserve the original delivery history. A disputed close holds affected work.
+- [ ] Qualify installed epic and leaf delivery on approved disposable resources. An already approved manual merge may supply delivery evidence after independent verification of the exact PR, base, head, review, CI and landed content. Keep automated PR mutations disabled. #1176 owns their separate qualification. Freeze only after independent review, verified restore, fully classified migration inventory and specific live authorization. Enforce writer suppression, immutable inputs and expected-tip publication. Where GitHub offers no conditional update, allow one authorized writer in a bounded window to project verified native facts to explicitly enumerated pilot targets. Require separate explicit approval before applying this exception to any real target. Record the exact operation, actor, prior value, intended value and readback. Recheck immediately before sending, stop other known writers, verify independently after each effect and audit again after publication. On drift, unknown outcome or missing receipt, hold the affected operation and reconcile by observation. Never retry blindly or accept a matching display alone as delivery proof.
 - [ ] Verify real repository identity, Project 24, installed launcher, policy, history, native readbacks and recovery. Sign the evidence and reject stale baselines. Refresh #1260 plan and JIT before Dev. Split operational windows into separately approved work as needed.
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
@@ -39,4 +39,8 @@ Parent #1 · P1 · Rank 349 · Defect from #1243 · Offline subtotal 12 agent-ho
 
 [Approved offline split](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/split.md) · #1420 → #1421 → #1422. [Reviewed local findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/results.md). Native adoption remains open.
 
-[Owner scope amendment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/plan/amendment.md) · #1421 covers interrupted recovery and preserved proof. Delivered reopen, reversal with blocker restoration and second-cycle proof remain mandatory at the controlled hosted pilot. The additional repair split was withdrawn. No live authority.
+[Owner scope amendment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/plan/amendment.md) · #1421 covers interrupted recovery and preserved proof. The first-cycle amendment below supersedes the earlier hosted reopen requirement. The additional repair split was withdrawn. No live authority.
+
+**Owner-approved first-cycle amendment · December 23, 2026** · [Scope, risks and exclusions](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/design/adoption.md#first-cycle-amendment). For the disposable private repository only, allow independently documented exact-head approval, exact CI, manual merge and independent verification of the resulting parents, tree and target in place of unavailable host enforcement. Keep all available rules. Hold on missing evidence or unexpected writes. This does not clear the separate installed planning-branch readiness check. Never report manual status as applied protection.
+
+The single-writer exception can lose a concurrent external edit. Only explicitly approved, reconstructible projections qualify. No pilot, repairs or real writes are authorized by this amendment.
