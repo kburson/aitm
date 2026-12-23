@@ -12,11 +12,11 @@ children: []
 blocking: [1421]
 blocked-by: []
 created: "2026-12-23T05:07:09Z"
-updated: "2026-12-23T05:18:16Z"
+updated: "2026-12-23T05:20:53Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
 origin: ".aitm/stories/014/1402/plan/split.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/leaf.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/leaf.md", "plan/assessment.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -30,3 +30,5 @@ Exercise the installed workflow on synthetic state. Enter the synthetic parent b
 Owner-approved offline qualification only. Use installed private packages, isolated synthetic state and fakes. No hosted trial, automated PR mutation, production data, global install or activation. Require parent Dev, exact independent plan and JIT before Dev. Preserve all real adoption gates.
 
 [Adoption design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/design/adoption.md)
+
+**Dev held** · The installed ordinary delivery command lacks a remote history observer. The injected control passed. [Independent assessment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1420/plan/assessment.md) · [Review and costs](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1420/plan/delivery-checklist.md). Keep #1421 and #1422 on hold pending separately approved repair and requalification.
