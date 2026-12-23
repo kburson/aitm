@@ -17,3 +17,7 @@ Each unit depends on the prior result. Refresh estimates before pickup. Submit e
 * Controlled hosted pilot on explicitly approved resources only after the offline path is understood. No reuse of #1249 or #1176 resources, approvals or evidence.
 * A scoped authorization mechanism for actual repository closeout with no automatic PR mutations. Require independent design and implementation review and tested refusal outside the precise grant.
 * Fresh classification, disconnected migration and restore rehearsal, then explicit live window and signed real adoption audit. Re-estimate and subdivide after the preceding evidence. Keep #1260 native only.
+
+## Owner amendment · December 23, 2026 UTC
+
+The [amended #1421 acceptance](../../1421/plan/amendment.md) supersedes the original #1421 row. Retain interrupted recovery, rejection controls and preservation of prior evidence offline. Delivered reopen, reversal with blocker restoration and second-cycle proof remain mandatory at the separately authorized controlled hosted pilot. The proposed additional repair split is withdrawn. #1422 verifies current parent and child chains offline after #1421 closes.

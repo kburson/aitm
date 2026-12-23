@@ -1,5 +1,7 @@
 # #1421 · Decision needed for delivered reopen
 
+**Withdrawn by the owner on December 23, 2026.** See the [scope amendment](amendment.md). Historical proposal follows.
+
 [Observed gap](results.md) · [Accepted design](../../1402/design/adoption.md) · [Qualification plan](recovery.md)
 
 The installed evidence-recovery command protects a locally closed, unverified attempt. Its initial planning check rejects the remote-backed installation even when code and planning are current. A delivered close also lacks the required unverified checkpoint. The pinned workflow lacks a terminal exit and the ordinary CLI does not compose a hosted reopen service. Changing the first predicate alone would leave the other requirements unmet.

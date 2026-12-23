@@ -12,7 +12,7 @@ children: [1420, 1421, 1422]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-23T05:18:08Z"
+updated: "2026-12-23T14:06:45Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
@@ -38,3 +38,5 @@ Parent #1 · P1 · Rank 349 · Defect from #1243 · Offline subtotal 12 agent-ho
 [Read-only dependency check](https://github.com/kburson/aitm/blob/9b245f1184e8e2cd060dbfa577a020a906267eb7/.aitm/stories/014/1402/plan/preflight.md) · Historical preflight. On December 23 the owner removed the #1176 prerequisite and restored the original manual merge provision. All native adoption gates remain.
 
 [Approved offline split](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/split.md) · #1420 → #1421 → #1422. [Reviewed local findings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/results.md). Native adoption remains open.
+
+[Owner scope amendment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/plan/amendment.md) · #1421 covers interrupted recovery and preserved proof. Delivered reopen, reversal with blocker restoration and second-cycle proof remain mandatory at the controlled hosted pilot. The additional repair split was withdrawn. No live authority.
