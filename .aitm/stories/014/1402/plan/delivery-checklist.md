@@ -18,3 +18,5 @@ Codex owns implementation and closure. Parent #1 remains Refine. No Dev, branch,
 December 23 · [#1421 recovery](../../1421/retro/assessment.md) tested with two fresh synthetic installations. Independent round 3 accepted the limited evidence. Dev held for [delivered reopen](../../1421/plan/decision.md). Original child records remain preserved. #1422 still depends on #1421.
 
 [#1421 Done and Delivered](../../1421/retro/closure.md). The previous hold is superseded by the owner amendment. Reopen, reversal with blockers and second-cycle proof remain required at the controlled pilot. The dependency for #1422 is satisfied.
+
+[#1422 Done and Delivered](../../1422/retro/closure.md). The offline tranche is complete. #1402 remains in Dev before the separately authorized hosted pilot. Delivered reopen, reversal with blockers, second cycle and real adoption remain unverified.
