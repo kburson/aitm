@@ -27,4 +27,4 @@ Installed readiness proof at d70c6b0b3. [Catalog scope](2026-12-23-1401-catalog.
 
 ## Integrated verification · 2026-12-23T01:16:53Z
 
-[Signed delivery and Agent Cost](../retro/close.md). Installed landed replay passed. Disposable trial cleanup verified. Board readback pending.
+[Signed delivery and Agent Cost](../retro/close.md). Installed landed replay passed. Disposable trial cleanup verified. GitHub closed completed 2026-12-23T01:17:06Z. Verified Project 24 Done, Delivered, linked PR #1411 and partial Actual 2026-12-23T01:17:10Z.
