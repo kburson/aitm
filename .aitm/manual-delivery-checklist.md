@@ -2,6 +2,10 @@
 
 Use one checklist per story while the workflow is manual. Keep the checklist with the story on `planning`, for example at `.aitm/stories/<bucket>/<id>/plan/delivery-checklist.md`. Keep distinct attempts and revisions in the same checklist with dates and evidence links. Use the story's own acceptance and target. An epic release, integration or activation gate applies to a child only when the child's accepted scope actually owns that gate. The [approved Core design](stories/000/2/design/core-design.md#verification-delivery-and-sign-off) informs the evidence model.
 
+## Review limit
+
+Effective December 23, 2026 by owner direction, allow at most **16 review rounds per level**, including SAR. Count earlier rounds toward the limit. Keep the existing limit of one initial attempt and at most one recovery per review. A narrower authorization still governs the work it covers.
+
 ## Copy for each story
 
 - Story, implementing agent and closure owner
