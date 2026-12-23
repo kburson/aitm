@@ -13,6 +13,8 @@ Attempt 1 · 2026-12-23 UTC · Codex implements and owns closure under the limit
 Owner approved one disposable public trial with collaborator-only PR creation. Four agent-hour ceiling for this attempt. Re-estimate residual work separately. Production disabled. Codex owns research, teardown and reporting. Base 2c4ce949be8032b184e0e74c2d11653437c16e1b. Initial planning a8b2496e7c3ff73363e67c418eff15dbd15258e2. Native admission clear.
 
 - [x] Verify prior dependencies, #1419, identities and resource scope.
-- [ ] Require exact independent plan and JIT acceptance, isolated scratch, local negatives first.
-- [ ] Verify hosted effects and refusals, authenticated CI, exact designated approval and recovery or document stop.
-- [ ] Remove access, verify restoration and report exact deletion link. Independent research review. No product delivery or activation credit.
+- [x] Require exact independent plan and JIT acceptance, isolated scratch, local negatives first.
+- [x] Verify hosted effects and refusals, authenticated CI, exact designated approval and recovery or document stop.
+- [x] Remove access, verify restoration and report exact deletion link. Independent research review. No product delivery or activation credit.
+
+[Signed attempt](../retro/exclusive-writer.md). Remaining production and installed gates above remain open. Owner deletion verification pending.

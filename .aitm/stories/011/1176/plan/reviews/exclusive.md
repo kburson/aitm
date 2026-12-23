@@ -1,3 +1,7 @@
 # #1176 · Exclusive writer reviews
 
 Round 1 · PLAN and JIT ACCEPT · 2026-12-23 UTC. [Protocol](../2026-12-23-1176-exclusive.md) SHA-256 35504f262f6b55e4c6266bfd9fc3e6b4e494e1440eb584fbcda93fb3774d428a. Private Grok 4.7 CLI after APR_PRIMARY_AUTHORITY_UNAVAILABLE. One turn, no tools, web, memory or delegation. Receipt 047a84420c767b1ee604048584c1b4b67640199eb3590427b0258f19f7dde2d9. Scope limited to a disposable collaborator-only experiment. No release or production approval.
+
+Round 2 · Off-platform SAR and XPR ACCEPT · 2026-12-23 UTC. Synthetic PR 1 in kburson/aitm-temp-1176-601e044c45. Base main 6eefb80b4c8ddbebc35e61ddfc42b2eabc259a3b, head 823518244fcc9044929a3ab91aea5672ec3821b9, tree fefd5049e0a687ad9318363f4e5f20617dc5624c. Grok 4.7 single turn, no tools, web, memory or delegation. Bundle be9a9eee30d78b7b459f11b0b9851ab64e8dbbac55a39813c3132ddb3a3721db. Receipt f4c916570fbfaeff5e1ba1f3b196b01c4034a77c36b91ceb80c1f973c93f56d8. Separate native bot approval, owner dismissal and fresh approval. No product PR or production approval.
+
+Round 3 · [Findings](../2026-12-23-1176-exclusive-results.md) ACCEPT · 2026-12-23 UTC. Grok 4.7 single turn with same restrictions. SHA-256 41dc6ff62a2406f01c88289d3626195beeaefe5f792de1520a31a59873f73e22. Bundle a41186389f40a71459ed13bc0bcc4567b94e5b62d2c89069f6a88ab2012d2a59. Receipt 4e69b0358bdb5821afc263b41ba78ba49341dfc673c936d3bfadd746ee1e113a. No material blocker to reporting.
