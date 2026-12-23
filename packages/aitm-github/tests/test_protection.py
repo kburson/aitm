@@ -354,6 +354,8 @@ def test_protected_inspection_and_second_read_drift():
         "no-rules",
         "partial",
         "malformed",
+        "malformed-extra",
+        "bad-parameters",
         "classic",
         "public",
         "timeout",
@@ -371,6 +373,10 @@ def test_pinned_disqualification_cannot_reactivate_consent(change):
         ex.detail["rules"].pop()
     if change == "malformed":
         ex.rows = [{"type": "deletion"}]
+    if change == "malformed-extra":
+        ex.rows.append({"type": "deletion"})
+    if change == "bad-parameters":
+        ex.rows.append(dict(ex.rows[0], parameters="invalid"))
     if change == "classic":
         ex.repo["ref"]["branchProtectionRule"] = {"id": "bound"}
     if change == "no-rules":
@@ -384,12 +390,19 @@ def test_pinned_disqualification_cannot_reactivate_consent(change):
     result = replace(provider(request), private=True).inspect_protection(TARGET, RULES)
     held(result)
     if "limitation" in ProtectResult.model_fields:
-        assert result.invalidate_acceptance is (change not in ("timeout", "malformed"))
+        assert result.invalidate_acceptance is (
+            change not in ("timeout", "malformed", "malformed-extra", "bad-parameters")
+        )
 
 
 @pytest.mark.parametrize(
     "setting",
     [
+        "layered",
+        "parameterized",
+        "organization",
+        "replacement",
+        "other-classic",
         {"current_user_can_bypass": "always"},
         {
             "bypass_actors": [
@@ -405,7 +418,34 @@ def test_available_rules_retire_choice_even_when_policy_fails(tmp_path, setting)
 
     ex = Exchange()
     ex.repo["isPrivate"] = True
-    ex.detail.update(setting)
+    if setting == "layered":
+        ex.rows.append(dict(ex.rows[0], ruleset_id=73))
+    elif setting == "parameterized":
+        ex.rows.append(
+            dict(
+                ex.rows[0],
+                type="required_status_checks",
+                parameters={
+                    "strict_required_status_checks_policy": True,
+                    "required_status_checks": [{"context": "ci"}],
+                },
+            )
+        )
+    elif setting == "organization":
+        ex.rows.append(
+            dict(
+                ex.rows[0],
+                ruleset_source_type="Organization",
+                ruleset_source="example",
+                ruleset_id=81,
+            )
+        )
+    elif setting == "replacement":
+        ex.rows = [dict(r, ruleset_id=73) for r in ex.rows]
+    elif setting == "other-classic":
+        ex.repo["branchProtectionRules"].update(totalCount=1, nodes=[{"id": "R1"}])
+    else:
+        ex.detail.update(setting)
     pinned = replace(provider(ex), private=True)
     if "limitation" not in ProtectResult.model_fields:
         held(pinned.inspect_protection(TARGET, RULES))
@@ -431,3 +471,19 @@ def test_available_rules_retire_choice_even_when_policy_fails(tmp_path, setting)
     assert _planning_status(ctx, policy, ServicePorts(init_git_host=pinned))[1]
     assert not path(ctx).exists()
     assert _planning_status(ctx, policy, ServicePorts(init_git_host=restricted))[1]
+
+
+@pytest.mark.parametrize("where", ["rulesets", "classic", "permission", "visibility"])
+def test_unconfirmed_plan_change_does_not_erase_choice(where):
+    ex = PrivateExchange()
+    if where == "rulesets":
+        ex.failures["rulesets"] = [{}]
+    elif where == "classic":
+        ex.failures["branches/planning/protection"] = {"url": None}
+    elif where == "visibility":
+        ex.repo["private"] = None
+    else:
+        ex.repo["permissions"]["admin"] = None
+    result = inspect(ex)
+    held(result)
+    assert not getattr(result, "invalidate_acceptance", False)

@@ -121,6 +121,15 @@ class PlanningProtection:
         bound = ref["branchProtectionRule"]
         if isinstance(bound, dict) and isinstance(bound.get("id"), str) and bound["id"]:
             raise _Ineligible
+        if (
+            positive(classic["totalCount"])
+            and isinstance(classic["nodes"], list)
+            and len(classic["nodes"]) == 1
+            and isinstance(classic["nodes"][0]["id"], str)
+            and classic["nodes"][0]["id"]
+            and classic["pageInfo"]["hasNextPage"] is (classic["totalCount"] > 1)
+        ):
+            raise _Ineligible
         check(
             bound is None
             and type(classic["totalCount"]) is int
@@ -133,20 +142,30 @@ class PlanningProtection:
         self._check_ref()
         root = f"repos/{self.repository}"
         rows = self._read("GET", root + "/rules/branches/planning?per_page=100", None)
+        # Validate the entire observation before comparing it with our policy.
+        # Other rulesets and parameterized rules still prove availability.
         check(type(rows) is list)
         for row in rows:
             check(
                 positive(row["ruleset_id"])
-                and row["ruleset_id"] == self.ruleset_id
-                and row["ruleset_source"] == self.repository
-                and row["ruleset_source_type"] == "Repository"
-                and set(row)
-                == {"ruleset_id", "ruleset_source", "ruleset_source_type", "type"}
+                and isinstance(row["ruleset_source"], str)
+                and row["ruleset_source"].strip()
+                and row["ruleset_source_type"]
+                in ("Repository", "Organization", "Enterprise")
+                and isinstance(row["type"], str)
+                and row["type"].strip()
+                and isinstance(row.get("parameters", {}), dict)
             )
-        kinds = [row["type"] for row in rows]
-        check(all(isinstance(kind, str) and kind for kind in kinds))
-        # A well-formed partial policy proves availability, not enforcement.
-        if sorted(kinds) != list(_KINDS):
+        expected = [
+            dict(
+                type=kind,
+                ruleset_id=self.ruleset_id,
+                ruleset_source=self.repository,
+                ruleset_source_type="Repository",
+            )
+            for kind in _KINDS
+        ]
+        if sorted(rows, key=lambda row: row["type"]) != expected:
             raise _Ineligible
         detail = self._read("GET", f"{root}/rulesets/{self.ruleset_id}", None)
         # Establish availability independently of enforcement. Once GitHub
@@ -182,9 +201,11 @@ class PlanningProtection:
         except Exception:
             raise Unavailable("planning-read-failed") from None
         check(
-            isinstance(result, list)
+            (isinstance(result, list) and all(positive(rule["id"]) for rule in result))
             if path.endswith("/rulesets")
-            else isinstance(result, dict) and "url" in result
+            else isinstance(result, dict)
+            and isinstance(result["url"], str)
+            and result["url"].strip()
         )
         return False
 
@@ -193,7 +214,16 @@ class PlanningProtection:
         user = self._read("GET", "user", None)
         repo = self._read("GET", root, None)
         check(
-            positive(user["id"]) and positive(repo["id"]) and repo["archived"] is False
+            positive(user["id"])
+            and positive(repo["id"])
+            and repo["archived"] is False
+            and type(repo["private"]) is bool
+            and type(repo["permissions"]["admin"]) is bool
+            and repo["owner"]["type"] in ("User", "Organization")
+            and isinstance(repo["owner"]["login"], str)
+            and repo["owner"]["login"].strip()
+            and isinstance(repo["full_name"], str)
+            and repo["full_name"].strip()
         )
         if (
             user["id"] != self.actor_id
