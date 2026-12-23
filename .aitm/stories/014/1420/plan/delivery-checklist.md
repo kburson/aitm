@@ -49,3 +49,7 @@ The earlier non-source assessment remains held. [Replacement plan](dedicated.md)
 ### Owner-requested investigation · 2026-12-23
 
 [Spike 1 · Impact](pickup-extent.md) · [Spike 2 · Repair options](pickup-options.md). Diagnostic evidence only. Keep Dev held. No additional source repair or bootstrap scope approved.
+
+### Owner-approved child evidence, read-only pickup and requalification
+
+[Plan and JIT](child-pickup.md) · [Independent reviews](child-reviews.md). Codex owns repair and sign-off. Baseline 67 controls passed in codex/1420-child-pickup at ca640e817bca1aa4966670f6344bfad802a63ce0. Parent Dev, rank and pins current, admission clear. Approval limited to offline work. No new authority.
