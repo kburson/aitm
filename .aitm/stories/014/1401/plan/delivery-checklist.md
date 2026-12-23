@@ -10,8 +10,8 @@ Ran the broker, Git host, projection, backlog and live housekeeping test modules
 
 ## Gates
 
-- [ ] Establish trusted harness and broker implementation scope before Dev. Keep unqualified routes refused. No in-process fallback for independent authorization.
-- [ ] Inject a scoped capability provider and exercise operation identity, authenticated proof binding and refusal before effect. Verify lost-reply recovery by observation, including concurrent hold and moved-base cases.
+- [x] Establish trusted harness and broker implementation scope before Dev. Keep unqualified routes refused. No in-process fallback for independent authorization.
+- [x] Inject a scoped capability provider and exercise operation identity, authenticated proof binding and refusal before effect. Verify lost-reply recovery by observation, including concurrent hold and moved-base cases.
 - [ ] Use an isolated codex/1401-governed-provider branch targeting trunk after independent plan and JIT acceptance. Require failing unit tests, coverage limits, draft PR, exact authenticated CI, trusted verifier and independent SAR/XPR before merge.
 - [ ] Verify installed delivery with signed evidence, costs, partial Actual, native links and board reconciliation. #1176 separately owns live qualification on approved resources.
 
@@ -22,3 +22,5 @@ Owner selected cooperative agent roles using a single GitHub machine reviewer. [
 ## Dev checkpoint · 2026-12-23T00:53:07Z
 
 Installed readiness proof at d70c6b0b3. [Catalog scope](2026-12-23-1401-catalog.md) independently reviewed and accepted before expansion. No increase to the four-hour estimate.
+
+[Independent SAR and XPR accepted](reviews/source-1411.md) at 507be65cca2086cde122853bb45d94ec4f1d2d95. Final admission and merge pending.

@@ -15,3 +15,5 @@ Round 3 · PLAN and JIT ACCEPT · [Plan dfe8c65dd](https://github.com/kburson/ai
 Round 4 · PLAN and JIT REQUEST_CHANGES · SHA-256 5448b14b645d8c97b1a6f01c1a3ef345fd72895c646a1e0ae59f7ea6c6b80174 · Private receipt bba369f6d1595c3071c74e961b6bdc55fd7d9d220b085077f049ee8d3f8d21ac.
 
 Round 5 · PLAN and JIT ACCEPT · SHA-256 8dfa6cbdca28e3c1d930efbf4af551a14598bf8edfde26d6b4e4d16273de6eb5 · Private receipt 3bc4230d3f405fbf00722be1ab9ff34b9bf39a9c714d158b902827e970835bd6.
+
+[Independent SAR and XPR for PR #1411](source-1411.md).
