@@ -1,0 +1,23 @@
+{
+  "archive": "89015314b7d10645037b20d61bf21a2a1369e79c32ba5600665850a9056d7156",
+  "artifact": 17636687977,
+  "base": "ca640e817bca1aa4966670f6344bfad802a63ce0",
+  "ci_zip": "sha256:eb0c3cb4fe43bf83bb7a4b93a8ca3058a73948d34986b1f97b99c163a585ca8c",
+  "head": "2ec988d396660d24caa567559c4b9b5a60bb4909",
+  "launcher": "b64058cfba60c56399509ef923a2b39457c621095583aaff7488c93f1ee9e60a",
+  "merge": "a7a36e665115d80e68dc55574b640b8309a936b9",
+  "preview": "8ac4fad834349f02e2825d859c665f0185579b18",
+  "run": "https://github.com/kburson/aitm/actions/runs/51272107098/attempts/1",
+  "subject": "e80737f8938f97947baca342a981849698690edb7d56003bcc0a83c62ea6b0ff",
+  "tree": "1e756c78435001fa2deca19566c6ab6d0ff56f90",
+  "wheels": {
+    "aitm_core-0.1.0-py3-none-any.whl": {
+      "installed_files": 290,
+      "sha256": "91cd58784c1942f620a7a5df40f216f447e13b247d29a3b1117f0e400db3f90d"
+    },
+    "aitm_github-0.2.0-py3-none-any.whl": {
+      "installed_files": 19,
+      "sha256": "56659aa92e77e8bc2a32fdf751d0324655f36cccc3fe59f99cfa7039efe4ea05"
+    }
+  }
+}
