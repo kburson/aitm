@@ -16,3 +16,5 @@ Codex owns implementation and closure. Parent #1 remains Refine. No Dev, branch,
 [Leaf #1420 closed](../../1420/retro/closure.md) after [round 13](../../1420/plan/reviews/evidence-13.md) accepted the corrected evidence. The owner raised the review limit to [16 per level including SAR](../../../../manual-delivery-checklist.md#review-limit). No rank or link changes to the remaining stories. #1421 and #1422 remain Backlog. Parent, real adoption and activation gates remain open.
 
 December 23 · [#1421 recovery](../../1421/retro/assessment.md) tested with two fresh synthetic installations. Independent round 3 accepted the limited evidence. Dev held for [delivered reopen](../../1421/plan/decision.md). Original child records remain preserved. #1422 still depends on #1421.
+
+[#1421 Done and Delivered](../../1421/retro/closure.md). The previous hold is superseded by the owner amendment. Reopen, reversal with blockers and second-cycle proof remain required at the controlled pilot. The dependency for #1422 is satisfied.
