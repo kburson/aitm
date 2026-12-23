@@ -207,3 +207,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1415 · Retirement
 
 [Independent reviews](stories/014/1415/plan/reviews/retire.md)
+
+## #1419 · Synthetic landing feasibility
+
+[Independent trial review](stories/014/1419/plan/reviews/landing.md)
