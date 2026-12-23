@@ -4,7 +4,7 @@ Use one checklist per story while the workflow is manual. Keep the checklist wit
 
 ## Review limit
 
-Effective December 23, 2026 by owner direction, allow at most **16 review rounds per level**, including SAR. Count earlier rounds toward the limit. Keep the existing limit of one initial attempt and at most one recovery per review. A narrower authorization still governs the work it covers.
+Effective December 23, 2026 by owner direction, allow at most **20 review rounds per level**, including SAR. Count earlier rounds toward the limit. Keep the existing limit of one initial attempt and at most one recovery per review. A narrower authorization still governs the work it covers.
 
 ## Copy for each story
 
