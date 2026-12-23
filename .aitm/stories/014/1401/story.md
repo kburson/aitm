@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1401
 title: "[Defect] Restore the missing governed GitHub PR execution path"
 kind: "defect"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1401"
 parent: 1
 rank: 348
@@ -12,7 +12,7 @@ children: []
 blocking: [1176]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-23T00:40:47Z"
+updated: "2026-12-23T00:56:42Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
@@ -33,4 +33,4 @@ At 5a2b0f789 GitHub.publish and perform_managed return unsupported and qualify_o
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Dev · [Plan and JIT accepted](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/reviews/ordered.md) at dfe8c65dd. First ordered ready operation and read-only recovery. No live grant.
+Delivery status · Test · [Draft PR #1411](https://github.com/kburson/aitm/pull/1411) at 507be65cc. Four installed recovery probes passed. Hosted validation pending.
