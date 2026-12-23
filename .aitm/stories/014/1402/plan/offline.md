@@ -1,0 +1,7 @@
+# #1402 · Offline coordination plan and JIT
+
+2026-12-23 · [Design](../design/adoption.md) and [split](split.md). Implementation owner and closure owner Codex. Trunk 2c4ce949be8032b184e0e74c2d11653437c16e1b, planning a552de11a5729fc273f743f2606ea246074c037c. Planning administrative updates require revalidation of the changed paths and fresh admission. Any relevant scope, policy, source or dependency drift requires fresh review.
+
+Rank 349 under #1. #1399 and #1400 closed. #1176 no longer prerequisite. Parent enters Dev before child Dev. No epic implementation attempt. The offline tranche covers only #1420 → #1421 → #1422 at four agent-hours each. Recheck native links, board and order, freeze each child plan for independent XPR and JIT, then qualify against private installed wheels and synthetic identities. Keep all historical evidence. On failure stop dependent pickups. Record a concrete missing interface and seek separate resolution before source work. Require immutable evidence, independent review, retry limits, signed retro, partial Actual, split Agent Cost and native readbacks before credit. No PR for assessment-only work. No delivery credit from partial controls.
+
+Stop before the controlled pilot. Offline success alone cannot close #1402. Keep all remaining design gates including approval for hosted work, new review of any product change, independently verified manual merge evidence, controlled restore, freeze and cutover authority. No automatic PR effects, live installation changes, new resources or #1260 pickup.

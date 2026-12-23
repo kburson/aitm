@@ -22,3 +22,14 @@ Partial Actual only. Engagement and idle time unknown. Provider-reported new inp
 | Revised plan | 9728 | 11855 | 5527 | 0.02099024 | Unknown |
 | Evidence | 2304 | 22109 | 10530 | 0.036907 | Unknown |
 | Known subtotal | 21760 | 48217 | 26192 | 0.08991844 | Unknown |
+
+## Offline coordination · Round 4
+
+Independent XPR accepted the [offline parent plan and JIT](offline.md), SHA-256 9479478a409ef3643484827819552e3503c98270f8d5feccfec7a4ec53964f7c. Same private Grok 4.7 route. Receipt 94f7448d8d825c4b3390366ff3edb6901e1c5aa23f7d12ff1abeadee16f1ee73. One successful model call. The separate #1420 plan received changes requested for binding, remote observer and explicit checklist. Attribute this combined review once here.
+
+| Activity | Cached input tokens | New input tokens | Output tokens | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|
+| Joint parent and child review | 1664 | 21623 | 6618 | 0.02848724 | Unknown |
+| Cumulative known subtotal | 23424 | 69840 | 32810 | 0.11840568 | Unknown |
+
+Verified native children, Project ranks 10, 20 and 30, corresponding blockers, and [board reconciliation](https://github.com/kburson/aitm/actions/runs/51253468480). At 6f89a1754 the disconnected preview mapped 813 headers, 9608 records, 9605 mapped events, 1446 dependencies and 750 parent links. Same 52 issuance holds. Only derived board projection changed through a552de11a. Rerun against any proposed freeze.

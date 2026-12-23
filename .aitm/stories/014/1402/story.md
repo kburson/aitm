@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1402
 title: "[Defect] Require real self-adoption evidence before releasing the next wave"
 kind: "epic"
-state: "refine"
+state: "ready-for-plan"
 issue: "https://github.com/kburson/aitm/issues/1402"
 parent: 1
 rank: 349
@@ -12,11 +12,11 @@ children: [1420, 1421, 1422]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-23T05:08:48Z"
+updated: "2026-12-23T05:12:58Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/adoption.md"], "plan": ["plan/preflight.md", "plan/local.md", "plan/results.md", "plan/split.md", "plan/reviews.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/adoption.md"], "plan": ["plan/preflight.md", "plan/local.md", "plan/results.md", "plan/split.md", "plan/reviews.md", "plan/offline.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 ---
