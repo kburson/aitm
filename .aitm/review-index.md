@@ -187,3 +187,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1410 · Research and #1401 refinement
 
 [Independent findings and sequence review](stories/014/1410/plan/reviews/findings.md)
+
+## #1401 · Ordered effects
+
+[Plan and JIT](stories/014/1401/plan/reviews/ordered.md)
