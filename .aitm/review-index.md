@@ -195,3 +195,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1412 · Synthetic landing feasibility
 
 [Independent trial review](stories/014/1412/plan/reviews/landing.md)
+
+## #1413 · Local readiness
+
+[Independent reviews](stories/014/1413/plan/reviews/ready.md)
