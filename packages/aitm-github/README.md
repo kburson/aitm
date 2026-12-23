@@ -215,3 +215,20 @@ are observation-only. A newly sent draft requires a settled branch matching
 the independent creation journal and current readback. Missing proof leaves
 work pending without cleanup. This adapter supplies no live GitHub transport
 or production grant.
+
+### Controlled retirement
+
+Mount a new `retire.Session` for each installed Core retirement invocation,
+using the terminal principal and the exact retirement intent digest as the
+operation ID. Supply a trusted RetirementAuthority with current branch
+ownership checks. Keep the retirement attempt stable across restarts.
+Only abandonment and verified delivery without local worktree effects are
+supported. A delivered PR remains merged.
+
+The operator port must authenticate current grants, terminal evidence,
+control and ownership. It must enforce every condition at the mutation
+and preserve an independent journal keyed to the original dispatch.
+For a sent close, a closed PR alone cannot identify the actor. For deletion,
+a missing ref alone cannot identify the deleted incarnation. Return no
+observation on name reuse or uncertain continuity. Never replay an
+outstanding request. This adapter provides no live transport.

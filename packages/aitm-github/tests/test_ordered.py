@@ -1256,3 +1256,310 @@ def test_installed_order(scope, case):
     assert [s for s, _ in host.transmissions] == (
         [] if case == "reuse" else ["branch", "draft"]
     )
+
+
+@pytest.fixture
+def terminal(boundary):
+    from aitm_core.managed import retire as api
+    from aitm_core.managed.incarnations import ManagedAuthority
+    from aitm_core.managed.retirement_fence import RetirementAuthority
+    from tests.unit.test_c85 import (
+        CUSTODY,
+        KEY,
+        TERMINAL,
+        Host,
+        abandoned,
+        owned_branch,
+        settle_branch_and_draft,
+    )
+
+    from aitm_github.retire import Actors, Journal, Permit, Session
+
+    host = Host(api)
+    intent = abandoned(api).model_copy(update={"worktree": None})
+    c = NS(
+        host=host,
+        api=api,
+        policy=object(),
+        valid=True,
+        refs={"other": "unchanged", intent.parent.source.ref: intent.parent.head},
+        journal={},
+    )
+    c.grant = Permit(
+        intent, "a" * 64, "b" * 64, "c" * 64, "cleanup", 42, Actors(7, 8, 9), 2**40
+    )
+
+    class Port:
+        def current(self):
+            return c.grant
+
+        def terminal(self, grant, snapshot):
+            return c.valid
+
+        def apply(self, g, r, q):
+            assert g == c.grant
+            assert c.refs.get(intent.parent.source.ref) == intent.parent.head
+            try:
+                host.send(r, q)
+            finally:
+                if host.absent:
+                    c.refs.pop(intent.parent.source.ref)
+                c.journal[r.effect_id] = Journal(42, 7, "cleanup", host.reconcile(r))
+
+        def retained(self, g, r):
+            return c.journal.get(r.effect_id)
+
+        def observe(self, g, r):
+            if isinstance(r, api.ClosePullRequest):
+                return api.ClosedPullRequest(request=r, observation=host.pull_request)
+            if intent.parent.source.ref not in c.refs:
+                return api.DeletedSourceRef(
+                    request=r,
+                    deletion="expected-oid",
+                    evidence="cas-delete",
+                    source_absent=True,
+                )
+            return None
+
+        observe_pull_request = host.observe_pull_request
+        control = host.control
+        verify_control = host.verify_control
+        qualify = host.qualify
+
+    c.port = Port()
+
+    def build(identity):
+        managed = ManagedAuthority(identity.installation, lambda *_: True)
+        return RetirementAuthority(
+            managed,
+            authorize=lambda *_: True,
+            observe_branch=lambda p, r: (
+                owned_branch(p, r) if c.refs.get(p.source.ref) == p.head else None
+            ),
+        )
+
+    m = build(boundary.sender).managed
+    settle_branch_and_draft(m)
+    m.rebind(KEY, CUSTODY, TERMINAL)
+    c.session = lambda: Session(c.grant, build(boundary.cold()), c.policy, c.port)
+    return c
+
+
+def _retire(c):
+    from aitm_core.cli.managed_lifecycle import dispatch_managed
+    from aitm_core.managed.lifecycle_runtime import InstalledManagedRuntime
+
+    from aitm_github.retire import RETIRE
+
+    session = c.session()
+    i = c.grant.intent
+    install = session.authority.managed.installation
+    with authorized_session(session):
+        runtime = extension().managed_lifecycle.factory(install, c.policy)
+        out = dispatch_managed(
+            RETIRE,
+            dict(
+                story=i.incarnation.key.story,
+                session=i.custody.principal,
+                operation_id=i.digest,
+            ),
+            runtime=InstalledManagedRuntime(install, runtime),
+        )
+        assert out.detail, out
+        return out.detail.status
+
+
+@pytest.mark.parametrize(
+    "case", ["ordinary", "delivered", "closed", "lost", "malformed"]
+)
+def test_terminal_complete(terminal, case):
+    from tests.unit.test_c85 import delivered
+
+    c = terminal
+    h = c.host
+    api = c.api
+    if case == "closed":
+        h.pull_request = h.pull_request.model_copy(update={"state": "closed"})
+    if case == "delivered":
+        i = delivered(api, c.grant.intent)
+        c.grant = replace(c.grant, intent=i)
+        h.pull_request = h.pull_request.model_copy(
+            update={"state": "merged", "landed": i.delivery.result.commit}
+        )
+    if case == "lost":
+        h.lost = {api.ClosePullRequest, api.DeleteSourceRef}
+        assert _retire(c) == "pending"
+        assert len(h.effects) == 1 and len(c.refs) == 2
+        assert _retire(c) == "pending"
+    if case == "malformed":
+        apply = c.port.apply
+
+        def lost(*args):
+            apply(*args)
+            raise ValueError("unknown reply")
+
+        c.port.apply = lost
+        assert _retire(c) == "pending"
+        c.port.apply = apply
+    assert _retire(c) == "verified"
+    assert _retire(c) == "verified"
+    assert [type(r) for r in h.effects] == (
+        [api.DeleteSourceRef]
+        if case in ("delivered", "closed")
+        else [api.ClosePullRequest, api.DeleteSourceRef]
+    )
+    assert c.refs == {"other": "unchanged"}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing",
+        "actor",
+        "attempt",
+        "repository",
+        "mismatch",
+        "recreated",
+        "absent",
+        "moved",
+    ],
+)
+def test_terminal_pending(terminal, change):
+    c = terminal
+    deletion = change in ("recreated", "absent")
+    c.host.lost = {c.api.DeleteSourceRef if deletion else c.api.ClosePullRequest}
+    assert _retire(c) == "pending"
+    prior = list(c.host.effects)
+    k = prior[-1].effect_id
+    j = c.journal[k]
+    if change in ("missing", "absent"):
+        c.journal.pop(k)
+    elif change == "actor":
+        c.journal[k] = replace(j, actor=8)
+    elif change == "attempt":
+        c.journal[k] = replace(j, attempt="other")
+    elif change == "repository":
+        c.journal[k] = replace(j, repository_id=43)
+    elif change == "mismatch":
+        c.journal[k] = replace(
+            j,
+            receipt=j.receipt.model_copy(
+                update={
+                    "observation": j.receipt.observation.model_copy(
+                        update={"evidence": "other"}
+                    )
+                }
+            ),
+        )
+    else:
+        c.refs[c.grant.intent.parent.source.ref] = "f" * 40
+    assert _retire(c) in ("pending", "held")
+    assert c.host.effects == prior
+
+
+@pytest.mark.parametrize("change", ["authority", "pr", "qualification", "control"])
+def test_terminal_refusal(terminal, change):
+    c = terminal
+    if change == "authority":
+        c.valid = False
+    if change == "pr":
+        c.host.pull_request = c.host.pull_request.model_copy(
+            update={"pull_request": "foreign"}
+        )
+    if change == "qualification":
+        c.host.unsupported.add(c.api.ClosePullRequest)
+    if change == "control":
+        c.port.verify_control = lambda *_: False
+    assert _retire(c) == ("unsupported" if change == "qualification" else "held")
+    assert not c.host.effects
+
+
+def test_terminal_binding(terminal):
+    from aitm_core.cli.managed_catalog import RetireArguments
+    from tests.unit.test_c85 import abandoned
+
+    from aitm_github.retire import RETIRE
+
+    c = terminal
+    s = c.session()
+    i = c.grant.intent
+    install = s.authority.managed.installation
+    args = RetireArguments(
+        story=i.incarnation.key.story,
+        session=i.custody.principal,
+        operation_id=i.digest,
+    )
+    with authorized_session(s):
+        factory = extension().managed_lifecycle.factory
+        runtime = factory(install, c.policy)
+        assert factory(install, object()) is None
+        assert runtime.resolve(READY, args) is None
+        assert runtime.resolve_hosted_phase(object()) is None
+        assert (
+            runtime.resolve(RETIRE, args.model_copy(update={"operation_id": "other"}))
+            is None
+        )
+        service = runtime.resolve(RETIRE, args).service
+        c.grant = replace(c.grant, actors=replace(c.grant.actors, writer=12))
+        assert service.run(i).status == "held"
+    assert s.resolve(RETIRE, args) is None
+    assert not c.host.effects
+    assert not replace(s, permit=replace(s.permit, expires=1)).authenticated()
+    retained = c.api.ScrapSource(
+        parent=i.parent, retained="retained-recovery", evidence="proof"
+    )
+    for value in (
+        abandoned(c.api),
+        i.model_copy(update={"disposition": "scrap", "retained_source": retained}),
+        i.model_copy(update={"retained_source": retained}),
+    ):
+        with pytest.raises(ValueError):
+            replace(c.grant, intent=value)
+
+
+def test_terminal_recovery_rejects_unpublished_or_replayed_effect(terminal):
+    c = terminal
+    i = c.grant.intent
+    session = c.session()
+    with authorized_session(session):
+        assert session.reconcile(object()) is None
+    c.host.lost.add(c.api.ClosePullRequest)
+    assert _retire(c) == "pending"
+    (request,) = c.host.effects
+    assert session.observe_pull_request(i) is None
+    assert session.qualify(request) is None
+    assert session.reconcile(request) is None
+    with authorized_session(session):
+        session.admit(i)
+        with pytest.raises(ValueError):
+            session.admit(i)
+        with pytest.raises(ValueError):
+            session.send(request, session.qualify(request))
+        assert (
+            session.reconcile(request.model_copy(update={"pull_request": "other"}))
+            is None
+        )
+        assert session.reconcile(request) == c.host.reconcile(request)
+
+        def corrupt(*args):
+            raise ValueError("malformed evidence")
+
+        c.port.observe = corrupt
+        assert session.reconcile(request) is None
+    assert c.host.effects == [request]
+
+
+def test_terminal_custody_substitution(terminal):
+    c = terminal
+    i = c.grant.intent
+    c.grant = replace(
+        c.grant,
+        intent=i.model_copy(
+            update={"custody": i.custody.model_copy(update={"generation": 9})}
+        ),
+    )
+    assert _retire(c) == "held"
+    session = c.session()
+    with authorized_session(session):
+        assert session.reconcile(object()) is None
+    assert not c.host.effects

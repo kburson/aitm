@@ -85,8 +85,9 @@ class Runtime:
     def resolve(self, operation, expected):
         from .ordered import project
         from .provision import Session
+        from .retire import Session as RetirementSession
 
-        if isinstance(self.session, Session):
+        if isinstance(self.session, (Session, RetirementSession)):
             if not self.session.matches(self.installation, self.policy):
                 return None
             return self.session.resolve(operation, expected)
@@ -101,8 +102,9 @@ class Runtime:
         ):
             return None
         from .provision import Session
+        from .retire import Session as RetirementSession
 
-        if isinstance(self.session, Session):
+        if isinstance(self.session, (Session, RetirementSession)):
             return None
         grant = self.session.phase(request)
         if grant is None:
