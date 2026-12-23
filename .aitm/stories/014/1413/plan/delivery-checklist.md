@@ -17,4 +17,4 @@ First candidate failed [file checks](https://github.com/kburson/aitm/actions/run
 
 ## Integrated verification · 2026-12-23T02:45:18Z
 
-[Signed delivery and Agent Cost](../retro/close.md). Installed replay passed. Board readback pending.
+[Signed delivery and Agent Cost](../retro/close.md). Installed replay passed. GitHub closed completed 2026-12-23T02:45:31Z. Verified Project 24 Done, Delivered, linked PR #1416 and partial Actual 2026-12-23T02:45:35Z.
