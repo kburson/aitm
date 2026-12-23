@@ -1,0 +1,15 @@
+# #1402 · Configurable planning protection
+
+Codex engineering sign-off, December 23, 2026 UTC. High confidence in the scoped delivery. [PR #1427](https://github.com/kburson/aitm/pull/1427) landed by ordinary merge at 22:47:26 UTC as [867e7e0f0525b7f3c2453aaff901b00f58103d5c](https://github.com/kburson/aitm/commit/867e7e0f0525b7f3c2453aaff901b00f58103d5c). Remote and local Git confirmed ordered parents trunk c85b47b699c6de4e753e0f6f7f420414354410d9 and reviewed head bac39014b702f793544881a0f547368323422f72. Tree 3a8a01941a3748eb0463a6fa29409c231cb6ea7f matched preview 5627b00a7d00c15ea0bd5e699dff7516e4f237fb and the [pinned verifier](../plan/ready-1427.json). [Both independent verdicts](../plan/review-1427.md) accepted the same source. Authenticated recheck matched all [29 applicable jobs and five expected skips](../plan/checks-1427-r2.json) after readiness. No bypass or native review claimed. The PR body originally produced an unintended closing reference. Corrected before merge, verified empty, then verified #1402 open in Dev 349 with dependencies intact.
+
+## Delivered result
+
+Required by default. When committed policy permits a local decision, an explicitly authorized provider can show the unavailable controls and options. The launcher must supply trusted reads. No credentials or live consent were provisioned. A confirmed scope or capability change retires the decision. An unreadable consent record holds readiness. Unrelated receipt errors retain their previous behavior.
+
+Both wheels rebuilt identically from remote trunk. A fresh isolated installation matched the wheel contents and passed 532 provider tests. [Hosted provider after merge](https://github.com/kburson/aitm/actions/runs/51456726490) passed. The expanded installed replay explicitly invoked upgrade, administrator loss and pinned administrator loss after the initial harness overstated those paths. Each required a new choice on return. Strict policy, revocation, ambiguous reads, rename, existing protection and unchanged synthetic remote refs passed. The harness uses fake responses and blocked network. Future reports should verify invoked modes before summarizing coverage.
+
+Signed private manifest SHA-256 4bdc11a3a902e97f4b28cf8b55cc48a350bd0fde358afe7a9594ac340d6e9fc5. All 28 entries and local detached signature verified. [Partial Actual and Agent Cost](cost-1427.md). The [native Windows wheel receipt](native-validation/e9efefb55608d2833ba990cbcf37c0ac9d791c1e499d76dd546066a614faf0ca/request.json) is queued for the existing sweep. No native pass claimed.
+
+No purchase, visibility change, automatic PR action, hosted pilot, production migration or adoption credit. Live private-plan wording remains unverified. #1260 remains blocked. This sign-off covers engineering delivery only.
+
+[Post-merge trunk CI](https://github.com/kburson/aitm/actions/runs/51456726505) and the five companion push workflows passed. Removed the clean delivery worktree and verified the merged source branch absent locally and remotely.

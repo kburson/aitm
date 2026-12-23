@@ -92,3 +92,7 @@ Codex verified draft #1427 head bac39014b702f793544881a0f547368323422f72 against
 [Draft #1427](https://github.com/kburson/aitm/pull/1427) · [authenticated jobs](checks-1427-r2.json) · [trusted verifier](verified-1427-r2.json). Head bac39014b702f793544881a0f547368323422f72 against trunk c85b47b699c6de4e753e0f6f7f420414354410d9. Preview 5627b00a7d00c15ea0bd5e699dff7516e4f237fb and tree 3a8a01941a3748eb0463a6fa29409c231cb6ea7f. [Integration and coverage](https://github.com/kburson/aitm/actions/runs/51453330517/job/159002052478) passed with 591/10723 (5.51%) and 162 protected files above 90% on applicable metrics. [GitHub provider](https://github.com/kburson/aitm/actions/runs/51453330473) reproduced the local wheel, passing 202 legacy and 330 candidate tests. Local 5,287 Core and 532 provider cases passed. Installed offline CLI exercised the registered GitHub factory with raw HTTP results. Authenticated read-only protected-path inspection passed. No real acceptance or hosted pilot.
 
 [Independent reviews](review-1427.md) accepted the replacement engineering candidate. Manual landing requires the reviewed tree, current requirements and fresh verification.
+
+### Configurable protection · Delivery · December 23, 2026 UTC
+
+[Verified merge, installed replay, native receipt and partial Actual](../retro/landing-1427.md) for [#1427](https://github.com/kburson/aitm/pull/1427). The parent stays in Dev at rank 349. Real adoption remains open.

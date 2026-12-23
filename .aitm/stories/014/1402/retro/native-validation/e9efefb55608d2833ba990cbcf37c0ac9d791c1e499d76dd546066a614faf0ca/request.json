@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "windows-wheel"
+  ],
+  "id": "1402/1427/2026-12-23T23:41Z",
+  "landed": "867e7e0f0525b7f3c2453aaff901b00f58103d5c",
+  "owner": "kburson",
+  "pr": 1427,
+  "registered_at": "2026-12-23T22:48:23Z",
+  "slot": "2026-12-23T23:41:00Z",
+  "story": 1402
+}
