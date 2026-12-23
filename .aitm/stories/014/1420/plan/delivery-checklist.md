@@ -53,3 +53,9 @@ The earlier non-source assessment remains held. [Replacement plan](dedicated.md)
 ### Owner-approved child evidence, read-only pickup and requalification
 
 [Plan and JIT](child-pickup.md) · [Independent reviews](child-reviews.md). Codex owns repair and sign-off. Baseline 67 controls passed in codex/1420-child-pickup at ca640e817bca1aa4966670f6344bfad802a63ce0. Parent Dev, rank and pins current, admission clear. Approval limited to offline work. No new authority.
+
+### Pickup repair Test checkpoint · 2026-12-23 UTC
+
+Codex · [draft PR #1424](https://github.com/kburson/aitm/pull/1424) from codex/1420-child-pickup at 687475318416aab3b1c60f97cbf126dc809a52f4, clean tree 3e96e856d38b64b81d262c8c02131bc2f5d14836, parent and target trunk ca640e817bca1aa4966670f6344bfad802a63ce0. Accepted plan SHA-256 90d58b5b8e701891ca0992ef7329fd88afafe194afeb98159fb006633f4f9ac9. Verified native links, no open blockers, rank 10, both ancestors Dev, admission clear. Test applies to this bounded repair only.
+
+RED missing evaluator, unavailable CLI path, missing provider, withdrawal wrongly allowed, absent shared reservation, incorrect issue and intent accepted, and legitimate refreshed plan revision refused. GREEN full Core unit 5,253 and installed editable GitHub suite 434, changed files Ruff format and check. Both new modules 100% statements and branches. #1045 lifecycle.py 95.02% and 93.75% locally. Existing local_pickup.py 89.66% and 76.56%, adoption.py 79.58% and 68.92% outside the pinned per-file inventory. Two isolated installed replays with fresh fixtures verified success and three negative paths. Pending authenticated CI, trusted verifier, installed evidence and final two independent reviews. Preserve every later lifecycle gate.
