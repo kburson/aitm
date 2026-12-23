@@ -1,0 +1,26 @@
+# #1428 · Minimum viable pilot route
+
+December 23, 2026 UTC · **Hold before provisioning.** The installed GitHub route lacks the issue identity provider needed to start the proposed native run. No valid hosted issue was attempted. A pilot account, broader permissions or a subscription would not supply this software capability.
+
+## First decision
+
+Start with an isolated parent and one approved leaf plan entry. Provisioning the empty repository and Project is separate from issuing subjects. The retained pilot design calls for Core to issue all four subjects. The first required GitHub issue write for a fresh run is the parent draft. Even granting an already valid parent for this trace, the leaf still needs an approved plan entry, durable reservation and claim, a GitHub issue and recoverable native identity. A manually seeded issue number, relationship or board row does not establish that evidence. Preconfiguring the environment is fine. Replacing native issuance with precreated subjects would change the proposed pilot and requires a separate scope decision.
+
+## Evidence and limits
+
+- [Landed source](https://github.com/kburson/aitm/tree/867e7e0f0525b7f3c2453aaff901b00f58103d5c/packages). The retained isolated launcher imports Core main. Compared every package file in both wheels to the installation and trunk, 291 Core and 20 GitHub files matched. Core SHA-256 48a01360cef793bb1f66ba35d0366245f74021ec091a5818c3936194c956d00e. GitHub SHA-256 443e49e838233dbd20df83189cd244aebf6f00100d0994868364f0f93c9b6fe8.
+- Core cli/app.py lines 53–77 supplies no identity provider for these commands. cli/stories.py lines 81–96 and cli/decompose.py lines 82–88 stop before issuing on a nonlocal backlog without authority. providers/identity.py lines 92–103, 476 and 763 require separate dispatch and observe operations. GitHub backlog.py lines 177–254 offers prepare_identity and create_or_reconcile. The latter may create on a miss, so using it for observation could duplicate an issue after an uncertain response. Neither GitHub nor its bases supplies the required pair.
+- GitHub pickup.py line 167 checks for plan-entry origin. A pre-existing issue alone fails to supply that record. Two earlier installed probes held with unchanged refs before draft lookup. Their placeholder inputs establish no valid-draft failure. Static inspection resolves the missing default binding without another runtime probe.
+- [Local candidates](../../1402/retro/aggregate.md) remain outside trunk. DraftIssuer at ad41e938a and PlanEntryIssuer at 02284e930 are reusable leads. In the earlier injected root tests, timeout and process exit each produced one accepted fake issue and zero extra sends. The plan-entry test also required explicit injection. Those are not hosted proofs. Neither installing those files alone nor merging all four commits establishes a trusted launcher. The linking and membership changes c7d76efd6 and 978e1d382 are not established prerequisites to this first issue write. No downstream certification attempted.
+
+## Minimum next decision
+
+If separately approved, adapt the existing root issuer to one explicitly authorized installed launcher session, with recovery bound to the same claim. Estimate 2–4 agent-hours for that isolated engineering child including review, excluding CI wait. Use a valid synthetic shared parent draft, a lost-response control, a restart and a foreign or expired authority control. Require one accepted issue, no recovery send and no unscoped write. Stop at the first unmet prerequisite or four agent-hours. Do not build a new framework, change the default refusal, start a pilot or silently extend into the leaf. The leaf needs equivalent plan-entry support. Its integration and later effects remain uncosted until the first boundary is resolved. No child or repair is approved by this recommendation.
+
+## Conditional resource envelope
+
+Retain the prior minimum pilot shape, subject to fresh independent verification and explicit grants. One new private personal repository, one private user Project, four native issues and four items, one parent–leaf link, one waiting dependent blocked by the leaf and a separate unrelated blocker, and one manually delivered synthetic leaf PR. The two controls test that closure releases only the correct blocker. Parent Dev precedes leaf Dev. Use isolated installed packages, an authenticated read path, durable claims, private backup and tested restore. No real repository or Project 24 access for a pilot reviewer.
+
+The owner approves resources, identities, UTC expiry, stop and cleanup separately. Confirm private planning readiness independently. No implied risk acceptance. One scoped writer needs only approved repository, issue and Project actions, with separate readback and an independent reviewer. Manual PR action, exact CI and verification remain mandatory. No automatic PR action, new purchase, visibility change or live cutover. Stop on unexpected costs, uncertain effects or missing receipts. Retire access and archive even on abort. Owner controls deletion.
+
+No pilot expense incurred. The earlier B–E planning range of 7–11 agent-hours excludes repairs, waiting and operator time. It is not a readiness estimate or a price. Existing entitlements, reviewer access and CI allowance need confirmation before any spend. Only the first software gap was evaluated.

@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1428
 title: "Determine the minimum viable installed route for one hosted pilot leaf"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1428"
 parent: 1402
 rank: 40
@@ -12,11 +12,11 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-23T23:09:18Z"
-updated: "2026-12-23T23:11:57Z"
+updated: "2026-12-23T23:13:49Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "S", "scope": "Proposal A assessment ceiling"}
 origin: ".aitm/stories/014/1402/plan/2026-12-23-1402-acceptance-gaps.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/route.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/results.md", "plan/route.md"], "attachments": []}
 expansions: []
 trips: []
 ---
