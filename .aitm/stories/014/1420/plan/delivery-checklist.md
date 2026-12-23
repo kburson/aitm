@@ -67,3 +67,7 @@ RED missing evaluator, unavailable CLI path, missing provider, withdrawal wrongl
 ### Pickup repair Test checkpoint · revised candidate
 
 PR #1424 clean codex/1420-child-pickup head dc233eadfafd3da9eceb131d137a2d0b873ecaf9 and tree f22c5f5ec1b6f93ac6e79959b504d2584dc5c168, target and baseline trunk ca640e817bca1aa4966670f6344bfad802a63ce0. All 17 new provider cases now run in the existing current-Core coordinator suite. No changes to product, workflow, legacy coverage, Core or scope. Ruff and full 434 provider cases passed. Same accepted plan, ownership and authorities. Require fresh checks on this head.
+
+### Returned to Dev · candidate dc233eadf
+
+[Core Git shard 3](https://github.com/kburson/aitm/actions/runs/51270117804/job/158373027602) found C87 explicitly composed managed preparation and pickup no longer reached its existing authenticated guard. Preserve that contract. The read-only GitHub projection has no injected kind guard. Do not allow a rejected native check to fall back. Re-run unchanged integration control and full candidate gates. No review credit on this head. Provider compatibility passed.
