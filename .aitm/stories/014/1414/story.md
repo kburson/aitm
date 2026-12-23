@@ -3,17 +3,17 @@ schema: "aitm.story/v0"
 id: 1414
 title: "Provision a governed branch and draft PR through the installed provider"
 kind: "story"
-state: "ready-for-plan"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1414"
 parent: 1
 priority: "P1"
 children: []
 blocking: [1176, 1415]
 created: "2026-12-23T01:41:46Z"
-updated: "2026-12-23T02:47:25Z"
+updated: "2026-12-23T02:47:32Z"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
-files: {"events": "events.jsonl", "plan": ["plan/delivery-checklist.md"]}
+files: {"events": "events.jsonl", "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1414-provision.md"]}
 expansions: []
 trips: []
 blocked-by: [1413]
@@ -29,4 +29,4 @@ Parent #1 · P1 · Rank 348.2 · Prerequisite for #1176 · 4 agent-hours · M
 - [ ] Exercise branch-only partial success, lost reply and cold restart. Reject name reuse and foreign PR substitution without duplicate effects or destructive cleanup.
 - [ ] Preserve receipts for #1176. Keep production disabled.
 
-Delivery status · Ready for Planning · 4 agent-hours · M. Installed create unavailable. Reuse the published claims and retained receipts in Core C83.
+Delivery status · Planning · Saved branch and draft provisioning plan with partial-effect and restart checks. Independent review pending.
