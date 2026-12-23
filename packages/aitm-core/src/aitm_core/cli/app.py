@@ -61,6 +61,8 @@ def _execute(
             local=LocalOutcome.UNAVAILABLE,
             evidence=(f"Core route is unavailable: {' '.join(path)}",),
         )
+    elif module == "aitm_core.cli.setup":
+        result = handle(path, tuple(arguments), json_output=json_output)
     elif module == "aitm_core.cli.metrics":
         result = handle(path, tuple(arguments), service=metrics)
     elif module == LOCAL_MODULE:

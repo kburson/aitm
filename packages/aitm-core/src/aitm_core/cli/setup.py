@@ -25,8 +25,23 @@ from aitm_core.store.remote import GitRemoteAdapter
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 
-def handle(_route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
-    parser = argparse.ArgumentParser(prog="aitm init", exit_on_error=False)
+def _confirm(label, warning):
+    if not stdin.isatty():
+        return False
+    for line in warning:
+        print(line, file=stderr)
+    print(f"Type {label} to accept these risks: ", file=stderr, end="", flush=True)
+    return stdin.readline().rstrip("\r\n") == label
+
+
+def handle(
+    _route: tuple[str, ...], arguments: tuple[str, ...], *, json_output=False
+) -> CommandResult:
+    parser = argparse.ArgumentParser(
+        prog="aitm init", exit_on_error=False, allow_abbrev=False
+    )
+    parser.add_argument("--accept-planning-risk", action="store_true")
+    parser.add_argument("--revoke-planning-risk", action="store_true")
     parser.add_argument("--local", action="store_true")
     parser.add_argument("--reconfigure", action="store_true")
     parser.add_argument("--replacement-branch")
@@ -38,11 +53,29 @@ def handle(_route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult
     parser.add_argument("--workflow", type=Path)
     try:
         options = parser.parse_args(arguments)
+        if (options.accept_planning_risk or options.revoke_planning_risk) and len(
+            arguments
+        ) != 1:
+            raise ValueError("Use a planning risk option by itself.")
+        if options.accept_planning_risk and (json_output or not stdin.isatty()):
+            raise ValueError("Risk acceptance requires interactive, non-JSON setup.")
         repo = Repository(Path.cwd(), "refs/heads/aitm-bootstrap-probe")
         if options.local and options.code_remote:
             raise ValueError("--local cannot select a code remote.")
         descriptor = state_directory(repo) / "installation.json"
         saved = None
+        if options.accept_planning_risk or options.revoke_planning_risk:
+            from aitm_core.setup.protection import revoke_repository
+
+            if options.revoke_planning_risk:
+                revoke_repository(repo)
+                return CommandResult(
+                    operation_id=uuid4().hex,
+                    local=LocalOutcome.COMPLETED,
+                    evidence=("Local planning risk acceptance cleared.",),
+                )
+            if not descriptor.exists():
+                raise ValueError("Run aitm init before accepting planning risk.")
         if descriptor.exists():
             installation, _ = _active_installation(repo)
             saved = installation
@@ -105,12 +138,18 @@ def handle(_route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult
             return prepare_replacement(request, options.replacement_branch).command
         if options.reconfigure:
             return reconfigure(AdoptionProposal(request)).command
-        ports = ServicePorts(init_hooks=GitHooks(), init_doctor=InstallationDoctor())
+        ports = ServicePorts(
+            confirm_planning_risk=_confirm if options.accept_planning_risk else None,
+            init_hooks=GitHooks(),
+            init_doctor=InstallationDoctor(),
+        )
         existing = adopt_committed(
             request, check_branch=options.planning_branch is not None, ports=ports
         )
         if existing is not None:
             return existing.command
+        if options.accept_planning_risk:
+            raise ValueError("Cannot accept risk during bootstrap.")
         if remote is not None and request.planning_remote is None:
             request = replace(request, planning_remote=remote)
         proposal = prepare_init(request)

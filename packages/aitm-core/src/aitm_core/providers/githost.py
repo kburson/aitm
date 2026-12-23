@@ -145,11 +145,15 @@ class ProtectionLimitation(_HostContract):
         Literal["deletion", "non_fast_forward", "required_linear_history"], ...
     ] = Field(min_length=1)
     tip: Oid
-    authorized: Literal[True]
-    remaining_verified: Literal[True]
+    authorized: bool
+    remaining_verified: bool
 
     @model_validator(mode="after")
-    def unique_controls(self) -> Self:
+    def confirmed_controls(self) -> Self:
+        if not self.authorized or not self.remaining_verified:
+            raise ValueError(
+                "Protection exception requires confirmed authority and controls"
+            )
         if len(set(self.missing)) != len(self.missing):
             raise ValueError("Duplicate missing control")
         return self

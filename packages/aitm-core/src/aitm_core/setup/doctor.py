@@ -1,4 +1,4 @@
-"""Read-only installation diagnostics with independent readiness facets."""
+"""Installation diagnostics with independent readiness facets."""
 
 from dataclasses import dataclass
 from hashlib import sha256
@@ -84,6 +84,31 @@ def _diagnose_protection(context: Installation) -> tuple[tuple[str, ...], bool]:
     }
 
 
+def _planning_status(context, policy, ports):
+    from aitm_core.ext.registry import load_extensions
+    from aitm_core.setup.protection import assess, revoke
+
+    config = getattr(policy, "config", None)
+    if config is None:
+        return _diagnose_protection(context)
+    if (
+        context.store.planning_remote is None
+        or config.enforcement.planning_protection == "required"
+    ):
+        revoke(context)
+        return _diagnose_protection(context)
+    provider = config.providers.githost
+    host = ports.init_git_host
+    if host is None:
+        try:
+            registry = load_extensions(policy, ports.extension_declarations)
+            factory = registry.git_host_factory(provider).registration
+            host = factory() if factory else None
+        except Exception:
+            host = None
+    return assess(context, host, provider=provider)
+
+
 def doctor(context: Installation, ports: ServicePorts | None = None) -> ReadinessReport:
     ports = ports or ServicePorts()
     repo = context.repository
@@ -109,7 +134,7 @@ def doctor(context: Installation, ports: ServicePorts | None = None) -> Readines
         shared is None or shared.fences_shared
     ):
         pending.append("publication")
-    protection, uncertain = _diagnose_protection(context)
+    protection, uncertain = _planning_status(context, preflight.policy, ports)
     evidence.extend(protection)
     if uncertain:
         pending.append("protection")
