@@ -676,11 +676,15 @@ def test_local_refusals(local, change):
         c.write = False
     else:
         c.published = c.published.model_copy(update={change: "e" * 64})
-    assert not session.consume(token, c.broker.send)
-    assert c.broker.count == 0
     if change == "missing":
-        assert session.observe(c.broker.send, 42, c.binding.actors) is None
+        with pytest.raises(OSError):
+            session.consume(token, c.broker.send)
+        with pytest.raises(OSError):
+            session.observe(c.broker.send, 42, c.binding.actors)
         assert not c.ledger.path.exists()
+    else:
+        assert not session.consume(token, c.broker.send)
+    assert c.broker.count == 0
 
 
 def test_local_competing_reservations(local):
@@ -789,3 +793,14 @@ def test_local_expired_permit_cannot_send(local):
     c.ledger.issue(c.permit)
     c.current = c.permit
     assert c.session_factory().qualify(c.intent, None) is None
+
+
+def test_local_corrupt_ledger_is_uncertain(local):
+    c = local
+    c.ledger.path.write_bytes(b"not a database")
+    session = c.session_factory()
+    with pytest.raises(OSError):
+        session.qualify(c.intent, None)
+    with pytest.raises(OSError):
+        session.observe(c.broker.send, 42, c.binding.actors)
+    assert c.broker.count == 0

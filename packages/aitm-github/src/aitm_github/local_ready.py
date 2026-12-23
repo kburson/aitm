@@ -47,7 +47,7 @@ class Permit:
         if not (
             isinstance(req, ChangeManagedReadiness)
             and req.route == "ready"
-            and s.expected.draft
+            and s.expected.draft is True
             and s.provider == "github"
             and s.capability_version == 1
             and intent.workflow
@@ -120,8 +120,8 @@ class Ledger:
                     (p.grant.reference, p.pins()),
                 ).fetchone()
             return row is not None and (read or row[0] == 0) and row[1] == send
-        except sqlite3.Error:
-            return False
+        except sqlite3.Error as exc:
+            raise OSError("Readiness ledger unavailable") from exc
 
     def reserve(self, p, send):
         try:
