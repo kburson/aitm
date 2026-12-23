@@ -3,14 +3,14 @@ schema: aitm.story/v0
 id: 1
 title: "[Epic] aitm product: Python rewrite of ai-task-manager"
 kind: epic
-state: refine
+state: "dev"
 issue: https://github.com/kburson/aitm/issues/1
 parent: null
 children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 614, 1141, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243, 1260, 1267, 1274, 1282, 1288, 1293, 1299, 1305, 1313, 1319, 1325, 1331, 1338, 1356, 1380, 1381, 1399, 1400, 1401, 1402, 1413, 1414, 1415]
 blocking: []
 blocked-by: []
 created: 2026-11-08T19:24:00Z
-updated: "2026-12-23T01:42:32Z"
+updated: "2026-12-23T05:18:00Z"
 last-branch: planning
 last-worktree: /Users/kpburson/projects/aitm-workspace/planning
 estimate: { agent-hours: null, size: null }
