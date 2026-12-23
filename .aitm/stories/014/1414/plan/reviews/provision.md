@@ -7,3 +7,5 @@ Round 1 · PLAN and JIT REQUEST_CHANGES · SHA-256 0a3c4b731951092447625e884351b
 Round 2 · PLAN and JIT ACCEPT · SHA-256 76c3a0cabe31086f00930bbe8c79be1fec01671defab80c37b90ed83ce6bb40c · Receipt 85ba3e648662df7d3accddb3692c4dedc588722840ea9341dabc550f0050a4f7
 
 Clarified capability isolation, one-shot create, fresh recovery authorization and exact branch and draft evidence using Core C83. Hosted proof remains with #1176.
+
+[Independent SAR and XPR for PR #1417](source-1417.md).
