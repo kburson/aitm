@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from aitm_core.providers.githost import ProtectionRules, ProtectResult, RemoteRef
 
-from .host import Unavailable, check
+from .host import Failure, Unavailable, check
 from .source import digest, positive
 
 _REF = "refs/heads/planning"
@@ -19,6 +19,20 @@ _QUERY = """query PlanningProtection($owner:String!,$name:String!){
   ref(qualifiedName:"refs/heads/planning"){name target{oid} branchProtectionRule{id}}
  }
 }"""
+
+
+class ProtectionFailure(Failure):
+    """Trusted GET transport reports only a normalized plan restriction."""
+
+    def __init__(self, status, headers, message):
+        super().__init__(status, headers)
+        self.upgrade = (
+            status == 403
+            and "retry-after" not in headers
+            and headers.get("x-ratelimit-remaining") != "0"
+            and message
+            == "Upgrade to GitHub Pro or make this repository public to enable this feature."
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,7 +50,7 @@ class PlanningProtection:
     actor_id: int
     private: bool
     expected_tip: str
-    ruleset_id: int
+    ruleset_id: int | None
     exchange: Callable
 
     def __post_init__(self):
@@ -44,7 +58,11 @@ class PlanningProtection:
             isinstance(self.repository, str)
             and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", self.repository)
             and self.repository.split("/")[1] not in (".", "..")
-            and all(map(positive, (self.repository_id, self.actor_id, self.ruleset_id)))
+            and positive(self.repository_id)
+            and positive(self.actor_id)
+            and (
+                positive(self.ruleset_id) or (self.private and self.ruleset_id is None)
+            )
             and type(self.private) is bool
             and isinstance(self.expected_tip, str)
             and re.fullmatch("[0-9a-f]{40}", self.expected_tip)
@@ -122,7 +140,54 @@ class PlanningProtection:
         self._check_ref()
         return fingerprint
 
+    def _restricted(self, path):
+        try:
+            result = self.exchange("GET", path, None)
+        except ProtectionFailure as error:
+            check(error.upgrade)
+            return True
+        except Exception:
+            raise Unavailable("planning-read-failed") from None
+        check(
+            isinstance(result, list)
+            if path.endswith("/rulesets")
+            else isinstance(result, dict) and "url" in result
+        )
+        return False
+
+    def _plan_check(self):
+        root = f"repos/{self.repository}"
+        user = self._read("GET", "user", None)
+        repo = self._read("GET", root, None)
+        check(
+            positive(user["id"]) and positive(repo["id"]) and repo["archived"] is False
+        )
+        if (
+            user["id"] != self.actor_id
+            or repo["id"] != self.repository_id
+            or repo["full_name"] != self.repository
+            or repo["private"] is not True
+            or repo["owner"]["type"] != "User"
+            or repo["owner"]["login"] != self.repository.split("/")[0]
+            or repo["permissions"]["admin"] is not True
+        ):
+            return False
+        ref = self._read("GET", root + "/git/ref/heads/planning", None)
+        check(
+            ref["ref"] == _REF
+            and ref["object"]["type"] == "commit"
+            and ref["object"]["sha"] == self.expected_tip
+        )
+        return self._restricted(root + "/rulesets") and self._restricted(
+            root + "/branches/planning/protection"
+        )
+
     def protect_branch(
+        self, branch: RemoteRef, rules: ProtectionRules
+    ) -> ProtectResult:
+        return self.inspect_protection(branch, rules)
+
+    def inspect_protection(
         self, branch: RemoteRef, rules: ProtectionRules
     ) -> ProtectResult:
         """Recognize the exact planning policy or leave manual confirmation pending."""
@@ -133,6 +198,38 @@ class PlanningProtection:
                 and branch.remote == "origin"
                 and rules == ProtectionRules()
             )
+            if self.ruleset_id is None:
+                check("limitation" in ProtectResult.model_fields)
+                if not self._plan_check() or not self._plan_check():
+                    return ProtectResult(
+                        target=branch,
+                        rules=rules,
+                        status="manual",
+                        invalidate_acceptance=True,
+                        instructions=(
+                            "Recheck administrator access and configure available branch rules.",
+                        ),
+                    )
+                return ProtectResult(
+                    target=branch,
+                    rules=rules,
+                    status="unsupported",
+                    limitation=dict(
+                        provider="github",
+                        host="github.com",
+                        actor=str(self.actor_id),
+                        repository_id=str(self.repository_id),
+                        visibility="private",
+                        reason="plan",
+                        missing=_KINDS,
+                        tip=self.expected_tip,
+                        authorized=True,
+                        remaining_verified=True,
+                    ),
+                    instructions=(
+                        "Upgrade to GitHub Pro to stay private, or make the repository public on GitHub Free only if everyone may see the code, planning records and commit history. Configure the rules and rerun setup.",
+                    ),
+                )
             snapshot = self._snapshot()
             check(snapshot == self._snapshot())
         except (

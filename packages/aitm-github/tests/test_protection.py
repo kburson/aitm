@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 import pytest
-from aitm_core.providers.githost import ProtectionRules, RemoteRef
+from aitm_core.providers.githost import ProtectionRules, ProtectResult, RemoteRef
 from aitm_core.store.refs import RefIdentity
 
 from aitm_github.host import Failure
@@ -214,3 +214,133 @@ def test_incomplete_or_unstable(case):
     result = provider(exchange).protect_branch(TARGET, RULES)
     held(result)
     assert "secret" not in str(result)
+
+
+class PrivateExchange:
+    def __init__(self):
+        self.calls = []
+        self.repo = dict(
+            id=23,
+            full_name=NAME,
+            private=True,
+            archived=False,
+            owner=dict(type="User", login="example"),
+            permissions=dict(admin=True),
+        )
+        self.sha = TIP
+        self.failures = {}
+
+    def __call__(self, method, path, body):
+        self.calls.append((method, path, body))
+        if path == "user":
+            return {"id": 17}
+        if path == f"repos/{NAME}":
+            return self.repo
+        if path.endswith("/git/ref/heads/planning"):
+            return {"ref": REF, "object": {"type": "commit", "sha": self.sha}}
+        failure = self.failures.get(path.split(NAME + "/")[-1])
+        if failure is not None:
+            if isinstance(failure, Exception):
+                raise failure
+            return failure
+        from aitm_github.protection import ProtectionFailure
+
+        raise ProtectionFailure(
+            403,
+            {},
+            "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+        )
+
+
+def inspect(ex):
+    return replace(provider(ex), private=True, ruleset_id=None).inspect_protection(
+        TARGET, RULES
+    )
+
+
+def test_positive_plan_evidence_requires_both_controls_and_exact_reads():
+    ex = PrivateExchange()
+    result = inspect(ex)
+    if "limitation" not in ProtectResult.model_fields:
+        held(result)
+        return
+    assert result.status == "unsupported" and result.limitation.actor == "17"
+    assert result.limitation.tip == TIP
+    assert "GitHub Pro" in str(result.instructions) and "public" in str(
+        result.instructions
+    )
+    assert (
+        ex.calls
+        == [
+            ("GET", path, None)
+            for path in (
+                "user",
+                f"repos/{NAME}",
+                f"repos/{NAME}/git/ref/heads/planning",
+                f"repos/{NAME}/rulesets",
+                f"repos/{NAME}/branches/planning/protection",
+            )
+        ]
+        * 2
+    )
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [Failure(403, {}), TimeoutError("private token"), {}, [], Failure(429, {})],
+)
+def test_partial_or_unknown_never_qualifies(failure):
+    ex = PrivateExchange()
+    ex.failures["branches/planning/protection"] = failure
+    r = inspect(ex)
+    held(r)
+    assert "private token" not in str(r)
+
+
+def test_private_scope_and_upgrade():
+    from aitm_github.protection import ProtectionFailure
+
+    ex = PrivateExchange()
+    for status, headers, message in [
+        (403, {}, "denied"),
+        (
+            403,
+            {"retry-after": "10"},
+            "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+        ),
+        (404, {}, "missing"),
+    ]:
+        ex.failures["rulesets"] = ProtectionFailure(status, headers, message)
+        held(inspect(ex))
+    ex.failures["rulesets"] = []
+    result = inspect(ex)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance
+    ex.failures.clear()
+    ex.sha = "c" * 40
+    held(inspect(ex))
+    ex.sha = TIP
+    ex.repo["permissions"]["admin"] = False
+    result = inspect(ex)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance
+    ex.repo["permissions"]["admin"] = True
+    ex.repo["owner"]["type"] = "Organization"
+    held(inspect(ex))
+
+
+def test_protected_inspection_and_second_read_drift():
+    assert (
+        provider(Exchange()).inspect_protection(TARGET, RULES).status
+        == "already-protected"
+    )
+    ex = PrivateExchange()
+
+    def drift(*args):
+        if len(ex.calls) == 6:
+            ex.repo["id"] = 91
+        return ex(*args)
+
+    held(inspect(drift))
