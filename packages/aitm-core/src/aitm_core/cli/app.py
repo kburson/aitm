@@ -14,6 +14,7 @@ from typer.main import get_command
 from .catalog import LOCAL_MODULE, MANAGED_MODULE, ROUTES, read_routes
 
 if TYPE_CHECKING:
+    from aitm_core.cli.stories import ScopedDraftIssuer
     from aitm_core.services import ServicePorts
 
 
@@ -24,6 +25,7 @@ def _execute(
     ports: "ServicePorts | None" = None,
     metrics=None,
     local_reader=None,
+    draft_issuer: "ScopedDraftIssuer | None" = None,
 ) -> None:
     from aitm_core.models.common import CommandResult, LocalOutcome
 
@@ -61,6 +63,8 @@ def _execute(
             local=LocalOutcome.UNAVAILABLE,
             evidence=(f"Core route is unavailable: {' '.join(path)}",),
         )
+    elif draft_issuer is not None and path in (("graduate",), ("graduate", "resume")):
+        result = handle(path, tuple(arguments), draft_issuer=draft_issuer)
     elif module == "aitm_core.cli.setup":
         result = handle(path, tuple(arguments), json_output=json_output)
     elif module == "aitm_core.cli.metrics":
@@ -165,6 +169,7 @@ def build_cli(
     ports: "ServicePorts | None" = None,
     metrics=None,
     local_reader=None,
+    draft_issuer: "ScopedDraftIssuer | None" = None,
 ) -> typer.Typer:
     app = typer.Typer(
         name="aitm",
@@ -182,7 +187,7 @@ def build_cli(
 
     def route_callback(prefix: str):
         def run(ctx: typer.Context) -> None:
-            _execute(ctx, prefix, routes, ports, metrics, local_reader)
+            _execute(ctx, prefix, routes, ports, metrics, local_reader, draft_issuer)
 
         return run
 
@@ -200,10 +205,14 @@ def build_cli(
     return app
 
 
-def main() -> int:
+def main(*, draft_issuer: "ScopedDraftIssuer | None" = None) -> int:
+    """A trusted launcher can supply one draft grant for this invocation only."""
     try:
         reads = read_routes(sys.argv[1:])
-        cli = build_cli(reads) if reads else build_cli()
+        if draft_issuer is not None:
+            cli = build_cli(reads or ROUTES, draft_issuer=draft_issuer)
+        else:
+            cli = build_cli(reads) if reads else build_cli()
         cli()
     except SystemExit as error:
         if isinstance(error.code, int):
