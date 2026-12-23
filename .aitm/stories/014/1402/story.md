@@ -8,11 +8,11 @@ issue: "https://github.com/kburson/aitm/issues/1402"
 parent: 1
 rank: 349
 priority: "P1"
-children: [1420, 1421, 1422, 1428]
+children: [1420, 1421, 1422, 1428, 1429]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-23T23:10:23Z"
+updated: "2026-12-23T23:18:04Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
@@ -25,7 +25,7 @@ trips: []
 
 Parent #1 · P1 · Rank 349 · Defect from #1243 · Offline subtotal 12 agent-hours · Later windows unestimated
 
-**Coordination and acceptance only · December 23, 2026.** Keep execution, repairs and qualification in separately approved children. This parent tracks dependencies, evidence and final acceptance. The three completed children cover offline qualification. Only Proposal A (#1428) is approved. No operational windows are authorized. [Acceptance gaps, estimates and stop conditions](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-23-1402-acceptance-gaps.md).
+**Coordination and acceptance only · December 23, 2026.** Keep execution, repairs and qualification in separately approved children. This parent tracks dependencies, evidence and final acceptance. The three completed children cover offline qualification. Proposal A (#1428) is complete. Only the offline root draft issuer integration (#1429) is approved. No operational windows are authorized. [Acceptance gaps, estimates and stop conditions](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-23-1402-acceptance-gaps.md).
 
 #1249 and #1243 were marked Delivered on December 19 using a packaged walk and a disposable host fixture. Neither demonstrated activation in kburson/aitm. Preserve both closures. The real planning streams still record Dev. #1260 must use the native workflow.
 
