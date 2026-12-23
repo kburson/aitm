@@ -20,3 +20,9 @@ The primary inspection returned APR_PRIMARY_AUTHORITY_UNAVAILABLE. The approved 
 | Plan 1 | 9728 | 35069 | 9580 | 0.04504388 | Unknown |
 | Plan 2 | 9728 | 42763 | 6641 | 0.04428024 | Unknown |
 | Known subtotal | 19456 | 77832 | 16221 | 0.08932412 | Unknown |
+
+## Dev hold
+
+- [x] Exact plan accepted before Dev. Read back Ready for Planning, Planning and Dev, current admission and unchanged dependencies. Parent in Dev first.
+- [x] Independent [partial evidence verdict, signed assessment and costs](../retro/assessment.md). No new PR. Private fixtures retained separately. Both original proofs reverified.
+- [ ] [Delivered reopen decision](decision.md), nonempty reversal, restored blockers and new qualified cycle. No completion or advancement.
