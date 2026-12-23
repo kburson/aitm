@@ -12,7 +12,7 @@ children: []
 blocking: [1176]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-22T22:37:29Z"
+updated: "2026-12-23T00:20:54Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1176"
@@ -33,4 +33,4 @@ At 5a2b0f789 GitHub.publish and perform_managed return unsupported and qualify_o
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Refine · [Role rules and public trial](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/2026-12-22-1401-roles.md) · Negative control and two candidate runs verified. Reviewer sign-in and approval controls pending. Merge disabled.
+Delivery status · Refine · [Role rules and public trial](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/2026-12-22-1401-roles.md) · Bot rejection, PR-specific approval and stale dismissal verified on the disposable public repository. Both PRs closed unmerged. Bot access removed. Owner repository deletion pending. Product dispatch remains disabled.
