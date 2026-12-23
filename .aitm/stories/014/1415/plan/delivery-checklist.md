@@ -6,3 +6,5 @@ Codex implements and owns closure under the approved prerequisite extension. Par
 - [ ] Independent PLAN and JIT before Dev. Isolated codex/1415-retire and tests first.
 - [ ] Draft PR, installed replay, coverage, integration, authenticated CI, trusted verification and independent SAR/XPR.
 - [ ] Controlled merge, installed replay, signed evidence, native links, metrics and housekeeping.
+
+[CI and installed checks](installed-1418.md) passed at 2808665443d1784a4caac4598360307026510496. Independent SAR and XPR pending.
