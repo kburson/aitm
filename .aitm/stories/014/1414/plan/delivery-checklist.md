@@ -15,4 +15,4 @@ Codex implements and owns closure under the approved prerequisite extension. Nat
 
 ## Integrated verification · 2026-12-23T03:36:31Z
 
-[Signed delivery and Agent Cost](../retro/close.md). Installed replay passed. Board readback pending.
+[Signed delivery and Agent Cost](../retro/close.md). Installed replay passed. GitHub closed completed 2026-12-23T03:36:45Z. Verified Project 24 Done, Delivered, linked PR #1417 and partial Actual 2026-12-23T03:36:50Z.
