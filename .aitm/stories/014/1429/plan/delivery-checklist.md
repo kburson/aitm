@@ -22,3 +22,5 @@ Owner authorized manual delivery within the original four-agent-hour ceiling. Co
 All 29 applicable jobs passed on attempt 1 across ten workflows. The five skipped release and publication jobs matched the expected exclusions. GitHub Actions issuer 15368. Admission clear.
 
 [Independent SAR and XPR](review.md) accepted on the first attempt.
+
+[Manual delivery and offline signoff](../retro/close.md) · [Actual and costs](../retro/delivery-cost.md).
