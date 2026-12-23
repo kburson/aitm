@@ -143,3 +143,28 @@ The function returns a tuple of canonical GitHub.com URLs or raises ValueError f
 a mismatched batch. It performs no I/O and cannot prove the provenance or freshness
 of supplied observations. It grants no host access or publication authority.
 The disposable private host restrictions still apply.
+
+## Governed PR operations
+
+An installed coordinator can opt into the version 1 ordered adapter by providing
+`ordered(operation, expected)` on its authenticated session. Return an
+`aitm_github.ordered.OrderedBinding` for the selected installation and policy,
+or return `None` to refuse. The binding supplies the Core invocation and managed
+authority, pinned host, distinct writer, reviewer and CI actor IDs, and a trusted
+broker. The session selects the operation from verified state. Treat command
+arguments only as expectations. Keep credentials outside the provider.
+
+The adapter projects ready, push, refresh-source and retarget through Core's
+ordered effect authority. The host must verify the admitted intent including
+all proof references and holds. Qualification is a repeatable read of a stable
+grant with an opaque reference and integer Unix expiry. The broker must
+atomically match the published claim, grant, current PR, refs, policy, evidence,
+stop state and proposed effect, consume once and durably record attribution.
+Refuse if those predicates cannot be enforced. Surface an unknown send outcome
+as an I/O error. Reconcile only from fresh authenticated evidence of the exact
+recorded send and result. A recovery invocation has no dispatch authority.
+
+The package supplies no live broker, account switch or default credentials.
+The disposable host remains restricted to its fixture namespace. Installation
+alone grants no write access. Legacy publication, redraft and merge remain
+unavailable. Live qualification is tracked in #1176.
