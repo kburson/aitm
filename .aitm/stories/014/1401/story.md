@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1401
 title: "[Defect] Restore the missing governed GitHub PR execution path"
 kind: "defect"
-state: "ready-for-plan"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1401"
 parent: 1
 rank: 348
@@ -12,11 +12,11 @@ children: []
 blocking: [1176]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-23T00:32:03Z"
+updated: "2026-12-23T00:33:05Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/hosted-preflight.md", "plan/2026-12-22-1401-machine-review.md", "plan/2026-12-22-1401-public-trial.md", "plan/2026-12-22-1401-roles.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/hosted-preflight.md", "plan/2026-12-22-1401-machine-review.md", "plan/2026-12-22-1401-public-trial.md", "plan/2026-12-22-1401-roles.md", "plan/2026-12-23-1401-ordered.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -33,4 +33,4 @@ At 5a2b0f789 GitHub.publish and perform_managed return unsupported and qualify_o
 
 [Original acceptance](https://github.com/kburson/aitm/blob/19272643b/.aitm/stories/012/1243/design/self-adoption.md) · [Pilot evidence](https://github.com/kburson/aitm/blob/9f67dbd71/.aitm/stories/012/1249/retro/operator-card.md)
 
-Delivery status · Ready for Planning · [Machine review and cleanup verified](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/2026-12-22-1401-roles.md). Installed ordered provider path scoped for independent planning.
+Delivery status · Planning · [Ordered PR plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1401/plan/2026-12-23-1401-ordered.md). Independent plan and JIT review pending.
