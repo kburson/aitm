@@ -82,3 +82,7 @@ Codex verified [draft PR #1427](https://github.com/kburson/aitm/pull/1427) targe
 ### Configurable protection · Back to development · December 23, 2026 UTC
 
 [Both independent reviews requested changes](review-1427.md). PR #1427 stays draft pending corrections and fresh gates. Parent Dev 349.
+
+### Configurable protection · Replacement Test checkpoint · December 23, 2026 UTC
+
+Codex verified draft #1427 head bac39014b702f793544881a0f547368323422f72 against unchanged trunk c85b47b699c6de4e753e0f6f7f420414354410d9. Preview 5627b00a7d00c15ea0bd5e699dff7516e4f237fb has those ordered parents and tree 3a8a01941a3748eb0463a6fa29409c231cb6ea7f. Six new tests failed before repair. The full Core suite caught an overly broad doctor error handler at 02e49495d. The replacement retains the legacy receipt error and holds readiness on consent storage errors. 156 focused cases passed. Fresh CI in progress. No change to parent status, ranks or pilot authority.
