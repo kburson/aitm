@@ -71,3 +71,7 @@ PR #1424 clean codex/1420-child-pickup head dc233eadfafd3da9eceb131d137a2d0b873e
 ### Returned to Dev · candidate dc233eadf
 
 [Core Git shard 3](https://github.com/kburson/aitm/actions/runs/51270117804/job/158373027602) found C87 explicitly composed managed preparation and pickup no longer reached its existing authenticated guard. Preserve that contract. The read-only GitHub projection has no injected kind guard. Do not allow a rejected native check to fall back. Re-run unchanged integration control and full candidate gates. No review credit on this head. Provider compatibility passed.
+
+### Test checkpoint · 2ec988d39
+
+PR #1424 clean codex/1420-child-pickup head 2ec988d396660d24caa567559c4b9b5a60bb4909, tree 1e756c78435001fa2deca19566c6ab6d0ff56f90, target and baseline trunk ca640e817bca1aa4966670f6344bfad802a63ce0. Red independent control confirmed a custom coordinator hold had been ignored. Select the existing explicit policy first, with no fallback from a refused check. The GitHub pickup projection still supplies only preparation and binding. Same accepted plan. Core unit 5,254, provider 434, Ruff and two installed replays passed. Lifecycle.py 95.03% statements and 93.75% branches. Admission, board and links rechecked. Require C87, fresh exact authenticated checks, trusted verification and independent reviews.
