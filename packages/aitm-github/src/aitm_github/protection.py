@@ -21,6 +21,10 @@ _QUERY = """query PlanningProtection($owner:String!,$name:String!){
 }"""
 
 
+class _Ineligible(Exception):
+    """Confirmed change invalidates any prior acknowledgement."""
+
+
 class ProtectionFailure(Failure):
     """Trusted GET transport reports only a normalized plan restriction."""
 
@@ -87,6 +91,19 @@ class PlanningProtection:
         check(response.get("errors", []) == [])
         data = response["data"]
         repo = data["repository"]
+        if (
+            (
+                positive(data["viewer"]["databaseId"])
+                and data["viewer"]["databaseId"] != self.actor_id
+            )
+            or (
+                positive(repo["databaseId"])
+                and repo["databaseId"] != self.repository_id
+            )
+            or (type(repo["isPrivate"]) is bool and repo["isPrivate"] != self.private)
+            or repo["viewerPermission"] in ("READ", "WRITE", "MAINTAIN", "TRIAGE")
+        ):
+            raise _Ineligible
         ref = repo["ref"]
         classic = repo["branchProtectionRules"]
         check(
@@ -111,6 +128,8 @@ class PlanningProtection:
         self._check_ref()
         root = f"repos/{self.repository}"
         rows = self._read("GET", root + "/rules/branches/planning?per_page=100", None)
+        if rows == []:
+            raise _Ineligible
         check(type(rows) is list and len(rows) == len(_KINDS))
         for row in rows:
             check(
@@ -123,6 +142,11 @@ class PlanningProtection:
             )
         check(sorted(r["type"] for r in rows) == list(_KINDS))
         detail = self._read("GET", f"{root}/rulesets/{self.ruleset_id}", None)
+        if detail["id"] == self.ruleset_id and detail["enforcement"] in (
+            "disabled",
+            "evaluate",
+        ):
+            raise _Ineligible
         check(
             positive(detail["id"])
             and detail["id"] == self.ruleset_id
@@ -201,15 +225,7 @@ class PlanningProtection:
             if self.ruleset_id is None:
                 check("limitation" in ProtectResult.model_fields)
                 if not self._plan_check() or not self._plan_check():
-                    return ProtectResult(
-                        target=branch,
-                        rules=rules,
-                        status="manual",
-                        invalidate_acceptance=True,
-                        instructions=(
-                            "Recheck administrator access and configure available branch rules.",
-                        ),
-                    )
+                    raise _Ineligible
                 return ProtectResult(
                     target=branch,
                     rules=rules,
@@ -232,6 +248,21 @@ class PlanningProtection:
                 )
             snapshot = self._snapshot()
             check(snapshot == self._snapshot())
+        except _Ineligible:
+            extra = (
+                {"invalidate_acceptance": True}
+                if "limitation" in ProtectResult.model_fields
+                else {}
+            )
+            return ProtectResult(
+                target=branch,
+                rules=rules,
+                status="manual",
+                instructions=(
+                    "Recheck administrator access and configure available branch rules.",
+                ),
+                **extra,
+            )
         except (
             Unavailable,
             OSError,

@@ -344,3 +344,27 @@ def test_protected_inspection_and_second_read_drift():
         return ex(*args)
 
     held(inspect(drift))
+
+
+@pytest.mark.parametrize(
+    "change", ["read", "disabled", "no-rules", "public", "timeout"]
+)
+def test_pinned_disqualification_cannot_reactivate_consent(change):
+    ex = Exchange()
+    ex.repo["isPrivate"] = change != "public"
+    if change == "read":
+        ex.repo["viewerPermission"] = "READ"
+    if change == "disabled":
+        ex.detail["enforcement"] = "disabled"
+    if change == "no-rules":
+        ex.rows.clear()
+
+    def request(*args):
+        if change == "timeout":
+            raise TimeoutError()
+        return ex(*args)
+
+    result = replace(provider(request), private=True).inspect_protection(TARGET, RULES)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance is (change != "timeout")

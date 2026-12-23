@@ -110,7 +110,12 @@ def _planning_status(context, policy, ports):
 
 
 def doctor(context: Installation, ports: ServicePorts | None = None) -> ReadinessReport:
-    ports = ports or ServicePorts()
+    return _report(context, ports or ServicePorts(), embedded=False)
+
+
+def _report(
+    context: Installation, ports: ServicePorts, *, embedded: bool
+) -> ReadinessReport:
     repo = context.repository
     evidence = []
     pending = []
@@ -134,10 +139,13 @@ def doctor(context: Installation, ports: ServicePorts | None = None) -> Readines
         shared is None or shared.fences_shared
     ):
         pending.append("publication")
-    protection, uncertain = _planning_status(context, preflight.policy, ports)
-    evidence.extend(protection)
-    if uncertain:
-        pending.append("protection")
+    # Init already made this decision. A second read could silently revoke
+    # its acceptance while leaving the first readiness result in force.
+    if not embedded:
+        protection, uncertain = _planning_status(context, preflight.policy, ports)
+        evidence.extend(protection)
+        if uncertain:
+            pending.append("protection")
     occupied = _worktrees(repo, RefIdentity(context.store.planning_ref))
     if occupied:
         pending.append("checkout")
@@ -186,4 +194,6 @@ def doctor(context: Installation, ports: ServicePorts | None = None) -> Readines
 
 class InstallationDoctor:
     def check(self, context: Installation) -> tuple[str, ...]:
-        return doctor(context, ServicePorts(lane_selection=select_lane)).evidence
+        return _report(
+            context, ServicePorts(lane_selection=select_lane), embedded=True
+        ).evidence

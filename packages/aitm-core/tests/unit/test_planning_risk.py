@@ -335,3 +335,46 @@ def test_unavailable_in_setup_keeps_all_pending(ctx, host):
     legacy = NS(protect_branch=lambda *_: observed())
     messages, pending = _readiness(ctx, ServicePorts(init_git_host=legacy), config)
     assert "init_git_host" in pending and "allow_acknowledgement" in str(messages)
+
+
+def test_embedded_doctor_does_not_repeat_or_override_init(ctx, host, monkeypatch):
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.setup import doctor
+
+    config = NS(
+        providers=NS(githost="other"),
+        enforcement=EnforcementConfig(
+            mode="enforce", planning_protection="allow_acknowledgement"
+        ),
+        test=NS(assurance="captured-export"),
+    )
+    policy = NS(config=config, tree="tree")
+    preflight = NS(
+        outcome=LocalOutcome.COMPLETED,
+        policy=policy,
+        views=NS(planning=NS(observed_commit=None), shared=None),
+        evidence=(),
+    )
+    monkeypatch.setattr(doctor, "preflight_policy", lambda *_a, **_k: preflight)
+    monkeypatch.setattr(doctor, "_worktrees", lambda *_: ())
+    monkeypatch.setattr(
+        doctor,
+        "inspect_hooks",
+        lambda _: NS(installed=doctor.NAMES, chained=(), path="hooks"),
+    )
+    ctx.repository.root = ctx.repository.common_directory()
+    ctx.repository._run = lambda *_: NS(stdout=b"refs/heads/trunk")
+    ctx.repository.read_blobs = lambda *_: {".gitignore": b"/.aitm/\n"}
+    ctx.store.code_default_ref = "refs/heads/trunk"
+    host.inspect_protection.side_effect = [observed(), observed(), observed(actor="22")]
+    ports = ServicePorts(
+        init_git_host=host,
+        init_doctor=doctor.InstallationDoctor(),
+        confirm_planning_risk=yes,
+    )
+    messages, pending = _readiness(ctx, ports, config)
+    assert "init_git_host" not in pending and "risk accepted" in str(messages)
+    assert "cannot be used" not in str(messages)
+    assert host.inspect_protection.call_count == 2
+    assert "protection" in doctor.doctor(ctx, ports).pending
+    assert not risk.path(ctx).exists()
