@@ -1,0 +1,216 @@
+"""Read-only, point-in-time verification with a scripted GitHub exchange."""
+
+from dataclasses import replace
+
+import pytest
+from aitm_core.providers.githost import ProtectionRules, RemoteRef
+from aitm_core.store.refs import RefIdentity
+
+from aitm_github.host import Failure
+from aitm_github.protection import PlanningProtection
+
+NAME = "example/repo"
+REF = "refs/heads/planning"
+TIP = "b" * 40
+TARGET = RemoteRef(repository=NAME, ref=RefIdentity(REF), remote="origin")
+RULES = ProtectionRules()
+
+
+class Exchange:
+    def __init__(self):
+        self.calls = []
+        self.viewer = {"databaseId": 17}
+        self.repo = dict(
+            databaseId=23,
+            nameWithOwner=NAME,
+            viewerPermission="ADMIN",
+            isPrivate=False,
+            isArchived=False,
+            branchProtectionRules=dict(
+                totalCount=0, nodes=[], pageInfo=dict(hasNextPage=False)
+            ),
+            ref=dict(name="planning", target=dict(oid=TIP), branchProtectionRule=None),
+        )
+        self.graph = {"data": dict(viewer=self.viewer, repository=self.repo)}
+        rules = [
+            dict(type=t)
+            for t in ("deletion", "required_linear_history", "non_fast_forward")
+        ]
+        self.rows = [
+            dict(
+                r, ruleset_id=72, ruleset_source=NAME, ruleset_source_type="Repository"
+            )
+            for r in rules
+        ]
+        self.detail = dict(
+            id=72,
+            source=NAME,
+            source_type="Repository",
+            target="branch",
+            enforcement="active",
+            current_user_can_bypass="never",
+            bypass_actors=[],
+            conditions=dict(ref_name=dict(include=[REF], exclude=[])),
+            rules=rules,
+            updated_at="2026-12-01T00:00:00Z",
+        )
+
+    def __call__(self, method, path, body):
+        self.calls.append((method, path))
+        if path == "graphql":
+            assert method == "POST" and body["query"].lstrip().startswith("query ")
+            assert "mutation" not in body["query"] and REF in body["query"]
+            assert body["variables"] == {"owner": "example", "name": "repo"}
+            return self.graph
+        assert method == "GET" and body is None
+        return {
+            f"repos/{NAME}/rules/branches/planning?per_page=100": self.rows,
+            f"repos/{NAME}/rulesets/72": self.detail,
+        }[path]
+
+
+def provider(exchange):
+    return PlanningProtection(NAME, 23, 17, False, TIP, 72, exchange)
+
+
+def held(result):
+    assert result.status == "manual" and result.instructions
+
+
+@pytest.mark.parametrize("private", [True, False])
+def test_exact_snapshot_and_fresh_read(private):
+    ex = Exchange()
+    ex.repo["isPrivate"] = private
+    p = replace(provider(ex), private=private)
+    result = p.protect_branch(TARGET, RULES)
+    assert result.status == "already-protected"
+    assert result.target == TARGET and result.rules == RULES
+    assert TIP in str(result.evidence) and "72" in str(result.evidence)
+    assert [m for m, _ in ex.calls] == ["POST", "GET", "GET", "POST"] * 2
+    assert result == p.protect_branch(TARGET, RULES)
+    ex.repo["ref"]["target"]["oid"] = "c" * 40
+    held(p.protect_branch(TARGET, RULES))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"repository": "../repo"},
+        {"repository": "x/.."},
+        {"repository": "x/repo?"},
+        {"actor_id": True},
+        {"repository_id": 0},
+        {"ruleset_id": -1},
+        {"private": 0},
+        {"expected_tip": "HEAD"},
+    ],
+)
+def test_invalid_pin_never_reads(change):
+    ex = Exchange()
+    with pytest.raises(ValueError):
+        replace(provider(ex), **change)
+    assert not ex.calls
+
+
+def test_out_of_scope_never_reads():
+    ex = Exchange()
+    p = provider(ex)
+    for target in [
+        TARGET.model_copy(update=x)
+        for x in (
+            {"repository": "x/foreign"},
+            {"remote": "elsewhere"},
+            {"ref": RefIdentity("refs/heads/main")},
+        )
+    ]:
+        held(p.protect_branch(target, RULES))
+    held(p.protect_branch(TARGET, ProtectionRules(require_pull_request=True)))
+    assert not ex.calls
+
+
+@pytest.mark.parametrize(
+    "path,value",
+    [
+        ("viewer.databaseId", 19),
+        ("repo.databaseId", 27),
+        ("repo.nameWithOwner", "x/y"),
+        ("repo.isPrivate", True),
+        ("repo.isArchived", True),
+        ("repo.viewerPermission", "READ"),
+        ("repo.ref.name", "other"),
+        ("repo.ref.branchProtectionRule", {}),
+        ("repo.branchProtectionRules.totalCount", 1),
+        ("repo.branchProtectionRules.pageInfo.hasNextPage", True),
+        ("graph.errors", [{}]),
+        ("graph.errors", {}),
+        ("rows.0.ruleset_id", 73),
+        ("rows.1.ruleset_source", "other"),
+        ("rows.2.ruleset_source_type", "Organization"),
+        ("rows.0.type", "pull_request"),
+        ("detail.id", 73),
+        ("detail.source", "other"),
+        ("detail.source_type", "Organization"),
+        ("detail.target", "tag"),
+        ("detail.enforcement", "evaluate"),
+        ("detail.current_user_can_bypass", "always"),
+        ("detail.bypass_actors", [{}]),
+        ("detail.conditions.ref_name.exclude", ["x"]),
+        ("detail.conditions.ref_name.include", ["~ALL"]),
+        ("detail.rules.0.parameters", {}),
+        ("detail.rules.1.type", "deletion"),
+    ],
+)
+def test_conflicting_evidence(path, value):
+    ex = Exchange()
+    name, *keys, field = path.split(".")
+    row = getattr(ex, name)
+    for k in keys:
+        row = row[int(k)] if isinstance(row, list) else row[k]
+    row[field] = value
+    held(provider(ex).protect_branch(TARGET, RULES))
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "missing",
+        "extra",
+        "page",
+        "null",
+        "hidden",
+        "change",
+        "advance",
+        "denied",
+        "timeout",
+        "transport",
+    ],
+)
+def test_incomplete_or_unstable(case):
+    ex = Exchange()
+    if case == "missing":
+        ex.rows.pop()
+    if case == "extra":
+        ex.rows.append(ex.rows[0])
+    if case == "page":
+        ex.rows *= 34
+    if case == "hidden":
+        del ex.detail["bypass_actors"]
+
+    def exchange(*args):
+        if case == "denied":
+            raise Failure(403, {})
+        if case == "transport":
+            raise RuntimeError("secret")
+        if case == "timeout":
+            raise TimeoutError("secret")
+        if case == "null":
+            return None
+        if case == "change" and len(ex.calls) == 6:
+            ex.detail["updated_at"] = "2026-12-02T00:00:00Z"
+        if case == "advance" and len(ex.calls) == 7:
+            ex.repo["ref"]["target"]["oid"] = "c" * 40
+        return ex(*args)
+
+    result = provider(exchange).protect_branch(TARGET, RULES)
+    held(result)
+    assert "secret" not in str(result)
