@@ -60,3 +60,11 @@ Owner authorized manual engineering delivery. [Draft PR #1426](https://github.co
 ## Review accounting correction · 2026-12-23
 
 The owner clarified that each specification, plan or code review has its own 20-round cap. Acceptance closes the review for that file or commit. The historical labels 19 and 20 identify separate accepted reviews of the offline plan and candidate `02284e930`. Each was accepted on its first round. The statement that the budget was exhausted is withdrawn. The next review opens with all 20 rounds available. This correction preserves the signed evidence and its offline scope.
+
+## Engagement correction and aggregate hold · December 23, 2026
+
+Signed by Codex, closure owner, 18:42 UTC. [Aggregate validation and per-turn data](https://github.com/kburson/aitm/blob/1217866a162188460553499a13f74c957406f2f5/.aitm/stories/014/1402/retro/aggregate.md). Independent local evidence review accepted the calculation and PR reconciliation in round 1. All 448 intervals were disjoint. The dashboard reproduced the direct and descendant totals at that exact commit. Snapshot SHA-256 c59f63cb292d2c17b8e635b9c94a11b0bfbddf3d060729835dec96f0c48ac052. Actual is partial engagement. Billed cost remains unknown.
+
+The authenticated owner session updated each issue with evidence links and corrected the blank Actual and outdated coverage fields in Project 24. Fresh readback at 18:42 UTC matched planning and the intended fields. No rank, lifecycle or PR mutations. #1420 Done 1.4957 h, #1421 Done 0.2860 h, #1422 Done 0.1610 h. #1402 Dev 3.7703 h inclusive. No delivery PR exists for the two assessment-only stories. Their issue bodies link the installed results and dated signoffs. Keep the original signed records intact.
+
+The inventory at 1217866a1 mapped 9,648 of 9,651 records with the same 52 issuance holds. The installed candidate still refuses unqualified live sends. No hosted qualification, freeze, migration, real adoption or release credit. Codex retains the validation hold for #1402 pending resolution and resource-specific authority under the [design](../design/adoption.md). #1260 remains blocked.
