@@ -117,7 +117,12 @@ class PlanningProtection:
             and repo["viewerPermission"] == "ADMIN"
             and ref["name"] == "planning"
             and ref["target"]["oid"] == self.expected_tip
-            and ref["branchProtectionRule"] is None
+        )
+        bound = ref["branchProtectionRule"]
+        if isinstance(bound, dict) and isinstance(bound.get("id"), str) and bound["id"]:
+            raise _Ineligible
+        check(
+            bound is None
             and type(classic["totalCount"]) is int
             and classic["totalCount"] == 0
             and classic["nodes"] == []
@@ -128,9 +133,7 @@ class PlanningProtection:
         self._check_ref()
         root = f"repos/{self.repository}"
         rows = self._read("GET", root + "/rules/branches/planning?per_page=100", None)
-        if rows == []:
-            raise _Ineligible
-        check(type(rows) is list and len(rows) == len(_KINDS))
+        check(type(rows) is list)
         for row in rows:
             check(
                 positive(row["ruleset_id"])
@@ -140,7 +143,11 @@ class PlanningProtection:
                 and set(row)
                 == {"ruleset_id", "ruleset_source", "ruleset_source_type", "type"}
             )
-        check(sorted(r["type"] for r in rows) == list(_KINDS))
+        kinds = [row["type"] for row in rows]
+        check(all(isinstance(kind, str) and kind for kind in kinds))
+        # A well-formed partial policy proves availability, not enforcement.
+        if sorted(kinds) != list(_KINDS):
+            raise _Ineligible
         detail = self._read("GET", f"{root}/rulesets/{self.ruleset_id}", None)
         if detail["id"] == self.ruleset_id and detail["enforcement"] in (
             "disabled",

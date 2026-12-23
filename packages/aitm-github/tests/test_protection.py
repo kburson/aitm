@@ -347,7 +347,17 @@ def test_protected_inspection_and_second_read_drift():
 
 
 @pytest.mark.parametrize(
-    "change", ["read", "disabled", "no-rules", "public", "timeout"]
+    "change",
+    [
+        "read",
+        "disabled",
+        "no-rules",
+        "partial",
+        "malformed",
+        "classic",
+        "public",
+        "timeout",
+    ],
 )
 def test_pinned_disqualification_cannot_reactivate_consent(change):
     ex = Exchange()
@@ -356,6 +366,13 @@ def test_pinned_disqualification_cannot_reactivate_consent(change):
         ex.repo["viewerPermission"] = "READ"
     if change == "disabled":
         ex.detail["enforcement"] = "disabled"
+    if change == "partial":
+        ex.rows.pop()
+        ex.detail["rules"].pop()
+    if change == "malformed":
+        ex.rows = [{"type": "deletion"}]
+    if change == "classic":
+        ex.repo["ref"]["branchProtectionRule"] = {"id": "bound"}
     if change == "no-rules":
         ex.rows.clear()
 
@@ -367,4 +384,4 @@ def test_pinned_disqualification_cannot_reactivate_consent(change):
     result = replace(provider(request), private=True).inspect_protection(TARGET, RULES)
     held(result)
     if "limitation" in ProtectResult.model_fields:
-        assert result.invalidate_acceptance is (change != "timeout")
+        assert result.invalidate_acceptance is (change not in ("timeout", "malformed"))
