@@ -28,5 +28,23 @@ December 23 · [#1421 recovery](../../1421/retro/assessment.md) tested with two 
 Owner approved up to four agent-hours for the read-only provider despite the private host limitation. Codex owns the [plan and JIT](planning-protection.md), implementation and verification. Isolated codex/1402-planning-protection to trunk a7a36e665115d80e68dc55574b640b8309a936b9. Parent remains Dev. No pilot resource or automatic PR mutation. No broader bootstrap.
 
 - [x] Admission clear, ranks and native links verified. Primary peer review registration unavailable. Claude Opus 5.5 independent round 6 requested clarity on scope, stale receipts, pagination and pins. Round 7 accepted the revised plan b5dd0af35ac83c0b55e381d93b61f1d48134b61f5eadf8856ba20da3773b2751. Private no-tools receipts 91bada4366b7a1d0d6f3226ee90dd266d3a17e28f0180e65684fbd007c3d11d3 and 6e209cfed02a235cb49778a61718c19b5159f3242bca18f0ce6207cb98a14ccf.
-- [ ] Failing tests, candidate wheel, compatibility, independent checks and read-only observation.
+- [x] Failing tests, candidate wheel, compatibility, independent local checks and read-only observation. See evidence below.
 - [ ] Manual draft PR, exact head CI including Private GitHub provider and integration/coverage gates, trusted verifier, SAR and XPR, manual authorized landing, installed validation and signed housekeeping. Hold incomplete gates.
+
+### December 23 · Provider source checkpoint
+
+- [Candidate](https://github.com/kburson/aitm/commit/1c4021651429ba83976ea354cf08ea0860cede66) on codex/1402-planning-protection. Confirmed remote head 1c4021651429ba83976ea354cf08ea0860cede66, tree 5435a791625096f1bd0efc5650f9c0d187089312, sole parent matching remote trunk a7a36e665115d80e68dc55574b640b8309a936b9. Clean checkout. Claude Opus 5.5 preliminary round 8 accepted the source diff. I supplied unlabeled head and tree IDs and the reviewer tentatively reversed them. Verified the exact diff in the packet byte for byte against this base and commit. No base drift. Diff SHA256 0559c1df6328d1a14391f788027528fcc50591dbda6192cf39afcf85e3e825f2, packet 433c2cd9b22d9db167da55d9494b0e9abd91e09f693f9ffd1d260743b1c6c391, private receipt 449f092085d41192c78e2eb344aea81649e6ecbb9f32e7b78cd4a211f4b270f3. No SAR/XPR credit.
+- Installed baseline lacked the module. After initial green, malformed GraphQL errors and a caller transport exception reproduced two more failures. Fixed both. Private red log hashes c70657487e959831d9bd3a12b5253a7fab1edbb4218acf5faae80ec203272311 and 57c84d81f35c1fbecc67c9ebfb2ea76a907b9e06765969f724727bd0271f7c76. Green log 6841ab8baaa19e39b9aa269a59d61a0973caa0f942c704c0021946ffd9ba0c96.
+- Installed provider wheel 89467f5bceceec3eeb8c3e910c602314c74437a1ee5a788c01af777fe28aeeae. Current Core wheel 91cd58784c1942f620a7a5df40f216f447e13b247d29a3b1117f0e400db3f90d passed 482 provider cases. Legacy workflow Core 83e7037f18c4bcfda2c46bb99d60a0b618dd56f6afc503018e9555c4c44ee0df passed its 152-case subset and legacy metrics refusal. Both dependency checks passed. New cases are 48 fake-based units, zero integrations (0/48). Isolated coverage for the new provider was 56/56 statements and 4/4 branches. Ruff check, format and diff checks passed. Repository integration cap and merge-tree coverage await CI.
+- Publishing the plan advanced planning from 254efff7b2a9c9ed2e2349a68b256bf034169d53 to dcff623b0f7c6a23a2acdfb6a633942990a009b7. Verified exact origin, local HEAD, tracking ref and live remote before inspection and rechecked remote afterward. The installed port authenticated two matching observations of ruleset 26821812 on the public repository. Temporary Core readiness and doctor recognized already-protected with digest afe0fa42285ee64cc6ceffcc5eada3dd808227dca954a6146d4f4b1fe29d1ff3. Hooks, provider and doctor setup remained pending. Publishing this record advances the ref again. Require a fresh inspection at decision time. No default activation, installed state change, pilot proof, PR automation or self-adoption credit.
+
+#### Agent Cost · incremental, provisional
+
+| Activity | Cached input | New input incl. cache writes | Output | List USD | Billed USD |
+|---|---:|---:|---:|---:|---:|
+| Claude plan 6 | 649 | 16230 | 2431 | 0.1785818 | unknown |
+| Claude plan 7 | 2541 | 15695 | 2042 | 0.1669002 | unknown |
+| Claude source 8 | 649 | 23197 | 3625 | 0.2581978 | unknown |
+| Codex engineering | unknown | unknown | unknown | unknown | unknown |
+
+Review subtotal USD 0.6036798 list. Partial observed window 15:27–15:35 UTC. Exact engagement and total billing unknown. No hosting purchase. Keep #1402 Dev at rank 349 pending the remaining gates.
