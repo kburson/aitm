@@ -22,3 +22,11 @@ December 23 · [#1421 recovery](../../1421/retro/assessment.md) tested with two 
 [#1422 Done and Delivered](../../1422/retro/closure.md). The offline tranche is complete. #1402 remains in Dev before the separately authorized hosted pilot. Delivered reopen, reversal with blockers, second cycle and real adoption remain unverified.
 
 2026-12-23T14:49:53Z · [Owner-approved first-cycle amendment](../design/adoption.md#first-cycle-amendment). Qualify one leaf and parent cycle. Reopen and reversal stay disabled. Apply the bounded projection exception and private pilot clarification only within their stated limits. One hour maximum for local feasibility. Report gaps and costs before repairs or hosted pilot writes. No new split or execution grant. Real adoption and #1260 gates remain open.
+
+## Planning branch provider · December 23, 2026 UTC
+
+Owner approved up to four agent-hours for the read-only provider despite the private host limitation. Codex owns the [plan and JIT](planning-protection.md), implementation and verification. Isolated codex/1402-planning-protection to trunk a7a36e665115d80e68dc55574b640b8309a936b9. Parent remains Dev. No pilot resource or automatic PR mutation. No broader bootstrap.
+
+- [x] Admission clear, ranks and native links verified. Primary peer review registration unavailable. Claude Opus 5.5 independent round 6 requested clarity on scope, stale receipts, pagination and pins. Round 7 accepted the revised plan b5dd0af35ac83c0b55e381d93b61f1d48134b61f5eadf8856ba20da3773b2751. Private no-tools receipts 91bada4366b7a1d0d6f3226ee90dd266d3a17e28f0180e65684fbd007c3d11d3 and 6e209cfed02a235cb49778a61718c19b5159f3242bca18f0ce6207cb98a14ccf.
+- [ ] Failing tests, candidate wheel, compatibility, independent checks and read-only observation.
+- [ ] Manual draft PR, exact head CI including Private GitHub provider and integration/coverage gates, trusted verifier, SAR and XPR, manual authorized landing, installed validation and signed housekeeping. Hold incomplete gates.
