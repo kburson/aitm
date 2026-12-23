@@ -77,6 +77,10 @@ class ConditionalProvision(Protocol):
         """Authenticate the complete permit against current installation and host pins."""
         ...
 
+    def supports(self, permit: Permit) -> bool:
+        """Attest current draft creation capability for this permit's exact mode."""
+        ...
+
     def target(self, permit: Permit) -> FetchResult | None: ...
     def create(
         self, permit: Permit, claim: EffectClaim, branch: ProvisionReadback | None
@@ -190,8 +194,10 @@ class Session:
 
     def qualify(self, incarnation, policy):
         p = self.permit
-        if incarnation == p.request.incarnation and self.authorize(
-            p.request, None, policy
+        if (
+            incarnation == p.request.incarnation
+            and self.authorize(p.request, None, policy)
+            and self.port.supports(p) is True
         ):
             return ProvisionQualification(
                 repository=incarnation.key.repository,
@@ -245,10 +251,13 @@ class Session:
             if claim.effect not in self._available:
                 raise ManagedConflict("Provisioning send unavailable")
             self._available.remove(claim.effect)
-        if (
-            not self._active()
-            or self.port.create(self.permit, claim, branch) is not True
-        ):
+        try:
+            confirmed = (
+                self._active() and self.port.create(self.permit, claim, branch) is True
+            )
+        except ValueError as error:
+            raise OSError("Ambiguous provisioning response") from error
+        if not confirmed:
             raise ManagedConflict("Conditional provisioning is unconfirmed")
 
     def observe(self, incarnation, claim):
@@ -257,7 +266,10 @@ class Session:
         ):
             return None
         p = self.permit
-        journal = self.port.retained(p, claim)
+        try:
+            journal = self.port.retained(p, claim)
+        except ValueError:
+            return None
         if not (
             isinstance(journal, Evidence)
             and positive(journal.actor)

@@ -1,6 +1,8 @@
 """Controlled coordinator. GitHub credentials and network are never consulted."""
 
+import sys
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -887,6 +889,7 @@ def creation():
     c.managed = NS(installation=c.install, read=lambda key: c.state)
     c.port = NS(
         current=lambda g: c.live and g == c.g,
+        supports=lambda g: g.mode == "same-base",
         create=lambda g, k, prior: c.sends.append((k, prior)) is None,
         retained=lambda g, k: c.proof,
         observe=lambda g, k: c.seen,
@@ -1134,3 +1137,122 @@ def test_sent_at_restart_cannot_replay(creation):
             session.send_branch(c.r, c.b)
         assert session.observe(c.r, c.b) == c.branch
         assert not c.sends
+
+
+def test_host_does_not_support_draft_mode(creation):
+    c = creation
+    c.port.supports = lambda g: False
+    with authorized_session(c.session):
+        assert c.session.qualify(c.r, c.g.policy) is None
+
+
+# Reuse Core's simulated store fixtures without replacing the installed provider.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "aitm-core"))
+try:
+    from tests.unit.test_c83 import boundary as boundary
+    from tests.unit.test_c83 import scope as scope
+finally:
+    sys.path.pop(0)
+
+
+@pytest.mark.parametrize("case", ["normal", "ambiguous", "lost", "foreign", "reuse"])
+def test_installed_order(scope, case):
+    from aitm_core.cli.managed_lifecycle import dispatch_managed
+    from aitm_core.managed.lifecycle_runtime import InstalledManagedRuntime
+    from tests.unit.test_c83 import CUSTODY, DEFAULT, ProvisionRequest
+
+    from aitm_github.provision import (
+        CREATE,
+        RECONCILE,
+        Actors,
+        Evidence,
+        Permit,
+        Session,
+    )
+
+    host, start, cold = scope
+    if case == "lost":
+        host.lost = {"branch", "draft"}
+    view = start.managed._view()
+    request = ProvisionRequest(DEFAULT, CUSTODY, workflow_digest=view.workflow_digest)
+    records = {}
+
+    class Port:
+        def supports(self, p):
+            return p.mode == "same-base"
+
+        def current(self, p):
+            return p.request == request
+
+        def target(self, p):
+            return host.observe_target(DEFAULT)
+
+        def create(self, p, k, branch):
+            assert k.effect not in records
+            if case == "reuse" and k.effect == "branch":
+                return False
+            try:
+                if k.effect == "branch":
+                    host.send_branch(DEFAULT, k)
+                else:
+                    host.send_draft(DEFAULT, k, branch)
+            finally:
+                records[k.effect] = Evidence(42, 7, host.observe(DEFAULT, k))
+            if case == "ambiguous" and k.effect == "branch":
+                raise ValueError("malformed reply")
+            return True
+
+        def retained(self, p, k):
+            return records.get(k.effect)
+
+        def observe(self, p, k):
+            seen = host.observe(DEFAULT, k)
+            if case == "foreign" and k.effect == "draft":
+                return seen.model_copy(update={"drafts": ("foreign",)})
+            return seen
+
+    def run(core, op):
+        m = core.managed
+        g = Permit(
+            request,
+            op,
+            "a" * 64,
+            "b" * 64,
+            view.policy,
+            "attempt",
+            42,
+            Actors(7, 8, 9),
+            "trusted",
+            2**40,
+            "same-base",
+        )
+        policy = object()
+        with authorized_session(Session(g, m, policy, Port())):
+            installed = extension().managed_lifecycle.factory(m.installation, policy)
+            result = dispatch_managed(
+                op,
+                dict(
+                    story=DEFAULT.key.story,
+                    session=CUSTODY.principal,
+                    operation_id=DEFAULT.operation,
+                ),
+                runtime=InstalledManagedRuntime(m.installation, installed),
+            )
+            return result
+
+    out = run(start, CREATE)
+    assert out.detail and out.detail.status == (
+        "verified" if case == "normal" else "pending"
+    ), out
+    if case == "lost":
+        assert [s for s, _ in host.transmissions] == ["branch"]
+        assert not run(cold(), CREATE).detail
+        assert run(cold(), RECONCILE).detail.status == "pending"
+    for _ in range(2):
+        result = run(cold(), RECONCILE)
+        assert result.detail and result.detail.status == (
+            "pending" if case in ("foreign", "reuse") else "verified"
+        ), result
+    assert [s for s, _ in host.transmissions] == (
+        [] if case == "reuse" else ["branch", "draft"]
+    )
