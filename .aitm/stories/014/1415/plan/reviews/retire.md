@@ -7,3 +7,5 @@ Round 1 · PLAN and JIT REQUEST_CHANGES · SHA-256 2d9909c58bd15b7aa2a346500abf3
 Round 2 · PLAN and JIT ACCEPT · SHA-256 f18b9420920f6e3a759ed876310dab881a599a320f8d1a7102b49d61940ff0d5 · Receipt 6fc3032f1ffa3972a6b7dcf8154884ea5542fd33518c7886cb6b4dd089b010e3
 
 Controlled retirement via Core C85. Hosted proof remains with #1176.
+
+[Independent SAR and XPR for PR #1418](source-1418.md).
