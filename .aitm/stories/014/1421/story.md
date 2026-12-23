@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1421
 title: "Recover interrupted native closeout and reopen the synthetic leaf"
 kind: "story"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1421"
 parent: 1402
 rank: 20
@@ -12,7 +12,7 @@ children: []
 blocking: [1422]
 blocked-by: [1420]
 created: "2026-12-23T05:07:22Z"
-updated: "2026-12-23T13:36:52Z"
+updated: "2026-12-23T13:37:11Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
 origin: ".aitm/stories/014/1402/plan/split.md"
