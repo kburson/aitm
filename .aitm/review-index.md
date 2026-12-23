@@ -191,3 +191,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1401 · Ordered effects
 
 [Plan and JIT](stories/014/1401/plan/reviews/ordered.md)
+
+## #1412 · Synthetic landing feasibility
+
+[Independent trial review](stories/014/1412/plan/reviews/landing.md)
