@@ -403,6 +403,8 @@ def test_pinned_disqualification_cannot_reactivate_consent(change):
         "organization",
         "replacement",
         "other-classic",
+        "renamed",
+        "transferred",
         {"current_user_can_bypass": "always"},
         {
             "bypass_actors": [
@@ -442,6 +444,10 @@ def test_available_rules_retire_choice_even_when_policy_fails(tmp_path, setting)
         )
     elif setting == "replacement":
         ex.rows = [dict(r, ruleset_id=73) for r in ex.rows]
+    elif setting == "renamed":
+        ex.repo["nameWithOwner"] = "example/renamed"
+    elif setting == "transferred":
+        ex.repo["nameWithOwner"] = "new-owner/repo"
     elif setting == "other-classic":
         ex.repo["branchProtectionRules"].update(totalCount=1, nodes=[{"id": "R1"}])
     else:
@@ -487,3 +493,24 @@ def test_unconfirmed_plan_change_does_not_erase_choice(where):
     result = inspect(ex)
     held(result)
     assert not getattr(result, "invalidate_acceptance", False)
+
+
+@pytest.mark.parametrize("pinned", [True, False])
+@pytest.mark.parametrize(
+    "name", ["example/renamed", None, "invalid", "bad/..", "owner/repo/more", "", 42]
+)
+def test_canonical_name_change_requires_valid_observation(pinned, name):
+    ex = Exchange() if pinned else PrivateExchange()
+    key = "nameWithOwner" if pinned else "full_name"
+    if name is None:
+        del ex.repo[key]
+    else:
+        ex.repo[key] = name
+    if pinned:
+        ex.repo["isPrivate"] = True
+        result = replace(provider(ex), private=True).inspect_protection(TARGET, RULES)
+    else:
+        result = inspect(ex)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance is (name == "example/renamed")

@@ -21,6 +21,14 @@ _QUERY = """query PlanningProtection($owner:String!,$name:String!){
 }"""
 
 
+def _valid_repository(value):
+    return (
+        isinstance(value, str)
+        and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", value) is not None
+        and value.split("/")[1] not in (".", "..")
+    )
+
+
 class _Ineligible(Exception):
     """Confirmed change invalidates any prior acknowledgement."""
 
@@ -59,9 +67,7 @@ class PlanningProtection:
 
     def __post_init__(self):
         if not (
-            isinstance(self.repository, str)
-            and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", self.repository)
-            and self.repository.split("/")[1] not in (".", "..")
+            _valid_repository(self.repository)
             and positive(self.repository_id)
             and positive(self.actor_id)
             and (
@@ -81,6 +87,22 @@ class PlanningProtection:
             # Caller-supplied transports may include credentials in their errors.
             raise Unavailable("planning-read-failed") from None
 
+    def _check_identity(self, actor_id, repository_id, canonical_name, private):
+        # A missing or malformed observation is not evidence of a change.
+        check(
+            positive(actor_id)
+            and positive(repository_id)
+            and _valid_repository(canonical_name)
+            and type(private) is bool
+        )
+        if (actor_id, repository_id, canonical_name, private) != (
+            self.actor_id,
+            self.repository_id,
+            self.repository,
+            self.private,
+        ):
+            raise _Ineligible
+
     def _check_ref(self):
         owner, name = self.repository.split("/")
         response = self._read(
@@ -91,29 +113,18 @@ class PlanningProtection:
         check(response.get("errors", []) == [])
         data = response["data"]
         repo = data["repository"]
-        if (
-            (
-                positive(data["viewer"]["databaseId"])
-                and data["viewer"]["databaseId"] != self.actor_id
-            )
-            or (
-                positive(repo["databaseId"])
-                and repo["databaseId"] != self.repository_id
-            )
-            or (type(repo["isPrivate"]) is bool and repo["isPrivate"] != self.private)
-            or repo["viewerPermission"] in ("READ", "WRITE", "MAINTAIN", "TRIAGE")
-        ):
+        self._check_identity(
+            data["viewer"]["databaseId"],
+            repo["databaseId"],
+            repo["nameWithOwner"],
+            repo["isPrivate"],
+        )
+        if repo["viewerPermission"] in ("READ", "WRITE", "MAINTAIN", "TRIAGE"):
             raise _Ineligible
         ref = repo["ref"]
         classic = repo["branchProtectionRules"]
         check(
-            positive(data["viewer"]["databaseId"])
-            and data["viewer"]["databaseId"] == self.actor_id
-            and positive(repo["databaseId"])
-            and repo["databaseId"] == self.repository_id
-            and repo["nameWithOwner"] == self.repository
-            and repo["isArchived"] is False
-            and repo["isPrivate"] is self.private
+            repo["isArchived"] is False
             and repo["viewerPermission"] == "ADMIN"
             and ref["name"] == "planning"
             and ref["target"]["oid"] == self.expected_tip
@@ -213,24 +224,16 @@ class PlanningProtection:
         root = f"repos/{self.repository}"
         user = self._read("GET", "user", None)
         repo = self._read("GET", root, None)
+        self._check_identity(user["id"], repo["id"], repo["full_name"], repo["private"])
         check(
-            positive(user["id"])
-            and positive(repo["id"])
-            and repo["archived"] is False
-            and type(repo["private"]) is bool
+            repo["archived"] is False
             and type(repo["permissions"]["admin"]) is bool
             and repo["owner"]["type"] in ("User", "Organization")
             and isinstance(repo["owner"]["login"], str)
             and repo["owner"]["login"].strip()
-            and isinstance(repo["full_name"], str)
-            and repo["full_name"].strip()
         )
         if (
-            user["id"] != self.actor_id
-            or repo["id"] != self.repository_id
-            or repo["full_name"] != self.repository
-            or repo["private"] is not True
-            or repo["owner"]["type"] != "User"
+            repo["owner"]["type"] != "User"
             or repo["owner"]["login"] != self.repository.split("/")[0]
             or repo["permissions"]["admin"] is not True
         ):
