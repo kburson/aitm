@@ -1,0 +1,42 @@
+# #1402 · Acceptance gaps and proposed children
+
+December 23, 2026 UTC · Codex · One-hour assessment ceiling. [Issue](https://github.com/kburson/aitm/issues/1402) · [Original scope](https://github.com/kburson/aitm/blob/171b7d2bb/.aitm/stories/014/1402/story.md) · [Binding design and amendments](../design/adoption.md) · [Offline split](split.md)
+
+## Decision
+
+Keep #1402 open in Dev at 349 for coordination and acceptance only. The parent owns sequencing, recording decisions, reconciling evidence and signing the final disposition. No implementation, qualification runs, repair attempts or operational writes belong directly on it. Future execution requires an approved child with its own estimate and stop condition. Do not create retrospective children for completed work. No extension of manual bootstrap is implied.
+
+The three closed children covered the offline slice. They did not demonstrate adoption on the real installation. Tracking execution directly on the parent obscured which prerequisites were necessary, how much each cost and when each was complete.
+
+## Evidence at assessment
+
+Source 867e7e0f0 and planning 9853885fe. Authenticated GitHub and Project 24 readbacks matched planning. #1399 and #1400 are closed. All 19 open siblings under #1 were checked. #1402 remains first, #1260 second in Planning at 350 and #1176 last in Refine at 510. The direct children are closed and Done at 10, 20 and 30. The following distinguishes completed evidence from missing proof.
+
+| Acceptance | Evidence retained | Still required |
+|---|---|---|
+| 1 · Block false closure and recover once | [False-positive reproduction](results.md), [#1420 installed leaf](../../1420/retro/close.md), [#1421 interrupted recovery](../../1421/retro/close.md) and [#1422 parent](../../1422/retro/close.md) support offline acceptance. The later split-write replay used a separate operator process. | On each approved subject prove mandatory validation plus all 14 ordered results, authoritative receipts and fresh independent observations. Show an incomplete close stops before effects, an interrupted delivery resumes without duplicate sends and stale child proof blocks the parent. |
+| 2 · Controlled hosted proof | [#1426](../retro/provider.md) verified planning protection. [#1427](../retro/landing-1427.md) added optional local consent and tested synthetic responses. Both engineering merges are verified. | No qualifying hosted parent and leaf run. Require exact approved resources, a bound installed session, verified planning readiness, manual delivery evidence, recovery, signed audit and retirement. A warning, manual PR approval or local consent alone does not demonstrate host enforcement. |
+| 2 · Migration and freeze | [22 closure observations](2026-12-23-1402-legacy-closures.md) published. On c85b47b69 and 4ceb13654, disconnected replay verified 14,840 predicted payloads, zero header disagreements and byte-equivalent restoration. All 52 legacy keys mapped to Done and remained reserved against duplicate issuance. | These were issuance reservations, not 52 pending migrations. Retain the reservations. The rehearsal used synthetic authority and older inputs. Reclassify at fresh tips, independently verify restore and repeat inventory under an approved freeze. No live publication proved. |
+| 3 · Real adoption | Repository and Project identities and the existing planning ruleset were observed. The installed replay used temporary stores and fake exchanges. | Approved launcher and policy on the actual installation, migrated history, native non-bootstrap leaf and parent, recovery, independent signed readbacks and audit. Keep #1260 blocked. Refresh its plan and JIT in #1260 only after verified adoption and before native Dev. |
+
+[Four local commits](../retro/aggregate.md) through 02284e930 are absent from trunk. They concern issuance, membership, linking and plan entry. Offline success gives no delivery credit. Do not assume all four must ship. The earlier migration evidence is retained privately with the operator. Reopen, reversal, restoring blockers on reopen and a second cycle remain disabled and deferred. Automated PR mutations stay disabled. Their separate qualification belongs to #1176. None of those deferred features is a first-cycle prerequisite.
+
+## Proposed sequence only
+
+Letters identify proposals, not issue numbers or ranks. Approve and create at most the next eligible child. Each closes on its named evidence only. Estimates are agent-hours including planning, verification and review effort, excluding external waiting, owner time, subscriptions and any newly discovered implementation. The upper bound is a stop, not permission to proceed. Keep the existing delivery and review limits.
+
+| Proposal | Agent-hours | Acceptance and stop condition |
+|---|---:|---|
+| A · Prove or rule out the minimum pilot route | 1–2 | Trace one valid non-bootstrap leaf from parent through the installed trunk entry points to the first required hosted effect. Use existing evidence first and at most one isolated no-send check if inconclusive. Determine whether approved fixture setup suffices or which local change is essential. Deliver a resource, operator, cost and permission list. Stop at the first unsupported operation, missing authority, or a supported route. No patches. |
+| B · Establish the private pilot | 1–2 | After resource approval, verify one private repo and one private Project. Stop for separate confirmation of IDs before setup. Require isolated synthetic data, reader and writer roles, tested restore, cleanup authority and installed readiness. Stop for cost, exposure, missing enforcement or an unapproved risk choice. |
+| C · Qualify one hosted leaf | 3–4 | Parent Dev first. Verify the missing-guard refusal, exact manual PR and CI, independent review, lost-response recovery, unrelated blocker and one terminal leaf proof. Stop on first ambiguous effect or missing receipt. No blind retry. |
+| D · Qualify the hosted parent | 2–3 | Reject stale child proof, then independently verify one aggregate cycle with current evidence, all 14 results and signed readback. Stop on stale or conflicting state. No second cycle. |
+| E · Retire and audit the pilot | 1–2 | Preauthorize before B, including aborts. Stop writers, remove only approved access, verify private archive and restore. Owner controls deletion. Hold retirement on any unverified resource or residual access. |
+| F · Rehearse the exact migration | 3–4 | With a reviewed real execution path, pin fresh inputs, classify all records, verify reservations, deterministic prediction, interrupted recovery and byte-equivalent restore on disconnected copies. Stop on drift, duplicates, gaps or restoration mismatch. |
+| G · Publish one approved migration | 2–3 | Separate live grant and signed recovery plan. Suppress writers, reconcile frozen inventory and publish against the expected tip. Verify history and receipts before release. Stop on drift or unknown outcome and use only the approved recovery procedure. |
+| H · Verify one real leaf | 3–4 | Separately approved real non-bootstrap subjects and effects, parent Dev first. Verify installation, identity, policy, native delivery, recovery, 14 results and independent Project 24 readback. Stop on an unbound effect, stale authority or divergence. |
+| I · Verify real parent and handoff | 2–3 | Verify current child evidence, real parent aggregate, native links, 14 results, history and independent signed audit. Stop on missing or stale proof. Submit for parent acceptance without advancing #1260. |
+
+**Conditional subtotal 18–27 agent-hours**, including 8–13 through pilot retirement. This is neither a commitment nor an all-in delivery estimate. Only A is recommended for consideration now. No purchase or hosted action is part of A. If a necessary adapter, scoped real-operation authority or repair is missing, stop and propose just that change with a reproducer, negative control, estimate and separate approval. No implementation allowance is hidden in the subtotal. No automatic extension of pilot permissions to real targets. Approve any real single-writer projections separately and preserve the [amended constraints](../design/adoption.md#first-cycle-amendment).
+
+[Recorded engagement](../retro/aggregate.md) of 3.7703 hours is an earlier partial snapshot, not total effort. [PR #1427 costs](../retro/cost-1427.md) are a separate interval. Billed dollars remain unknown. No new paid review was requested for this assessment.

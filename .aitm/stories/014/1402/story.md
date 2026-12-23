@@ -12,11 +12,11 @@ children: [1420, 1421, 1422]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-23T18:40:03Z"
+updated: "2026-12-23T23:04:48Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/adoption.md"], "plan": ["plan/preflight.md", "plan/local.md", "plan/results.md", "plan/split.md", "plan/reviews.md", "plan/offline.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/adoption.md"], "plan": ["plan/preflight.md", "plan/local.md", "plan/results.md", "plan/split.md", "plan/reviews.md", "plan/offline.md", "plan/delivery-checklist.md", "plan/2026-12-23-1402-acceptance-gaps.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -24,6 +24,8 @@ trips: []
 # [Defect] Require real self-adoption evidence before releasing the next wave
 
 Parent #1 · P1 · Rank 349 · Defect from #1243 · Offline subtotal 12 agent-hours · Later windows unestimated
+
+**Coordination and acceptance only · December 23, 2026.** Keep execution, repairs and qualification in separately approved children. This parent tracks dependencies, evidence and final acceptance. The three completed children cover offline qualification. No new children or operational windows are authorized. [Acceptance gaps, estimates and stop conditions](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-23-1402-acceptance-gaps.md).
 
 #1249 and #1243 were marked Delivered on December 19 using a packaged walk and a disposable host fixture. Neither demonstrated activation in kburson/aitm. Preserve both closures. The real planning streams still record Dev. #1260 must use the native workflow.
 
