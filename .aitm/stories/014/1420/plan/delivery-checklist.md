@@ -26,3 +26,11 @@ Partial coverage. Engagement unknown. Output includes reasoning. Provider cost i
 | Revised plan XPR | 1152 | 20993 | 3577 | 0.02176816 | Unknown |
 | Assessment XPR | 9728 | 16323 | 5120 | 0.0231982 | Unknown |
 | Known subtotal | 10880 | 37316 | 8697 | 0.04496636 | Unknown |
+
+## Owner-approved source repair · 2026-12-23
+
+The earlier non-source assessment remains held. [Replacement plan](dedicated.md) · [Review disposition](repair-review.md). Codex implements and owns closure. Branch codex/1420-ordinary-observer into trunk 2c4ce949be8032b184e0e74c2d11653437c16e1b.
+
+- [x] Current native admission, parent Dev and first rank. Baseline 116 unit controls passed. Independent replacement PLAN/JIT accepted.
+- [ ] Red, green, coverage, private installed replay. Draft PR, authenticated exact checks and verifier, SAR/XPR, controlled merge, installed verification.
+- [ ] Full #1420 qualification remains necessary. Do not close on a partial result.

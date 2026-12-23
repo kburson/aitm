@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1420
 title: "Verify installed native leaf closeout with fake GitHub transports"
 kind: "story"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1420"
 parent: 1402
 rank: 10
@@ -12,11 +12,11 @@ children: []
 blocking: [1421]
 blocked-by: []
 created: "2026-12-23T05:07:09Z"
-updated: "2026-12-23T05:25:54Z"
+updated: "2026-12-23T05:32:36Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
 origin: ".aitm/stories/014/1402/plan/split.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/leaf.md", "plan/assessment.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/leaf.md", "plan/dedicated.md", "plan/repair-review.md", "plan/assessment.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 ---
