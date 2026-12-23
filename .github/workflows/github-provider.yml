@@ -50,7 +50,7 @@ jobs:
           uv pip check --python "$py"
           metrics=packages/aitm-github/tests/test_metrics_projection.py
           housekeeping=packages/aitm-github/tests/test_housekeeping.py
-          "$py" -m pytest -q packages/aitm-github/tests --ignore=packages/aitm-github/tests/test_local_inputs.py --ignore="$metrics" --ignore="$housekeeping" --ignore=packages/aitm-github/tests/test_project24.py --ignore=packages/aitm-github/tests/test_live_housekeeping.py
+          "$py" -m pytest -q packages/aitm-github/tests --ignore=packages/aitm-github/tests/test_local_inputs.py --ignore="$metrics" --ignore="$housekeeping" --ignore=packages/aitm-github/tests/test_project24.py --ignore=packages/aitm-github/tests/test_live_housekeeping.py --ignore=packages/aitm-github/tests/test_ordered.py
           "$py" -I - <<'PYTHON'
           from aitm_github.project import metrics_preview
           try:
@@ -63,4 +63,4 @@ jobs:
       - name: Verify installed provider against candidate Core metrics, housekeeping and local inputs
         run: |
           export PYTHONPATH="$PWD/packages/aitm-core/src"
-          "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/aitm-github/tests/test_local_inputs.py packages/aitm-github/tests/test_metrics_projection.py packages/aitm-github/tests/test_housekeeping.py packages/aitm-github/tests/test_project24.py packages/aitm-github/tests/test_live_housekeeping.py
+          "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/aitm-github/tests/test_local_inputs.py packages/aitm-github/tests/test_metrics_projection.py packages/aitm-github/tests/test_housekeeping.py packages/aitm-github/tests/test_project24.py packages/aitm-github/tests/test_live_housekeeping.py packages/aitm-github/tests/test_ordered.py
