@@ -4,7 +4,7 @@ Use one checklist per story while the workflow is manual. Keep the checklist wit
 
 ## Review limit
 
-Effective December 23, 2026 by owner direction, allow at most **20 review rounds per level**, including SAR. Count earlier rounds toward the limit. Keep the existing limit of one initial attempt and at most one recovery per review. A narrower authorization still governs the work it covers.
+Each specification, plan or code review has its own **20-round cap**, including SAR. Count revisions within the same open review. Acceptance closes that review for the reviewed file or commit. Each newly opened review starts at round 1 with all 20 rounds available. Prior closed reviews consume none of that allowance. Keep the existing limit of one initial attempt and at most one recovery per review. A narrower authorization still governs the work it covers.
 
 ## Copy for each story
 
