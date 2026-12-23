@@ -6,3 +6,5 @@ Codex implements and owns closure under the approved prerequisite extension. Nat
 - [ ] Independent plan and JIT, Dev, tests first in isolated codex/1414-provision.
 - [ ] Draft PR to trunk, coverage, integration and authenticated CI. Trusted verifier and independent SAR and XPR.
 - [ ] Normal merge and installed replay, signed evidence, metrics and native links.
+
+[CI and installed checks](installed-1417.md) passed at 2b0ef076f06e0acf036935954698d42ca255813c. Independent SAR and XPR pending.
