@@ -14,3 +14,7 @@ Ran the broker, Git host, projection, backlog and live housekeeping test modules
 - [ ] Inject a scoped capability provider and exercise operation identity, authenticated proof binding and refusal before effect. Verify lost-reply recovery by observation, including concurrent hold and moved-base cases.
 - [ ] Use an isolated codex/1401-governed-provider branch targeting trunk after independent plan and JIT acceptance. Require failing unit tests, coverage limits, draft PR, exact authenticated CI, trusted verifier and independent SAR/XPR before merge.
 - [ ] Verify installed delivery with signed evidence, costs, partial Actual, native links and board reconciliation. #1176 separately owns live qualification on approved resources.
+
+## Refinement · 2026-12-23 UTC
+
+Owner selected cooperative agent roles using a single GitHub machine reviewer. [Qualification and verified teardown](2026-12-22-1401-roles.md). No Codespace or second OS login. This updates the proposed containment model. Scope is the installed provider path with controlled doubles. The coordinator owns its authenticated external authority and durable journal. No new operating service, product credentials, machine account access to kburson/aitm, merge permission or #1176 live grant. Estimate four agent-hours including tests, provider bridge, installed validation, review and closeout. Reassess after the first installed operation. Hosted qualification remains separate.
