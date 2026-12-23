@@ -85,17 +85,8 @@ def _diagnose_protection(context: Installation) -> tuple[tuple[str, ...], bool]:
 
 
 def _planning_status(context, policy, ports):
-    from aitm_core.setup.protection import REPAIR
-
-    try:
-        return _check_planning(context, policy, ports)
-    except OSError:
-        return (REPAIR,), True
-
-
-def _check_planning(context, policy, ports):
     from aitm_core.ext.registry import load_extensions
-    from aitm_core.setup.protection import assess, revoke
+    from aitm_core.setup.protection import REPAIR, assess, revoke
 
     config = getattr(policy, "config", None)
     if config is None:
@@ -104,7 +95,10 @@ def _check_planning(context, policy, ports):
         context.store.planning_remote is None
         or config.enforcement.planning_protection == "required"
     ):
-        revoke(context)
+        try:
+            revoke(context)
+        except OSError:
+            return (REPAIR,), True
         return _diagnose_protection(context)
     provider = config.providers.githost
     host = ports.init_git_host
@@ -115,7 +109,10 @@ def _check_planning(context, policy, ports):
             host = factory() if factory else None
         except Exception:
             host = None
-    return assess(context, host, provider=provider)
+    try:
+        return assess(context, host, provider=provider)
+    except OSError:
+        return (REPAIR,), True
 
 
 def doctor(context: Installation, ports: ServicePorts | None = None) -> ReadinessReport:
