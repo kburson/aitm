@@ -149,24 +149,26 @@ class PlanningProtection:
         if sorted(kinds) != list(_KINDS):
             raise _Ineligible
         detail = self._read("GET", f"{root}/rulesets/{self.ruleset_id}", None)
-        if detail["id"] == self.ruleset_id and detail["enforcement"] in (
-            "disabled",
-            "evaluate",
-        ):
-            raise _Ineligible
+        # Establish availability independently of enforcement. Once GitHub
+        # confirms the pinned branch ruleset, any policy mismatch requires
+        # configuration, never a return to prior plan-based consent.
         check(
             positive(detail["id"])
             and detail["id"] == self.ruleset_id
             and detail["source"] == self.repository
             and detail["source_type"] == "Repository"
             and detail["target"] == "branch"
-            and detail["enforcement"] == "active"
+            and detail["enforcement"] in ("active", "disabled", "evaluate")
+        )
+        if not (
+            detail["enforcement"] == "active"
             and detail["current_user_can_bypass"] == "never"
             and detail["bypass_actors"] == []
             and detail["conditions"] == {"ref_name": {"include": [_REF], "exclude": []}}
             and sorted(detail["rules"], key=lambda row: row["type"])
             == [{"type": k} for k in _KINDS]
-        )
+        ):
+            raise _Ineligible
         fingerprint = digest(detail)
         self._check_ref()
         return fingerprint

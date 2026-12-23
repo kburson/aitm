@@ -385,3 +385,49 @@ def test_pinned_disqualification_cannot_reactivate_consent(change):
     held(result)
     if "limitation" in ProtectResult.model_fields:
         assert result.invalidate_acceptance is (change not in ("timeout", "malformed"))
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        {"current_user_can_bypass": "always"},
+        {
+            "bypass_actors": [
+                {"actor_id": 5, "actor_type": "Team", "bypass_mode": "always"}
+            ]
+        },
+        {"conditions": {"ref_name": {"include": [REF], "exclude": ["refs/heads/tmp"]}}},
+        {"rules": [{"type": "deletion"}]},
+    ],
+)
+def test_available_rules_retire_choice_even_when_policy_fails(tmp_path, setting):
+    from types import SimpleNamespace as NS
+
+    ex = Exchange()
+    ex.repo["isPrivate"] = True
+    ex.detail.update(setting)
+    pinned = replace(provider(ex), private=True)
+    if "limitation" not in ProtectResult.model_fields:
+        held(pinned.inspect_protection(TARGET, RULES))
+        return
+    from aitm_core.services import ServicePorts
+    from aitm_core.setup.doctor import _planning_status
+    from aitm_core.setup.protection import assess, path
+
+    ctx = NS(
+        repository=NS(common_directory=lambda: tmp_path, tip=lambda: NS(revision=TIP)),
+        planning_repository=NAME,
+        store=NS(store_uuid="trial", planning_remote="origin", planning_ref=REF),
+    )
+    restricted = replace(provider(PrivateExchange()), private=True, ruleset_id=None)
+    policy = NS(
+        config=NS(
+            providers=NS(githost="github"),
+            enforcement=NS(planning_protection="allow_acknowledgement"),
+        )
+    )
+    assert not assess(ctx, restricted, provider="github", confirm=lambda *_: True)[1]
+    assert path(ctx).exists()
+    assert _planning_status(ctx, policy, ServicePorts(init_git_host=pinned))[1]
+    assert not path(ctx).exists()
+    assert _planning_status(ctx, policy, ServicePorts(init_git_host=restricted))[1]
