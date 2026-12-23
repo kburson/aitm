@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1176
 title: "[M2/M3] Qualify live governed GitHub PR activation after broker and harness acceptance"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1176"
 parent: 1
 rank: 510
@@ -11,7 +11,7 @@ children: []
 blocking: [1402]
 blocked-by: [1401, 1412, 1413, 1414, 1415, 1419]
 created: "2026-12-15T03:50:38Z"
-updated: "2026-12-23T04:31:08Z"
+updated: "2026-12-23T04:34:04Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: ".aitm/stories/005/524/plan/provider.md"
@@ -33,4 +33,4 @@ Owner-approved follow-up to #524 under #1. Keep live governed PR mutations disab
 
 Exclusive writer trial estimate 4 agent-hours · M. Remaining live work requires re-estimation.
 
-Delivery status · Dev · Independent PLAN and JIT accepted 35504f262f6b55e4c6266bfd9fc3e6b4e494e1440eb584fbcda93fb3774d428a. Disposable trial only.
+Delivery status · Test · Synthetic [draft PR now ready](https://github.com/kburson/aitm-temp-1176-601e044c45/pull/1). Negative run 51247942139 failed. Corrected run 51248009559 passed. No product delivery.
