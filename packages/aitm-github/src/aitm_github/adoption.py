@@ -84,7 +84,12 @@ class Runtime:
 
     def resolve(self, operation, expected):
         from .ordered import project
+        from .provision import Session
 
+        if isinstance(self.session, Session):
+            if not self.session.matches(self.installation, self.policy):
+                return None
+            return self.session.resolve(operation, expected)
         return project(self, operation, expected)
 
     def resolve_hosted_phase(self, request):
@@ -94,6 +99,10 @@ class Runtime:
             self.session is not current()
             or self.session.matches(self.installation, self.policy) is not True
         ):
+            return None
+        from .provision import Session
+
+        if isinstance(self.session, Session):
             return None
         grant = self.session.phase(request)
         if grant is None:

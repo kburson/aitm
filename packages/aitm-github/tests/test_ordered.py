@@ -804,3 +804,333 @@ def test_local_corrupt_ledger_is_uncertain(local):
     with pytest.raises(OSError):
         session.observe(c.broker.send, 42, c.binding.actors)
     assert c.broker.count == 0
+
+
+@pytest.fixture
+def creation():
+    from aitm_core.cli.managed_catalog import CreateArguments
+    from aitm_core.managed.claims import EffectClaim
+    from aitm_core.managed.incarnations import (
+        Incarnation,
+        IncarnationRecord,
+        ResourceKey,
+    )
+    from aitm_core.managed.provision import ProvisionReadback, ProvisionRequest
+
+    from aitm_github.ordered import Actors
+    from aitm_github.provision import CREATE, Evidence, Permit, Session
+
+    s = ordered()
+    key = ResourceKey(story=1, repository=s.source.repository, role="working")
+    resource = Incarnation(
+        key=key,
+        operation="open",
+        identity="new",
+        source=s.source,
+        target=s.expected.target,
+        source_head=s.expected.target_base,
+        target_base=s.expected.target_base,
+    )
+    owner = Custody(kind="provisioning", principal="operator", generation=1)
+    request = ProvisionRequest(resource, owner, workflow_digest="e" * 64)
+    grant = Permit(
+        request,
+        CREATE,
+        "a" * 64,
+        "b" * 64,
+        "c" * 64,
+        "attempt",
+        42,
+        Actors(7, 8, 9),
+        "scope",
+        2**40,
+        "same-base",
+    )
+
+    def claim(effect):
+        return EffectClaim(
+            identity=resource.claim_identity(effect), effect=effect, policy=grant.policy
+        ).mark_sent(effect + "-send", owner)
+
+    branch, draft = claim("branch"), claim("draft")
+    record = IncarnationRecord(
+        incarnation=resource, custody=owner, branch=branch, draft=draft
+    )
+    c = NS(
+        g=grant,
+        r=resource,
+        b=branch,
+        d=draft,
+        state=record,
+        live=True,
+        sends=[],
+        policy=object(),
+    )
+
+    def fact(k):
+        return ProvisionReadback(
+            effect=k.effect,
+            incarnation=resource,
+            claim=k.identity,
+            dispatch=k.dispatch,
+            protected=True,
+            draft=k == draft,
+            drafts=("PR1",) if k == draft else (),
+            evidence=k.effect,
+        )
+
+    c.branch = fact(branch)
+    c.draft = fact(draft)
+    c.proof = Evidence(42, 7, c.branch)
+    c.seen = c.branch
+    c.install = NS(code_repository=key.repository)
+    c.managed = NS(installation=c.install, read=lambda key: c.state)
+    c.port = NS(
+        current=lambda g: c.live and g == c.g,
+        create=lambda g, k, prior: c.sends.append((k, prior)) is None,
+        retained=lambda g, k: c.proof,
+        observe=lambda g, k: c.seen,
+        target=lambda g: "target",
+    )
+    c.session = Session(grant, c.managed, c.policy, c.port)
+    c.args = CreateArguments(story=1, session="operator", operation_id="open")
+    return c
+
+
+def test_create_mount_rejects_partial_and_reused_service(creation):
+    from aitm_core.managed.claims import ManagedConflict
+
+    c = creation
+    with authorized_session(c.session):
+        factory = extension().managed_lifecycle.factory
+        runtime = factory(c.install, c.policy)
+        assert factory(c.install, object()) is None
+        assert runtime.resolve(READY, c.args) is None
+        assert runtime.resolve_hosted_phase(object()) is None
+        invocation = runtime.resolve(c.g.capability, c.args)
+        assert invocation.service.retirement is None
+        with pytest.raises(ManagedConflict):
+            invocation.service.provision(c.g.request)
+        c.state = None
+        with pytest.raises(ManagedConflict):
+            invocation.service.provision(c.g.request)
+    assert runtime.resolve(c.g.capability, c.args) is None
+    assert not c.sends
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("story", 2),
+        ("operation_id", "other"),
+        ("operation_id", None),
+        ("session", "worker"),
+    ],
+)
+def test_create_exact_arguments(creation, key, value):
+    c = creation
+    with authorized_session(c.session):
+        runtime = extension().managed_lifecycle.factory(c.install, c.policy)
+        assert (
+            runtime.resolve(c.g.capability, c.args.model_copy(update={key: value}))
+            is None
+        )
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["policy", "actor", "target", "lost", "fenced", "replaced", "denied", "absent"],
+)
+def test_branch_requires_live_claim(creation, change):
+    from aitm_core.managed.claims import ManagedConflict
+
+    c = creation
+    with authorized_session(c.session):
+        _begin_create(c)
+        assert c.session.qualify(c.r, c.g.policy).mode == "same-base"
+        assert c.session.observe_target(c.r) == "target"
+        k = c.b
+        if change == "policy":
+            k = k.model_copy(update={"policy": "1" * 64})
+        elif change == "actor":
+            c.g = replace(c.g, actors=replace(c.g.actors, writer=12))
+        elif change == "target":
+            c.r = c.r.model_copy(update={"target_base": "1" * 40})
+        elif change == "lost":
+            c.port.create = lambda *_: False
+        elif change == "fenced":
+            c.state = NS(
+                incarnation=c.r,
+                custody=c.g.request.custody,
+                retirement=NS(fence="retiring"),
+                branch=c.b,
+            )
+        elif change == "replaced":
+            c.state = c.state.model_copy(
+                update={"incarnation": c.r.model_copy(update={"identity": "foreign"})}
+            )
+        elif change == "denied":
+            c.live = False
+        else:
+            c.state = None
+        with pytest.raises((ManagedConflict, OSError)):
+            c.session.send_branch(c.r, k)
+        assert not c.sends
+
+
+def test_branch_ack_and_fresh_observation(creation):
+    c = creation
+    with authorized_session(c.session):
+        _begin_create(c)
+        c.session.send_branch(c.r, c.b)
+        assert c.sends == [(c.b, None)]
+        assert c.session.observe(c.r, c.b) == c.branch
+        c.live = False
+        assert c.session.observe(c.r, c.b) is None
+        assert c.session.qualify(c.r, c.g.policy) is None
+    assert c.session.observe_target(c.r) is None
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "actor",
+        "repository",
+        "pr",
+        "drift",
+        "unprotected",
+        "missing",
+        "claim",
+        "dispatch",
+        "reused",
+    ],
+)
+def test_draft_requires_independent_attribution(creation, change):
+    c = creation
+    c.proof = replace(c.proof, receipt=c.draft)
+    c.seen = c.draft
+    with authorized_session(c.session):
+        assert c.session.observe(c.r, c.d) == c.draft
+        if change == "actor":
+            c.proof = replace(c.proof, actor=8)
+        elif change == "repository":
+            c.proof = replace(c.proof, repository_id=43)
+        elif change == "pr":
+            c.seen = c.draft.model_copy(update={"drafts": ("PR2",)})
+        elif change == "drift":
+            c.seen = c.branch
+        elif change == "unprotected":
+            c.seen = c.draft.model_copy(update={"protected": False})
+        elif change == "missing":
+            c.proof = None
+        elif change == "reused":
+            c.seen = c.draft.model_copy(
+                update={"incarnation": c.r.model_copy(update={"identity": "other"})}
+            )
+        else:
+            c.seen = c.draft.model_copy(update={change: "a" * 64})
+        assert c.session.observe(c.r, c.d) is None
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["capability", "policy", "workflow", "role", "terminal", "evidence", "mode"],
+)
+def test_invalid_creation_permit(creation, change):
+    c = creation
+    updated = {
+        "capability": dict(capability=READY),
+        "policy": dict(policy="invalid"),
+        "workflow": dict(request=replace(c.g.request, workflow_digest=None)),
+        "role": dict(actors=replace(c.g.actors, ci=7)),
+        "terminal": dict(
+            request=replace(
+                c.g.request,
+                custody=c.g.request.custody.model_copy(update={"kind": "terminal"}),
+            )
+        ),
+        "evidence": dict(evidence=" "),
+        "mode": dict(mode="unknown"),
+    }[change]
+    with pytest.raises(ValueError):
+        replace(c.g, **updated)
+
+
+def test_reconcile_draft_only_on_exact_settled_branch(creation):
+    from aitm_core.managed.claims import EffectProof, ManagedConflict
+
+    from aitm_github.provision import RECONCILE
+
+    c = creation
+    c.g = replace(c.g, capability=RECONCILE)
+    session = replace(c.session, permit=c.g)
+    proof = EffectProof(
+        claim=c.b.identity,
+        dispatch=c.b.dispatch,
+        kind="adopted",
+        evidence=c.branch.evidence,
+        result=c.r.identity,
+        receipt_digest=c.branch.digest,
+    )
+    with authorized_session(session):
+        prior = c.state
+        c.state = prior.model_copy(
+            update={"draft": c.d.model_copy(update={"state": "prepared"})}
+        )
+        session.admit(c.g.request)
+        c.state = prior
+        with pytest.raises(ManagedConflict):
+            session.send_draft(c.r, c.d, c.branch)
+        c.state = c.state.model_copy(update={"branch": c.b.reconcile(proof)})
+        with pytest.raises(ManagedConflict):
+            session.send_draft(
+                c.r, c.d, c.branch.model_copy(update={"dispatch": "foreign"})
+            )
+        assert not c.sends
+        session.send_draft(c.r, c.d, c.branch)
+        assert c.sends == [(c.d, c.branch)]
+        with pytest.raises(ManagedConflict):
+            session.send_draft(c.r, c.d, c.branch)
+        assert len(c.sends) == 1
+
+
+def test_invalid_host_evidence_does_not_clear_claim(creation):
+    c = creation
+    c.seen = None
+    with authorized_session(c.session):
+        assert c.session.observe(c.r, c.b) is None
+        c.seen = c.branch.model_copy(update={"drafts": ("foreign",)})
+        c.proof = replace(c.proof, receipt=c.seen)
+        assert c.session.observe(c.r, c.b) is None
+        assert (
+            c.session.observe(c.r, c.b.model_copy(update={"state": "prepared"})) is None
+        )
+
+
+def test_expired_creation_session_never_mounts(creation):
+    c = creation
+    c.g = replace(c.g, expires=1)
+    assert not replace(c.session, permit=c.g).authenticated()
+
+
+def _begin_create(c):
+    prior = c.state
+    c.state = None
+    c.session.admit(c.g.request)
+    c.state = prior
+
+
+def test_sent_at_restart_cannot_replay(creation):
+    from aitm_core.managed.claims import ManagedConflict
+
+    from aitm_github.provision import RECONCILE
+
+    c = creation
+    c.g = replace(c.g, capability=RECONCILE)
+    session = replace(c.session, permit=c.g)
+    with authorized_session(session):
+        session.admit(c.g.request)
+        with pytest.raises(ManagedConflict):
+            session.send_branch(c.r, c.b)
+        assert session.observe(c.r, c.b) == c.branch
+        assert not c.sends
