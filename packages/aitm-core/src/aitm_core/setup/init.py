@@ -494,7 +494,7 @@ def _active_installation(repository: Repository) -> tuple[Installation, str]:
 
 
 def _readiness(
-    installation: Installation, ports: ServicePorts
+    installation: Installation, ports: ServicePorts, config=None
 ) -> tuple[tuple[str, ...], tuple[str, ...]]:
     from aitm_core.setup.doctor import (
         MANUAL_PROTECTION,
@@ -505,8 +505,41 @@ def _readiness(
 
     messages = []
     pending = []
-    if installation.store.planning_remote is None:
+    from aitm_core.setup.protection import REPAIR, assess, revoke
+
+    allow = (
+        config is not None
+        and config.enforcement.planning_protection == "allow_acknowledgement"
+    )
+    local = installation.store.planning_remote is None
+    repair = False
+    try:
+        if config is not None and (local or not allow):
+            revoke(installation)
+        if allow and not local:
+            detail, held = assess(
+                installation,
+                ports.init_git_host,
+                provider=config.providers.githost,
+                confirm=ports.confirm_planning_risk,
+                retain=True,
+            )
+    except OSError:
+        repair = True
+    if repair:
+        messages.append(REPAIR)
+        pending.append("init_git_host")
+    elif local:
         messages.append(MANUAL_PROTECTION)
+    elif allow:
+        messages.extend(detail)
+        if held:
+            pending.append("init_git_host")
+    elif ports.confirm_planning_risk is not None:
+        messages.append(
+            "Protection required. Set enforcement.planning_protection to allow_acknowledgement in committed policy to permit a choice."
+        )
+        pending.append("init_git_host")
     else:
         protect = getattr(ports.init_git_host, "protect_branch", None)
         result = (
@@ -520,6 +553,10 @@ def _readiness(
         else:
             retain_protection(installation, result)
             messages.extend(protection_evidence(result))
+            if result.limitation:
+                messages.append(
+                    "Protection required. Committed enforcement.planning_protection must allow_acknowledgement before accepting risk."
+                )
             if result.status not in ("applied", "already-protected"):
                 pending.append("init_git_host")
     for slot, method in (
@@ -585,7 +622,7 @@ def _ready(
     _record_installation(installation, policy.revision)
     ports, unavailable = _init_provider_ports(ports, policy.config.providers, registry)
 
-    messages, pending = _readiness(installation, ports)
+    messages, pending = _readiness(installation, ports, policy.config)
     extension_evidence, extension_pending = run_provider_init(registry, installation)
     return InitResult(
         CommandResult(

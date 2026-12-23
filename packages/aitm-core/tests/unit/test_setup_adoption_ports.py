@@ -28,11 +28,12 @@ def anchor(branch, remote=None):
 
 
 @pytest.fixture
-def authority(monkeypatch):
+def authority(monkeypatch, tmp_path):
     repo = Mock(ref="refs/heads/planning")
     repo.read_tree.return_value = SimpleNamespace(tree="tree")
     repo.tip.return_value = SimpleNamespace(revision=OLD_TIP)
     candidate_repo = Mock(ref="refs/heads/replacement")
+    candidate_repo.common_directory.return_value = tmp_path
     candidate_repo.tip.return_value = SimpleNamespace(revision=NEW_TIP)
     current = SimpleNamespace(
         repository=repo, store=anchor("planning"), code_remote=None, issuer="current"
@@ -49,7 +50,14 @@ def authority(monkeypatch):
     )
     workflow = SimpleNamespace(content=b"")
     document = Mock(return_value=workflow)
-    policy = Mock(return_value=SimpleNamespace(workflow=workflow))
+    policy = Mock(
+        return_value=SimpleNamespace(
+            workflow=workflow,
+            config=SimpleNamespace(
+                enforcement=SimpleNamespace(planning_protection="required")
+            ),
+        )
+    )
     history = Mock(return_value=SimpleNamespace(outcome=LocalOutcome.COMPLETED))
     ancestor = Mock(return_value=True)
     persist = Mock()
@@ -255,3 +263,81 @@ def test_bootstrap_replacement_respects_existing_authority(
         resume.assert_called_once_with(request, "replacement-op")
     if mode in {"same-branch", "new-proposal"}:
         authority.clean.assert_called_once_with(authority.repo, authority.fetch)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "required",
+        "provider",
+        "repository",
+        "branch",
+        "remote",
+        "store",
+        "unrelated",
+        "failed-removal",
+    ],
+)
+def test_reconfiguration_reconciles_prior_choice_before_recording(
+    authority, change, monkeypatch
+):
+    from aitm_core.setup import protection
+    from tests.unit.test_planning_risk import TARGET, observed
+
+    candidate = authority.candidate
+    candidate.planning_repository = TARGET.repository
+    candidate.store = anchor("planning", "origin")
+    candidate.repository.ref = TARGET.ref.name
+    authority.transport.return_value = SimpleNamespace(
+        observation=SimpleNamespace(observed_commit=NEW_TIP)
+    )
+    config = SimpleNamespace(
+        enforcement=SimpleNamespace(planning_protection="allow_acknowledgement"),
+        providers=SimpleNamespace(githost="other"),
+    )
+    authority.policy.return_value.config = config
+    host = SimpleNamespace(inspect_protection=lambda *_: observed(tip=NEW_TIP))
+    assert not protection.assess(
+        candidate, host, provider="other", confirm=lambda *_: True
+    )[1]
+    record = protection.path(candidate)
+    original = record.read_bytes()
+    prior = candidate.store
+    if change in ("required", "failed-removal"):
+        config.enforcement.planning_protection = "required"
+    elif change == "provider":
+        config.providers.githost = "different"
+    elif change == "repository":
+        candidate.planning_repository = "owner/other"
+    elif change == "branch":
+        candidate.store = anchor("replacement", "origin")
+        candidate.repository.ref = candidate.store.planning_ref
+    elif change == "remote":
+        candidate.store = anchor("planning", "alternate")
+    elif change == "store":
+        candidate.store = prior.model_copy(update={"store_uuid": "other"})
+    else:
+        config.limits = SimpleNamespace(idle_gap_minutes=20)
+    proposal = adoption.AdoptionProposal(REQUEST)
+    if change == "failed-removal":
+        monkeypatch.setattr(
+            protection, "revoke", Mock(side_effect=OSError("read-only"))
+        )
+        with pytest.raises(OSError, match="read-only"):
+            adoption.reconfigure(proposal)
+        authority.persist.assert_not_called()
+        return
+    assert adoption.reconfigure(proposal).command.local is LocalOutcome.COMPLETED
+    candidate.store = prior
+    candidate.repository.ref = TARGET.ref.name
+    candidate.planning_repository = TARGET.repository
+    config.providers.githost = "other"
+    config.enforcement.planning_protection = "allow_acknowledgement"
+    assert adoption.reconfigure(proposal).command.local is LocalOutcome.COMPLETED
+    assert protection.assess(candidate, host, provider="other")[1] == (
+        change != "unrelated"
+    )
+    if change == "unrelated":
+        assert record.read_bytes() == original
+    else:
+        assert not record.exists()

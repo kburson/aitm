@@ -107,6 +107,7 @@ class ServicePorts:
     init_doctor: object | None = None
     init_provider: object | None = None
     init_git_host: BranchProtectionProvider | None = None
+    confirm_planning_risk: object | None = None
     workflow_cutover: object | None = None
     action_retry: object | None = INSTALLED_PENDING_ACTIONS
     resident_actions: tuple[ActionAdapter, ...] = ()

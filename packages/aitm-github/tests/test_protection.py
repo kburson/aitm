@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 import pytest
-from aitm_core.providers.githost import ProtectionRules, RemoteRef
+from aitm_core.providers.githost import ProtectionRules, ProtectResult, RemoteRef
 from aitm_core.store.refs import RefIdentity
 
 from aitm_github.host import Failure
@@ -214,3 +214,342 @@ def test_incomplete_or_unstable(case):
     result = provider(exchange).protect_branch(TARGET, RULES)
     held(result)
     assert "secret" not in str(result)
+
+
+class PrivateExchange:
+    def __init__(self):
+        self.calls = []
+        self.repo = dict(
+            id=23,
+            full_name=NAME,
+            private=True,
+            archived=False,
+            owner=dict(type="User", login="example"),
+            permissions=dict(admin=True),
+        )
+        self.sha = TIP
+        self.failures = {}
+
+    def __call__(self, method, path, body):
+        self.calls.append((method, path, body))
+        if path == "user":
+            return {"id": 17}
+        if path == f"repos/{NAME}":
+            return self.repo
+        if path.endswith("/git/ref/heads/planning"):
+            return {"ref": REF, "object": {"type": "commit", "sha": self.sha}}
+        failure = self.failures.get(path.split(NAME + "/")[-1])
+        if failure is not None:
+            if isinstance(failure, Exception):
+                raise failure
+            return failure
+        from aitm_github.protection import ProtectionFailure
+
+        raise ProtectionFailure(
+            403,
+            {},
+            "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+        )
+
+
+def inspect(ex):
+    return replace(provider(ex), private=True, ruleset_id=None).inspect_protection(
+        TARGET, RULES
+    )
+
+
+def test_positive_plan_evidence_requires_both_controls_and_exact_reads():
+    ex = PrivateExchange()
+    result = inspect(ex)
+    if "limitation" not in ProtectResult.model_fields:
+        held(result)
+        return
+    assert result.status == "unsupported" and result.limitation.actor == "17"
+    assert result.limitation.tip == TIP
+    assert "GitHub Pro" in str(result.instructions) and "public" in str(
+        result.instructions
+    )
+    assert (
+        ex.calls
+        == [
+            ("GET", path, None)
+            for path in (
+                "user",
+                f"repos/{NAME}",
+                f"repos/{NAME}/git/ref/heads/planning",
+                f"repos/{NAME}/rulesets",
+                f"repos/{NAME}/branches/planning/protection",
+            )
+        ]
+        * 2
+    )
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [Failure(403, {}), TimeoutError("private token"), {}, [], Failure(429, {})],
+)
+def test_partial_or_unknown_never_qualifies(failure):
+    ex = PrivateExchange()
+    ex.failures["branches/planning/protection"] = failure
+    r = inspect(ex)
+    held(r)
+    assert "private token" not in str(r)
+
+
+def test_private_scope_and_upgrade():
+    from aitm_github.protection import ProtectionFailure
+
+    ex = PrivateExchange()
+    for status, headers, message in [
+        (403, {}, "denied"),
+        (
+            403,
+            {"retry-after": "10"},
+            "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+        ),
+        (404, {}, "missing"),
+    ]:
+        ex.failures["rulesets"] = ProtectionFailure(status, headers, message)
+        held(inspect(ex))
+    ex.failures["rulesets"] = []
+    result = inspect(ex)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance
+    ex.failures.clear()
+    ex.sha = "c" * 40
+    held(inspect(ex))
+    ex.sha = TIP
+    ex.repo["permissions"]["admin"] = False
+    result = inspect(ex)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance
+    ex.repo["permissions"]["admin"] = True
+    ex.repo["owner"]["type"] = "Organization"
+    held(inspect(ex))
+
+
+def test_protected_inspection_and_second_read_drift():
+    assert (
+        provider(Exchange()).inspect_protection(TARGET, RULES).status
+        == "already-protected"
+    )
+    ex = PrivateExchange()
+
+    def drift(*args):
+        if len(ex.calls) == 6:
+            ex.repo["id"] = 91
+        return ex(*args)
+
+    held(inspect(drift))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "read",
+        "disabled",
+        "no-rules",
+        "partial",
+        "malformed",
+        "malformed-extra",
+        "bad-parameters",
+        "classic",
+        "public",
+        "timeout",
+    ],
+)
+def test_pinned_disqualification_cannot_reactivate_consent(change):
+    ex = Exchange()
+    ex.repo["isPrivate"] = change != "public"
+    if change == "read":
+        ex.repo["viewerPermission"] = "READ"
+    if change == "disabled":
+        ex.detail["enforcement"] = "disabled"
+    if change == "partial":
+        ex.rows.pop()
+        ex.detail["rules"].pop()
+    if change == "malformed":
+        ex.rows = [{"type": "deletion"}]
+    if change == "malformed-extra":
+        ex.rows.append({"type": "deletion"})
+    if change == "bad-parameters":
+        ex.rows.append(dict(ex.rows[0], parameters="invalid"))
+    if change == "classic":
+        ex.repo["ref"]["branchProtectionRule"] = {"id": "bound"}
+    if change == "no-rules":
+        ex.rows.clear()
+
+    def request(*args):
+        if change == "timeout":
+            raise TimeoutError()
+        return ex(*args)
+
+    result = replace(provider(request), private=True).inspect_protection(TARGET, RULES)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance is (
+            change not in ("timeout", "malformed", "malformed-extra", "bad-parameters")
+        )
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        "layered",
+        "parameterized",
+        "organization",
+        "replacement",
+        "other-classic",
+        "renamed",
+        "transferred",
+        {"current_user_can_bypass": "always"},
+        {
+            "bypass_actors": [
+                {"actor_id": 5, "actor_type": "Team", "bypass_mode": "always"}
+            ]
+        },
+        {"conditions": {"ref_name": {"include": [REF], "exclude": ["refs/heads/tmp"]}}},
+        {"rules": [{"type": "deletion"}]},
+    ],
+)
+def test_available_rules_retire_choice_even_when_policy_fails(tmp_path, setting):
+    from types import SimpleNamespace as NS
+
+    ex = Exchange()
+    ex.repo["isPrivate"] = True
+    if setting == "layered":
+        ex.rows.append(dict(ex.rows[0], ruleset_id=73))
+    elif setting == "parameterized":
+        ex.rows.append(
+            dict(
+                ex.rows[0],
+                type="required_status_checks",
+                parameters={
+                    "strict_required_status_checks_policy": True,
+                    "required_status_checks": [{"context": "ci"}],
+                },
+            )
+        )
+    elif setting == "organization":
+        ex.rows.append(
+            dict(
+                ex.rows[0],
+                ruleset_source_type="Organization",
+                ruleset_source="example",
+                ruleset_id=81,
+            )
+        )
+    elif setting == "replacement":
+        ex.rows = [dict(r, ruleset_id=73) for r in ex.rows]
+    elif setting == "renamed":
+        ex.repo["nameWithOwner"] = "example/renamed"
+    elif setting == "transferred":
+        ex.repo["nameWithOwner"] = "new-owner/repo"
+    elif setting == "other-classic":
+        ex.repo["branchProtectionRules"].update(totalCount=1, nodes=[{"id": "R1"}])
+    else:
+        ex.detail.update(setting)
+    pinned = replace(provider(ex), private=True)
+    if "limitation" not in ProtectResult.model_fields:
+        held(pinned.inspect_protection(TARGET, RULES))
+        return
+    from aitm_core.services import ServicePorts
+    from aitm_core.setup.doctor import _planning_status
+    from aitm_core.setup.protection import assess, path
+
+    ctx = NS(
+        repository=NS(common_directory=lambda: tmp_path, tip=lambda: NS(revision=TIP)),
+        planning_repository=NAME,
+        store=NS(store_uuid="trial", planning_remote="origin", planning_ref=REF),
+    )
+    restricted = replace(provider(PrivateExchange()), private=True, ruleset_id=None)
+    policy = NS(
+        config=NS(
+            providers=NS(githost="github"),
+            enforcement=NS(planning_protection="allow_acknowledgement"),
+        )
+    )
+    assert not assess(ctx, restricted, provider="github", confirm=lambda *_: True)[1]
+    assert path(ctx).exists()
+    assert _planning_status(ctx, policy, ServicePorts(init_git_host=pinned))[1]
+    assert not path(ctx).exists()
+    assert _planning_status(ctx, policy, ServicePorts(init_git_host=restricted))[1]
+
+
+@pytest.mark.parametrize("where", ["rulesets", "classic", "permission", "visibility"])
+def test_unconfirmed_plan_change_does_not_erase_choice(where):
+    ex = PrivateExchange()
+    if where == "rulesets":
+        ex.failures["rulesets"] = [{}]
+    elif where == "classic":
+        ex.failures["branches/planning/protection"] = {"url": None}
+    elif where == "visibility":
+        ex.repo["private"] = None
+    else:
+        ex.repo["permissions"]["admin"] = None
+    result = inspect(ex)
+    held(result)
+    assert not getattr(result, "invalidate_acceptance", False)
+
+
+@pytest.mark.parametrize("pinned", [True, False])
+@pytest.mark.parametrize(
+    "name", ["example/renamed", None, "invalid", "bad/..", "owner/repo/more", "", 42]
+)
+def test_canonical_name_change_requires_valid_observation(pinned, name):
+    ex = Exchange() if pinned else PrivateExchange()
+    key = "nameWithOwner" if pinned else "full_name"
+    if name is None:
+        del ex.repo[key]
+    else:
+        ex.repo[key] = name
+    if pinned:
+        ex.repo["isPrivate"] = True
+        result = replace(provider(ex), private=True).inspect_protection(TARGET, RULES)
+    else:
+        result = inspect(ex)
+    held(result)
+    if "limitation" in ProtectResult.model_fields:
+        assert result.invalidate_acceptance is (name == "example/renamed")
+
+
+@pytest.mark.parametrize(
+    "headers", [{}, {"Retry-After": "1"}, {"X-RateLimit-Remaining": "0"}]
+)
+def test_registered_private_reads(headers, monkeypatch):
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        version("aitm-github")
+    except PackageNotFoundError:  # Source-only checkout without wheel metadata.
+        monkeypatch.setattr("aitm_github.version", lambda _: "0.2.0")
+    from aitm_github import extension
+    from aitm_github.host import configured
+    from aitm_github.protection import planning_reads
+
+    fixture = PrivateExchange()
+
+    def get(path):
+        if path.endswith(("/rulesets", "/branches/planning/protection")):
+            return (
+                403,
+                headers,
+                {
+                    "message": "Upgrade to GitHub Pro or make this repository public to enable this feature."
+                },
+            )
+        return 200, {}, fixture("GET", path, None)
+
+    exchange = planning_reads(get)
+    with pytest.raises(ValueError):
+        exchange("POST", "graphql", {})
+    with configured(replace(provider(exchange), private=True, ruleset_id=None)):
+        result = extension().githost_factory().inspect_protection(TARGET, RULES)
+    if headers or "limitation" not in ProtectResult.model_fields:
+        held(result)
+    else:
+        assert result.limitation.actor == "17"
+        assert "GitHub Free doesn’t support" in str(result.instructions)

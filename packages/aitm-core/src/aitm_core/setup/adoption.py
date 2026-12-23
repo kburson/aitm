@@ -22,6 +22,7 @@ from aitm_core.setup.init import (
     resume_init,
 )
 from aitm_core.setup.journal import ReplacementBasis, read_proposal, state_directory
+from aitm_core.setup.protection import reconcile_scope
 from aitm_core.store.fetch import _direct_ref, _drop_candidate, _fetch, _is_ancestor
 from aitm_core.store.gate import RefIdentity, RefMutationKind, _worktrees, ref_gate
 from aitm_core.store.objects import Repository
@@ -137,6 +138,17 @@ def reconfigure(proposal: AdoptionProposal) -> AdoptionResult:
                 raise ValueError(
                     "The code default moved while reconfiguration was verified."
                 )
+            # Reconfiguration returns without ordinary init or doctor. Retire
+            # consent first so a later policy rollback cannot restore it.
+            reconcile_scope(
+                candidate,
+                provider=(
+                    policy.config.providers.githost
+                    if policy.config.enforcement.planning_protection
+                    == "allow_acknowledgement"
+                    else None
+                ),
+            )
             _record_installation(candidate, revision, replace_existing=True)
             result = CommandResult(
                 operation_id=uuid4().hex,
