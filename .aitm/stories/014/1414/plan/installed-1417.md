@@ -13,3 +13,9 @@ Four private non-editable wheel scenarios passed through installed Core managed 
 Require operator authorization, authenticated independent creation records and host enforcement of ownership, stop and grant conditions at mutation. No live transport is supplied. Preserve the #1412 autonomous landing refusal. No production or global change.
 
 Round 3 requested explicit mode checks, pending on a malformed send response and in-tree cold recovery. The unsupported mode and ambiguous response controls failed as predicted before correction. The conditional port must now attest the exact mode. An ambiguous ValueError from create now becomes an OSError for Core pending. The provider suite also dispatches against the simulated Core store, covering all four installed cases plus malformed response and recovery.
+
+## Round 4 clarification · actor case
+
+The independent port's current=lambda g: c.live and g == c.g reads c.g dynamically. The fixture changes only the current writer to 12. The mounted grant remains unchanged intentionally. Session._published calls _active and authenticated, which consults port.current(self.permit). That comparison now fails and prevents send. Changing the sent claim would test a different condition.
+
+Reproduced with test_branch_requires_live_claim[actor] on the exact head. Private negative control changed only that lambda to return c.live, removing equality. It failed at line 979 with DID NOT RAISE (ManagedConflict, OSError). Unchanged head passed again. SHA-256 negative log 24664fa2c0dd5f367769ab42353fbc8dfea9915a42a02849a8be98af29afbe28 and positive 3be62f393f5921607a873beb897436b1f6af7bf8e959115d728ee0ecc5bd3a34. Reassess this finding against the binding and control evidence.
