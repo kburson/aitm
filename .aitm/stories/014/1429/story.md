@@ -16,7 +16,7 @@ updated: "2026-12-23T23:20:26Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "offline installed root issuer ceiling"}
 origin: ".aitm/stories/014/1428/plan/results.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/launcher.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/launcher.md", "plan/results.md"], "attachments": []}
 expansions: []
 trips: []
 ---
