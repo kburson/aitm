@@ -16,7 +16,7 @@ updated: "2026-12-23T00:40:47Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/hosted-preflight.md", "plan/2026-12-22-1401-machine-review.md", "plan/2026-12-22-1401-public-trial.md", "plan/2026-12-22-1401-roles.md", "plan/2026-12-23-1401-ordered.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/hosted-preflight.md", "plan/2026-12-22-1401-machine-review.md", "plan/2026-12-22-1401-public-trial.md", "plan/2026-12-22-1401-roles.md", "plan/2026-12-23-1401-ordered.md", "plan/2026-12-23-1401-catalog.md"], "attachments": []}
 expansions: []
 trips: []
 ---
