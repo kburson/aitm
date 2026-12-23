@@ -9,13 +9,13 @@ parent: 1
 rank: 510
 children: []
 blocking: [1402]
-blocked-by: [1401]
+blocked-by: [1401, 1412, 1413, 1414, 1415]
 created: "2026-12-15T03:50:38Z"
-updated: "2026-12-23T01:38:22Z"
+updated: "2026-12-23T01:42:32Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: ".aitm/stories/005/524/plan/provider.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1176-intake.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -33,4 +33,4 @@ Owner-approved follow-up to #524 under #1. Keep live governed PR mutations disab
 
 Estimate and implementation plan pending M3 intake.
 
-Delivery status · Refine · Verified #1401 delivery. Rechecking the installed provider, broker authority and GitHub landing requirements before live qualification.
+Delivery status · Refine · Owner approved limited bootstrap for #1412–1415. [Installed findings and split](https://github.com/kburson/aitm/blob/planning/.aitm/stories/011/1176/plan/2026-12-23-1176-intake.md).
