@@ -3,17 +3,17 @@ schema: "aitm.story/v0"
 id: 1412
 title: "[Spike] Can protected GitHub landing enforce the designated PR at write time?"
 kind: "spike"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1412"
 parent: null
 priority: "P1"
 children: []
 blocking: [1176, 1413]
 created: "2026-12-23T01:41:45Z"
-updated: "2026-12-23T01:57:16Z"
+updated: "2026-12-23T02:02:25Z"
 estimate: {"hours": 2, "basis": "clock", "size": "S"}
 origin: "https://github.com/kburson/aitm/issues/1176"
-files: {"events": "events.jsonl", "plan": ["plan/2026-12-23-1412-landing.md"]}
+files: {"events": "events.jsonl", "plan": ["plan/2026-12-23-1412-landing.md", "plan/delivery-checklist.md", "plan/findings.md"]}
 expansions: []
 trips: []
 blocked-by: []
@@ -28,4 +28,4 @@ Independent investigation for #1176 · P1 · S · Two-hour ceiling
 - [ ] Test moved base, changed head, withdrawn approval, changed CI, stop order and lost reply where the candidate survives. Stop a route on its first disproving counterexample. Distinguish modeled results and actual writes.
 - [ ] Record limits and recommendation, remove reviewer access, verify private evidence recovery and owner cleanup. No product or production changes.
 
-Delivery status · Test · Identical synthetic candidate, both Actions checks passed. Protected trial writes pending.
+Delivery status · In review · Protected update attributed both identical PRs as merged despite no B approval. [Results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1412/plan/findings.md). Reviewer access removed. Archive restored.
