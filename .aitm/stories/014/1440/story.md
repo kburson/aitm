@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1440
 title: "[Cleanup 1/3] Document AITM execution paths and authority boundaries"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1440"
 parent: 1
 rank: 337
@@ -11,12 +11,12 @@ priority: null
 children: []
 blocking: [1441]
 created: "2026-12-24T16:14:25Z"
-updated: "2026-12-24T16:21:05Z"
+updated: "2026-12-24T16:22:34Z"
 blocked-by: []
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1440"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/cleanup.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/paths.md"], "plan": ["plan/cleanup.md"], "attachments": []}
 expansions: []
 trips: []
 ---

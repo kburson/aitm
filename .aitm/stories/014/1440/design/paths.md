@@ -1,0 +1,5 @@
+# Execution paths for Core users
+
+An operator starting at the Core overview needs to choose a command and understand what its output establishes. Put seven questions before installation, with one row per question. Use short operator-facing language, name the responsible callers, link supporting guides, and place the detailed trace in the planning evidence. Keep the original installation instructions intact. Use the seven questions and verification gates in the [accepted plan](../plan/cleanup.md). No provider, packaging, test or policy edits. Undo by removing only the inserted section.
+
+The visible distinction to test is between a local operation, a registered route, a qualified runtime and an authorized effect. Include discovery failure, an unbound doctor and the conditional isolated housekeeping pilot. A passing offline fixture gives no live adoption credit. Each row requires an independent source or observation. A missing probe leaves a documented gap. This story makes no retirement decision.
