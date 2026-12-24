@@ -25,3 +25,5 @@ Manual [draft #1436](https://github.com/kburson/aitm/pull/1436) confirmed on tru
 All 29 applicable jobs passed across ten workflows. Five expected publication exclusions. GitHub Actions issuer 15368 verified. [Authenticated jobs](checks.json) · [Trusted trunk verification](verified.json).
 
 [Off-platform SAR and XPR](review.md) accepted the exact preview on round one. Both independent receipts verified.
+
+[Delivery signoff](../retro/close.md) · [Actual and costs](../retro/delivery-cost.md). Clean merged worktree removed. Local and remote feature branch retirement verified at 2026-12-24T03:34:49Z.

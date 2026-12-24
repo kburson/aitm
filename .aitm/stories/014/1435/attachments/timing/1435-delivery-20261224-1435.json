@@ -1,0 +1,252 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 1435,
+  "batch": "1435-delivery-20261224",
+  "recorded_at_utc": "2026-12-24T03:34:12.597Z",
+  "source": {
+    "ref": "manual:1435-delivery"
+  },
+  "observations": [
+    {
+      "observation_id": "codex.engagement.3fd36b7440c4c96dc3a274ed",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:02:50.570Z",
+      "end_utc": "2026-12-24T03:02:55.354Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.775d4499a3cf823e172f2d18",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:02:56.573Z",
+      "end_utc": "2026-12-24T03:04:16.714Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.e50e3b9e5a58666f2f8bb131",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:06:21.964Z",
+      "end_utc": "2026-12-24T03:07:08.686Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.73ea9c78e4f88728bb67986c",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:07:10.645Z",
+      "end_utc": "2026-12-24T03:07:33.909Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.049c5e072530a7c8584be898",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:09:53.851Z",
+      "end_utc": "2026-12-24T03:10:14.626Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.5baa22faae22f499285c5fbf",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:13:55.992Z",
+      "end_utc": "2026-12-24T03:13:58.862Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.193d0360bafb0b626914f557",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:16:00.079Z",
+      "end_utc": "2026-12-24T03:16:11.586Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.e21d2e153a6fb5150704683a",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:17:53.070Z",
+      "end_utc": "2026-12-24T03:17:56.426Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.0b8ee9b0e51f04ab1caff941",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:18:19.907Z",
+      "end_utc": "2026-12-24T03:18:36.095Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.aa1f43add50769fa35c59e96",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:19:24.314Z",
+      "end_utc": "2026-12-24T03:20:04.497Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.0506db20be8b5d6b71fb8629",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:20:34.421Z",
+      "end_utc": "2026-12-24T03:20:48.724Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.fdccda229d3df84a2b1024cd",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:20:53.802Z",
+      "end_utc": "2026-12-24T03:21:12.876Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.091545a73b6846dbe83b590d",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:23:38.892Z",
+      "end_utc": "2026-12-24T03:23:59.411Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.1fed7baa8ff24d1f3cba3683",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:28:44.638Z",
+      "end_utc": "2026-12-24T03:28:49.531Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.7f59e5a7b89407ad4fd6fa64",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:33:04.762Z",
+      "end_utc": "2026-12-24T03:33:08.876Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    },
+    {
+      "observation_id": "codex.engagement.ad8e56cc76471dcc1828d407",
+      "actor": "codex.actor.643d34cbb5083f041f58b15f",
+      "turn": "codex.turn.ef2a9c5fd188ddc4735da149",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:34:08.042Z",
+      "end_utc": "2026-12-24T03:34:08.053Z",
+      "source": {
+        "sha256": "5919f7637fc6685fac69ee37b82d7f3909ca66f0a3d81478fab11f4804e4aa42"
+      }
+    }
+  ]
+}
