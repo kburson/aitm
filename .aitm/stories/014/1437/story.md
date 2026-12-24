@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1437
 title: "Qualify continuous installed parent and child delivery on current trunk"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1437"
 parent: 1402
 rank: 90
@@ -12,11 +12,11 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-24T03:56:13Z"
-updated: "2026-12-24T05:14:53Z"
+updated: "2026-12-24T05:16:22Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "M", "scope": "offline installed continuous parent and child qualification"}
 origin: ".aitm/stories/014/1435/retro/close.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/fixture.md", "plan/proposed.md", "plan/qualification.md", "plan/stop.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/fixture.md", "plan/proposed.md", "plan/qualification.md", "plan/results.md", "plan/stop.md"], "attachments": []}
 expansions: []
 trips: []
 ---

@@ -40,3 +40,7 @@ Owner authorized the [#1420 fixture amendment and JIT](fixture.md). Fresh admiss
 ## Attempt 2 · Test
 
 Installed run completed through child and aggregate signoffs at planning tip 5304e95b51a161a103947ea1e9456f2754accb1c in the synthetic store. Candidate is the offline evidence at pinned trunk 8a6e0056c37d2814d49f540822a2350c5bfb940b. Both mandatory guards and 14 housekeeping results per story. Verify replay, audit and seal before external review. No product PR or hosted check applies.
+
+## Attempt 2 · Review
+
+[Results](results.md) SHA-256 ca5108e44e474ab58a7b4d2d8ca444d3fc85e2793e885d422d5fb69e4ae192ed, [ledger](ledger.json) ccc0ff1893a165652f7bad42e35297c1906d4ea406813b7f88afafe5a21718f6. Raw audit reproduced the ledger exactly. Two Git bundles verified, Ed25519 manifest ddfe8d03b992d7ef294e13350bd9ce0f49fdbb8b949479e67e3d50288905d2c3 verified against the pinned executor key, 353 entries rehashed. No hosted PR.

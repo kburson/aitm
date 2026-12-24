@@ -1,0 +1,65 @@
+{
+  "history": 57,
+  "tip": "5304e95b51a161a103947ea1e9456f2754accb1c",
+  "merged": "6dd03f13dd6f08dda8c92193d77b4fe4bfff5555",
+  "base": "996eb298153b960050c8c713535a8c6d997fc263",
+  "head": "de0d3d3501e401cc2b3888c9ea0bb2f15eacf3c5",
+  "tree": "d98ecc87eb2ed6f9354d54e662d5c87359bb140e",
+  "mandatory": "core.closeout.terminal-disposition-valid",
+  "checks": [
+    "core.closeout.verify-merged-revision",
+    "core.closeout.update-linked-pr",
+    "core.closeout.verify-size",
+    "core.closeout.verify-estimate",
+    "core.closeout.update-actual",
+    "core.closeout.update-actual-coverage",
+    "core.closeout.update-disposition",
+    "core.closeout.verify-agent-cost",
+    "core.closeout.update-cost",
+    "core.closeout.update-blocked",
+    "core.closeout.verify-retrospective",
+    "core.closeout.verify-signoff",
+    "core.closeout.verify-child-housekeeping",
+    "core.closeout.verify-readback"
+  ],
+  "stories": {
+    "2": {
+      "states": {
+        "design": "2026-12-24T04:48:47.037143+00:00",
+        "refine": "2026-12-24T04:50:40.161395+00:00",
+        "ready-for-plan": "2026-12-24T04:51:46.869160+00:00",
+        "plan": "2026-12-24T04:52:27.877717+00:00",
+        "dev": "2026-12-24T04:56:23.449417+00:00",
+        "review": "2026-12-24T05:01:24.394928+00:00",
+        "done": "2026-12-24T05:07:28.735755+00:00"
+      },
+      "events": 50,
+      "operation": "closeout-d539abe71ecac01833b82813f0ea8083a1ca44d57e6cfb53b8698a3c41ad4cf3",
+      "manifest": "7117840e197525272e3a584bd75802f28fa69313996e741e44f0b91d54f5fa3e",
+      "verified": 14,
+      "origin": "3ba052d1ef8befbd93309a0ef2fae1206e644e29",
+      "effects": 11,
+      "backlog": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "check": "95ec9b394fc985f1d557da888e020a6de8f6be93"
+    },
+    "1": {
+      "states": {
+        "design": "2026-12-24T04:37:16.300181+00:00",
+        "refine": "2026-12-24T04:38:27.408323+00:00",
+        "ready-for-plan": "2026-12-24T04:39:11.440163+00:00",
+        "plan": "2026-12-24T04:39:39.253634+00:00",
+        "dev": "2026-12-24T04:47:35.332956+00:00",
+        "review": "2026-12-24T05:09:22.214574+00:00",
+        "done": "2026-12-24T05:12:30.486836+00:00"
+      },
+      "events": 34,
+      "operation": "closeout-507c3713a09e6032f64fc26cd1de8531cb2b6df6037d3bf854d76b2672babc6b",
+      "manifest": "5c862ba765a2f93f55e9b8369c02770077db2c4d57616fbfa0d303f1c6b37eed",
+      "verified": 14,
+      "origin": "08a0d9128e1afc9a7963df31615d080d7c3fa6d6",
+      "effects": 5,
+      "backlog": "ddeac9ed9109df804d7c2652d0b4945f3db59a48",
+      "check": "ffab5e0984e219d712b8418e3fed2b8881c6c6c1"
+    }
+  }
+}
