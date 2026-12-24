@@ -237,7 +237,7 @@ def _op(context, view, kind, payload, rows, reads, guards=()):
 
 
 def _reopen_operation(view, basis, authority, stamp, ports):
-    from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
+    from aitm_core.machine.slots import WORKFLOW_BUILTINS
 
     policy = view.checked.policy
     profile = load_profile(policy)

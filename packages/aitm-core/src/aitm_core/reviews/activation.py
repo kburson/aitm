@@ -302,7 +302,7 @@ def _local_entry(view: _View, admission: LocalCandidateAdmissionEvidence):
 
 
 def _local_basis(view: _View) -> LocalCandidateBasis:
-    from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
+    from aitm_core.machine.slots import WORKFLOW_BUILTINS
 
     profile = load_profile(view.policy)
     registry = load_extensions(
