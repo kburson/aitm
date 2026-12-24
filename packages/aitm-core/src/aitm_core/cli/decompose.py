@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from uuid import uuid4
 
-from aitm_core.cli.stories import _external
+from aitm_core.cli.stories import ScopedIssuer, _external, _unavailable
 from aitm_core.decompose import (
     MissingDependency,
     install_entry_finalizer,
@@ -41,6 +41,7 @@ def handle(
     arguments: tuple[str, ...],
     *,
     identity_provider: IdentityProvider | None = None,
+    plan_entry_issuer: ScopedIssuer | None = None,
     local_authority: LocalGraduationAuthority | None = None,
 ) -> CommandResult:
     reconcile = route == ("decompose", "reconcile")
@@ -66,6 +67,15 @@ def handle(
                 OperationOwner(actor=EventActor(kind="tool", harness="aitm-cli")),
             )
         )
+        if plan_entry_issuer is not None:
+            if (
+                reconcile
+                or installation.issuer.backlog == "local"
+                or local_authority is not None
+                or identity_provider is not None
+            ):
+                return _unavailable(operation_id)
+            identity_provider = plan_entry_issuer
         if reconcile:
             applied, current = reconcile_decomposition(
                 service,
@@ -99,6 +109,11 @@ def handle(
             operation_id,
             target,
         )
+        if (
+            plan_entry_issuer is not None
+            and plan_entry_issuer.allows(intent) is not True
+        ):
+            return _unavailable(operation_id)
         if existing is not None:
             return EntryCommand(
                 operation_id=operation_id,

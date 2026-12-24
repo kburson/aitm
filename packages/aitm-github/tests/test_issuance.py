@@ -205,3 +205,119 @@ def test_approval_is_specific_and_must_remain_active(change):
     )
     assert provider.dispatch(request, CLAIM).status != "issued"
     assert not server.claims and not server.sent
+
+
+def entry_request(server):
+    from aitm_core.models.identity import FrozenFinalization
+    from aitm_core.models.plan_entry import PlanEntrySource, SourceDescription
+
+    source = PlanEntrySource(
+        parent=478,
+        entry_key="first",
+        design_digest="d" * 64,
+        plan_digest="a" * 64,
+        entry_digest="b" * 64,
+        descriptor=SourceDescription(title="Child", scope="test"),
+    )
+    intent = GraduationIntent(
+        operation_id="prepare",
+        issuer=server.provider().issuer,
+        shared=True,
+        parent=478,
+        source=source,
+        delivery_target=TARGET,
+        finalization=FrozenFinalization(
+            kind="core.graduation.plan-entry",
+            version=1,
+            related_preconditions=(),
+            payload_base64="e30=",
+        ),
+    )
+    return IdentityReservation(intent=intent, key=source.semantic_key), DispatchClaim(
+        key=source.semantic_key, generation=1, token="child"
+    )
+
+
+def test_plan_entry_timeout_hidden_recovery_and_ambiguity():
+    from aitm_github.issuance import PlanEntryIssuer
+
+    server = Server()
+    req, claim = entry_request(server)
+    assert server.provider().dispatch(req, claim).status == "unsupported"
+    p = PlanEntryIssuer(server.provider().host, req.intent, lambda: True)
+    sent = req.model_copy(
+        update={"intent": req.intent.model_copy(update={"operation_id": "send"})}
+    )
+    server.lose = True
+    assert p.dispatch(sent, claim).status == "uncertain"
+    server.hidden = True
+    assert p.observe(sent, claim).result.issue is None
+    assert p.dispatch(sent, claim).issue is None
+    assert p.dispatch(req, claim).issue is None
+    server.hidden = False
+    assert p.observe(sent, claim).result.issue.number == 1
+    server.rows *= 2
+    assert p.observe(sent, claim).result.issue is None
+    assert len(server.sent) == len(server.claims) == 1
+    assert server.sent[0]["body"].startswith("<!-- aitm.plan-entry/v1 ")
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "draft",
+        "parent",
+        "plan",
+        "entry",
+        "design",
+        "finalization",
+        "target",
+        "kind",
+        "unapproved",
+        "version",
+    ],
+)
+def test_plan_entry_refuses_changed_authority(case):
+    from aitm_github.issuance import PlanEntryIssuer
+
+    server = Server()
+    req, claim = entry_request(server)
+    expected = req.intent
+    values = {
+        "parent": dict(parent=9),
+        "finalization": dict(finalization=None),
+        "kind": dict(kind="epic"),
+        "target": dict(delivery_target=None),
+        "version": dict(
+            finalization=expected.finalization.model_copy(update={"version": 2})
+        ),
+    }.get(case, {})
+    if case in ("design", "plan", "entry"):
+        values = dict(
+            source=expected.source.model_copy(update={case + "_digest": "e" * 64})
+        )
+    if case == "entry":
+        values["source_digest"] = "e" * 64
+    if case == "draft":
+        req, claim = reservation(server.provider()), CLAIM
+    intent = req.intent.model_copy(update=values)
+    req = req.model_copy(update={"intent": intent})
+    if case == "unapproved":
+        expected = expected.model_copy(update={"kind": "defect"})
+    elif case not in ("design", "plan", "entry"):
+        expected = intent
+    issuer = PlanEntryIssuer(server.provider().host, expected, lambda: True)
+    assert issuer.dispatch(req, claim).status == "unsupported"
+    assert issuer.observe(req, claim).result.status == "unsupported"
+    assert not server.calls and not server.claims
+
+
+def test_entry_expiry_at_send_consumes_no_claim():
+    from aitm_github.issuance import PlanEntryIssuer
+
+    server = Server()
+    req, claim = entry_request(server)
+    active = iter([True, False])
+    p = PlanEntryIssuer(server.provider().host, req.intent, lambda: next(active))
+    assert p.dispatch(req, claim).issue is None
+    assert not server.sent and not server.claims
