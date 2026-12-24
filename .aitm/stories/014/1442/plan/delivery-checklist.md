@@ -56,3 +56,50 @@ Kendrick expressly approved four local-integration entries in tools/ci/core_tool
 Local retest with the same installed wheel passed 62 cases with five Linux skips. All 63 tooling IDs matched the parsed inventory. The threshold still accepts 8 of 100 and rejects 9. All packages are byte-identical to the tested first head. Reverting the inventory commit in isolation restored the tested five-file tree. Reverting the product commit then restored the previously verified baseline tree exactly. The archived replay inputs and package matrices remain unchanged. Require fresh CI and independent review on this revision before delivery.
 
 Hosted CI passed 29 jobs with five inapplicable release, published-wheel and Pages jobs skipped. [Required gate](https://github.com/kburson/aitm/actions/runs/51667142082/job/159711165408) passed 595/10,747 (5.54%) and the coverage floor. GitHub test merge 2466b06b0956bd22258f1683cbbea216a125664e has tree 8221e0fbdeb5316ddaaeeee4b602958cbebdcd73. Trusted verifier correctly held on the inventory control pending independent review of that tree. Rerun with reviewed tree before merge.
+
+### Final independent review · 24 December 2026 UTC
+
+[PR #1444](https://github.com/kburson/aitm/pull/1444) head 577adadc4c500ac7491b4a3db218b3a894173d85 against 6fb3d9018b1bfb27c32b715683b2fd0d11de1340. Tree 8221e0fbdeb5316ddaaeeee4b602958cbebdcd73. Owner authorized the inventory exception and delivery.
+
+- **Grok 4.7 High accepted** all six paths including the CI control for one squash. No blocker. Retain scoped cold import assertions. Exact order is a separate before/after comparison.
+- **Claude Opus 5.5 High accepted** the same six paths and tree for one squash. No blocker. The private guard sentinel, two required managed modules and ordered 32-slot digest are intentional characterization constraints. Reassess when their contracts change. Version and placement checks remain in the separate registry comparison.
+- **Independent Codex whole-branch review accepted** that tree with no blockers. Read-only source review and diff check.
+- Direct off-platform CLI consultations, no broker receipt or native approval. Both models confirmed full receipt of the same diff, design, plan, owner amendment and evidence. Neither executed tests. Packet SHA-256 eea9f13ac5bdb9bf3505c52f00e2b6ebddaf6b5f142be8f2605604f2cfb4eb46.
+- [Authenticated CI](https://github.com/kburson/aitm/actions/runs/51667141907/attempts/1) passed the trusted clean base verifier with the exact independently reviewed tree. GitHub reported a clean merge and no native approval requirement.
+
+| Replacement check | Result |
+|---|---|
+| [python-base](https://github.com/kburson/aitm/actions/runs/51667141907/job/159710261847) | SUCCESS |
+| [Core test plan](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710264179) | SUCCESS |
+| [Core release candidate](https://github.com/kburson/aitm/actions/runs/51667141941/job/159710262014) | SUCCESS |
+| [agent-cost](https://github.com/kburson/aitm/actions/runs/51667141981/job/159710260987) | SUCCESS |
+| [github-provider](https://github.com/kburson/aitm/actions/runs/51667141937/job/159710260774) | SUCCESS |
+| [tia](https://github.com/kburson/aitm/actions/runs/51667142138/job/159710260778) | SUCCESS |
+| [history](https://github.com/kburson/aitm/actions/runs/51667142016/job/159710260939) | SUCCESS |
+| [viewer](https://github.com/kburson/aitm/actions/runs/51667141956/job/159710261181) | SUCCESS |
+| [Measure core coverage](https://github.com/kburson/aitm/actions/runs/51667142082/job/159710261187) | SUCCESS |
+| [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/51667142176/job/159710261110) | SUCCESS |
+| [Measure tooling coverage](https://github.com/kburson/aitm/actions/runs/51667142082/job/159710261776) | SUCCESS |
+| [Measure usage coverage](https://github.com/kburson/aitm/actions/runs/51667142082/job/159710261470) | SUCCESS |
+| [Publish verified Core release](https://github.com/kburson/aitm/actions/runs/51667141941/job/159710408871) | SKIPPED |
+| [Core released wheel (${{ matrix.host }})](https://github.com/kburson/aitm/actions/runs/51667142176/job/159710264007) | SKIPPED |
+| [python](https://github.com/kburson/aitm/actions/runs/51667141907/job/159710261304) | SUCCESS |
+| [Core wheel / Core wheel artifact](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710264827) | SUCCESS |
+| [Collect full test inventory (linux)](https://github.com/kburson/aitm/actions/runs/51667142082/job/159710261635) | SUCCESS |
+| [Build and archive the HTML coverage report](https://github.com/kburson/aitm/actions/runs/51667142082/job/159711168736) | SKIPPED |
+| [Core hosted published-wheel qualification](https://github.com/kburson/aitm/actions/runs/51667142176/job/159710264834) | SKIPPED |
+| [quality](https://github.com/kburson/aitm/actions/runs/51667141907/job/159710261882) | SUCCESS |
+| [Core wheel / Core installed wheel (linux)](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710345505) | SUCCESS |
+| [file-checks](https://github.com/kburson/aitm/actions/runs/51667141907/job/159710261840) | SUCCESS |
+| [Core wheel / Core wheel qualification](https://github.com/kburson/aitm/actions/runs/51667141991/job/159711181700) | SUCCESS |
+| [Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/51667142082/job/159711165408) | SUCCESS |
+| [Refresh GitHub Pages](https://github.com/kburson/aitm/actions/runs/51667142082/job/159711169623) | SKIPPED |
+| [collect-evidence](https://github.com/kburson/aitm/actions/runs/51667141907/job/159711870724) | SUCCESS |
+| [Core tests (unit)](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710451222) | SUCCESS |
+| [Core tests (git-1)](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710451171) | SUCCESS |
+| [Core tests (git-2)](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710451197) | SUCCESS |
+| [Core tests (git-3)](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710451205) | SUCCESS |
+| [Core tests (git-4)](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710451240) | SUCCESS |
+| [aitm-ci](https://github.com/kburson/aitm/actions/runs/51667141907/job/159711976943) | SUCCESS |
+| [Core Linux containment](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710451154) | SUCCESS |
+| [Core Python](https://github.com/kburson/aitm/actions/runs/51667141991/job/159717004462) | SUCCESS |
