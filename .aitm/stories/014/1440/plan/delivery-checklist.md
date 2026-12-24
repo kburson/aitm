@@ -4,7 +4,7 @@
 
 JIT on eff085108. Native ordinary admission clear, no queue. Base trunk 8a6e0056c, branch codex/1440-execution-paths to trunk. Only docs/learn/core-overview.md. Baseline guide check failed on the missing section. Require seven rendered rows, references and unchanged original text, focused provider checks, discovery fixture, hosted CI with target verifier, exact independent review and delivered content mapping. No native selector change. Revert only this insertion if necessary. No live qualification.
 
-[PR #1443](https://github.com/kburson/aitm/pull/1443) verified against trunk. Test checkpoint at head 0c7f2eb4e31c4058d0faf097ef7180e740624d12, tree 9ec831d3a9dd1e523e9deea1965a8bc4723e037b. [Local evidence](path-evidence.md). Hosted checks pending.
+[PR #1443](https://github.com/kburson/aitm/pull/1443) verified against trunk. Test checkpoint at head 0c7f2eb4e31c4058d0faf097ef7180e740624d12, tree 9ec831d3a9dd1e523e9deea1965a8bc4723e037b. [Local evidence](path-evidence.md). Hosted results recorded below.
 
 ## Hosted CI
 
@@ -44,3 +44,7 @@ Trusted trunk verifier passed for 0c7f2eb4e, base 8a6e0056c, synthetic merge acf
 - [aitm-ci](https://github.com/kburson/aitm/actions/runs/51624025406/job/159569200555) — SUCCESS
 - [Core Linux containment](https://github.com/kburson/aitm/actions/runs/51624025447/job/159566901504) — SUCCESS
 - [Core Python](https://github.com/kburson/aitm/actions/runs/51624025447/job/159573562761) — SUCCESS
+
+## Independent review · December 24, 2026 UTC
+
+Independent Codex reader accepted the entire branch at 0c7f2eb4e, confirmed the seven source answers, original bytes, link targets and verifier identity. Claude Opus 5.5 High external packet review confirmed the product diff but requested installed versions and hashes, accurate CI checkpoint wording and year in round 1. Evidence corrected, unchanged product candidate accepted in round 2. Both reviews off-platform. No native GitHub approval recorded or required. The separate doctor fixture used a trunk seed without remote and fresh unbound processes after clearing PYTHONPATH.
