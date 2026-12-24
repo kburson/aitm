@@ -16,3 +16,10 @@ Ed25519 signature verified and 115 entries rehashed. Manifest SHA-256 0169b7af4a
 ## Test · 2026-12-24T03:03:46Z
 
 Manual [draft #1436](https://github.com/kburson/aitm/pull/1436) confirmed on trunk 0fa8acf5efb36df0da3908646d709f7c8eb90c1d. Clean head b23de2249a21fcabaf890c3dc0a737dbc61bf6c5. Preview 29d00bad62aa89af76c4dd632279058984eb771d combines those parents and matches tree 6e6d83d25114846a60287215dbf9fd8b69a1efc9. Ordinary admission clear. All 115 private evidence entries and signature verified. Require exact GitHub Actions workflows and trusted trunk verification.
+### Authenticated draft checks · December 24, 2026 UTC
+
+[PR #1436](https://github.com/kburson/aitm/pull/1436) on b23de2249a21fcabaf890c3dc0a737dbc61bf6c5 against 0fa8acf5efb36df0da3908646d709f7c8eb90c1d. Preview 29d00bad62aa89af76c4dd632279058984eb771d, tree 6e6d83d25114846a60287215dbf9fd8b69a1efc9. [Core](https://github.com/kburson/aitm/actions/runs/51496932768/job/159146186636) passed 5,303 unit tests. [Provider](https://github.com/kburson/aitm/actions/runs/51496932735/job/159145970936) passed 236 legacy and 330 candidate-Core cases.
+
+[Coverage attempt 1](https://github.com/kburson/aitm/actions/runs/51496932672/job/159145971124) failed at the initial catalog readback in the unchanged usage monitor inventory race test. The fingerprint differed before deliberate mutation. Exact source of the difference unknown. The isolated local test passed. No code change or exclusion. [Complete attempt 2](https://github.com/kburson/aitm/actions/runs/51496932672/job/159148812226) passed on the same candidate with 591/10739 integration (5.50%) and all 162 protected files above 90% on applicable metrics.
+
+All 29 applicable jobs passed across ten workflows. Five expected publication exclusions. GitHub Actions issuer 15368 verified. [Authenticated jobs](checks.json) · [Trusted trunk verification](verified.json).
