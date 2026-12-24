@@ -17,6 +17,7 @@ from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.events import EventActor
 from aitm_core.models.lifecycle import StoryKind
 from aitm_core.models.operations import OperationOwner
+from aitm_core.models.plan_entry import PlanEntrySource
 from aitm_core.providers.backlog import (
     GraduationIntent,
     GraduationResult,
@@ -37,8 +38,11 @@ from aitm_core.store.validation import _entries
 from aitm_core.store.workspace import BindingConflict
 
 
-class ScopedDraftIssuer(IdentityProvider, Protocol):
+class ScopedIssuer(IdentityProvider, Protocol):
     def allows(self, intent: GraduationIntent) -> bool: ...
+
+
+ScopedDraftIssuer = ScopedIssuer
 
 
 class GraduateCommand(CommandResult):
@@ -50,7 +54,8 @@ def handle(
     arguments: tuple[str, ...],
     *,
     identity_provider: IdentityProvider | None = None,
-    draft_issuer: ScopedDraftIssuer | None = None,
+    draft_issuer: ScopedIssuer | None = None,
+    plan_entry_issuer: ScopedIssuer | None = None,
     projection_reader: ProjectionReader | None = None,
     local_authority: LocalGraduationAuthority | None = None,
 ) -> CommandResult:
@@ -81,6 +86,48 @@ def handle(
             OperationOwner(actor=EventActor(kind="tool", harness="aitm-cli")),
             projection_reader=projection_reader,
         )
+        if plan_entry_issuer is not None:
+            if (
+                route != ("graduate", "resume")
+                or installation.issuer.backlog == "local"
+                or any(
+                    x is not None
+                    for x in (
+                        identity_provider,
+                        local_authority,
+                        draft_issuer,
+                        projection_reader,
+                    )
+                )
+            ):
+                return _unavailable(identity)
+            from aitm_core.decompose import install_entry_finalizer, prepare_entry
+
+            def current_entry(intent: GraduationIntent) -> bool:
+                source = intent.source
+                if (
+                    not isinstance(source, PlanEntrySource)
+                    or intent.delivery_target is None
+                    or plan_entry_issuer.allows(intent) is not True
+                ):
+                    return False
+                # Retained identity receipts can outlive the accepted parent plan.
+                _, current, _, _ = prepare_entry(
+                    service,
+                    source.parent,
+                    source.entry_key,
+                    source.plan_digest,
+                    intent.operation_id,
+                    intent.delivery_target,
+                )
+                return current == intent
+
+            return resume_external(
+                install_entry_finalizer(service),
+                plan_entry_issuer,
+                args.operation,
+                authorize=current_entry,
+            )
         if route == ("link",):
             relation = "parent" if args.parent is not None else "blocked-by"
             other = args.parent if args.parent is not None else args.blocked_by

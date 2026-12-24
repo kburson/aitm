@@ -1,9 +1,12 @@
-"""Opt-in Core identity port for one shared root draft in a disposable scope."""
+"""Opt-in Core identity port for one approved shared root or plan entry in a disposable scope."""
 
+from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from typing import ClassVar
 
 from aitm_core.models.identity import DraftSource
+from aitm_core.models.plan_entry import PlanEntrySource
 from aitm_core.providers.backlog import (
     GraduationIntent,
     IdentityReservation,
@@ -17,8 +20,8 @@ from .source import digest
 
 
 @dataclass(frozen=True, slots=True)
-class DraftIssuer:
-    """Pass to installed Core main(draft_issuer=...) for graduate and resume.
+class _Issuer(ABC):
+    """Opt in through installed Core main for a single scoped invocation.
 
     Core owns the published reservation and claim. The coordinator must pin
     the target, provide complete reads and a durable, atomic Host.claim that
@@ -30,15 +33,18 @@ class DraftIssuer:
     approved: GraduationIntent
     active: Callable[[], bool]
 
+    namespace: ClassVar[str]
+
+    @abstractmethod
+    def _accepts(self, intent: GraduationIntent) -> bool: ...
+
     def allows(self, intent: GraduationIntent) -> bool:
         return (
             intent.issuer == self.issuer
             and intent.shared
-            and intent.parent is None
-            and isinstance(intent.source, DraftSource)
+            and self._accepts(intent)
             and intent.delivery_target is not None
             and intent.delivery_target.repository == self.host.scope.repository
-            and intent.finalization is None
             and self.approved.model_copy(update={"operation_id": intent.operation_id})
             == intent
             and self.active() is True
@@ -75,14 +81,14 @@ class DraftIssuer:
 
         key = digest(
             [
-                "github.draft/v1",
+                f"github.{self.namespace}/v1",
                 scope.project,
                 scope.actor_id,
                 reservation.model_dump(mode="json"),
                 claim.token,
             ]
         )
-        marker = f"<!-- aitm.draft/v1 {key} -->"
+        marker = f"<!-- aitm.{self.namespace}/v1 {key} -->"
         try:
             self.host.check()
             ref = backlog._find(marker)
@@ -92,7 +98,7 @@ class DraftIssuer:
                     return self.active() is True and self.host.claim(key, request)
 
                 replace(self.host, claim=claim_once)._effect(
-                    "draft:" + reservation.key,
+                    self.namespace + ":" + reservation.key,
                     "POST",
                     f"repos/{scope.repository}/issues",
                     dict(
@@ -109,4 +115,36 @@ class DraftIssuer:
             pass
         return IdentityResult(
             reservation=reservation, status="uncertain", evidence=("observe-only",)
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class DraftIssuer(_Issuer):
+    """Bind draft_issuer for graduate and graduate resume."""
+
+    namespace = "draft"
+
+    def _accepts(self, intent: GraduationIntent) -> bool:
+        return (
+            intent.parent is None
+            and isinstance(intent.source, DraftSource)
+            and intent.finalization is None
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class PlanEntryIssuer(_Issuer):
+    """Bind plan_entry_issuer for decompose and graduate resume."""
+
+    namespace = "plan-entry"
+
+    def _accepts(self, intent: GraduationIntent) -> bool:
+        finalizer = intent.finalization
+        return (
+            isinstance(intent.source, PlanEntrySource)
+            and intent.parent == intent.source.parent
+            and intent.kind in ("story", "defect")
+            and finalizer is not None
+            and finalizer.kind == "core.graduation.plan-entry"
+            and finalizer.version == 1
         )

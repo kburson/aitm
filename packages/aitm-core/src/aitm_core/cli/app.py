@@ -14,7 +14,7 @@ from typer.main import get_command
 from .catalog import LOCAL_MODULE, MANAGED_MODULE, ROUTES, read_routes
 
 if TYPE_CHECKING:
-    from aitm_core.cli.stories import ScopedDraftIssuer
+    from aitm_core.cli.stories import ScopedIssuer
     from aitm_core.providers.projection_recovery import ProjectionReader
     from aitm_core.services import ServicePorts
 
@@ -26,8 +26,9 @@ def _execute(
     ports: "ServicePorts | None" = None,
     metrics=None,
     local_reader=None,
-    draft_issuer: "ScopedDraftIssuer | None" = None,
+    draft_issuer: "ScopedIssuer | None" = None,
     projection_reader: "ProjectionReader | None" = None,
+    plan_entry_issuer: "ScopedIssuer | None" = None,
 ) -> None:
     from aitm_core.models.common import CommandResult, LocalOutcome
 
@@ -65,6 +66,21 @@ def _execute(
             local=LocalOutcome.UNAVAILABLE,
             evidence=(f"Core route is unavailable: {' '.join(path)}",),
         )
+    elif plan_entry_issuer is not None:
+        if (
+            draft_issuer is not None
+            or projection_reader is not None
+            or path not in (("decompose",), ("graduate", "resume"))
+        ):
+            result = CommandResult(
+                operation_id=uuid4().hex,
+                local=LocalOutcome.UNAVAILABLE,
+                evidence=(
+                    "Plan-entry authority requires a dedicated issuance or resume invocation.",
+                ),
+            )
+        else:
+            result = handle(path, tuple(arguments), plan_entry_issuer=plan_entry_issuer)
     elif draft_issuer is not None and path in (("graduate",), ("graduate", "resume")):
         result = handle(
             path,
@@ -176,8 +192,9 @@ def build_cli(
     ports: "ServicePorts | None" = None,
     metrics=None,
     local_reader=None,
-    draft_issuer: "ScopedDraftIssuer | None" = None,
+    draft_issuer: "ScopedIssuer | None" = None,
     projection_reader: "ProjectionReader | None" = None,
+    plan_entry_issuer: "ScopedIssuer | None" = None,
 ) -> typer.Typer:
     app = typer.Typer(
         name="aitm",
@@ -204,6 +221,7 @@ def build_cli(
                 local_reader,
                 draft_issuer,
                 projection_reader,
+                plan_entry_issuer,
             )
 
         return run
@@ -224,17 +242,19 @@ def build_cli(
 
 def main(
     *,
-    draft_issuer: "ScopedDraftIssuer | None" = None,
+    draft_issuer: "ScopedIssuer | None" = None,
     projection_reader: "ProjectionReader | None" = None,
+    plan_entry_issuer: "ScopedIssuer | None" = None,
 ) -> int:
-    """A trusted launcher can supply a draft grant and independent Project reader."""
+    """A trusted launcher can supply a draft grant and reader or a single plan-entry grant."""
     try:
         reads = read_routes(sys.argv[1:])
-        if draft_issuer is not None:
+        if draft_issuer is not None or plan_entry_issuer is not None:
             cli = build_cli(
                 reads or ROUTES,
                 draft_issuer=draft_issuer,
                 projection_reader=projection_reader,
+                plan_entry_issuer=plan_entry_issuer,
             )
         else:
             cli = build_cli(reads) if reads else build_cli()
