@@ -28,13 +28,13 @@ from aitm_core.machine.preparation import (
 )
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.rework import resume_implementation_for_rework
+from aitm_core.machine.slots import WORKFLOW_BUILTINS
 from aitm_core.machine.source_guards import evaluate_source_exit
 from aitm_core.machine.transitions import (
     TransitionRequest,
     preflight_transition,
     transition,
 )
-from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
 from aitm_core.managed.lifecycle_runtime import HostedPhaseRequest
 from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
