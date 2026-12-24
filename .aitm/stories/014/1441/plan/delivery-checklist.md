@@ -9,3 +9,5 @@
 Round 1 REVISE. Independent Codex reader verified 1,358 paths, five traces and seven paths but identified missing coverage of the proposed C2 helper. Claude Opus 5.5 High packet review requested explicit Terminal retry ownership, C4 role clarity, a C2 replay dependency and recorded pin verification. Return to Dev for evidence only. The candidate digest passed in the exported tree. No product changes.
 
 Round 2 candidate 9c449fa55752f0e973965fb79186aa7fa005a501. Verified SHA256SUMS from this remote-matched export before and after reversal and reapplication. All joins and controls pass.
+
+Both independent reviews accepted the revised audit 9c449fa55 in round 2. Codex checked the hashes, joins, named helper and limits. Claude Opus 5.5 High accepted the supplied packet at 17:26:16 UTC without execution. Neither reader claimed to rerun the private fixture. Claude suggested repeating the C2 replay dependency in each CSV row. Retain the decision in candidates.md C2, already linked by each row, as the controlling gate. No native PR review applies. No live approval or permission to implement follows.
