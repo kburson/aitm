@@ -21,3 +21,19 @@ The isolated unit run exited 0. Both Boolean cases each for test_reopen_registry
 
 - test_cold_lifecycle found governed_state, incarnations, integration_resource, provision, retirement_fence and targets.
 - test_deferred_registry_source[recovery] and test_deferred_registry_source[activation] both identified aitm_core.managed.integration_resource in place of aitm_core.machine.slots.
+
+## Candidate · [#1444](https://github.com/kburson/aitm/pull/1444)
+
+Head 6ebc607a99ddfea591a31dc3bf920323097c83f2 targets trunk 6fb3d9018b1bfb27c32b715683b2fd0d11de1340. Tree cd601aea70abb9489997231f65dac5e96b1a07b6. The tested index matched the committed tree and the remote head. Diff contains three changed import statements and two new test files. Ruff lint, format and git diff --check passed.
+
+| Wheel after each edit | SHA-256 | Expected red cases remaining |
+|---|---|---|
+| Lifecycle | 1dd1a8648e62881c0d3656ec4fde1e1a9f5995db464199e3927fc905a8e3bf59 | Recovery and activation |
+| Recovery | b7ba2999663640f56135f4a4c8998d6fb99b98d7163d94327f7a5dd5f041b397 | Activation |
+| Activation | 628890138a7141997c784486cb342ad4129e1a49026aae8b99549d7f1306154d | None, eight passed |
+
+Only the three source payloads and wheel RECORD changed. GitHub wheel identical. Both lane checks and all downstream installation/import checks passed. Unit 5,307 passed. Tooling 58 passed, five native Linux skips on macOS. Provider 566 passed, including managed refusals, plus overlapping compatibility lanes. Unbound diagnosis, exit codes, before/after publication and authority controls matched. Both fresh test_c61 profiles passed. Plain and traced packaged walks passed. All 34 traced CLI processes reported in both builds. Resource module loads fell from seven to zero. Five lifecycle and two activation calls remained. Explicit managed operations retain the old entry points.
+
+Cold lifecycle now loads two managed submodules instead of eight. The six expected dependencies disappeared. The additional cold import reduction is aggregation, previously pulled through integration_resource and managed.targets for AggregatePlan. The sorted direct import advances machine.slots and its machine.actions dependency before kinds and transitions. Verified that exact order delta with no other changes. Explicit late imports preserve AggregatePlan and HostedPhaseRequest identity. Both builds resolve all 32 registrations to identical objects within each process with ordered IDs, versions, placements and status unchanged. The private synthetic parent reached the same aggregate guard after child recovery. No changed initialization effect observed.
+
+Private offline replay produced one child, one membership, zero duplicates, seven issuance refusals, matched board decisions, interruption recovery and a signed close plus Done per story. Both returned 14 current comparisons with zero proposals. Only normalized facts are compared across synthetic identities. This is no evidence of live field repairs or production adoption.
