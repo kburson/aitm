@@ -32,3 +32,7 @@ Independent direct CLI assessments used high effort, reported models grok-4.7-bu
 - C2, C3 and C4 are all outside this change. The unmodified forwarding API, both lazy sites and the real recovery baseline remain mandatory.
 
 **Stop at Planning.** The owner has not authorized implementation. Return the reviewed documents for a separate decision. No product or test edits, implementation worktree, PR, merge, release or closure.
+
+## Implementation authorization · 24 December 2026 UTC
+
+Kendrick approved the C1 design and implementation plan and directed implementation of C1 only with Grok 4.7 High and Claude Opus 5.5 High review before merge. This supersedes the planning stop above. Codex owns implementation, verification and closure. Attempt 1. Estimate M, three agent-hours including the three offline matrices. Base 6fb3d9018b1bfb27c32b715683b2fd0d11de1340 on trunk. Planning b6cf8913eb3fa33dd0ab480d579f7d82326b8d84. Branch codex/1442-c1-registry. Reviewed design and plan hashes match. Clean preflight, #1441 closed, native admission clear. Rechecked the three callers and test paths. No supported rebinding identified. No other candidate, new authority, release or production test.

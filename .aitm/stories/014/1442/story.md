@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1442
 title: "[Cleanup 3/3] Implement and verify approved AITM cleanup changes"
 kind: "story"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1442"
 parent: 1
 rank: 339
@@ -11,10 +11,10 @@ priority: null
 children: []
 blocking: []
 created: "2026-12-24T16:14:27Z"
-updated: "2026-12-24T18:00:14Z"
+updated: "2026-12-24T18:06:09Z"
 blocked-by: [1441]
 last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
+estimate: {"agent-hours": 3, "size": "M", "scope": "C1 implementation, three offline matrices, independent reviews and reversal"}
 origin: "https://github.com/kburson/aitm/issues/1442"
 files: {"draft": null, "events": "events.jsonl", "design": ["design/c1.md"], "plan": ["plan/changes.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
@@ -25,7 +25,7 @@ trips: []
 
 Parent #1 · Phase 3 of 3 · #1441 completed
 
-**C1 planning only.** [Design](design/c1.md) · [Patch plan](plan/changes.md) · [Review record](plan/delivery-checklist.md). Implementation requires a separate owner decision.
+**C1 only.** [Design](design/c1.md) · [Patch plan](plan/changes.md) · [Review record](plan/delivery-checklist.md). Implementation approved. Grok 4.7 High and Claude Opus 5.5 High reviews required before merge.
 
 [Shared implementation plan and verification matrix](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1440/plan/cleanup.md)
 
