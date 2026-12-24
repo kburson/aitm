@@ -30,3 +30,9 @@ Codex signs the offline result. Private Ed25519 signature and all 77 manifest en
 ## Manual draft · 2026-12-24T02:02:55Z
 
 [PR #1434](https://github.com/kburson/aitm/pull/1434), branch codex/1433-installed-entry at b0f126ba300f393700e57454d7f7567fad43cc60 against trunk 6530343a30695c69352340d83e27aa70b404633e. Preview f88c4943c4d6cdcf7164f9e434fd819f29227585 has the exact ordered parents and tree 388f6e05f0453c19c1b5c0b841850159f16d26de. Auto-merge off. No closing references. All 77 signed evidence entries verified. Ordinary admission clear. Authenticated checks pending.
+
+### Authenticated draft checks · December 24, 2026 UTC
+
+[PR #1434](https://github.com/kburson/aitm/pull/1434) on b0f126ba300f393700e57454d7f7567fad43cc60 against 6530343a30695c69352340d83e27aa70b404633e. Preview f88c4943c4d6cdcf7164f9e434fd819f29227585, tree 388f6e05f0453c19c1b5c0b841850159f16d26de. [Coverage](https://github.com/kburson/aitm/actions/runs/51487844687/job/159117019560) passed with 591/10739 integration (5.50%) and all 162 protected files above 90% on applicable metrics. [Core](https://github.com/kburson/aitm/actions/runs/51487845079/job/159116150141) passed 5,303 unit tests. [Provider](https://github.com/kburson/aitm/actions/runs/51487844761) reproduced the reviewed provider wheel and passed 236 legacy and 330 candidate-Core tests. [Authenticated jobs](checks.json) and [trusted trunk verifier](verified.json).
+
+All 29 applicable jobs passed across ten workflows on attempt 1 with issuer 15368. Five expected release and publication exclusions.
