@@ -1,0 +1,27 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 1437,
+  "batch": "1437-intake-20261224",
+  "recorded_at_utc": "2026-12-24T03:57:21.707Z",
+  "source": {
+    "ref": "manual:1437-intake"
+  },
+  "observations": [
+    {
+      "observation_id": "codex.engagement.1b9985655a41a2a8a3b2309e",
+      "actor": "codex.actor.4988685c481fd27b4f8ce79d",
+      "turn": "codex.turn.87745bf99b9b67325cbd6c76",
+      "phase": null,
+      "role": "implementer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "basis": "codex-native-turn-net-of-waits",
+      "start_utc": "2026-12-24T03:56:13.000Z",
+      "end_utc": "2026-12-24T03:57:17.775Z",
+      "source": {
+        "sha256": "a1b3f3d55e471dd5f883e0ea74bd689dcab7a31a7b2e738c499ce0ca49846a7d"
+      }
+    }
+  ]
+}

@@ -16,7 +16,7 @@ updated: "2026-12-24T03:56:38Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "M", "scope": "offline installed continuous parent and child qualification"}
 origin: ".aitm/stories/014/1435/retro/close.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/proposed.md"], "attachments": []}
 expansions: []
 trips: []
 ---
