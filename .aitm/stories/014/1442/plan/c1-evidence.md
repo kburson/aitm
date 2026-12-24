@@ -37,3 +37,54 @@ Only the three source payloads and wheel RECORD changed. GitHub wheel identical.
 Cold lifecycle now loads two managed submodules instead of eight. The six expected dependencies disappeared. The additional cold import reduction is aggregation, previously pulled through integration_resource and managed.targets for AggregatePlan. The sorted direct import advances machine.slots and its machine.actions dependency before kinds and transitions. Verified that exact order delta with no other changes. Explicit late imports preserve AggregatePlan and HostedPhaseRequest identity. Both builds resolve all 32 registrations to identical objects within each process with ordered IDs, versions, placements and status unchanged. The private synthetic parent reached the same aggregate guard after child recovery. No changed initialization effect observed.
 
 Private offline replay produced one child, one membership, zero duplicates, seven issuance refusals, matched board decisions, interruption recovery and a signed close plus Done per story. Both returned 14 current comparisons with zero proposals. Only normalized facts are compared across synthetic identities. This is no evidence of live field repairs or production adoption.
+
+## Reversal verified · 24 December 2026 UTC
+
+Disposable revert 94bdcc08a4b28895fd5b976d3a5d4cde30f25e3a of 6ebc607a99ddfea591a31dc3bf920323097c83f2 exactly restored tree 9ec831d3a9dd1e523e9deea1965a8bc4723e037b. Retained the revert privately as a verified bundle. Restored Core and GitHub payloads matched baseline. 5,303 units passed. Both recovery profiles, plain and traced walks, provider and downstream checks passed. The original cold order returned, including seven resource imports across 34 CLI calls. The unchanged eight new tests against the restored wheel reproduced only the cold lifecycle and two deferred source failures. Five passed.
+
+The network-isolated replay recovered the child and parent, verified the terminal pairs and found 14 current comparisons and no proposals for each. No duplicate creation. All three private replay manifests passed digest verification. SHA-256 values in baseline, candidate and reverted order follow.
+
+- 5f0011ea19748f93f24747ea80c794387df789a9dae5ff5a49cd5041c3e7934a
+- 80f53caffec415726934a5ddb03affc8b69f9e985f936d17d8de2a6ef49bb29f
+- df9683aea92ebc1b822ee08a7f89ff77ebdccaa610ccf95ccb94013c90537b9c
+
+## PR #1444 hosted checks · first head
+
+The [trusted CI run](https://github.com/kburson/aitm/actions/runs/51653197361/attempts/1) passed verification on the candidate tree. The separate integration cap and coverage gate failed before calculating the share due to missing classifications. No merge. See [review and disposition](delivery-checklist.md).
+
+| Check | Result |
+|---|---|
+| [python-base](https://github.com/kburson/aitm/actions/runs/51653197361/job/159664074638) | SUCCESS |
+| [Core test plan](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664066770) | SUCCESS |
+| [Core release candidate](https://github.com/kburson/aitm/actions/runs/51653195339/job/159664064853) | SUCCESS |
+| [agent-cost](https://github.com/kburson/aitm/actions/runs/51653195417/job/159664063861) | SUCCESS |
+| [github-provider](https://github.com/kburson/aitm/actions/runs/51653195300/job/159664064074) | SUCCESS |
+| [tia](https://github.com/kburson/aitm/actions/runs/51653195292/job/159664064118) | SUCCESS |
+| [history](https://github.com/kburson/aitm/actions/runs/51653195311/job/159664063833) | SUCCESS |
+| [viewer](https://github.com/kburson/aitm/actions/runs/51653195573/job/159664064413) | SUCCESS |
+| [Measure core coverage](https://github.com/kburson/aitm/actions/runs/51653195289/job/159664064730) | SUCCESS |
+| [Core release checker fixtures](https://github.com/kburson/aitm/actions/runs/51653195275/job/159664064047) | SUCCESS |
+| [Measure tooling coverage](https://github.com/kburson/aitm/actions/runs/51653195289/job/159664064738) | SUCCESS |
+| [Measure usage coverage](https://github.com/kburson/aitm/actions/runs/51653195289/job/159664064473) | SUCCESS |
+| [Publish verified Core release](https://github.com/kburson/aitm/actions/runs/51653195339/job/159664194527) | SKIPPED |
+| [Core released wheel (${{ matrix.host }})](https://github.com/kburson/aitm/actions/runs/51653195275/job/159664066618) | SKIPPED |
+| [python](https://github.com/kburson/aitm/actions/runs/51653197361/job/159664074237) | SUCCESS |
+| [Core wheel / Core wheel artifact](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664067456) | SUCCESS |
+| [Collect full test inventory (linux)](https://github.com/kburson/aitm/actions/runs/51653195289/job/159664064246) | SUCCESS |
+| [Build and archive the HTML coverage report](https://github.com/kburson/aitm/actions/runs/51653195289/job/159665424381) | SKIPPED |
+| [Core hosted published-wheel qualification](https://github.com/kburson/aitm/actions/runs/51653195275/job/159664068612) | SKIPPED |
+| [quality](https://github.com/kburson/aitm/actions/runs/51653197361/job/159664074601) | SUCCESS |
+| [Core wheel / Core installed wheel (linux)](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664168470) | SUCCESS |
+| [Integration cap and #1045 coverage floor](https://github.com/kburson/aitm/actions/runs/51653195289/job/159665421935) | FAILURE |
+| [file-checks](https://github.com/kburson/aitm/actions/runs/51653197361/job/159664074519) | SUCCESS |
+| [Core wheel / Core wheel qualification](https://github.com/kburson/aitm/actions/runs/51653195435/job/159665204450) | SUCCESS |
+| [Refresh GitHub Pages](https://github.com/kburson/aitm/actions/runs/51653195289/job/159665426360) | SKIPPED |
+| [collect-evidence](https://github.com/kburson/aitm/actions/runs/51653197361/job/159666024652) | SUCCESS |
+| [Core tests (unit)](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664258729) | SUCCESS |
+| [Core tests (git-1)](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664258726) | SUCCESS |
+| [Core tests (git-2)](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664258712) | SUCCESS |
+| [Core tests (git-3)](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664258655) | SUCCESS |
+| [Core tests (git-4)](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664258628) | SUCCESS |
+| [aitm-ci](https://github.com/kburson/aitm/actions/runs/51653197361/job/159666152947) | SUCCESS |
+| [Core Linux containment](https://github.com/kburson/aitm/actions/runs/51653195435/job/159664258443) | SUCCESS |
+| [Core Python](https://github.com/kburson/aitm/actions/runs/51653195435/job/159669321377) | SUCCESS |
