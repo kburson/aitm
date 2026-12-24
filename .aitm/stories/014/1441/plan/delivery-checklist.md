@@ -1,0 +1,3 @@
+# #1441 · Audit checklist
+
+24 December 2026 UTC. Codex implements and signs, attempt 1. Owner approved the shared plan. Verified #1440 closure d37431951, then pinned audit inputs at 2ffb87a35 after the board refresh. Native admission clear. Claude Opus 5.5 High packet review requested explicit authority, hosted replay, hand traces, compatibility and scope gates. Round 2 accepted the [design](../design/audit.md) and [detailed JIT](audit-plan.md). Its required detail controls. Record each exclusion and reason. Reproduce the fixture or block affected options. Run tests against trunk 6fb3d9018 and verify evidence joins on planning. Planning evidence only, no product branch, PR, selector request or implementation. #1442 reserved for the owner.

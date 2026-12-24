@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1441
 title: "[Cleanup 2/3] Audit callers, authorization and duplication across AITM"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1441"
 parent: 1
 rank: 338
@@ -11,12 +11,12 @@ priority: null
 children: []
 blocking: [1442]
 created: "2026-12-24T16:14:26Z"
-updated: "2026-12-24T16:21:05Z"
+updated: "2026-12-24T16:40:50Z"
 blocked-by: [1440]
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1441"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/audit.md"], "plan": ["plan/audit-plan.md"], "attachments": []}
 expansions: []
 trips: []
 ---
