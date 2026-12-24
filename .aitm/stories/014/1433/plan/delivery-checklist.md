@@ -38,3 +38,5 @@ Codex signs the offline result. Private Ed25519 signature and all 77 manifest en
 All 29 applicable jobs passed across ten workflows on attempt 1 with issuer 15368. Five expected release and publication exclusions.
 
 [Independent SAR and XPR](review.md) accepted the exact preview on the initial round.
+
+[Delivery signoff](../retro/close.md) · [Actual and costs](../retro/delivery-cost.md). Clean merged worktree removed. Local and remote feature branch retirement verified at 2026-12-24T02:27:34Z.
