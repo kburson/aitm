@@ -10,7 +10,7 @@ rank: null
 priority: null
 children: []
 blocking: []
-blocked-by: []
+blocked-by: [1238]
 created: "2026-12-24T15:30:33Z"
 updated: "2026-12-24T15:31:10Z"
 last-branch: "planning"
