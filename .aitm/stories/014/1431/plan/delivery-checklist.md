@@ -16,6 +16,6 @@ Manual draft, exact-head authenticated CI, independent reviews, verified target 
 
 [Installed results](results.md) · [Partial Actual and cost](../retro/cost.md). Independent code and evidence review round 1 ACCEPT for aa7595b0b3e8840d7755b668900a6781214f238a. Claude Opus 5.5 private tool-free fallback, session 6d99c7a3-83fb-4554-8b09-3398021ca9db, receipt SHA-256 50a825e86af92fe643e24d6c5022d882323ea9af9072899dac14c07f74178b1b.
 
-Reviewer noted missing chronology and exception behavior. Recorded nanosecond filesystem timestamps after review. The missing receipt decision preceded signature persistence by 359507073 ns. Assertion or subprocess failures in the synthetic reader abort the check without permission to advance. No repair or additional scope.
+Reviewer noted missing chronology and exception behavior. Recorded nanosecond filesystem timestamps after review. The missing receipt decision preceded signature persistence by 359.5 ms. Assertion or subprocess failures in the synthetic reader abort the check without permission to advance. No repair or additional scope.
 
 Private Ed25519 manifest 9e3b7dcaa311787e31099727300d5f3922962bd6070d6ec37cf93a45f24e6852. Signature and 68 entries verified. Codex signs the offline result only. Manual draft PR, exact CI and controlled delivery remain outstanding.
