@@ -69,3 +69,28 @@ def test_expired_resume_stops_before_finalization(monkeypatch):
     authorize.assert_called_once_with(intent)
     assert result.local == "unavailable"
     finalize.assert_not_called()
+
+
+@pytest.mark.parametrize("argv", [["--draft", "d"], ["resume", "key"]])
+def test_projection_reader_needs_scoped_issuer(monkeypatch, argv):
+    seen = []
+
+    def handle(path, args, **options):
+        seen.append((options.get("draft_issuer"), options.get("projection_reader")))
+        return stories._unavailable("held")
+
+    monkeypatch.setattr(stories, "handle", handle)
+    monkeypatch.setattr(sys, "argv", ["aitm", "graduate", *argv])
+    grant, reader = object(), object()
+    assert app.main(draft_issuer=grant, projection_reader=reader) != 0
+    assert app.main(projection_reader=reader) != 0
+    assert app.main(draft_issuer=grant) != 0
+    assert seen == [(grant, reader), (None, None), (grant, None)]
+
+
+def test_link_receives_no_graduation_authority(monkeypatch):
+    handle = Mock(return_value=stories._unavailable("held"))
+    monkeypatch.setattr(stories, "handle", handle)
+    monkeypatch.setattr(sys, "argv", ["aitm", "link", "9", "--parent", "2"])
+    assert app.main(draft_issuer=object(), projection_reader=object()) != 0
+    handle.assert_called_once_with(("link",), ("9", "--parent", "2"))

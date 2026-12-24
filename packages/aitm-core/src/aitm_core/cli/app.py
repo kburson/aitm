@@ -15,6 +15,7 @@ from .catalog import LOCAL_MODULE, MANAGED_MODULE, ROUTES, read_routes
 
 if TYPE_CHECKING:
     from aitm_core.cli.stories import ScopedDraftIssuer
+    from aitm_core.providers.projection_recovery import ProjectionReader
     from aitm_core.services import ServicePorts
 
 
@@ -26,6 +27,7 @@ def _execute(
     metrics=None,
     local_reader=None,
     draft_issuer: "ScopedDraftIssuer | None" = None,
+    projection_reader: "ProjectionReader | None" = None,
 ) -> None:
     from aitm_core.models.common import CommandResult, LocalOutcome
 
@@ -64,7 +66,12 @@ def _execute(
             evidence=(f"Core route is unavailable: {' '.join(path)}",),
         )
     elif draft_issuer is not None and path in (("graduate",), ("graduate", "resume")):
-        result = handle(path, tuple(arguments), draft_issuer=draft_issuer)
+        result = handle(
+            path,
+            tuple(arguments),
+            draft_issuer=draft_issuer,
+            projection_reader=projection_reader,
+        )
     elif module == "aitm_core.cli.setup":
         result = handle(path, tuple(arguments), json_output=json_output)
     elif module == "aitm_core.cli.metrics":
@@ -170,6 +177,7 @@ def build_cli(
     metrics=None,
     local_reader=None,
     draft_issuer: "ScopedDraftIssuer | None" = None,
+    projection_reader: "ProjectionReader | None" = None,
 ) -> typer.Typer:
     app = typer.Typer(
         name="aitm",
@@ -187,7 +195,16 @@ def build_cli(
 
     def route_callback(prefix: str):
         def run(ctx: typer.Context) -> None:
-            _execute(ctx, prefix, routes, ports, metrics, local_reader, draft_issuer)
+            _execute(
+                ctx,
+                prefix,
+                routes,
+                ports,
+                metrics,
+                local_reader,
+                draft_issuer,
+                projection_reader,
+            )
 
         return run
 
@@ -205,12 +222,20 @@ def build_cli(
     return app
 
 
-def main(*, draft_issuer: "ScopedDraftIssuer | None" = None) -> int:
-    """A trusted launcher can supply one draft grant for this invocation only."""
+def main(
+    *,
+    draft_issuer: "ScopedDraftIssuer | None" = None,
+    projection_reader: "ProjectionReader | None" = None,
+) -> int:
+    """A trusted launcher can supply a draft grant and independent Project reader."""
     try:
         reads = read_routes(sys.argv[1:])
         if draft_issuer is not None:
-            cli = build_cli(reads or ROUTES, draft_issuer=draft_issuer)
+            cli = build_cli(
+                reads or ROUTES,
+                draft_issuer=draft_issuer,
+                projection_reader=projection_reader,
+            )
         else:
             cli = build_cli(reads) if reads else build_cli()
         cli()
