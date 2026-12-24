@@ -26,12 +26,29 @@ def test_one_invocation(monkeypatch, route, module):
     handle.assert_called_once_with(route, ("1",))
 
 
-@pytest.mark.parametrize("mixed", ["draft_issuer", "projection_reader"])
-def test_mixed_authority(monkeypatch, mixed):
+def test_reader_only_on_entry_resume(monkeypatch):
+    issuer, reader = object(), object()
+    handle = Mock(return_value=stories._unavailable("held"))
+    monkeypatch.setattr(stories, "handle", handle)
+    monkeypatch.setattr(decompose, "handle", handle)
+    monkeypatch.setattr(sys, "argv", ["aitm", "decompose", "1"])
+    assert app.main(plan_entry_issuer=issuer, projection_reader=reader) != 0
+    handle.assert_not_called()
+    monkeypatch.setattr(sys, "argv", ["aitm", "graduate", "resume", "op"])
+    app.main(plan_entry_issuer=issuer, projection_reader=reader)
+    handle.assert_called_once_with(
+        ("graduate", "resume"),
+        ("op",),
+        plan_entry_issuer=issuer,
+        projection_reader=reader,
+    )
+
+
+def test_mixed_authority(monkeypatch):
     handle = Mock()
     monkeypatch.setattr(stories, "handle", handle)
     monkeypatch.setattr(sys, "argv", ["aitm", "graduate", "resume", "op"])
-    assert app.main(plan_entry_issuer=object(), **{mixed: object()}) != 0
+    assert app.main(plan_entry_issuer=object(), draft_issuer=object()) != 0
     handle.assert_not_called()
 
 
@@ -169,9 +186,33 @@ def test_installed_entry_recovery_uses_original_claim(tmp_path, monkeypatch, bou
         and provider.sent == provider.observed
         and len(provider.sent) == 1
     )
+    reader = Mock()
+    reader.resolve.return_value = None
+    for conflict in ({"local_authority": allocator}, {"identity_provider": provider}):
+        held = stories.handle(
+            resume,
+            operation,
+            plan_entry_issuer=provider,
+            projection_reader=reader,
+            **conflict,
+        )
+        assert held.local == "unavailable"
+    reader.resolve.assert_not_called()
+    replay = stories.handle(
+        resume, operation, plan_entry_issuer=provider, projection_reader=reader
+    )
+    assert replay.issue == 42 and replay.pending == recovered.pending
+    reader.resolve.assert_called_once()
+    binding = reader.resolve.call_args.args[0]
+    assert binding.issue == 42 and binding.operation == pending.operation_id
+    assert repo.tip() == tip and len(provider.sent) == 1
+    reader.reset_mock()
     changed = {**ENTRIES, "first": {**ENTRIES["first"], "deliverable": "Changed scope"}}
     publish_parent(repo, 1, service.policy().policy, changed, 2)
     updated = repo.tip()
-    stale = stories.handle(resume, operation, plan_entry_issuer=provider)
+    stale = stories.handle(
+        resume, operation, plan_entry_issuer=provider, projection_reader=reader
+    )
+    reader.resolve.assert_not_called()
     assert stale.local != "completed"
     assert repo.tip() == updated and len(provider.sent) == 1
