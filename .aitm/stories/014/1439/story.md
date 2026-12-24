@@ -12,11 +12,11 @@ children: []
 blocking: []
 blocked-by: [1438]
 created: "2026-12-24T15:35:47Z"
-updated: "2026-12-24T15:37:24Z"
+updated: "2026-12-24T15:45:07Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1439"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/AITM-Getting-Started.pptx", "attachments/AITM-Coast-Lab.zip"]}
 expansions: []
 trips: []
 ---
@@ -27,7 +27,14 @@ trips: []
 
 As a new customer, I want an editable AITM introduction and runnable tutorial labs together on trunk so I can follow the workflow, try it locally and verify my results.
 
-Parent #1. Related to #1238 (Coast SDK reference), #1438 (standard CLI acceptance) and #260 (separate Viewer release tutorial).
+Parent #1. **Blocked by #1438** (standard CLI acceptance). Related to #1238 (Coast SDK reference) and #260 (separate Viewer release tutorial).
+
+## Starting materials for the implementing agent
+
+- [Download the editable PowerPoint, 27 slides with presenter notes](https://raw.githubusercontent.com/kburson/aitm/c985f5331f63745772b94caa6915412c30e9d7f7/.aitm/stories/014/1439/attachments/AITM-Getting-Started.pptx)
+- [Download the Coast lab, source code, wheel, tests and README](https://raw.githubusercontent.com/kburson/aitm/c985f5331f63745772b94caa6915412c30e9d7f7/.aitm/stories/014/1439/attachments/AITM-Coast-Lab.zip)
+
+Both files are pinned to [the planning snapshot](https://github.com/kburson/aitm/tree/c985f5331f63745772b94caa6915412c30e9d7f7/.aitm/stories/014/1439/attachments). The original lab uses `coast promote` and `coast sync` and requires a separate Core wheel. After #1438 passes, update the slides and labs to use the shared #1238 extension and verified standard AITM commands. Keep this snapshot as historical input. Build the maintained tutorial under `docs/tutorial/` on trunk.
 
 ## Acceptance criteria
 
