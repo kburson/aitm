@@ -26,3 +26,7 @@ a30b5b7c07604f9e558667ff7e0874eb1ebe557d88ef3c0b1e1f4528e36c86fa  dist/aitm_gith
 ~~~
 
 Codex signs the offline result. Private Ed25519 signature and all 77 manifest entries verified. Manifest SHA-256 9f905114685433120a404bb0825c0f140506a9e98bf9dcf340418ca6e2338943. Manual draft PR, exact authenticated CI, independent SAR/XPR and verified delivery remain outstanding. No child Project synchronization or pickup.
+
+## Manual draft · 2026-12-24T02:02:55Z
+
+[PR #1434](https://github.com/kburson/aitm/pull/1434), branch codex/1433-installed-entry at b0f126ba300f393700e57454d7f7567fad43cc60 against trunk 6530343a30695c69352340d83e27aa70b404633e. Preview f88c4943c4d6cdcf7164f9e434fd819f29227585 has the exact ordered parents and tree 388f6e05f0453c19c1b5c0b841850159f16d26de. Auto-merge off. No closing references. All 77 signed evidence entries verified. Ordinary admission clear. Authenticated checks pending.
