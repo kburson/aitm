@@ -14,3 +14,7 @@ Private Ed25519 intake manifest verified locally. SHA-256 debc61bc421f2045f72b3c
 |---|---:|---:|---:|---:|---:|
 | Codex intake | 64775 | 332107 | 9847 | 2168 | Unknown |
 | Known subtotal | 64775 | 332107 | 9847 | 2168 | Unknown |
+
+## Refine · December 24
+
+Sweep published at 5b4753fc1 after owner confirmation. Prior handoff overconstrained routine admission housekeeping. Fresh admission clear. Prior fixture histories cannot establish continuity. Reuse only harness logic with fresh builds, empty records and installed actions. #1435 establishes the starting interfaces. Require independent review of the exact plan.
