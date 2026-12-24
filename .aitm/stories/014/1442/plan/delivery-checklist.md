@@ -5,7 +5,7 @@
 - [x] Match [design](../design/c1.md) and proposed scope to the accepted C1 audit, including both lazy imports, the registry identity evidence and the untested positive recovery path.
 - [x] Submit both documents together for independent assessments, with a separate verdict requested for each.
 - [x] Resolve material findings, record the exact reviewed revisions and stop for the owner.
-- [ ] Future implementation requires separate written approval. Keep Dev, product worktree, patch, delivery gates and closure pending.
+- [x] Separate implementation authority received after the planning checkpoint. See below.
 
 ## Independent reviews · round 1
 
@@ -103,3 +103,5 @@ Hosted CI passed 29 jobs with five inapplicable release, published-wheel and Pag
 | [aitm-ci](https://github.com/kburson/aitm/actions/runs/51667141907/job/159711976943) | SUCCESS |
 | [Core Linux containment](https://github.com/kburson/aitm/actions/runs/51667141991/job/159710451154) | SUCCESS |
 | [Core Python](https://github.com/kburson/aitm/actions/runs/51667141991/job/159717004462) | SUCCESS |
+
+[Verified delivery and retrospective](../retro/close.md) · [Agent Cost](../retro/cost.md)
