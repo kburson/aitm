@@ -44,3 +44,9 @@ Installed run completed through child and aggregate signoffs at planning tip 530
 ## Attempt 2 · Review
 
 [Results](results.md) SHA-256 ca5108e44e474ab58a7b4d2d8ca444d3fc85e2793e885d422d5fb69e4ae192ed, [ledger](ledger.json) ccc0ff1893a165652f7bad42e35297c1906d4ea406813b7f88afafe5a21718f6. Raw audit reproduced the ledger exactly. Two Git bundles verified, Ed25519 manifest ddfe8d03b992d7ef294e13350bd9ce0f49fdbb8b949479e67e3d50288905d2c3 verified against the pinned executor key, 353 entries rehashed. No hosted PR.
+
+## Independent evidence review · December 24 UTC
+
+Round 1 REVISE by tool-free Claude Opus 5.5, 9af76722-0360-4d0b-a85b-5fa96a9d96df. The reviewer verified ordering, joins, replay and receipt coverage. Four evidence corrections required. Returned to Dev, verified the enclosing sandbox invocation, archive and dependency pins and parent postconditions, and narrowed the guard and update claims. The original packet omitted the build wrapper. The synthetic run was unchanged.
+
+Revised results SHA-256 55e06ef55326eeffcec3df45c38199c6f7cf09994b0bdaa7602335408be05327. Supplemental signed manifest e97f3643dc063e29f8ef6408af121b96a83ded89265a9920cafe6f159a2ea93e binds the original manifest, ledger, review receipt, wrapper and new checks.
