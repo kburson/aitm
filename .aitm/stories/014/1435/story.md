@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1435
 title: "Qualify installed plan-entry child Project acknowledgement"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1435"
 parent: 1402
 rank: 80
@@ -12,7 +12,7 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-24T02:43:19Z"
-updated: "2026-12-24T03:01:02Z"
+updated: "2026-12-24T03:03:46Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "M", "scope": "offline installed plan-entry child acknowledgement"}
 origin: ".aitm/stories/014/1433/retro/close.md"

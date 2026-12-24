@@ -12,3 +12,7 @@ Refinement verified that app and stories reject a Project reader with a plan-ent
 [Results](results.md) · [Partial Actual and Agent Cost](../retro/cost.md). Codex signed the private evidence for b23de2249a21fcabaf890c3dc0a737dbc61bf6c5 against 0fa8acf5efb36df0da3908646d709f7c8eb90c1d. Independent Claude Opus 5.5 review of code and evidence accepted on round 1, session f4ac9a92-4fb4-4ff0-8b6c-3c925bfb683a, tool-free private fallback. No blocking findings. Fixture reader and simulator only. The review noted two uncovered dispatcher lines outside the changed path. No delivery or operational claim.
 
 Ed25519 signature verified and 115 entries rehashed. Manifest SHA-256 0169b7af4a092690347cf3fc3fb015b6171295dd5e699fe8cfe3763e5690168c. Manual draft, exact CI, delivery reviews and controlled merge remain pending. Stay in Dev.
+
+## Test · 2026-12-24T03:03:46Z
+
+Manual [draft #1436](https://github.com/kburson/aitm/pull/1436) confirmed on trunk 0fa8acf5efb36df0da3908646d709f7c8eb90c1d. Clean head b23de2249a21fcabaf890c3dc0a737dbc61bf6c5. Preview 29d00bad62aa89af76c4dd632279058984eb771d combines those parents and matches tree 6e6d83d25114846a60287215dbf9fd8b69a1efc9. Ordinary admission clear. All 115 private evidence entries and signature verified. Require exact GitHub Actions workflows and trusted trunk verification.
