@@ -42,3 +42,9 @@ Kendrick approved the C1 design and implementation plan and directed implementat
 ### Attempt 1 · hosted gate returned to Dev
 
 [Integration cap and coverage gate](https://github.com/kburson/aitm/actions/runs/51653195289/job/159665421935) rejected 6ebc607a99ddfea591a31dc3bf920323097c83f2 for unclassified Core tooling tests. docs/ci.md requires inventory maintenance. The approved plan omitted the four node IDs. Keep gate enforcement and all regression assertions intact. No merge on this result.
+
+### Off-platform code consultation · 24 December 2026 UTC
+
+Grok 4.7 High and Claude Opus 5.5 High independently **accepted the five-file patch** at 6ebc607a99ddfea591a31dc3bf920323097c83f2, tree cd601aea70abb9489997231f65dac5e96b1a07b6. Both confirmed complete receipt. Both used direct CLI text review without tools or test execution. Packet SHA-256 ab8680dd1b25240070b6dbecf9bb0d04c8dd17610a5bce20bdb46eef90b3638d includes the base-to-head diff, evidence, design, plan and a separately labeled proposal for the missing classifications. No broker receipt or native GitHub approval. The failed CI gate remains open. Fresh review of a passing replacement head is required.
+
+Both reviewers found no blocking product defect. Both flagged the need for an owner decision on the four local-integration rows. The proposed inventory parsed successfully against all 63 collected cases, including both parameter IDs. No authorization inferred. Both suggested freezing the complete set of managed imports. Retain the six explicit exclusions plus the two required imports for the approved contract, and compare the complete order in the differential checks. Claude also noted the intentional registry digest maintenance cost and coupling to the private guard sentinel. Both are deliberate for the pinned characterization.
