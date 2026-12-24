@@ -10,7 +10,7 @@ rank: 480
 children: []
 blocking: [1438]
 created: "2026-12-17T22:25:19Z"
-updated: "2026-12-17T22:26:02.996Z"
+updated: "2026-12-24T15:37:24Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P2"
 origin: ".aitm/stories/012/1237/story.md"
@@ -23,28 +23,25 @@ last-branch: "planning"
 
 # [Core] Provide a Python SDK for third-party workflow guards and actions
 
-## Outcome
+## User story
 
-An external developer can build, package, install and test a Python guard and a Python state action using a documented, supported SDK. An installation owner can select those capabilities by ID in the existing workflow without editing Core.
+As an extension developer, I want a supported Python SDK so I can implement, package and test workflow guards and actions independently of the AITM command line.
 
-Parent #1 · Proposed P2 · Rank 480 · L · Preliminary estimate 6 implementation agent-hours. Refine the estimate after checking runtime binding and packaging. Schedule after the higher-priority #1237 housekeeping fix. Neither story requires the other to ship.
+Parent #1. Prerequisite for #1438. P2, rank 480, L. Retain the preliminary six implementation agent-hours pending re-estimation during refinement.
 
-## Existing foundations
+## Scope and handoff
 
-Build on #473 and #483, including #14, #15 and #64. Reuse Core’s extension declarations, Python entry point group `aitm.extensions`, capability registry, placement validation and execution paths. Verify that installed handlers actually run. Discovery of a manifest alone is insufficient.
-
-Keep `.aitm.toml` and its `workflow.file` selection of `aitm-workflow.toml`. Keep the existing ordered, configurable states and `onEnter`, `action`, `onExit` lists.
+Build on #473 and #483, including #14, #15 and #64. Reuse the existing capability registry, placement validation and `aitm.extensions` entry points. This story owns the authoring contract, standalone test harness and single maintained Coast reference extension. #1438 owns automatic execution in standard AITM commands and installed end-to-end qualification. #1439 owns the customer presentation and tutorial labs.
 
 ## Acceptance criteria
 
-- [ ] Define a supported, versioned Python import surface for guard and action authors. Document supported Python and Core versions, package dependencies, compatibility rules, deprecation policy and how an author checks compatibility. Examples must use only supported imports.
-- [ ] Provide typed inputs, outputs and lifecycle semantics. A guard reads scoped evidence and returns pass, blocked or unavailable with actionable diagnostics. An action receives scoped context and operation identity and returns validated results through supported effect and evidence interfaces. Explain allowed reads, writes, retry, cancellation, replay and failure behavior.
-- [ ] Show how to declare namespaced IDs, versions, allowed placements and action execution mode, package a wheel, register via Python entry points, install, enable, configure, upgrade and remove the extension. Preserve installation policy and existing mandatory Core guards. Document the trust model for installed Python code and avoid exposing credentials in examples or errors.
-- [ ] Use the existing dispatcher to run an installed guard on entry and exit and an installed action in the state action list. Demonstrate ordering alongside built-ins, independent placement and removal, and correct behavior under custom state names. No hardcoded workflow or per-extension Core patch.
-- [ ] Ship a minimal working example package with a guard that checks a required story field and an action that records a scoped result. Provide a reusable local test harness with sample contexts, assertions for decisions, and a way to test effects without a live repository or service.
-- [ ] Test missing or incompatible packages, duplicate or reserved IDs, unsupported slots, invalid returns, exceptions, denied writes and repeated execution. A missing required guard must hold the transition. Dry runs and replay must not duplicate effects. Demonstrate a failure, correction and successful retry.
-- [ ] Verify the quickstart end to end in a clean installation using built wheels outside the source tree. Confirm handler execution, observable results and safe removal. Keep unit tests separate from the installed-package integration check.
+- [ ] Publish a supported, versioned Python import surface for typed guard and action implementations, registrations and test contexts. Document Python and Core compatibility, dependency checks, upgrade, deprecation, removal and the trust model for installed code.
+- [ ] Specify guard inputs, scoped reads, entry and exit placement, pass/blocked/unavailable results, reasons and evidence. Define action context, allowed effects, operation identity, versioning, receipts, failure, cancellation, retry and replay semantics. Keep credentials out of examples and diagnostics.
+- [ ] Let an external wheel declare executable handlers with namespaced IDs, versions, scope, placements and action execution mode. Validate registration, ownership, duplicate or reserved IDs, compatibility, unsupported placements and result types. Keep the underlying capability contract independent of the Python loader.
+- [ ] Adapt the existing Coast example into the shared SDK reference package. Use only supported imports. Implement the queued `coast.request-review` action and `coast.pilot-approved` exit guard for Pilot approval between Backlog and Design. Supply the workflow fragment, local reviewer fixture and scoped request receipts. Bind approval to the correct story, revision and visit. Repeated requests must be safe.
+- [ ] Provide a reusable standalone harness with synthetic contexts and fake effects. Exercise both Coast handlers, including absent evidence, pending approval, current approval, stale or unrelated approvals, replay, exceptions, invalid returns and denied writes. Test permitted entry and exit slots independently of the CLI.
+- [ ] In an isolated environment outside the checkout, install the built SDK/Core and Coast wheels. Discover the registered implementations and invoke them through the harness. Verify outputs, effect counts and safe removal. Document how to build, install, enable, configure and test the extension. Keep isolated tests separate from the package smoke test.
 
-## Scope boundary
+## Completion boundary
 
-Version 1 supports Python implementations of both guards and actions. Keep capability identity, configuration and behavioral contracts independent of language-specific loading so later SDKs can add languages or runtimes. Defer other runtimes, transport protocols, plugin marketplaces and public distribution. This story authorizes no release or live installation.
+A developer can build and exercise Coast without private Core imports, edits to Core or a live service. Hand the same package and fixture to #1438. Stock CLI dispatch, runtime recovery and end-to-end story transitions belong to #1438. Other runtimes, marketplaces and public releases are outside this story.
