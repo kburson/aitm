@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1441
 title: "[Cleanup 2/3] Audit callers, authorization and duplication across AITM"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1441"
 parent: 1
 rank: 338
@@ -11,7 +11,7 @@ priority: null
 children: []
 blocking: [1442]
 created: "2026-12-24T16:14:26Z"
-updated: "2026-12-24T17:25:33Z"
+updated: "2026-12-24T17:25:42Z"
 blocked-by: [1440]
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": "M", "scope": "seven-package inventory, permission probes and offline replay"}

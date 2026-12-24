@@ -27,6 +27,7 @@ changes={core+k+'.py':('C1',v) for k,v in symbols.items()}
 changes.update({gh+k+'.py':('C2','Permit.__post_init__') for k in ('provision','retire','local_ready')})
 changes.update({core+'managed/'+k+'.py':('C3','authorize@'+ln) for k,ln in [('incarnations','513'),('provision','656')]})
 changes.update({gh+'broker.py':('C4','proposal|retired|recover'),gh+'housekeeping.py':('C4','Projection|parse_table')})
+changes[gh+'source.py']=('C2','_is_digest64 (proposed)')
 assert changes.keys()<=index.keys()
 contracts={'product':'shipped behavior or API','verification':'test or fixture coverage','workflow':'automation gate','tooling':'workspace automation','documentation':'reader guidance','generated-or-archive':'derived or pinned bytes','configuration-or-asset':'build or workspace input'}
 with (root/'dispositions.csv').open('w') as out:

@@ -18,10 +18,10 @@ for row in inv:
     assert hashlib.sha256(b).hexdigest()==row['sha256'] and len(b)==int(row['bytes'])
     assert row['depth']=='AST + references' or row['restriction']
 ds=list(load('dispositions'))
-assert len(ds)==len({(r['path'],r['symbol']) for r in ds})==1368
+assert len(ds)==len({(r['path'],r['symbol']) for r in ds})==1369
 assert sorted(r['path'] for r in ds if r['symbol']=='*')==sorted(names)
 assert all(r['path'] in names and all(r.values()) for r in ds)
-assert Counter(r['trace'][:2] for r in ds if r['symbol']!='*')=={'C1':3,'C2':3,'C3':2,'C4':2}
+assert Counter(r['trace'][:2] for r in ds if r['symbol']!='*')=={'C1':3,'C2':4,'C3':2,'C4':2}
 edges=list(load('callers'))
 paths=set(names)
 assert len(edges)==len({tuple(r.values()) for r in edges})==60889
@@ -36,4 +36,4 @@ obs=list(load('observations'))
 assert any(r['module']=='aitm_core.cli.app' and r['code_name']=='main' and r['processes']=='34' for r in obs)
 assert {r['trace']:(r['calls'],r['effects']) for r in obs if r['calls']}=={'deny':('0','0'),'allow':('2','1')}
 assert all((root/name).is_file() for name in ['README.md','authority.md','overlap.md','candidates.md','imports.txt','authority-checks.txt','wheels.txt'])
-print('Verified inventory, primary rows, ten overrides, five hand samples, C4 inbound set and observation controls')
+print('Verified inventory, primary rows, eleven overrides, five hand samples, C4 inbound set and observation controls')

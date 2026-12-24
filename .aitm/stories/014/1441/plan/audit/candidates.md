@@ -21,11 +21,11 @@ Baseline [6fb3d9018](https://github.com/kburson/aitm/commit/6fb3d9018b1bfb27c32b
 
 ## C2 · Share only the digest syntax predicate
 
-**Scope.** Consider a private predicate in the existing GitHub source.py next to positive. Limit call sites to Permit.__post_init__ in provision.py:54, retire.py:61 and local_ready.py:63. Each currently requires exact str type and 64 lowercase hexadecimal characters. Keep field selection, check order, failure messages, error types, expiry, evidence, grant validity, journals, role and operation checks in their current owners. Do not merge Permit or Grant types. Do not change digest generation or receipt formats.
+**Scope.** Consider a private predicate named _is_digest64 in the existing GitHub source.py next to positive. Limit call sites to Permit.__post_init__ in provision.py:54, retire.py:61 and local_ready.py:63. Each currently requires exact str type and 64 lowercase hexadecimal characters. Keep field selection, check order, failure messages, error types, expiry, evidence, grant validity, journals, role and operation checks in their current owners. Do not merge Permit or Grant types. Do not change digest generation or receipt formats.
 
 **Tradeoff.** A single definition reduces future drift. The three sites are short, and provisioning also validates a workflow digest. A broader shared validator could accidentally admit an invalid grant. Prefer leaving them alone if the helper adds more coupling than it removes.
 
-**Decision and validation.** GitHub provider maintainer approval required. Separate reversible slice after the C1 decision. Test empty strings, wrong lengths, uppercase, trailing newline, non-strings, subclasses and valid values at every existing field, asserting exact prior failures and zero fake sends on denial. Run both provider lanes and the matrix below. Revert this commit independently if acceptance changes. Moderate risk due to the authority boundary.
+**Decision and validation.** **Blocked until the provider maintainer approves and the implementing environment demonstrates access to the retained private replay.** The audit executor reproduced it. The published report alone cannot qualify a future change. Require matching inputs, a fresh baseline and a successful after-run. If any are unavailable, leave C2 untouched. Separate reversible slice after the C1 decision. Test empty strings, wrong lengths, uppercase, trailing newline, non-strings, subclasses and valid values at every existing field, asserting exact prior failures and zero fake sends on denial. Run both provider lanes and the matrix below. Revert this commit independently if acceptance changes. Moderate risk due to the authority boundary.
 
 ## C3 · Preserve separate writer decisions
 
