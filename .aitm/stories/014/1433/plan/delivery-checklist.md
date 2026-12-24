@@ -13,3 +13,16 @@ The earlier private experiment used a pre-seeded accepted parent, injected the p
 ### Installed prerequisite · 2026-12-24T01:40:23Z
 
 Network-denied synthetic shared epic 1 from installed 6530343a30695c69352340d83e27aa70b404633e. A missing description held Backlog exit. Installed describe, fresh signed Project read, promotion, sync, synthetic XPR imports, design acceptance, refinement estimate and plan acceptance succeeded without inserting events. Original publication dfcfa4a247f27550f376d057b747567261fe0a78, plan tip 050acde4fb0078b0b9cbd9b4d341460aed62d0df, accepted digest 18560f417efe76b5eb8487226fac7570b358c1ffc6dd071209978b0823b1f060. Core prepared a shared entry for parent 1 with no existing child. Fixture reviews are synthetic only.
+
+## Offline verification · 2026-12-24T01:57:42Z
+
+[Installed results](results.md) · [Partial Actual and Agent Cost](../retro/cost.md). Independent code and evidence review round one ACCEPT b0f126ba300f393700e57454d7f7567fad43cc60, tool-free Claude Opus 5.5 fallback session 996c1590-0877-49bd-a5a8-bd66de668c77. Receipt SHA-256 c5377335c4849fe22de6d55c8404b9c058b853acd9ae7a5977266147007b442c.
+
+Post-review corroboration. Removed the redundant self-comparison from a separate audit copy, retained the parent prefix and journal digest checks and obtained identical results. Both wheels rebuilt from the exact Git archive matched the original bytes. All 312 installed package files matched in both environments. Admission clear at planning and final readback. The pre-Dev gate verified trunk, parent, Project and planning. No separate native admission receipt at that instant.
+
+~~~
+8df34c7b4c0a414f006c77fa287a0c357dc8f59901b83928e6f586f7e2f092fe  dist/aitm_core-0.1.0-py3-none-any.whl
+a30b5b7c07604f9e558667ff7e0874eb1ebe557d88ef3c0b1e1f4528e36c86fa  dist/aitm_github-0.2.0-py3-none-any.whl
+~~~
+
+Codex signs the offline result. Private Ed25519 signature and all 77 manifest entries verified. Manifest SHA-256 9f905114685433120a404bb0825c0f140506a9e98bf9dcf340418ca6e2338943. Manual draft PR, exact authenticated CI, independent SAR/XPR and verified delivery remain outstanding. No child Project synchronization or pickup.
