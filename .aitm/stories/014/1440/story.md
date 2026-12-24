@@ -6,12 +6,12 @@ kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1440"
 parent: 1
-rank: null
+rank: 337
 priority: null
 children: []
 blocking: [1441]
 created: "2026-12-24T16:14:25Z"
-updated: "2026-12-24T16:15:08Z"
+updated: "2026-12-24T16:21:05Z"
 blocked-by: []
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
