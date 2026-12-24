@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1433
 title: "Issue one approved plan entry through the installed GitHub identity provider"
 kind: "story"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1433"
 parent: 1402
 rank: 70
@@ -12,7 +12,7 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-24T01:30:05Z"
-updated: "2026-12-24T01:30:39Z"
+updated: "2026-12-24T01:30:44Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "offline installed plan-entry issuance ceiling"}
 origin: ".aitm/stories/014/1431/retro/close.md"
