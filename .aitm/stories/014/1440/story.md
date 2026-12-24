@@ -55,3 +55,19 @@ As an operator or contributing agent, I want to identify which command or integr
 
 - [ ] An independent reader answers all seven questions from the guide and can trace each answer to plan/path-evidence.md. No unsupported installed, production, duplication or retirement claims.
 - [ ] The only product change is the reviewed overview insertion. Record git diff --check, link checks, baseline and candidate evidence, required CI and the merged revision before handoff.
+
+## Delivery
+
+Linked PR — [#1443](https://github.com/kburson/aitm/pull/1443) · [Signoff and evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1440/retro/close.md)
+
+## Agent Cost
+
+| Activity | Cached input tokens | New input tokens | Output tokens | Reported USD |
+|---|---:|---:|---:|---:|
+| Codex implementation and independent Codex review | Unknown | Unknown | Unknown | Unknown |
+| Claude Opus 5.5 High design1 | 2527 | 9869 | 3134 | 0.14212940000000002 |
+| Claude Opus 5.5 High xpr1 | 2527 | 16188 | 3009 | 0.1901814 |
+| Claude Opus 5.5 High xpr1b | 2527 | 17217 | 2054 | 0.1793134 |
+| Known subtotal | 7581 | 43274 | 8197 | 0.5116242 |
+
+Per direct review invocation. New input includes cache creation. Reported CLI cost is not verified billing. Story-level Codex splits and total billed amount unknown. Shared roadmap review predates pickup and is excluded.
