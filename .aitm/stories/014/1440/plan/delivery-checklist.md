@@ -48,3 +48,5 @@ Trusted trunk verifier passed for 0c7f2eb4e, base 8a6e0056c, synthetic merge acf
 ## Independent review · December 24, 2026 UTC
 
 Independent Codex reader accepted the entire branch at 0c7f2eb4e, confirmed the seven source answers, original bytes, link targets and verifier identity. Claude Opus 5.5 High external packet review confirmed the product diff but requested installed versions and hashes, accurate CI checkpoint wording and year in round 1. Evidence corrected, unchanged product candidate accepted in round 2. Both reviews off-platform. No native GitHub approval recorded or required. The separate doctor fixture used a trunk seed without remote and fresh unbound processes after clearing PYTHONPATH.
+
+GitHub closed #1440 at 2026-12-24T16:39:08Z. Project 24 Done verified. The historical dependency is retained.
