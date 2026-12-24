@@ -23,3 +23,5 @@ Manual [draft #1436](https://github.com/kburson/aitm/pull/1436) confirmed on tru
 [Coverage attempt 1](https://github.com/kburson/aitm/actions/runs/51496932672/job/159145971124) failed at the initial catalog readback in the unchanged usage monitor inventory race test. The fingerprint differed before deliberate mutation. Exact source of the difference unknown. The isolated local test passed. No code change or exclusion. [Complete attempt 2](https://github.com/kburson/aitm/actions/runs/51496932672/job/159148812226) passed on the same candidate with 591/10739 integration (5.50%) and all 162 protected files above 90% on applicable metrics.
 
 All 29 applicable jobs passed across ten workflows. Five expected publication exclusions. GitHub Actions issuer 15368 verified. [Authenticated jobs](checks.json) · [Trusted trunk verification](verified.json).
+
+[Off-platform SAR and XPR](review.md) accepted the exact preview on round one. Both independent receipts verified.
