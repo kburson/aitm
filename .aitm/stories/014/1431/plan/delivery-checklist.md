@@ -31,3 +31,5 @@ Private Ed25519 manifest 9e3b7dcaa311787e31099727300d5f3922962bd6070d6ec37cf93a4
 All 29 applicable jobs passed across ten workflows on attempt 1 with issuer 15368. Five expected release and publication exclusions.
 
 [Independent SAR and XPR](review.md) accepted the exact preview on the initial round.
+
+[Delivery signoff](../retro/close.md) · [Actual and costs](../retro/delivery-cost.md). Clean merged worktree removed. Local and remote feature branch retirement verified at 2026-12-24T01:07:48Z.
