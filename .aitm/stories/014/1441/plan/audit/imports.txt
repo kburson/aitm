@@ -1,0 +1,9 @@
+Workflow builtins object identity confirmed
+machine.slots ['claims', 'lifecycle_runtime']
+cli.lifecycle ['claims', 'governed_state', 'incarnations', 'integration_resource', 'lifecycle_runtime', 'provision', 'retirement_fence', 'targets']
+cli.explanation ['claims', 'lifecycle_runtime']
+reviews.activation ['claims', 'lifecycle_runtime']
+recovery ['claims', 'lifecycle_runtime']
+managed.integration_resource ['claims', 'governed_state', 'incarnations', 'integration_resource', 'lifecycle_runtime', 'provision', 'retirement_fence', 'targets']
+aitm-core console_scripts aitm aitm_core.cli.app:main
+aitm-github aitm.extensions github aitm_github:extension

@@ -1,0 +1,5 @@
+group,path,function,start,end
+1,packages/aitm-core/src/aitm_core/managed/incarnations.py,authorize,513,517
+1,packages/aitm-core/src/aitm_core/managed/provision.py,authorize,656,660
+2,packages/aitm-usage/src/aitm_usage/effort/adapters/claude.py,__post_init__,804,808
+2,packages/aitm-usage/src/aitm_usage/effort/adapters/grok.py,__post_init__,252,256

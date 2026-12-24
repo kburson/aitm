@@ -1,0 +1,3 @@
+nested exception reset, missing context, stale, foreign installation and policy passed
+protected repository, board, non-isolated, wrong operation or scope, three pre-send drifts: 0 sends
+authorized fake retry: 2 calls, 1 effect via fake idempotency only
