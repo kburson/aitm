@@ -29,4 +29,6 @@ Qualify one continuous installed parent and child history from fresh current tru
 
 Stop at the first reproducible missing capability or need for fabricated proof, bypass, product edits or live authority. Record the smallest correction. Two agent-hours estimated, four maximum including reviews. Synthetic services and signed test inputs only. No PR, automated PR mutation, live pilot, activation or adoption claim.
 
-**December 24 · Held in Dev.** Parent and child reached Dev. Test preparation requires an existing exact cache receipt under the pinned denial policy. No terminal qualification or adoption credit. [Evidence and smallest correction](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1437/plan/stop.md) · [Partial Actual and Agent Cost](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1437/retro/cost.md)
+**December 24 · Offline assessment accepted.** The first attempt stopped at cold cache preparation. With the approved #1420 fixture setting and OS network denial, the second run completed one continuous installed history. Both stories passed all 14 ordered housekeeping checks against pre-agreed values. No live adoption credit or product PR. #1402 remains open.
+
+[Results and limits](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1437/plan/results.md) · [Ledger](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1437/plan/ledger.json) · [Signoff and Agent Cost](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1437/retro/close.md)

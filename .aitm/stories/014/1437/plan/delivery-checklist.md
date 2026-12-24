@@ -50,3 +50,7 @@ Installed run completed through child and aggregate signoffs at planning tip 530
 Round 1 REVISE by tool-free Claude Opus 5.5, 9af76722-0360-4d0b-a85b-5fa96a9d96df. The reviewer verified ordering, joins, replay and receipt coverage. Four evidence corrections required. Returned to Dev, verified the enclosing sandbox invocation, archive and dependency pins and parent postconditions, and narrowed the guard and update claims. The original packet omitted the build wrapper. The synthetic run was unchanged.
 
 Revised results SHA-256 55e06ef55326eeffcec3df45c38199c6f7cf09994b0bdaa7602335408be05327. Supplemental signed manifest e97f3643dc063e29f8ef6408af121b96a83ded89265a9920cafe6f159a2ea93e binds the original manifest, ledger, review receipt, wrapper and new checks.
+
+## Accepted assessment · 2026-12-24T05:22:13Z
+
+Round 2 ACCEPT, session 74b10054-2ec0-44c2-bc73-3950b7288faa. All four corrections verified. Reviewed report and ledger confirmed on origin/planning at 145d4a339. The 14 results per story each contain one or more comparisons. The archive pin identifies the trunk root tree. EPERM was probed under the installed-operation wrapper. No holds on final admission. [Signed retrospective, housekeeping and Agent Cost](../retro/close.md).
