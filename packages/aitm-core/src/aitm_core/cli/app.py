@@ -69,7 +69,7 @@ def _execute(
     elif plan_entry_issuer is not None:
         if (
             draft_issuer is not None
-            or projection_reader is not None
+            or (projection_reader is not None and path != ("graduate", "resume"))
             or path not in (("decompose",), ("graduate", "resume"))
         ):
             result = CommandResult(
@@ -78,6 +78,13 @@ def _execute(
                 evidence=(
                     "Plan-entry authority requires a dedicated issuance or resume invocation.",
                 ),
+            )
+        elif projection_reader is not None:
+            result = handle(
+                path,
+                tuple(arguments),
+                plan_entry_issuer=plan_entry_issuer,
+                projection_reader=projection_reader,
             )
         else:
             result = handle(path, tuple(arguments), plan_entry_issuer=plan_entry_issuer)
@@ -246,7 +253,7 @@ def main(
     projection_reader: "ProjectionReader | None" = None,
     plan_entry_issuer: "ScopedIssuer | None" = None,
 ) -> int:
-    """A trusted launcher can supply a draft grant and reader or a single plan-entry grant."""
+    """Supply one issuer. Entry recovery also accepts a read-only Project reader."""
     try:
         reads = read_routes(sys.argv[1:])
         if draft_issuer is not None or plan_entry_issuer is not None:

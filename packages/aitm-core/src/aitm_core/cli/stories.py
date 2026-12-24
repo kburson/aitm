@@ -96,7 +96,6 @@ def handle(
                         identity_provider,
                         local_authority,
                         draft_issuer,
-                        projection_reader,
                     )
                 )
             ):
