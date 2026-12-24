@@ -11,12 +11,12 @@ priority: null
 children: []
 blocking: [1441]
 created: "2026-12-24T16:14:25Z"
-updated: "2026-12-24T16:39:15Z"
+updated: "2026-12-24T16:57:03Z"
 blocked-by: []
 last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
+estimate: {"agent-hours": 1, "size": "S", "scope": "one guide insertion with seven verified paths"}
 origin: "https://github.com/kburson/aitm/issues/1440"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/paths.md"], "plan": ["plan/cleanup.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/paths.md"], "plan": ["plan/cleanup.md"], "attachments": ["attachments/timing/1440-cleanup-20261224-1440.json"]}
 expansions: []
 trips: []
 ---
@@ -33,8 +33,8 @@ As an operator or contributing agent, I want to identify which command or integr
 
 ## Implementation
 
-- [ ] Limit the product diff to a section titled “Which path am I using?” after the opening paragraph of docs/learn/core-overview.md. Preserve the installation guide. First record the seven questions below against the current page and collect a source path, symbol and reproducible observation or limitation for every row in plan/path-evidence.md.
-- [ ] Check the CLI catalog, installed entry points, Python contracts, local walk and the #1402, #1433, #1435 and #1437 planning evidence. Identify inaccessible launchers. Keep registration, import, invocation, permission and actual side effects distinct. Validate the table against these cases.
+- [x] Limit the product diff to a section titled “Which path am I using?” after the opening paragraph of docs/learn/core-overview.md. Preserve the installation guide. First record the seven questions below against the current page and collect a source path, symbol and reproducible observation or limitation for every row in plan/path-evidence.md.
+- [x] Check the CLI catalog, installed entry points, Python contracts, local walk and the #1402, #1433, #1435 and #1437 planning evidence. Identify inaccessible launchers. Keep registration, import, invocation, permission and actual side effects distinct. Validate the table against these cases.
 
 | Reader question | Source and fact to verify |
 |---|---|
@@ -46,15 +46,15 @@ As an operator or contributing agent, I want to identify which command or integr
 | Can housekeeping send? | Inspect adoption.Terminal.require, require_pilot and the guarded send. Separate observation from operator authorization. The pilot guard blocks kburson/aitm, Project 24 and non-isolated targets. A separately authorized isolated pilot still needs the remaining checks. |
 | What did offline qualification establish? | #1437 delivered a synthetic parent and child with injected services. Document cold preparation limits and the absence of live adoption credit. |
 
-- [ ] Follow session construction in provision, retire and local_ready through authenticated, matches, authorized_session and Runtime.resolve where applicable. Record trusted assertions and gaps. Verify no-session selection returns None, both unbound factories refuse with host-unbound, adoption remains unloaded and direct doctor reports Host unbound plus “governed writes disabled (#1176)”.
-- [ ] Retain the previously reviewed Phase 1 source controls. Use a clean pinned GitHub package tree and an absolute isolated extension path. In a dedicated Bash process export PYTHONPATH to that directory. Require diff -qr -x __pycache__ between packages/aitm-github/src/aitm_github and the imported package to exit 0 and the resolved aitm_github.__file__ to equal that directory’s aitm_github/__init__.py. Record the path before trusting provider probes. If absent or mismatched, skip those fresh probes and tests, preserve the tree and label prior results historical. Never substitute another tree. Unset PYTHONPATH before installed checks.
-- [ ] In a separate fresh offline Python 3.13 environment build Core and GitHub from clean pinned working-tree sources using uv pip install --offline. Record cache-resolved versions, wheel or installed file hashes and tool versions. This probe does not enforce uv.lock. Missing newer versions are harmless if installation succeeds. Omit any installed-success claim on failure. In a disposable Git repo with a trunk seed and no remote, use the test_c11 disposable review policy and default workflow. Require fresh unbound processes. Check doctor before activation (exit 2), local init (pending, 4), commit the exact bootstrap files, repeat init (0 with init_provider pending at baseline), doctor while disabled (5), then separately commit enabled = ["github"] under [extensions] in .aitm.toml. Require doctor exit 0, Host unbound, live qualification unknown, the retained-receipts reminder and the #1176 hold. Resolve discrepancies before publishing claims.
-- [ ] Link the local walkthrough, provider README, private-build, housekeeping and Project 24 guides. Link the pinned #1437 record only after confirming the planning blob and remote-tracking containment, otherwise cite it in text. Identify Usage as collection, Viewer as a reader and legacy-sdlc as historical. Render the table and verify links and the scoped diff. Remove only the new section on rollback.
+- [x] Follow session construction in provision, retire and local_ready through authenticated, matches, authorized_session and Runtime.resolve where applicable. Record trusted assertions and gaps. Verify no-session selection returns None, both unbound factories refuse with host-unbound, adoption remains unloaded and direct doctor reports Host unbound plus “governed writes disabled (#1176)”.
+- [x] Retain the previously reviewed Phase 1 source controls. Use a clean pinned GitHub package tree and an absolute isolated extension path. In a dedicated Bash process export PYTHONPATH to that directory. Require diff -qr -x __pycache__ between packages/aitm-github/src/aitm_github and the imported package to exit 0 and the resolved aitm_github.__file__ to equal that directory’s aitm_github/__init__.py. Record the path before trusting provider probes. If absent or mismatched, skip those fresh probes and tests, preserve the tree and label prior results historical. Never substitute another tree. Unset PYTHONPATH before installed checks.
+- [x] In a separate fresh offline Python 3.13 environment build Core and GitHub from clean pinned working-tree sources using uv pip install --offline. Record cache-resolved versions, wheel or installed file hashes and tool versions. This probe does not enforce uv.lock. Missing newer versions are harmless if installation succeeds. Omit any installed-success claim on failure. In a disposable Git repo with a trunk seed and no remote, use the test_c11 disposable review policy and default workflow. Require fresh unbound processes. Check doctor before activation (exit 2), local init (pending, 4), commit the exact bootstrap files, repeat init (0 with init_provider pending at baseline), doctor while disabled (5), then separately commit enabled = ["github"] under [extensions] in .aitm.toml. Require doctor exit 0, Host unbound, live qualification unknown, the retained-receipts reminder and the #1176 hold. Resolve discrepancies before publishing claims.
+- [x] Link the local walkthrough, provider README, private-build, housekeeping and Project 24 guides. Link the pinned #1437 record only after confirming the planning blob and remote-tracking containment, otherwise cite it in text. Identify Usage as collection, Viewer as a reader and legacy-sdlc as historical. Render the table and verify links and the scoped diff. Remove only the new section on rollback.
 
 ## Acceptance criteria
 
-- [ ] An independent reader answers all seven questions from the guide and can trace each answer to plan/path-evidence.md. No unsupported installed, production, duplication or retirement claims.
-- [ ] The only product change is the reviewed overview insertion. Record git diff --check, link checks, baseline and candidate evidence, required CI and the merged revision before handoff.
+- [x] An independent reader answers all seven questions from the guide and can trace each answer to plan/path-evidence.md. No unsupported installed, production, duplication or retirement claims.
+- [x] The only product change is the reviewed overview insertion. Record git diff --check, link checks, baseline and candidate evidence, required CI and the merged revision before handoff.
 
 ## Delivery
 
@@ -62,12 +62,15 @@ Linked PR — [#1443](https://github.com/kburson/aitm/pull/1443) · [Signoff and
 
 ## Agent Cost
 
-| Activity | Cached input tokens | New input tokens | Output tokens | Reported USD |
-|---|---:|---:|---:|---:|
-| Codex implementation and independent Codex review | Unknown | Unknown | Unknown | Unknown |
-| Claude Opus 5.5 High design1 | 2527 | 9869 | 3134 | 0.14212940000000002 |
-| Claude Opus 5.5 High xpr1 | 2527 | 16188 | 3009 | 0.1901814 |
-| Claude Opus 5.5 High xpr1b | 2527 | 17217 | 2054 | 0.1793134 |
-| Known subtotal | 7581 | 43274 | 8197 | 0.5116242 |
+Partial — 270633 ms executor through 2026-12-24T16:38:29.000Z. Excludes long waits and reviewers. No training. [Timing receipt](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1440/attachments/timing/1440-cleanup-20261224-1440.json)
 
-Per direct review invocation. New input includes cache creation. Reported CLI cost is not verified billing. Story-level Codex splits and total billed amount unknown. Shared roadmap review predates pickup and is excluded.
+| Turn or sample | Engagement or duration ms | Cached input tokens | New input tokens | Output tokens | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Codex executor window | 270633 | 6305821 | 23449 | 8675 | Unknown | Unknown |
+| Claude Opus 5.5 High design1 | 31300 | 2527 | 9869 | 3134 | 0.14212940 | Unknown |
+| Claude Opus 5.5 High xpr1 | 30137 | 2527 | 16188 | 3009 | 0.19018140 | Unknown |
+| Claude Opus 5.5 High xpr1b | 18960 | 2527 | 17217 | 2054 | 0.17931340 | Unknown |
+| Known subtotal | 351030 | 6313402 | 66723 | 16872 | 0.51162420 | Unknown |
+| Independent Codex review | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown |
+
+Single executor turn sampled from 2026-12-24T16:22:32.000Z to cutoff using native usage records. Partial allocation by timestamp. Excludes tool waits longer than five seconds from engagement, earlier coordination, later reconciliation and unrelated work windows. Review durations are separate from Actual. New input includes cache creation. Claude amounts are CLI reports only. No complete cost series or verified bill. Leave Project Cost blank.
