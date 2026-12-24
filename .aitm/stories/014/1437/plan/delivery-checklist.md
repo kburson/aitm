@@ -36,3 +36,7 @@ Round 2 ACCEPT · 2026-12-24T04:00:11Z · 2344ad84-8e8b-4a62-8a28-f1fd29ed4be2. 
 ## Attempt 2 · 2026-12-24T04:33:39Z
 
 Owner authorized the [#1420 fixture amendment and JIT](fixture.md). Fresh admission clear. Round 1 ACCEPT by Claude Opus 5.5, private tool-free fallback after APR_PRIMARY_AUTHORITY_UNAVAILABLE, session 90e2d7d1-e7c8-4491-9f29-fdd559856a59, SHA-256 15bcef2908c05d3a92f3b6e9989a072c99cad54d21ca60a4f885f7765b9e018d. Preserve original stop. No change to real policy.
+
+## Attempt 2 · Test
+
+Installed run completed through child and aggregate signoffs at planning tip 5304e95b51a161a103947ea1e9456f2754accb1c in the synthetic store. Candidate is the offline evidence at pinned trunk 8a6e0056c37d2814d49f540822a2350c5bfb940b. Both mandatory guards and 14 housekeeping results per story. Verify replay, audit and seal before external review. No product PR or hosted check applies.
