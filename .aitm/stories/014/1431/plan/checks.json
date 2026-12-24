@@ -1,0 +1,206 @@
+[
+  {
+    "workflow": "CI",
+    "name": "file-checks",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539761/job/159078496160",
+    "state": "success"
+  },
+  {
+    "workflow": "CI",
+    "name": "quality",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539761/job/159078496623",
+    "state": "success"
+  },
+  {
+    "workflow": "CI",
+    "name": "python-base",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539761/job/159078496691",
+    "state": "success"
+  },
+  {
+    "workflow": "CI",
+    "name": "python",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539761/job/159078496719",
+    "state": "success"
+  },
+  {
+    "workflow": "CI",
+    "name": "collect-evidence",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539761/job/159080229198",
+    "state": "success"
+  },
+  {
+    "workflow": "CI",
+    "name": "aitm-ci",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539761/job/159080333207",
+    "state": "success"
+  },
+  {
+    "workflow": "Private GitHub provider",
+    "name": "github-provider",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539762/job/159078495275",
+    "state": "success"
+  },
+  {
+    "workflow": "Private history",
+    "name": "history",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539765/job/159078495780",
+    "state": "success"
+  },
+  {
+    "workflow": "Private Agent Cost",
+    "name": "agent-cost",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539767/job/159078495647",
+    "state": "success"
+  },
+  {
+    "workflow": "Core candidate PR #1432",
+    "name": "Core release candidate",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539772/job/159078496339",
+    "state": "success"
+  },
+  {
+    "workflow": "Core candidate PR #1432",
+    "name": "Publish verified Core release",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539772/job/159078650641",
+    "state": "skipped"
+  },
+  {
+    "workflow": "Private TIA",
+    "name": "tia",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539795/job/159078495655",
+    "state": "success"
+  },
+  {
+    "workflow": "Verify published Core",
+    "name": "Core release checker fixtures",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539811/job/159078495911",
+    "state": "success"
+  },
+  {
+    "workflow": "Verify published Core",
+    "name": "Core released wheel (${{ matrix.host }})",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539811/job/159078498366",
+    "state": "skipped"
+  },
+  {
+    "workflow": "Verify published Core",
+    "name": "Core hosted published-wheel qualification",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539811/job/159078499561",
+    "state": "skipped"
+  },
+  {
+    "workflow": "Publish code coverage",
+    "name": "Measure usage coverage",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539813/job/159078495500",
+    "state": "success"
+  },
+  {
+    "workflow": "Publish code coverage",
+    "name": "Measure core coverage",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539813/job/159078495784",
+    "state": "success"
+  },
+  {
+    "workflow": "Publish code coverage",
+    "name": "Measure tooling coverage",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539813/job/159078495878",
+    "state": "success"
+  },
+  {
+    "workflow": "Publish code coverage",
+    "name": "Collect full test inventory (linux)",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539813/job/159078496136",
+    "state": "success"
+  },
+  {
+    "workflow": "Publish code coverage",
+    "name": "Integration cap and #1045 coverage floor",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539813/job/159080299219",
+    "state": "success"
+  },
+  {
+    "workflow": "Publish code coverage",
+    "name": "Build and archive the HTML coverage report",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539813/job/159080302534",
+    "state": "skipped"
+  },
+  {
+    "workflow": "Publish code coverage",
+    "name": "Refresh GitHub Pages",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539813/job/159080302876",
+    "state": "skipped"
+  },
+  {
+    "workflow": "Private viewer",
+    "name": "viewer",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539816/job/159078495438",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core test plan",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078496334",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core wheel / Core wheel artifact",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078496913",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core wheel / Core installed wheel (linux)",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078626056",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core Linux containment",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078721413",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core tests (unit)",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078721525",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core tests (git-2)",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078721562",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core tests (git-1)",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078721597",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core tests (git-3)",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078721671",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core tests (git-4)",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159078721734",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core wheel / Core wheel qualification",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159079506677",
+    "state": "success"
+  },
+  {
+    "workflow": "Core CI",
+    "name": "Core Python",
+    "link": "https://github.com/kburson/aitm/actions/runs/51476539866/job/159084278634",
+    "state": "success"
+  }
+]

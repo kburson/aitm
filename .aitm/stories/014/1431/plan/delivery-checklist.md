@@ -23,3 +23,9 @@ Private Ed25519 manifest 9e3b7dcaa311787e31099727300d5f3922962bd6070d6ec37cf93a4
 ## Manual draft · 2026-12-24T00:49:28Z
 
 [PR #1432](https://github.com/kburson/aitm/pull/1432), branch codex/1431-root-ack at aa7595b0b3e8840d7755b668900a6781214f238a against trunk 206a2e3fedd520fdc97be324b77a26ebb9870398. Preview c6cb43f1d75519cbf831c9eb900b13c4568bac2b has the exact ordered parents and tree 4ccde922d2ec5ccbf4a6ac2da3e9cf1d9462651a. No automatic merge or closing references. Prior 68 evidence entries and signature verified. Ordinary admission clear. Authenticated checks pending.
+
+### Authenticated draft checks · December 24, 2026 UTC
+
+[PR #1432](https://github.com/kburson/aitm/pull/1432) on aa7595b0b3e8840d7755b668900a6781214f238a against 206a2e3fedd520fdc97be324b77a26ebb9870398. Preview c6cb43f1d75519cbf831c9eb900b13c4568bac2b, tree 4ccde922d2ec5ccbf4a6ac2da3e9cf1d9462651a. [Coverage](https://github.com/kburson/aitm/actions/runs/51476539813/job/159080299219) passed with 591/10730 integration (5.51%) and 162 protected files above 90% on applicable metrics. [Core](https://github.com/kburson/aitm/actions/runs/51476539866/job/159078721525) passed 5,294 unit tests. [Provider](https://github.com/kburson/aitm/actions/runs/51476539762) reproduced the wheel and passed 224 legacy and 330 candidate-Core tests. [Authenticated jobs](checks.json) and [trusted trunk verifier](verified.json).
+
+All 29 applicable jobs passed across ten workflows on attempt 1 with issuer 15368. Five expected release and publication exclusions.
