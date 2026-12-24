@@ -12,11 +12,11 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-24T02:43:19Z"
-updated: "2026-12-24T02:45:33Z"
+updated: "2026-12-24T03:01:02Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "M", "scope": "offline installed plan-entry child acknowledgement"}
 origin: ".aitm/stories/014/1433/retro/close.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/ack.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/ack.md", "plan/delivery-checklist.md", "plan/results.md"], "attachments": []}
 expansions: []
 trips: []
 ---
