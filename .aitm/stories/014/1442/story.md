@@ -1,0 +1,47 @@
+---
+schema: "aitm.story/v0"
+id: 1442
+title: "[Cleanup 3/3] Implement and verify approved AITM cleanup changes"
+kind: "story"
+state: "backlog"
+issue: "https://github.com/kburson/aitm/issues/1442"
+parent: 1
+rank: null
+priority: null
+children: []
+blocking: []
+created: "2026-12-24T16:14:27Z"
+updated: "2026-12-24T16:15:08Z"
+blocked-by: [1441]
+last-branch: "planning"
+estimate: {"agent-hours": null, "size": null}
+origin: "https://github.com/kburson/aitm/issues/1442"
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+expansions: []
+trips: []
+---
+
+# [Cleanup 3/3] Implement and verify approved AITM cleanup changes
+
+Parent #1 · Phase 3 of 3 · Blocked by #1441
+
+[Shared implementation plan and verification matrix](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1440/plan/cleanup.md)
+
+## User story
+
+As the owner, I want smaller, clearer implementations without losing working commands, evidence, recovery guarantees or authorization boundaries.
+
+## Implementation
+
+- [ ] Start only from an independently accepted audit. Freeze the authorized subset in plan/changes.md with audit hash, candidate IDs, exact path and symbol allowlist, dependency order, owner approvals and rollback instructions. Refresh callers and tests for any drift. Split oversized work into separately reviewed delivery units before execution. Do not create speculative implementation children now.
+- [ ] Require a candidate-specific reviewed design and executable patch plan before editing. Pin baseline and candidate environments. Write isolated characterization tests first, including negative controls that fail under a deliberately wrong fake. For a defect demonstrate a failing regression before fixing it. Capture fixtures, schemas, CLI text and exit codes, imports, receipts, ordering, errors, side effects and performance measurements where the proposal makes a performance claim.
+- [ ] **Clarify or consolidate.** For approved equivalents choose one existing owner of the common behavior. Move one caller at a time behind compatible boundaries. Preserve distinct policy checks, data types, failure semantics and public entry points. Compare old and new results on identical fixtures. Remove a redundant private implementation only after verifying all callers migrated and its retirement was approved.
+- [ ] **Quarantine.** Require explicit isolation approval and a documented support or retirement decision. Exclude the isolated code from runtime discovery and shipped artifacts only where the contract permits. Record reason, restoration path, owner, expiry review and compatibility handling. Verify wheel contents, imports, supported tests and clean startup without any test-only runtime bypass.
+- [ ] **Retire.** Require positive evidence the contract ended, consumer migration, owner signoff, any required deprecation period and a reviewed list of removed symbols. Remove references and obsolete packaging declarations in dependency order. Retain behavioral tests for surviving contracts and document any intentionally retired tests. Never erase history or rewrite signed records.
+- [ ] Use one reversible commit per independent slice. Run the shared matrix on baseline and candidate, compare normalized outputs and record permitted differences only. Reject unexpected file edits, lost checks, schema drift, increased authority or changed failure behavior. Obtain independent review of the exact candidate, authenticated CI and trusted verification before merge. Recheck merged artifacts, evidence and consumers after merge.
+- [ ] On regression stop dependent work. Revert affected commits in reverse dependency order through the reviewed change process. Restore the prior approved artifacts and rerun the failed checks and shared matrix. Record the incident and reopen the disposition. Never reset shared history. If persisted data would require an irreversible migration, defer the candidate to a separately authorized migration plan.
+
+## Acceptance criteria
+
+- [ ] Every implemented change maps to a signed-off candidate, exact diff, before/after evidence, independent reviews, green required checks, merged revision and tested recovery path. No new live authority, package breakage outside approved retirements or weakening of recovery.
+- [ ] Reconcile all candidates as delivered, rejected or deferred with reasons. Refresh affected documentation and inventory. If none qualifies, present an evidence-only outcome for owner disposition. Leave implementation blocked until that decision and never claim a code change was delivered.

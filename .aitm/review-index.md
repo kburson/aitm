@@ -215,3 +215,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1176 · Exclusive writer feasibility
 
 [Independent reviews](stories/011/1176/plan/reviews/exclusive.md)
+
+## #1440 · Three-phase codebase cleanup
+
+[Shared plan review for #1440, #1441 and #1442](stories/014/1440/plan/reviews/cleanup.md)
