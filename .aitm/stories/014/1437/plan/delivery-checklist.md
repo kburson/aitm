@@ -32,3 +32,7 @@ Round 2 ACCEPT · 2026-12-24T04:00:11Z · 2344ad84-8e8b-4a62-8a28-f1fd29ed4be2. 
 - Report SHA-256 6703d240e75ec35a5315409c2b2571b2d3058752db16c978fa912b84be4d0e7a
 - Review packet 25b9730455498584d937886c5def4020bff46dd0f1b94ac4d24daf28a49b3889, receipt 22668e31cbf3c79ad3984798ca82950a82555288ff3db4d5b527ec43923839e7
 - Ed25519 verified final manifest SHA-256 cb20a03406ac46106de8a2b51e7aa52bf31e2e2f8faf1d71c8fd0866988b8ee6 binds supplemental and original evidence. Preserve the isolated store, test binding, keys and logs for recovery. No product worktree, hosted pilot or PR to retire. Codex owns reconciliation. Owner decision on preparation scope precedes any new attempt.
+
+## Attempt 2 · 2026-12-24T04:33:39Z
+
+Owner authorized the [#1420 fixture amendment and JIT](fixture.md). Fresh admission clear. Round 1 ACCEPT by Claude Opus 5.5, private tool-free fallback after APR_PRIMARY_AUTHORITY_UNAVAILABLE, session 90e2d7d1-e7c8-4491-9f29-fdd559856a59, SHA-256 15bcef2908c05d3a92f3b6e9989a072c99cad54d21ca60a4f885f7765b9e018d. Preserve original stop. No change to real policy.

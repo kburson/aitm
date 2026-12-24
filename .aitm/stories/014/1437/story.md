@@ -12,11 +12,11 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-24T03:56:13Z"
-updated: "2026-12-24T04:30:26Z"
+updated: "2026-12-24T04:33:39Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "M", "scope": "offline installed continuous parent and child qualification"}
 origin: ".aitm/stories/014/1435/retro/close.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/proposed.md", "plan/qualification.md", "plan/stop.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/fixture.md", "plan/delivery-checklist.md", "plan/proposed.md", "plan/qualification.md", "plan/stop.md"], "attachments": []}
 expansions: []
 trips: []
 ---
