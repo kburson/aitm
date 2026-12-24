@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1431
 title: "Connect installed root graduation to verified Project Backlog acknowledgement"
 kind: "story"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1431"
 parent: 1402
 rank: 60
@@ -12,11 +12,11 @@ children: []
 blocking: []
 blocked-by: []
 created: "2026-12-24T00:27:30Z"
-updated: "2026-12-24T00:29:01Z"
+updated: "2026-12-24T00:30:17Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M", "scope": "offline installed root acknowledgement ceiling"}
 origin: ".aitm/stories/014/1429/retro/close.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/root.md"], "attachments": []}
 expansions: []
 trips: []
 ---
