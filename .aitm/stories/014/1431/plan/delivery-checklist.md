@@ -19,3 +19,7 @@ Manual draft, exact-head authenticated CI, independent reviews, verified target 
 Reviewer noted missing chronology and exception behavior. Recorded nanosecond filesystem timestamps after review. The missing receipt decision preceded signature persistence by 359.5 ms. Assertion or subprocess failures in the synthetic reader abort the check without permission to advance. No repair or additional scope.
 
 Private Ed25519 manifest 9e3b7dcaa311787e31099727300d5f3922962bd6070d6ec37cf93a45f24e6852. Signature and 68 entries verified. Codex signs the offline result only. Manual draft PR, exact CI and controlled delivery remain outstanding.
+
+## Manual draft · 2026-12-24T00:49:28Z
+
+[PR #1432](https://github.com/kburson/aitm/pull/1432), branch codex/1431-root-ack at aa7595b0b3e8840d7755b668900a6781214f238a against trunk 206a2e3fedd520fdc97be324b77a26ebb9870398. Preview c6cb43f1d75519cbf831c9eb900b13c4568bac2b has the exact ordered parents and tree 4ccde922d2ec5ccbf4a6ac2da3e9cf1d9462651a. No automatic merge or closing references. Prior 68 evidence entries and signature verified. Ordinary admission clear. Authenticated checks pending.
