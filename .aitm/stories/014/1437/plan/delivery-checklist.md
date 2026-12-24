@@ -24,3 +24,11 @@ Sweep published at 5b4753fc1 after owner confirmation. Prior handoff overconstra
 Primary authority unavailable (APR_PRIMARY_AUTHORITY_UNAVAILABLE). Private tool-free Claude Opus 5.5, one turn per receipt. Round 1 REVISE, 33e64c4d-a166-415c-812d-da93c446b224, [initial plan](proposed.md) SHA-256 09188c65cdc1bdd0e4df642896fd3df8b3ed318ba65a8e824e18b8c2e519b87f. [Revision](qualification.md) specifies cached dependencies, ordered guard keys, interruption points and counters, separate Git observer, publication authority, signing key and adoption exclusion.
 
 Round 2 ACCEPT · 2026-12-24T04:00:11Z · 2344ad84-8e8b-4a62-8a28-f1fd29ed4be2. All six resolved. SHA-256 6f57d41d71db52b1d0cd046d1e3b162936a97639640119394597eeb251dd815d. Packet 9d0b16b25645436a037445d8b5bde3d3ca3cf89a674084abe1d245db37d79597, receipt 60ad05353b964c044731ea5662bc6bc115690fd4f0dcbc41711bdbb7b5552698.
+
+## Stopped in Dev · 2026-12-24T04:30:26Z
+
+[Stop report](stop.md) · [partial Actual and cost](../retro/cost.md). Private tool-free Claude Opus 5.5 evidence review. Round 1 REVISE, ccf46846-652d-433f-bac6-ab99bcf13d4e. Added installed cache resolution, fixture key pin, separate Project evidence, reproduction inputs and timing. Round 2 ACCEPT for the stop report only, 653645d3-198e-4cba-9a9a-8f1f6f562a7a. All five findings resolved. No closure or terminal signoff. Review covered supplied material. Executor performed signature checks and rehashed 351 private files. Retry snapshots count server and child Project effects. Separate final audit counts parent Project effects. Confirm local package availability before any separately authorized fixture run.
+
+- Report SHA-256 6703d240e75ec35a5315409c2b2571b2d3058752db16c978fa912b84be4d0e7a
+- Review packet 25b9730455498584d937886c5def4020bff46dd0f1b94ac4d24daf28a49b3889, receipt 22668e31cbf3c79ad3984798ca82950a82555288ff3db4d5b527ec43923839e7
+- Ed25519 verified final manifest SHA-256 cb20a03406ac46106de8a2b51e7aa52bf31e2e2f8faf1d71c8fd0866988b8ee6 binds supplemental and original evidence. Preserve the isolated store, test binding, keys and logs for recovery. No product worktree, hosted pilot or PR to retire. Codex owns reconciliation. Owner decision on preparation scope precedes any new attempt.
