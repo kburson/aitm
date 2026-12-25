@@ -19,3 +19,5 @@ JIT confirmed on 25 December. [Design receipt](https://github.com/kburson/aitm/c
 [Authenticated job results](../source/reviews/1447-source-xpr-01/checks.json) show 29 applicable passes and five skips. [Trusted verification](../source/reviews/1447-source-xpr-01/verified.json) passed on [tested merge](../source/reviews/1447-source-xpr-01/tested.json) c8bc69f87ce60dc39dc5b627bc8ff4ad17cf09e0. [Separate direct review request](../source/reviews/1447-source-xpr-01/request-1.md) binds head f25aa04c770e82e90dcb47c6a034232768325c41 and tree f44d876cdc04e5160bedb8f0d3c0ba92a07b3d2c.
 
 [Grok 4.7 High off-platform XPR](../source/reviews/1447-source-xpr-01/reviewer-response-1.md) accepted the exact head and tree in round 1 with no findings. [Core validation](../source/reviews/1447-source-xpr-01/validation.txt) passed with declared-manual assurance. No native approval claimed. [Readmission](readmission.json) clear.
+
+[Verified delivery and sign-off](../retro/close.md) · [Agent Cost](../retro/cost.md)
