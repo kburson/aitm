@@ -1,0 +1,1 @@
+Codex accepts P1 and P2. Enumerate every input to the grant digest and stable key. Restrict all repair decisions to the separate raw record, with explicit regression tests preserving signed Backlog verification.
