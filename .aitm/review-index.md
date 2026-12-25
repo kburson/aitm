@@ -227,3 +227,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1446 · Installed launcher
 
 [Design](stories/014/1446/design/reviews/) · [Plan](stories/014/1446/plan/reviews/) · [Source](stories/014/1446/source/reviews/)
+
+## #1447 · Public pilot parent
+
+[Design](stories/014/1447/design/reviews/) · [Plan](stories/014/1447/plan/reviews/) · [Source](stories/014/1447/source/reviews/)

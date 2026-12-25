@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1447
 title: "[Defect] Issue one public pilot parent through the installed draft issuer"
 kind: "defect"
-state: "backlog"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1447"
 parent: null
 rank: 120
@@ -12,11 +12,11 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:49Z"
-updated: "2026-12-25T03:32:57Z"
+updated: "2026-12-25T05:37:55Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1402"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/draft.md"], "plan": ["plan/draft.md", "plan/direct-review.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -49,6 +49,6 @@ Stop at one draft identity. No child issuance, production access, global visibil
 - [ ] Separate Grok XPR accepted the exact implementation plan before implementation.
 - [ ] Grok XPR accepted each PR at its current head before merge. Verify required CI and independent reviews. Renew review after changes.
 
-Advisory consultations do not satisfy these gates. Backlog publication only. No live execution or cutover authority.
+Advisory consultations do not satisfy these gates. Owner authorized #1447 delivery using [formal direct sessions](plan/direct-review.md). See [delivery record](plan/delivery-checklist.md). No migration apply or cutover.
 
 [Recovery milestones](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-25-recovery.md)

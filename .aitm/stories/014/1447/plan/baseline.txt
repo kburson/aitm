@@ -1,0 +1,7 @@
+3.13.9 (main, Oct 28 2025, 12:02:14) [Clang 20.1.4 ] 0.2.0 0.1.0
+Scope(repository='example/aitm-m2-524-fixture', repository_id=42, project='project', project_number=25, actor_id=7, fields=(('Status', 'Status-id'), ('Actual', 'Actual-id'), ('Cost', 'Cost-id'), ('Actual coverage', 'Actual coverage-id'), ('Cost coverage', 'Cost coverage-id'), ('Owner revision', 'Owner revision-id')), project_title='AITM M2 524 disposable qualification') False repository-public
+Scope(repository='example/aitm-m2-524-fixture', repository_id=42, project='project', project_number=25, actor_id=7, fields=(('Status', 'Status-id'), ('Actual', 'Actual-id'), ('Cost', 'Cost-id'), ('Actual coverage', 'Actual coverage-id'), ('Cost coverage', 'Cost coverage-id'), ('Owner revision', 'Owner revision-id')), project_title='AITM M2 524 disposable qualification') True project-unavailable
+d754b461a62c2da719061593c3fc184888f0d984d00da66e8f04fceef3aaefee  host.py
+58f21c867e5b442ec388a667a6497620c7f2f24cd2c2f00ec87e8067deac6211  issuance.py
+6e4f18296ef863700c62fa825507134bd2e3fe8cb203d2d53ee0e99dac78461e  backlog.py
+Installed provider compared byte for byte to trunk 2e44bea8fac4004538df67af75165fa7d4291ba1 for these modules. Under sandbox-exec deny network*, isolated Python -IB, test_host.Exchange and scope(), project.public=True, set repo.private to False then True with matching visibility. Host.check() raised Unavailable as above before any issue create.
