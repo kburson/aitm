@@ -1,0 +1,7 @@
+init completed verified
+reference policy f076517528b7ac42beef7d8a71470e81b534e9b255bcafb6d0c23dde323d3121 synthetic c6fc80b17f85428effa651e5be046770ac1d1a8e1888805afa879ffd3a4a220f 29ff472c442e5e34c53e91cfd4571f6ca23d559e97af4f2013f35d3da25e7c8f 9b26241a-cf9d-4390-a848-43f052d4ac3b
+namespace github:kburson/aitm
+persisted start item
+persisted resume ['item', 'f75ad846']
+verify 2 confirmed f75ad846
+repeat 2 confirmed f75ad846

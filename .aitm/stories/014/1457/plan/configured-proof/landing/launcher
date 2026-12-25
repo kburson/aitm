@@ -1,0 +1,18 @@
+set -eu
+root=$D/landed
+o=$(cat "$root/latest")
+sed -e "s/d948ddf54473c4339650adbe1e22c1791306191a/c3288a95b1e71486e81db00209133bdb75594a8c/" -e "s/8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14/7bf5343921cee698464e58c364272ff8b764f3801251d927b66c3f2f5142cfb5/" -e "s/a30b5b7c07604f9e558667ff7e0874eb1ebe557d88ef3c0b1e1f4528e36c86fa/9a1b7f6f149e035b648ebf71996ae1e5c9bd7703ac5568462c485fffb70eef81/" "$T/tools/qualification/adoption_launcher.py" >"$root/qualify.py"
+cd "$root"
+git init -q -b planning probe
+cd probe
+git fetch -q --no-tags "$T" refs/heads/trunk:refs/heads/trunk
+git fetch -q --no-tags "$P" refs/heads/planning
+git update-ref refs/heads/planning 1ca5a9fc3cb59257760e44fef82ceb23f376ac76
+test -z "$(git remote)"
+before=$(git show-ref)
+qual(){ env -i PATH=/usr/bin:/bin HOME="$root/home" TMPDIR="$root/tmp" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file GIT_OPTIONAL_LOCKS=0 sandbox-exec -p '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (literal "/dev/null"))' "$B/python" -I -S -B -X pycache_prefix=/dev/null "$root/qualify.py" "$1" "$o"; }
+if qual "$D/install" >"$root/stale.out" 2>"$root/stale.err"; then exit 2;fi
+cat "$root/stale.err"
+qual "$o/venv" >"$root/qualified.json"
+cat "$root/qualified.json"|head -c 650
+test "$before" = "$(git show-ref)"

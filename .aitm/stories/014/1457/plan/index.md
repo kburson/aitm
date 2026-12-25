@@ -53,3 +53,9 @@ Provider-reported new input excludes separately counted cache reads. Output incl
 [Design supplement](../design/namespace.md) · [Grok 4.7 High acceptance after NS-1 and NS-2](../design/reviews/1457-design-xpr-namespace/reviewer-response-2.md) · [Portable validation](../design/reviews/1457-design-xpr-namespace/validation.txt)
 
 [Implementation steps](namespace.md) · [Plan review](reviews/1457-plan-xpr-namespace/validation.txt) · [Review usage](namespace-costs.md)
+
+## Merged implementation and partial results
+
+[PR #1462 review and trusted verification](../source/reviews/1457-source-xpr-01/README.md) · [Result](configured-results.md) · [Grok 4.7 High XPR](reviews/1457-results-xpr-ports/reviewer-response-1.md) · [Portable validation](reviews/1457-results-xpr-ports/validation.txt) · [Combined review costs](../story.md#agent-cost)
+
+The adapter landed on trunk. The owner has not selected a useful parent and sole leaf. Keep the full disconnected rehearsal and story open. Recheck the current graph and budget before that rehearsal. At 21:47 UTC about 54 minutes elapsed since the 20:53:13 authorization, including external waits. No exact active-time measurement. No live authority.
