@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1448
 title: "[Defect] Verify Backlog acknowledgement through a separate Project reader"
 kind: "defect"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1448"
 parent: null
 rank: 130
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:50Z"
-updated: "2026-12-25T07:34:19Z"
+updated: "2026-12-25T07:37:57Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1402"
