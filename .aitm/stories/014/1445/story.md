@@ -5,14 +5,14 @@ title: "[Defect] Import the ten blocked legacy story updates without losing evid
 kind: "defect"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1445"
-parent: 1402
+parent: null
 rank: 100
 priority: "P0"
 children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:39Z"
-updated: "2026-12-25T03:13:18Z"
+updated: "2026-12-25T03:32:57Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1402"
@@ -23,7 +23,7 @@ trips: []
 
 # [Defect] Import the ten blocked legacy story updates without losing evidence
 
-Parent #1402 · P0 · Sibling rank 100 · M · Estimate 3 agent-hours
+Blocks #1402 · P0 · Rank 100 · M · Estimate 3 agent-hours
 
 ## Failure
 

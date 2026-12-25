@@ -8,11 +8,11 @@ issue: "https://github.com/kburson/aitm/issues/1402"
 parent: 1
 rank: 349
 priority: "P1"
-children: [1420, 1421, 1422, 1428, 1429, 1431, 1433, 1435, 1437, 1445, 1446, 1447, 1448, 1449]
+children: [1420, 1421, 1422, 1428, 1429, 1431, 1433, 1435, 1437]
 blocking: [1260]
 blocked-by: [1399, 1400, 1445, 1446, 1447, 1448, 1449]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-25T03:13:18Z"
+updated: "2026-12-25T03:32:57Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
@@ -25,7 +25,7 @@ trips: []
 
 Parent #1 · P1 · Rank 349 · Defect from #1243 · Original offline estimate 12 agent-hours · Later windows unestimated
 
-**Recovery intake · December 25, 2026.** Five P0 defects are in Backlog under this epic. Pair #1445 and #1446, then #1447 and #1448, then #1449. Demonstrate the accumulated product after each pair or five working days, whichever comes first, and after the final repair. Every story design and implementation plan needs its own accepted Grok XPR before implementation. Every PR requires Grok XPR on the current head before merge. No live or implementation authority follows from intake. #1260 stays blocked until verified real adoption.
+**Recovery intake · December 25, 2026.** Five standalone P0 defects in Backlog block this epic. Pair #1445 and #1446, then #1447 and #1448, then #1449. Demonstrate the accumulated product after each pair or five working days, whichever comes first, and after the final repair. Every story design and implementation plan needs its own accepted Grok XPR before implementation. Every PR requires Grok XPR on the current head before merge. No live or implementation authority follows from intake. #1260 stays blocked until verified real adoption.
 
 [Recovery milestones and acceptance limits](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-25-recovery.md) · [Project theme and lessons](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-25-composable-sdlc.md)
 

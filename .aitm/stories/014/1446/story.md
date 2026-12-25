@@ -5,14 +5,14 @@ title: "[Defect] Detect a mismatched installed launcher before starting native w
 kind: "defect"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1446"
-parent: 1402
+parent: null
 rank: 110
 priority: "P0"
 children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:49Z"
-updated: "2026-12-25T03:13:18Z"
+updated: "2026-12-25T03:32:57Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "S"}
 origin: "https://github.com/kburson/aitm/issues/1402"
@@ -23,7 +23,7 @@ trips: []
 
 # [Defect] Detect a mismatched installed launcher before starting native work
 
-Parent #1402 · P0 · Sibling rank 110 · S · Estimate 2 agent-hours
+Blocks #1402 · P0 · Rank 110 · S · Estimate 2 agent-hours
 
 ## Failure
 
