@@ -1,0 +1,35 @@
+---
+schema: "aitm.story/v0"
+id: 1457
+title: "Enable authorized real delivery"
+kind: "story"
+state: "ready-for-plan"
+issue: "https://github.com/kburson/aitm/issues/1457"
+parent: 1455
+rank: 20
+priority: "P1"
+children: []
+blocking: [1458]
+created: "2026-12-25T19:03:06Z"
+estimate: {"agent-hours": 4, "size": "M"}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/index.md", "plan/delivery-checklist.md"], "attachments": []}
+expansions: []
+trips: []
+blocked-by: []
+last-branch: "planning"
+updated: "2026-12-25T19:03:28Z"
+---
+
+# Enable authorized real delivery
+
+Parent #1455 · Rank 20 · P1 · 4 h upper estimate
+
+[Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/plan/delivery.md)
+
+## Acceptance and execution
+
+3–4 h. No predecessor. Identify one eligible non-bootstrap parent with one useful leaf independent of #1402, #1455 and the gated wave. Both subjects must individually be independent of #1402, #1455 and the gated wave, with neither epic eligible as a subject. Require a closeable parent with exactly one unfinished required leaf, all other required descendants complete with current evidence and all dependencies satisfied for both. Test this predicate on the proposed intake and against the live graph and identify an owner-designated pair before subject operations. Reserve creation for authorized installed issuance. No fabricated work. Trace installed entry points for parent draft, plan entry, Project membership, fields, publication, transitions and close through the configured GitHub adapter. Account for each effect and independent reader. Check existing supported routes first. Keep the default real-target refusal. If a narrow supported implementation is feasible within the cap, limit changes to the selected route, with no global switch or bypass. Stop if no safe route fits.
+
+On disconnected copies exercise the actual installed path with fake external transport only, exact repository and Project coordinates, separate writer and authenticated signing reader. Require signed, expiring, operation-specific authority bound to actor, subject or stable issuance identity, expected prior state, intent digest, policy and destination. Refuse wrong or expired bindings, stale observations and missing grants before send. Persist claims before dispatch. Drop replies after effects, restart and recover by independent observation. Prove one effect each, no uncertain resend, hold ambiguous observations and zero writes when already correct. Exercise missing proof before close. Verify signed receipts, Git and GraphQL reads, and unchanged outside scope. Deliver a command and effect matrix, tests, recovery proof and exact route qualification. Require fresh production authorization later.
+
+Apply the common controls in the accepted plan. No authority for live activation or subject operations. A hold leaves this story open.

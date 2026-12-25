@@ -1,0 +1,33 @@
+---
+schema: "aitm.story/v0"
+id: 1459
+title: "Deliver the selected leaf"
+kind: "story"
+state: "ready-for-plan"
+issue: "https://github.com/kburson/aitm/issues/1459"
+parent: 1455
+rank: 40
+priority: "P1"
+children: []
+blocking: [1460]
+created: "2026-12-25T19:03:08Z"
+estimate: {"agent-hours": 4, "size": "M"}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/index.md", "plan/delivery-checklist.md"], "attachments": []}
+expansions: []
+trips: []
+blocked-by: [1458]
+last-branch: "planning"
+updated: "2026-12-25T19:03:28Z"
+---
+
+# Deliver the selected leaf
+
+Parent #1455 · Rank 40 · P1 · 4 h upper estimate
+
+[Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/plan/delivery.md)
+
+## Acceptance and execution
+
+3–4 h of delivery overhead only. Log feature effort separately against its independently approved estimate and cap. It never counts toward the four-hour overhead stop or triggers that stop by itself. Do not start feature work without a bounded budget. Requires 30. Obtain separate live subject authorization for parent and child, exact effects, PR and time window. Use installed issuance and workflow. Require installed parent issuance and verified parent Dev before any leaf effect including issuance. For the leaf carry out planning, review, implementation, tests, manual PR, exact gates and landing. Run the configured fourteen checks by identifier in phase order, with separate mandatory terminal validation. Reject incomplete evidence on copies. Require authoritative publication receipts, current independent signed Git, issue and Project GraphQL observations matching planning, no pending effects and one delivered result. Reconcile lost responses without blind retry. Retain native records, linked PR, cost and independent acceptance.
+
+Apply the common controls in the accepted plan. No authority for live activation or subject operations. A hold leaves this story open.

@@ -19,3 +19,15 @@ Codex author and responder. Grok CLI 4.7 High independent XPR, fresh session per
 Provider-reported new input excludes separately counted cache reads. Output includes reasoning. Durations may overlap. Exact active engagement, Codex usage and billing are unknown.
 
 [Accepted implementation plan](delivery.md)
+
+## Delivery tracking
+
+| Rank | Child | Agent-hours | Requires |
+|---|---|---|---|
+| 10 | #1456 Make existing planning history usable | 3–4 | None |
+| 20 | #1457 Enable authorized real delivery | 3–4 | None |
+| 30 | #1458 Activate the installation | 2–3 | #1456, #1457 |
+| 40 | #1459 Deliver the selected leaf | 3–4 | #1458 |
+| 50 | #1460 Deliver the selected parent | 2–3 | #1459 |
+
+Rollup 13–18 active hours. Feature implementation has a separate budget. Separate authorization required for live activation and delivery.
