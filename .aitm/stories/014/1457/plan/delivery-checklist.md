@@ -9,3 +9,5 @@ December 25 · Child delivery [design XPR](../design/reviews/1457-design-xpr-202
 December 25 · Child delivery [results XPR](../plan/reviews/1457-results-xpr-20261225-child-direct/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for results declared-manual sha256:45ad06f967f1c68bd1da8c83e0bf57d5193ec94ee9cd11aa540f08662460e5e2. [Index](index.md). No hosted or adoption credit.
 
 Open in Dev. Generic offline admission failed for two independent reasons. The installed issuers reject the repository identity and terminal dispatch refuses the real repository or Project. No feature choice can fix these restrictions. No live pair selected, no implementation extension approved. Review acceptance covers the hold only.
+
+December 25 · Configuration replan [design XPR](../design/reviews/1457-design-xpr-20261225-config-direct/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for design declared-manual sha256:dfb377533d31c2d27bca006b0012a369a6361df606a9b01edc9893e73e81123b. [Index](index.md). No hosted or adoption credit.

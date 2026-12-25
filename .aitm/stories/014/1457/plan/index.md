@@ -21,3 +21,4 @@
 | Known subtotal | 867750 | 87424 | 130702 | 73853 | 0.25439956 | unknown |
 
 Provider-reported new input excludes separately counted cache reads. Output includes reasoning. Durations may overlap. Exact active engagement, Codex usage and billing are unknown.
+- [design verdict](../design/reviews/1457-design-xpr-20261225-config-direct/reviewer-response-2.md) · [validation](../design/reviews/1457-design-xpr-20261225-config-direct/validation.txt)

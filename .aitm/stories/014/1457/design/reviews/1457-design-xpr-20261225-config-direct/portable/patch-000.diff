@@ -1,0 +1,28 @@
+diff --git a/.aitm/stories/014/1457/design/configured.md b/.aitm/stories/014/1457/design/configured.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1457/design/configured.md
+@@ -0,0 +1,23 @@
++# #1457 · Use the customer's GitHub configuration
++
++Replan under [product #1](../../../000/1/design/product-requirements.md) for [#1455 outcome 20](../../1455/plan/delivery.md). Scope is one installed parent and leaf path. Preserve the earlier [admission finding](../plan/results.md). Document acceptance confers no authority to implement past the cap, change acceptance criteria, activate, or spend on new work.
++
++## Decision
++
++Use the existing installed Core issuer and housekeeping interfaces. Supply a single per-invocation GitHub adapter selected from the user's project configuration. Keep provider-specific decisions outside Core. Ship built-in tools without a selected customer. No active sample targets, account defaults, repository name patterns or privileged exceptions. The same installed build must work for unrelated repositories and for AITM itself. Honor existing guards, actions, state machine and enforcement. No new service, credential vault, workflow engine or extension framework.
++
++The selected project supplies its repository and remote, branches, expected repository identity, Project owner and identity, field and option mapping, and operation-to-account choices. Resolve only the configured primary or separately selected bot from the user's runtime credential source. Authenticate the actual actor and verify provider access and target identity. No silent substitution, cross-project reuse or secrets in Git, logs or evidence. No hosted operations without configuration. Local Git workflows stay independent.
++
++Use the same destination check on creation, parent link, membership, field changes and completion. Resolve mappings by configured ID and type, including option identities, for fields actually required by the selected workflow. Keep mandatory evidence in native records. Never skip a required field, assume a particular visibility, create missing fields or impose the pilot metrics schema. Missing or ambiguous required mappings hold before effects. Keep disposable names and test-only policies in fixtures. Remove production identity branches from the selected route. Unrelated historical readers or demo tooling confer no authority and are outside this delivery.
++
++## One complete path
++
++Reuse Core's draft and plan-entry claims, Git publication, parent link reconciliation and observation contracts. Bind an installed writer and independent authenticated signing reader. Verify the signed intent digest, subject or stable issuance key, expected prior state, policy, actor, destination, operation and expiry at send. These are project delivery controls, separate from credential access. Keep unconfigured writes disabled. Retain issued identities and durable claims through restart. An uncertain operation is observation-only. Require attributable receipts, independent current Git, issue and GraphQL reads and zero pending effects. Already-correct state requires no new mutation and cannot substitute for missing proof.
++
++Use GraphQL for Project management. Preserve conditional writes where required. A read followed by an unconditional mutation cannot provide atomic comparison. Only explicitly authorized reconstructible projections may use the #1402 bounded single-writer exception, with other writers stopped, last-moment recheck, independent verification after each change and after publication. This exception requires separate live approval. Hold any unsupported operation, including issue closure if its required guarantees cannot be met. Never expand that exception to issuance or closure.
++
++## Acceptance boundary
++
++Under network denial exercise the installed route with only external transport and observations simulated. Use fresh synthetic identities and two configurations, including the real coordinates as test data. Require a genuine owner-selected eligible intake for the full subject rehearsal. Issue the parent through the draft path, reach verified Dev, issue its single leaf, verify the link and membership, publish and verify transitions, then close leaf and parent with current descendant evidence. Missing proof must stop before irreversible effects. Check refusal, dropped replies, restart, no duplicate or unrelated effect and signed reconciliation throughout. Preserve the fourteen ordered checks per subject and separate terminal validation. Actual live proof belongs to #1458–1460.
++
++No GitLab implementation, third-party SDK work, all-provider cleanup, new pilot platform, PR automation or repeat-cycle support. Do not claim distribution-wide compliance from this path. Stop on infeasibility or four cumulative active hours for this child, whichever comes first. Replan before broadening any boundary.
