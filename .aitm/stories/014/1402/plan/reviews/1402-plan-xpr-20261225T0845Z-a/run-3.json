@@ -1,0 +1,44 @@
+{
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 22428,
+      "outputTokens": 8826,
+      "cacheReadInputTokens": 44800,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04087208
+    }
+  },
+  "duration_ms": 111070,
+  "duration_api_ms": 111070,
+  "stopReason": "end_turn",
+  "num_turns": 1,
+  "usage": {
+    "input_tokens": 22428,
+    "cache_read_input_tokens": 44800,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 8826,
+    "reasoning_tokens": 8500,
+    "total_tokens": 76054,
+    "inputTokens": 22428,
+    "outputTokens": 8826,
+    "cacheReadTokens": 44800,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 8500
+  },
+  "total_cost_usd": 0.04087208,
+  "subtype": "success",
+  "story": 1402,
+  "level": "xpr",
+  "round": 3,
+  "reviewer": "1402-plan-xpr-20261225T0845Z-a",
+  "author": "Codex-1402",
+  "assurance": "declared-manual",
+  "harness": "grok 1.0.112",
+  "requested_model": "grok-4.7",
+  "requested_effort": "high",
+  "effort_confirmation": "CLI option, no separate attestation",
+  "tools": "disabled",
+  "response_sha256": "315227b991c0d6d549e0f1da071c6bb111be57e94224e600dc90502b921e9cc4",
+  "request_sha256": "4c765db77495143c9431daca53f76b9d0288a5c1ba6da7b3c1ab7e4aaa6da488"
+}

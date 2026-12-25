@@ -98,3 +98,5 @@ Codex verified draft #1427 head bac39014b702f793544881a0f547368323422f72 against
 [Verified merge, installed replay, native receipt and partial Actual](../retro/landing-1427.md) for [#1427](https://github.com/kburson/aitm/pull/1427). The parent stays in Dev at rank 349. Real adoption remains open.
 
 December 25 · Disconnected rerun [design XPR](../design/reviews/1402-design-xpr-20261225T0845Z-a/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for design declared-manual sha256:fa94f4b50aedc32ee233a5f456d6d45ac92b613655d52703a5dcb36dbbd0330e. [Index](rerun/index.md). No hosted or adoption credit.
+
+December 25 · Disconnected rerun [plan XPR](../plan/reviews/1402-plan-xpr-20261225T0845Z-a/reviewer-response-3.md) accepted by Grok 4.7 High in round 3. Core portable replay and policy passed for plan declared-manual sha256:abc0ff4ba89d59766b1e8b408714ff7f9834acf111564e6457734157f152eb43. [Index](rerun/index.md). No hosted or adoption credit.
