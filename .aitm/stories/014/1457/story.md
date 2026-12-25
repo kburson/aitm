@@ -12,15 +12,25 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:06Z"
 estimate: {"agent-hours": 4, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:29:44Z"
+updated: "2026-12-25T20:34:17Z"
 ---
 
 # Enable authorized real delivery
+
+## Configuration replan · 25 December 2026
+
+[Revised design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/design/configured.md) · [Revised plan and #1402 forecast](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/configured.md) · [Independent XPR records](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/index.md)
+
+Grok 4.7 High accepted both revisions in round two. Use the same configured GitHub path for every customer, including AITM. Keep all secrets outside the distribution. Prove the configured route can issue, link, publish, recover and close before live use.
+
+**Implementation remains on hold.** The conditional build estimate is 5–10 additional agent-hours. The existing four-hour cumulative limit still applies. No extension, pilot waiver, feature selection or live operation is approved.
+
+## Prior admission record
 
 **On hold in Dev.** Generic offline admission failed for two independent reasons. The installed issuers reject the repository identity and terminal dispatch refuses the real repository or Project. No feature choice can fix these restrictions. No live pair selected, no implementation extension approved. [Results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/results.md) · [XPR and evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/index.md)
 

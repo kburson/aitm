@@ -1,5 +1,29 @@
 # #1457 delivery records
 
+## Current configuration replan · 25 December 2026
+
+[Owner requirements](../../../000/1/design/product-requirements.md) · [Revised design](../design/configured.md) · [Revised plan and conditional estimate](configured.md)
+
+Codex author and responder. Independent direct Grok CLI 1.0.112, grok-4.7 with high reasoning selected, separate sessions per target, 20 rounds allowed per review. Manual assurance. All eight findings closed in round two. Core reconstruction, policy and exact committed digest checks passed. Earlier admission evidence and four-hour cumulative stop remain in force. The reviews approve documents only.
+
+- [design verdict](../design/reviews/1457-design-xpr-20261225-config-direct/reviewer-response-2.md) · [validation](../design/reviews/1457-design-xpr-20261225-config-direct/validation.txt)
+- [plan verdict](../plan/reviews/1457-plan-xpr-20261225-config-direct/reviewer-response-2.md) · [validation](../plan/reviews/1457-plan-xpr-20261225-config-direct/validation.txt)
+
+## Replan review cost
+
+| Participant | Duration ms | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Codex author and responder | unknown | unknown | unknown | unknown | unknown | unknown |
+| Grok 4.7 High design round 1 | 185033 | 8832 | 16423 | 18207 | 0.04981136 | unknown |
+| Grok 4.7 High design round 2 | 184187 | 8832 | 42055 | 16381 | 0.06351608 | unknown |
+| Grok 4.7 High plan round 1 | 177042 | 8832 | 17903 | 14554 | 0.04336564 | unknown |
+| Grok 4.7 High plan round 2 | 186195 | 8832 | 41951 | 17389 | 0.06550168 | unknown |
+| Known subtotal | 732457 | 35328 | 118332 | 66531 | 0.22219476 | unknown |
+
+Provider-reported new input excludes separately counted cache reads. Output includes reasoning. Durations may overlap. Exact active engagement, Codex usage and billing are unknown.
+
+## Earlier reviews and admission hold
+
 - [plan verdict](../plan/reviews/1457-plan-xpr-20261225-child-direct/reviewer-response-2.md) · [validation](../plan/reviews/1457-plan-xpr-20261225-child-direct/validation.txt)
 - [design verdict](../design/reviews/1457-design-xpr-20261225-child-direct/reviewer-response-3.md) · [validation](../design/reviews/1457-design-xpr-20261225-child-direct/validation.txt)
 - [Subject choices and independent advisory recommendation](subject-options/assessment.md) · [Grok response](subject-options/recommendation.md)
@@ -21,5 +45,3 @@
 | Known subtotal | 867750 | 87424 | 130702 | 73853 | 0.25439956 | unknown |
 
 Provider-reported new input excludes separately counted cache reads. Output includes reasoning. Durations may overlap. Exact active engagement, Codex usage and billing are unknown.
-- [design verdict](../design/reviews/1457-design-xpr-20261225-config-direct/reviewer-response-2.md) · [validation](../design/reviews/1457-design-xpr-20261225-config-direct/validation.txt)
-- [plan verdict](../plan/reviews/1457-plan-xpr-20261225-config-direct/reviewer-response-2.md) · [validation](../plan/reviews/1457-plan-xpr-20261225-config-direct/validation.txt)
