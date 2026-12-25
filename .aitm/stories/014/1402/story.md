@@ -8,15 +8,15 @@ issue: "https://github.com/kburson/aitm/issues/1402"
 parent: 1
 rank: 349
 priority: "P1"
-children: [1420, 1421, 1422, 1428, 1429, 1431, 1433, 1435, 1437]
+children: [1420, 1421, 1422, 1428, 1429, 1431, 1433, 1435, 1437, 1445, 1446, 1447, 1448, 1449]
 blocking: [1260]
 blocked-by: [1399, 1400]
 created: "2026-12-22T13:35:45Z"
-updated: "2026-12-24T21:50:03Z"
+updated: "2026-12-25T03:13:18Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 origin: "https://github.com/kburson/aitm/issues/1243"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/adoption.md"], "plan": ["plan/preflight.md", "plan/local.md", "plan/results.md", "plan/split.md", "plan/reviews.md", "plan/offline.md", "plan/delivery-checklist.md", "plan/2026-12-23-1402-acceptance-gaps.md", "plan/2026-12-24-1402-resumption.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/adoption.md"], "plan": ["plan/preflight.md", "plan/local.md", "plan/results.md", "plan/split.md", "plan/reviews.md", "plan/offline.md", "plan/delivery-checklist.md", "plan/2026-12-23-1402-acceptance-gaps.md", "plan/2026-12-24-1402-resumption.md", "plan/2026-12-25-recovery.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -25,7 +25,11 @@ trips: []
 
 Parent #1 · P1 · Rank 349 · Defect from #1243 · Original offline estimate 12 agent-hours · Later windows unestimated
 
-**Coordination and acceptance only · December 24, 2026.** All nine children through #1437 are closed and Done. Installed offline parent and child recovery passed with synthetic services. Hosted delivery, migration and real adoption remain open. #1399 and #1400 are closed. #1176 owns automated PR operations separately. #1260 stays blocked. Execution requires a separately approved child. [Current evidence, blockers and next decision](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-24-1402-resumption.md).
+**Recovery intake · December 25, 2026.** Five P0 defects are in Backlog under this epic. Pair #1445 and #1446, then #1447 and #1448, then #1449. Demonstrate the accumulated product after each pair or five working days, whichever comes first, and after the final repair. Every story design and implementation plan needs its own accepted Grok XPR before implementation. Every PR requires Grok XPR on the current head before merge. No live or implementation authority follows from intake. #1260 stays blocked until verified real adoption.
+
+[Recovery milestones and acceptance limits](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-25-recovery.md) · [Project theme and lessons](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-25-composable-sdlc.md)
+
+**Historical checkpoint · December 24, 2026.** All nine children through #1437 are closed and Done. Installed offline parent and child recovery passed with synthetic services. Hosted delivery, migration and real adoption remain open. #1399 and #1400 are closed. #1176 owns automated PR operations separately. #1260 stays blocked. Execution requires a separately approved child. [Current evidence, blockers and next decision](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-24-1402-resumption.md).
 
 #1249 and #1243 were marked Delivered on December 19 using a packaged walk and a disposable host fixture. Neither demonstrated activation in kburson/aitm. Preserve both closures. The real planning streams still record Dev. #1260 must use the native workflow.
 

@@ -1,0 +1,54 @@
+---
+schema: "aitm.story/v0"
+id: 1448
+title: "[Defect] Verify Backlog acknowledgement through a separate Project reader"
+kind: "defect"
+state: "backlog"
+issue: "https://github.com/kburson/aitm/issues/1448"
+parent: 1402
+rank: 130
+priority: "P0"
+children: []
+blocking: []
+blocked-by: []
+created: "2026-12-25T03:12:50Z"
+updated: "2026-12-25T03:13:18Z"
+last-branch: "planning"
+estimate: {"agent-hours": 3, "size": "M"}
+origin: "https://github.com/kburson/aitm/issues/1402"
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+expansions: []
+trips: []
+---
+
+# [Defect] Verify Backlog acknowledgement through a separate Project reader
+
+Parent #1402 · P0 · Sibling rank 130 · M · Estimate 3 agent-hours
+
+## Failure
+
+The bot read empty public Project metadata through REST. That does not authenticate a populated issue, item, field value or the writer’s receipt. The prior continuous replay supplied synthetic authority.
+
+## Smallest deliverable
+
+Use the existing projection reader contract to check one published binding against an independent authenticated observation and the durable acknowledgement. Match issue, item, field, option, actor grant, request digest and revision.
+
+## Independent acceptance
+
+With an isolated populated fixture, accept one current acknowledgement. Reject a substituted item, stale revision, missing receipt, incomplete response and writer self-attestation. Confirm a pending operation stays in Backlog until verified. Count zero reader writes.
+
+Attach a failing baseline and passing replay with exact build, pinned inputs, observed effects and measured effort. Start with isolated tests. This defect alone cannot close #1402.
+
+## Stop conditions
+
+Stop if the available read transport cannot establish the required facts. No token expansion, production reads, writer changes or status shortcuts. A hosted populated read remains a separate milestone check. An unavailable observation is a failed check. Stop at four agent-hours per defect including reviews. Report the failing boundary and seek owner direction before expanding scope.
+
+## Review gates
+
+- [ ] Grok XPR accepted the exact story design.
+- [ ] Separate Grok XPR accepted the exact implementation plan before implementation.
+- [ ] Grok XPR accepted each PR at its current head before merge. Verify required CI and independent reviews. Renew review after changes.
+
+Advisory consultations do not satisfy these gates. Backlog publication only. No live execution or cutover authority.
+
+[Recovery milestones](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-25-recovery.md)
