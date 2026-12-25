@@ -1,0 +1,38 @@
+diff --git a/.aitm/stories/014/1457/plan/configured.md b/.aitm/stories/014/1457/plan/configured.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1457/plan/configured.md
+@@ -0,0 +1,33 @@
++# #1457 · Minimum implementation and #1402 forecast
++
++[Revised design](../design/configured.md) · [Original evidence](results.md) · [Parent plan](../../1455/plan/delivery.md). Revision proposal only. Baseline trunk de361838e013d515e5b03465ed770abb936ccf3c and planning 66fb3b0785b12f97ed5a9bf7c51039efb5b6a79e. Keep earlier artifacts intact. Run only after required approvals. Use the parent plan's common controls. No new stories or dependencies.
++
++## Reuse and gaps
++
++Core cli/app.py accepts scoped draft and plan-entry issuers. issuance.py already supports claim-based observation and backlog.py has parent edge reconciliation. The installed host.py still filters names, checks private visibility and binds six fixed fields. adoption.py routes signoff through Terminal and special-cases a repository and Project. project24.py embeds identities. live_housekeeping.py refuses a field send after reading the prior value. No complete configured writer with terminal advance, confirmation and recovery was found. The #1457 test reached admission classes only. The 25 December Project GraphQL read returned Status and Disposition but neither Cost coverage nor Owner revision. Do not enable the entire fixed project.py projection by deleting checks.
++
++## Ordered work and incremental estimates
++
++1. **Prove feasibility first, 0.5 h.** Re-pin both refs, selected interpreter, wheels, launcher and actual imports. Check remaining cumulative budget from recorded effort before work. Trace installed selection through Core and provider for each effect. Identify the concrete dispatch, claim, recovery and signed readback functions. Verify the supported closure condition and required field list against a current schema observation. Test first unsupported send and closure on copies with no network. If an indispensable capability is unavailable within remaining time, stop with its exact reason before coding. Do not treat a mock coordinator as production support.
++2. **Bind one configuration, 0.75–1 h.** Start with isolated failing tests. Reuse the committed repository policy and operator-supplied provider bindings. Validate per-repository identity, remote, branches, project and operation-specific mapping and accounts. In host.py, adoption.py and the binding lookup used by the selected route, replace customer and pilot predicates with the single configured check. Keep fixtures explicit. Verify isolation of two configurations in one installation. Absent configuration, account mismatch, wrong remote, stale field or option, expired grant, permission denial or wrong prior state must produce zero writes. Include primary and separate bot with no fallback.
++3. **Issue and publish, 0.75–1.25 h.** Connect both installed issuers, existing Git publication, Backlog.edge and the minimum GraphQL membership and field operations. Use projection_reader.py and status_repair.py only where their contracts match. Keep identity and signature validation. Confirm a durable pre-send claim per mutation, a fresh signed read after each effect, and no writes on already-correct state. Preserve existing manual PR operations.
++4. **Complete the path, 1–1.5 h.** Bind the same configured authority to terminal preparation, advance, probe and confirmation. Supply only missing transport operations within the reviewed scope. Recheck signed subject or issuance identity, operation, intent digest, prior value, actor, policy, destination and expiry at each send. Use conditional effects where required. For explicitly approved reconstructible projections only, rehearse exclusive writer, suppressed competing writers, immediate prior check, independent after-read and post-publication audit. Never rely on that exception for issue closure. Refuse incomplete or stale child evidence, missing receipts and ambiguous outcomes.
++5. **Qualify and review, 1–1.75 h.** Require owner-designated useful non-bootstrap intake before subject rehearsal. Recheck both subjects against the live graph, independent of #1402, #1455 and their gated wave, all dependencies satisfied, exactly one unfinished required leaf and any other descendants complete with current evidence. Use isolated copies, network denied, fresh synthetic authority, external transport fakes only. Exercise configured parent issuance and verified Dev before any leaf effect, child issuance and link, membership, fields, Git publication, transitions, leaf delivery and parent aggregation. Verify fourteen ordered checks plus terminal validation for each. Drop replies at each mutation boundary and restart. Require one logical effect, no uncertain resend, ambiguous holds, independent signed Git and GraphQL readback, no outside writes and no pending effects on success. Retain inputs, hashes, actual effects, timing, independent replay, limitations and exact result XPR under #1457. For any code PR require candidate tests, authenticated CI and verifier, SAR and independent passing Grok 4.7 High XPR on the exact head before manual merge. Recheck landing and replay affected checks on the installed build. Renew review of changed targets.
++
++**4–6 additional active agent-hours** for the complete route assuming the existing interfaces suffice. This includes qualification and review. It is an engineering estimate, not a commitment. The 4 h cumulative limit includes earlier active work. Prior usage is incomplete. The low end already consumes a fresh allowance. Treat execution as on hold pending owner resolution of the cap. No automatic extension or split. Any need for a new coordinator, provider mechanism, changed guarantees or expanded scope invalidates this estimate. Return the specific gap. Keep unrelated discoveries unranked and independent.
++
++## Remaining #1402 work
++
++The forecast starts after this replan. It excludes previous effort and external waits. It depends on owner amendment replacing the separate hosted disposable cycle with exact disconnected rehearsal and one real delivery. The existing #1402 criterion still applies until explicitly changed. Without the amendment this is not a complete estimate. If a safety property cannot be rehearsed offline, stop.
++
++| Existing record | Remaining proof | Active hours |
++|---|---|---:|
++| #1456 | Approve the two additive historical observations tested on copies, repeat full conversion and recovery with the one superseded edge removed, review | 0.5–1 |
++| #1457 | Configured installed route above | 4–6 |
++| #1458 | Only after both pass, signed approval, freeze, restore proof, frozen recheck, separate historical approval and declaration changes as needed, expected-tip activation and independent verification | 2–3 |
++| #1459 | Installed parent start and leaf delivery overhead including manual PR gates and live readback | 3–4 |
++| #1460 | Verify descendants, aggregate parent, signed handoff | 2–3 |
++| #1455 and #1402 | Reconcile evidence, costs and remaining criteria for ordinary acceptance | 0.5–1 |
++| Total before feature implementation | | 12–18 |
++
++Allow 3–4 additional hours only if the owner later chooses the small blocker-preview feature discussed in [the comparison](subject-options/assessment.md). That example totals 15–22. No feature is selected or authorized. Do not count the feature's PR gates twice. No change to #1260. Keep the existing live target, single-writer, activation and subject approvals separate. Retain all prior native evidence requirements. No automatic closure.
