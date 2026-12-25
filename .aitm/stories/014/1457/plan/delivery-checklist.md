@@ -13,3 +13,5 @@ Open in Dev. Generic offline admission failed for two independent reasons. The i
 December 25 · Configuration replan [design XPR](../design/reviews/1457-design-xpr-20261225-config-direct/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for design declared-manual sha256:dfb377533d31c2d27bca006b0012a369a6361df606a9b01edc9893e73e81123b. [Index](index.md). No hosted or adoption credit.
 
 December 25 · Configuration replan [plan XPR](../plan/reviews/1457-plan-xpr-20261225-config-direct/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for plan declared-manual sha256:b87039c0d923e996dedd852c574eb176c6f4d69ae9f2f1fcedb6117e842ed34b. [Index](index.md). No hosted or adoption credit.
+
+25 December · [Namespace design and plan](index.md#installed-namespace-verification) accepted by independent Grok 4.7 High XPR. Both exact portable bundles passed Core replay. Configured GitHub namespace only. No new scope, spending, or live authorization.

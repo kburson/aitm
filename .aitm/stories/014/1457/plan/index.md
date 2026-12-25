@@ -51,3 +51,5 @@ Provider-reported new input excludes separately counted cache reads. Output incl
 ## Installed namespace verification
 
 [Design supplement](../design/namespace.md) · [Grok 4.7 High acceptance after NS-1 and NS-2](../design/reviews/1457-design-xpr-namespace/reviewer-response-2.md) · [Portable validation](../design/reviews/1457-design-xpr-namespace/validation.txt)
+
+[Implementation steps](namespace.md) · [Plan review](reviews/1457-plan-xpr-namespace/validation.txt) · [Review usage](namespace-costs.md)
