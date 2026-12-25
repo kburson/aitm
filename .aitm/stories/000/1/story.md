@@ -10,7 +10,7 @@ children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 4
 blocking: []
 blocked-by: []
 created: 2026-11-08T19:24:00Z
-updated: "2026-12-25T18:49:52Z"
+updated: "2026-12-25T19:42:26Z"
 last-branch: planning
 last-worktree: /Users/kpburson/projects/aitm-workspace/planning
 estimate: { agent-hours: null, size: null }
@@ -18,7 +18,7 @@ origin: .aitm/drafts/2026-11/20261108-0852-aitm-rewrite-brainstorm
 files:
   draft: draft.md
   events: events.jsonl
-  design: [design/architecture.md, design/2026-12-19-1-installation-design.md, design/2026-12-25-composable-sdlc.md, design/2026-12-25-peer-review.md]
+  design: [design/product-requirements.md, design/architecture.md, design/2026-12-19-1-installation-design.md, design/2026-12-25-composable-sdlc.md, design/2026-12-25-peer-review.md]
   plan: [plan/master-plan.md, plan/2026-12-19-1-installation.md, plan/2026-12-19-1-delivery-index.md]
   attachments: [attachments/transcript.md, attachments/research-ai-task-manager-survey.md]
 expansions: []
@@ -28,6 +28,8 @@ trips: []
 # [Epic] aitm product: Python rewrite of ai-task-manager
 
 **GitHub issue:** [kburson/aitm#1](https://github.com/kburson/aitm/issues/1)
+
+**[Read first · Owner product architecture requirements](design/product-requirements.md)**
 
 [Product theme and integration lessons](design/2026-12-25-composable-sdlc.md) · [Peer-review improvements and XPR gates](design/2026-12-25-peer-review.md) · [Recovery cadence](../../014/1402/plan/2026-12-25-recovery.md)
 

@@ -11,6 +11,8 @@ It is a sister of `trunk`, not a feature branch:
 Both branches are protected: no deletion, no force-push, no history rewrite.
 `planning` only ever moves forward. Commit-pinned file links preserve the original record when a file moves.
 
+Before designing or reviewing work, read the [product architecture requirements](.aitm/stories/000/1/design/product-requirements.md).
+
 Start at [`.aitm/README.md`](.aitm/README.md) for the folder layout.
 Use the [story review index](.aitm/review-index.md) to find review evidence by story.
 
