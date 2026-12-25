@@ -1,20 +1,20 @@
 # #1402 · What must be true before the next wave?
 
-25 December 2026 · Scope decision for Kendrick. The 18-child proposal is withdrawn. No hours, stories or operations approved. This is an alternative to choose before commissioning new designs or implementation plans.
+25 December 2026 · Owner correction. **#1402 is the original self-adoption feature MVP.** Its [hosted title](https://github.com/kburson/aitm/issues/1402) identifies an epic. The issue type and labels were empty at the 18:22 UTC GraphQL read. Older defect wording in the body and planning records is stale. The 18-child proposal is withdrawn.
 
-**Recommendation: prove one real delivery once.** Use one useful, independently eligible parent with one small leaf in kburson/aitm. Have the installed tool deliver the leaf and then the parent. Require signed evidence that agrees with GitHub and Project 24. If the evidence is incomplete, the release stays blocked. The proof is the work product. Do not build a second environment just to demonstrate the same outcome unless an indispensable safety check actually requires it.
+## The outcome
 
-## Why that is the minimum
+Demonstrate that the installed AITM workflow can deliver real work in kburson/aitm. One useful parent and one leaf, with independently verified native delivery records that agree with GitHub and Project 24, are the proposed proof. A reviewer must be able to establish what actually ran and what was delivered. Preserve the existing acceptance criteria until an amendment is approved.
 
-The [original defect](https://github.com/kburson/aitm/blob/171b7d2bb/.aitm/stories/014/1402/story.md) was a false declaration of adoption. A packaged demonstration and closed issues had been accepted while the real installation had never delivered the work. Another simulated success, a manual close or a read-only report would leave that defect unresolved.
+## What has already been delivered
 
-The original criteria **also explicitly require a disposable hosted qualification**. Removing it is a change to acceptance, including the corresponding prerequisite in the inherited #1243 contract. Only the owner can approve that change. The current [first-cycle limits](../design/adoption.md) continue to bind until amended. With the criteria unchanged, both a disposable run and real activation remain outstanding. The 60-hour breakdown was never a demonstrated lower bound for either route.
+The nine completed children and the separate delivery defects #1445–#1449 stay closed. The [continuous disconnected run](../../1437/plan/results.md) and [three reviewed recovery results](rerun/index.md) cover the installed workflow, historical mapping, issue recovery, signed Backlog checks and interrupted Status repair within their stated limits. No additional defect work is presumed. Reuse that evidence. Do not repeat those projects or count simulated delivery as real adoption.
 
-## Reuse before building
+## What is still undecided
 
-- Keep [#1437's continuous disconnected history](../../1437/plan/results.md) for the ordered checks, guard refusals and interrupted close. Keep the [three reviewed recovery results](rerun/index.md) for installation, historical mapping, issue recovery, signed Backlog checks and Status repair. Revalidate only where the selected code, authority, policy or input changes. These are rehearsal evidence only.
-- The [public child refusal](m4/m4/packet.md) is specific to the disposable route. Drop that route from the proposed minimum. Do not spend time implementing its child issuer, provisioning a second board or building pilot-only controls.
-- The real path has its own constraint. On [pinned trunk](https://github.com/kburson/aitm/blob/de361838e013d515e5b03465ed770abb936ccf3c/packages/aitm-github/src/aitm_github/adoption.py#L225-L282), the terminal adapter refuses new sends and unconfirmed closeout against the actual repository or Project 24. It can verify existing confirmation. That does not show how a first real operation becomes authorized and confirmed. This source check establishes a limit of that adapter only. A public pilot patch does not resolve it.
+The existing criteria explicitly require a disposable hosted qualification. The proposed amendment below would retire that requirement. The [public child refusal](m4/m4/packet.md) affects that particular pilot route. It does not establish an MVP feature requirement or reopen a resolved defect.
+
+For the actual target, the [terminal adapter](https://github.com/kburson/aitm/blob/de361838e013d515e5b03465ed770abb936ccf3c/packages/aitm-github/src/aitm_github/adoption.py#L225-L282) refuses new sends and unconfirmed closeout and can verify existing confirmation. This observation concerns one adapter. Determine whether the installed workflow can meet the agreed outcome using supported existing operations before proposing any change. No removal of safety checks, new feature, issue or budget follows from that observation.
 
 ## Proposed acceptance amendment
 
