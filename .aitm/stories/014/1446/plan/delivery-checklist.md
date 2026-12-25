@@ -7,3 +7,7 @@ Owner selected separate [direct sessions](direct-review.md) for [design](../desi
 Grok 4.7 High [design XPR](../design/reviews/1446-design-xpr-01/reviewer-response-1.md) accepted round 1 with no findings. Core replay and policy validation passed with design declared-manual sha256:cc71acc382b8b950c8c1a290e8adf78fd45adebfb3cf135a3027fd753d6c76b0. No native protocol receipt claimed.
 
 Grok 4.7 High [plan XPR round 2](reviews/1446-plan-xpr-01/reviewer-response-2.md) accepted dabbee887699f247c1b742f9d48ceab75072e6b47085a4cb9e7cfc9b4f834a82 with both F1 and F2 closed. Core verified both rounds, patch chain and participant policy as declared manual. JIT confirms unchanged base, ownership and pins. Wheel contents agree with all 291 Core and 21 GitHub source files.
+
+## Test
+
+[PR #1451](https://github.com/kburson/aitm/pull/1451) from codex/1446-launcher. GitHub readback confirmed candidate bafdbc6ba8ed47f92ef1a46f72b8104d84091716 into trunk at the declared base. Tree 63ffc30ad6da7a2a755ce7c7ac3978b68683c93e. [Installed proof and test results](replay.md). Clean source worktree. CI controls in scope are tools/ci/tests/test_adoption_launcher.py, the category catalog and site-specific external call policy. Require independent tree review before running the final verifier.
