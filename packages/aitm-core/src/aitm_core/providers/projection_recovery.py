@@ -1,12 +1,13 @@
 """Read-only recovery of an externally acknowledged graduation projection."""
 
+import re
 from collections.abc import Callable
 from time import time
 from typing import Annotated, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from aitm_core.models.config import Oid
+from aitm_core.models.config import BacklogIssuer, Oid
 from aitm_core.models.events import DIGEST
 
 Text = Annotated[str, Field(pattern=r"^\S+$")]
@@ -77,13 +78,30 @@ class ProjectionReader(Protocol):
 
 
 def verified(
-    reader: ProjectionReader, binding: Binding, current: Callable[[], bool]
+    reader: ProjectionReader,
+    binding: Binding,
+    current: Callable[[], bool],
+    *,
+    issuer: BacklogIssuer | None = None,
 ) -> bool:
+    # The installed issuer supplies the name. Only an authenticated receipt
+    # over the entire grant can bind that name to its numeric provider ID.
+    named = (
+        issuer is not None
+        and issuer.backlog == "github"
+        and issuer.backlog_repository == binding.repository
+        and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", binding.repository)
+        is not None
+        and binding.repository.split("/")[1] not in (".", "..")
+        and issuer.numbering_namespace
+        == binding.namespace
+        == "github:" + binding.repository
+    )
     grant = reader.resolve(binding)
     if (
         type(grant) is not Grant
         or Grant.model_validate(grant).binding != binding
-        or str(grant.repository) != binding.namespace
+        or (not named and str(grant.repository) != binding.namespace)
         or grant.expires <= time()
         or reader.active(grant) is not True
     ):

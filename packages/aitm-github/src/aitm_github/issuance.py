@@ -113,6 +113,10 @@ class _Issuer(ABC):
                 )
                 ref = backlog._find(marker)
             if ref is not None:
+                if hasattr(self.host, "confirm_creation"):
+                    self.host.confirm_creation(
+                        self.namespace + ":" + reservation.key, payload, ref
+                    )
                 return IdentityResult(
                     reservation=reservation, status="issued", issue=ref, evidence=(key,)
                 )

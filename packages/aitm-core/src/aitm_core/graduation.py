@@ -801,7 +801,11 @@ class GraduationService:
         ):
             raise GraduationConflict("Graduation obligation does not match its record.")
         reader = self.projection_reader
-        if reader is None or not intent.shared:
+        if (
+            reader is None
+            or not intent.shared
+            or intent.issuer != self.installation.issuer
+        ):
             return command.pending
         number = record.issue.number
         stream = story_event_path(number)
@@ -856,7 +860,9 @@ class GraduationService:
             )
 
         try:
-            if not projection_verified(reader, binding, current_publication):
+            if not projection_verified(
+                reader, binding, current_publication, issuer=intent.issuer
+            ):
                 return command.pending
         except (OSError, ValueError, RuntimeError):
             return command.pending

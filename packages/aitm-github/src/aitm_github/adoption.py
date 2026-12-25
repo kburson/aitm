@@ -9,8 +9,8 @@ from aitm_core.providers.housekeeping import Hold, Target
 from aitm_core.services import ServicePorts
 
 from . import _session as _bound
+from .configured_close import Close
 from .live_housekeeping import list_project_fields
-from .project24 import PROJECT, options
 
 
 @contextmanager
@@ -176,6 +176,11 @@ def project_ports(host, base: ServicePorts, active):
             or host.authorized(scope, request.operation) is not True
         ):
             raise Hold("unbound operator")
+        if type(host) is Close:
+            host.validate(result)
+            return result
+        from .project24 import PROJECT, options
+
         if scope.project == PROJECT:
             if scope.repo != "kburson/aitm" or scope.story in range(1243, 1250):
                 raise Hold("bootstrap or foreign repository")
@@ -223,6 +228,11 @@ class Terminal:
         return self.host.drift_decisions(scope)
 
     def require_pilot(self, scope):
+        if type(self.host) is Close:
+            self.require(scope, self.operation)
+            return
+        from .project24 import PROJECT
+
         if (
             scope.repo == "kburson/aitm"
             or scope.project == PROJECT

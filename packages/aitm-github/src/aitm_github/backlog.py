@@ -121,7 +121,9 @@ class Backlog:
         self.issuer = BacklogIssuer(
             backlog="github",
             backlog_repository=host.scope.repository,
-            numbering_namespace=str(host.scope.repository_id),
+            numbering_namespace=getattr(
+                host.scope, "namespace", str(host.scope.repository_id)
+            ),
         )
 
     def housekeeping_audit(self, story):
@@ -188,8 +190,11 @@ class Backlog:
         return IdentityReservation(intent=operation, key=key)
 
     def _find(self, marker):
-        rows = self.host.read("issues?state=all&per_page=100")
-        check(type(rows) is list and len(rows) < 100, "incomplete-inventory")
+        if hasattr(self.host, "inventory"):
+            rows = self.host.inventory()
+        else:
+            rows = self.host.read("issues?state=all&per_page=100")
+            check(type(rows) is list and len(rows) < 100, "incomplete-inventory")
         found = [
             row
             for row in rows
