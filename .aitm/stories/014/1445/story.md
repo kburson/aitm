@@ -52,3 +52,5 @@ Stop on ambiguous meaning or any unrelated mapping change. No historical edits, 
 Advisory consultations do not satisfy these gates. Owner authorized #1445 delivery using [formal direct sessions](plan/direct-review.md). See [delivery record](plan/delivery-checklist.md). No migration apply or cutover.
 
 [Recovery milestones](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-25-recovery.md)
+
+Linked PR [#1450](https://github.com/kburson/aitm/pull/1450) · [Sign-off](retro/close.md) · [Agent Cost](retro/cost.md)
