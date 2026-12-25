@@ -17,3 +17,5 @@ JIT verified current receipts 2ff319c7a and 7c8f0dd0b before isolated worktree c
 ## Test
 
 [PR #1454](https://github.com/kburson/aitm/pull/1454) codex/1449-pilot into trunk at the pinned base. GitHub readback matches clean 3112184371a3b945c7c8c454237b5d9c4359fb5e tree d6e795705aeca07f2cc73bc2338376b32dabf055. All 685 installed provider tests passed. [Replay evidence](evidence/results.json) confirms one repair with zero resends. Require applicable CI, separate current-head XPR including test routing, and trusted verification of the reviewed tree.
+
+[Replay](replay.md) · [SAR](../source/reviews/1449-source-sar-01/review.md). Strict base and Integration cap and #1045 coverage floor required, zero native approvals required.
