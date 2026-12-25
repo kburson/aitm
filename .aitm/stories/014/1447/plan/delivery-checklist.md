@@ -3,3 +3,5 @@
 25 December 2026 UTC from 05:33. Codex implements and owns closure. Attempt 1, no prerequisites. Target trunk 2e44bea8fac4004538df67af75165fa7d4291ba1. [Ordinary admission](admission.json) clear. [Installed baseline](baseline.txt) confirms both private checks. Require isolated tests, disconnected installed replay, GitHub provider and applicable CI checks and trusted verification.
 
 Owner selected [direct sessions](direct-review.md) for [design](../design/draft.md), [plan](draft.md) and current PR head. Grok 4.7 High reviews and Codex responds. Keep SAR separate. No legacy tool or advisory credit. No new stories or live pilot authority.
+
+Grok 4.7 High [design XPR round 2](../design/reviews/1447-design-xpr-01/reviewer-response-2.md) accepted after closing D1. Core replay and policy validation passed with design declared-manual sha256:d259c9b8b33b8ab67248ce82ae19dca21a9f29684dff484e57933ef4b922de7f.
