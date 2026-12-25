@@ -1,0 +1,14 @@
+diff --git a/.aitm/stories/014/1457/design/namespace.md b/.aitm/stories/014/1457/design/namespace.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1457/design/namespace.md
+@@ -0,0 +1,9 @@
++# #1457 · Verify the installed numbering namespace
++
++Addendum to [configured delivery](configured.md) within the [owner decision](../plan/authorization.md). One required readback on the same issued pair. No additional capability, service, schema, approval or budget. Retain all other controls. Stop on a need for a new port or redesigned contract.
++
++Core GraduationService._projection_pending builds the publication binding using the installed issuer's namespace. This checkout declares github: followed by the repository name. The current verified predicate requires the decimal repository ID in that slot. The two are unequal. Even correct membership and Status leave project-backlog pending. Renumbering the installation would change historical identity. The fixed pilot reader also expects Owner revision, absent here.
++
++Preserve the existing Grant and ProjectionReader contracts and the decimal check for all existing readers. For the configured path only, allow one additional check in Core's GitHub graduation context. Require the stored issuer to equal the installation issuer, GitHub backlog, exact repository and exact canonical github: plus the same repository name. Require a positive independent declaration from the trusted reader binding this exact Grant including numeric repository ID to the configured namespace. Missing declaration, malformed result, mismatch or exception retains pending. No conversion of an arbitrary name to an ID, weakening the decimal comparison for numeric namespaces, caller override or other provider change. Keep provider verification in the adapter. All existing grant, current publication, expiry, signature, matching revision and readback checks remain mandatory.
++
++The configured read-only adapter accepts only the independently authorized exact original Backlog publication and current installed routing, policy, workflow, source, transaction, operation, issue, actor, Project, membership and field pins. Check name and numeric repository ID against fresh authenticated GraphQL. Require independent signed receipts for membership and Status, the exact ordered requests, signed native revision tying the original publication to the observed Status version and item, and fresh Git and board agreement. Use native evidence instead of a pilot-only Owner revision column. Detect a same-value rewrite when the provider version changes. No claim to detect invisible edits. No writer callback or recovery mutation. Missing or ambiguous proof retains pending. Any needed change beyond this narrow recognition rule requires reassessment.

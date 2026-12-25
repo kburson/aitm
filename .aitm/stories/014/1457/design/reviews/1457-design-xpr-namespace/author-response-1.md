@@ -1,0 +1,1 @@
+NS-1 accepted. Replace the one comparison for the exact stored issuer case, preserving all other predicates. NS-2 accepted. Use only the existing authenticated acknowledgement containing the full Grant after fresh signed name and numeric ID validation. No new method.
