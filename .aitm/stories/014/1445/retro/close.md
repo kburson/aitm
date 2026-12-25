@@ -13,3 +13,7 @@ All three direct XPRs accepted on round one. Manual assurance includes preserved
 The initial investigation reserved five minutes. Execution resumed at 04:13 UTC and landed at 04:43 UTC including hosted waits. Even charging those waits plus all three overlapping Grok durations separately and earlier elapsed investigation stayed below four hours. Exact active effort and billing are unknown.
 
 Local story worktree and branch removed after clean readback and verified private recovery bundle. Remote PR branch retained for evidence. No story-owned locks or active review sessions remain.
+
+## Final readback
+
+[Sign-off publication](https://github.com/kburson/aitm/commit/9cf085df1778b7e2d30a39b1490816c7c1783edf) completed the delivery gates. GitHub closed #1445 as completed at 2026-12-25T04:43:51Z. Project 24 returned Done and Delivered. Added the native link after manual closure. The issue and Project each returned only #1450 and the merged PR linked back to #1445. Planning records its Done timestamp separately in events.jsonl.

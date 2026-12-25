@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1445
 title: "[Defect] Import the ten blocked legacy story updates without losing evidence"
 kind: "defect"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1445"
 parent: null
 rank: 100
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:39Z"
-updated: "2026-12-25T04:39:30Z"
+updated: "2026-12-25T04:44:21Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1402"
