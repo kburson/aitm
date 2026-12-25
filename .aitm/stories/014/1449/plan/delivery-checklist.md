@@ -7,3 +7,5 @@ Owner selected [direct sessions](direct-review.md) for [design](../design/repair
 Grok 4.7 High [plan XPR](reviews/1449-plan-xpr-01/reviewer-response-1.md) accepted round 1 with no findings. Core replay and policy validation passed with plan declared-manual sha256:6818f793cc79f3dbb23a60a8dd6ff17cc9b53ef99835c7aa0ad77ac2475a4923. No native protocol receipt claimed.
 
 Plan session 01 is closed and superseded because design F1 changed the design digest. Require a fresh plan session 02 for the updated pin.
+
+Grok 4.7 High [design XPR round 2](../design/reviews/1449-design-xpr-01/reviewer-response-2.md) accepted after closing F1. Core replay and policy validation passed with design declared-manual sha256:bdb7790147100a5cf781e23c6ce15b73390309da27612c15b0ca4ac7c02afbbd.

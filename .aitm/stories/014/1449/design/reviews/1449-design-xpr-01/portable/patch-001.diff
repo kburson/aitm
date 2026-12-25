@@ -1,0 +1,16 @@
+diff --git a/.aitm/stories/014/1449/design/repair.md b/.aitm/stories/014/1449/design/repair.md
+--- a/.aitm/stories/014/1449/design/repair.md
++++ b/.aitm/stories/014/1449/design/repair.md
+@@ -25,3 +25,12 @@
+ ## Publication and restart
+ 
+ After verified readback, publish deterministic repair evidence through an injected expected-tip operation. Retain the approved before, intended option, exact observed state and claim binding. Use a single evidence-only child commit on an isolated copy of the original publication. Permit idempotent recovery of that exact successor only. Require fresh verification of the published evidence, parent and unchanged native stream, authority, ledger and the same independent observed value and version again after publication. Final drift is a hold without another send. Return the verified result only then. Publication checks and effect claims are separate. The isolated proof uses the actual #1437 child 2 history and new synthetic facts. It cannot close #1402.
++
++## Exact repair observation
++
++The separate raw record contains Status option ID, Owner revision text and item version. Item version always means the raw item updatedAt timestamp. It is never the Owner revision. This raw read is separate from observe and verified and cannot clear pending work. The only accepted IDs are distinct, the mapped Backlog ID for published Backlog and the pinned Dev ID. Both require their exact corresponding names. In every path the Owner revision must equal the unchanged published projection revision.
++
++- No claim and approved Backlog prior require mapped Backlog at the pinned item version. No consumption or SET.
++- No claim and approved Dev prior require pinned Dev at the pinned item version. Recheck grant, expiry, writer and exclusivity. Consume exactly once, check durable binding, recheck prior and authority, then issue the one mapped Backlog SET without retry.
++- Matching consumed claim for approved Dev requires mapped Backlog with item version different from the pinned Dev version, exact durable digest and current authority. Observe only, then publish the evidence and independently recheck the same record.
++- All other combinations hold. This includes unchanged item version after a claimed send, a third option, changed Owner revision, missing or ambiguous readback and conflicting claim. No resend, overwrite or release of a stranded claim.
