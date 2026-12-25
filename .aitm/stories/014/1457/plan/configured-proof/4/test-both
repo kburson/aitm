@@ -1,0 +1,9 @@
+set -eu
+out=$(mktemp -d "$D/candidate.XXXXXXXX")
+echo "$out" > "$D/latest"
+uv build --offline --wheel --no-sources --python "$B/python" -o "$out" packages/aitm-core
+uv build --offline --wheel --no-sources --python "$B/python" -o "$out" packages/aitm-github
+uv venv --offline --python "$B/python" "$out/venv"
+uv pip install --offline --link-mode copy --python "$out/venv/bin/python" "$out"/*.whl -r "$D/deps" pytest
+env -i PATH=/usr/bin:/bin HOME="$D/home" TMPDIR="$D/tmp" GIT_ALLOW_PROTOCOL=file sandbox-exec -p '(version 1)(allow default)(deny network*)' "$out/venv/bin/python" -IB -m pytest -q "$Q" > "$out/tests" || { tail -30 "$out/tests"; exit 1; }
+tail -4 "$out/tests"

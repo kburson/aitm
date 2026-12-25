@@ -1,0 +1,15 @@
+set -eu
+out=$(cat "$D/latest")/admission
+if ! test -e "$out";then bash "$D/off" "$D/lab/config/setup.py" "$W/packages/aitm-core" "$out"; fi
+for role in permit read;do
+ ssh-keygen -q -t ed25519 -C 'offline-only' -N '' -f "$out/$role"
+ echo "$role $(cat "$out/$role.pub")" >> "$out/allowed"
+done
+for phase in start resume verify repeat;do
+ rc=0
+ bash "$D/off" "$D/lab/config/board.py" "$out" "$phase" || rc=$?
+ case "$phase" in
+ start|resume) test "$rc" = 75;;
+ *) test "$rc" = 0;;
+ esac
+done
