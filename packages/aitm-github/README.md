@@ -232,3 +232,61 @@ For a sent close, a closed PR alone cannot identify the actor. For deletion,
 a missing ref alone cannot identify the deleted incarnation. Return no
 observation on name reuse or uncertain continuity. Never replay an
 outstanding request. This adapter provides no live transport.
+
+### Configured first delivery
+
+This opt-in Python adapter has no default destination, account or authorization.
+An installation operator supplies a frozen `configured.Destination` from the
+active project and a trusted `configured.Operator`. Use one `Route` per
+approved operation. Pick the primary or bot explicitly and use a different
+authenticated reader. Keep credential resolution and signing keys outside
+project files. The operator must check the active remote URLs, refs, policy,
+workflow, operation, subject and account on each call. Never retry a mutation
+or follow redirects. Return sanitized errors only.
+
+* Pass `configured_issues.IssueHost(route).issuer(intent)` as the appropriate
+  Core main draft or plan-entry issuer. Core assigns the invocation ID.
+  The approved source and target remain fixed. Use `link` only for the
+  admitted sole child. The independent reader must confirm parent Dev from
+  current published Git and board evidence.
+* Use `configured_board.Board(route, number, issue_node)` for membership and
+  an authorized Status transition. Map fields by ID and type. For an
+  issue-backed Disposition supply its separate issue-field ID and a readable
+  witness issue on the same board with that field populated. Pin its GraphQL
+  option IDs. Verify size, estimate and manual PR links separately. Unknown
+  blockers require reconciliation outside this path.
+* Return `configured_close.Close` from the authorized session coordinator.
+  Its native source implements Core hosted receipts, authorization, drift and
+  native observations. It must check the exact subject, revision, graph,
+  approvals, cost, child evidence and publication independently. Terminal
+  readiness requires all ordered checks and current native and board proof.
+  Automatic Status changes during closure conflict with this two-step route.
+
+Sign canonical JSON SHA-256 fingerprints using separate trusted keys for
+readback and authorization. Each reader response binds a fresh nonce, the
+destination, operation, reader, request and result. GET and GraphQL reads
+must be fresh, complete and authenticated, including pagination. A null
+parent means confirmed absence only. Receipt answers require durable evidence
+of the specific claimed dispatch and its attributable resulting state. A
+matching value alone is insufficient. Keep permits, prior and intended
+values, claims, service receipts and readbacks durably across restarts.
+The operator must atomically consume each claim once and fail closed on
+unavailability. An uncertain claim allows observation only.
+
+Issue closure and supported field changes require explicit exclusive
+ownership for the bounded interval, verified native facts, exact prior
+state and an independent audit after publication. These are unconditional
+GitHub writes. An external edit can be lost between comparison and send.
+Never infer authority from configuration or test results. No credentials,
+live grants, automatic activation, PR mutations or migration are supplied.
+
+For initial graduation recovery, pass `configured_reader.Reader` separately
+to Core as `projection_reader` on resume. Give its operator only authenticated
+read access. Pin the original Grant with the installed routing digest and
+the publication's operation ID. Use that ID for the membership and initial
+Status route. Require the issuer's signed acknowledgement of the two
+ordered GraphQL payloads and the revision digest over publication, item ID
+and Status version. The version covers the complete observed field row,
+including its update timestamp. The reader checks fresh Git corroboration,
+the two claim receipts, the issuer signature and the original Backlog
+membership. Missing or stale evidence keeps the projection pending.

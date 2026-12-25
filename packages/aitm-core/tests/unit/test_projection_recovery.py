@@ -15,9 +15,12 @@ from tests.unit.test_c21_workflow import boundary as boundary
 
 
 @pytest.fixture
-def graduated(tmp_path, monkeypatch, boundary):
+def graduated(tmp_path, monkeypatch, boundary, request):
+    namespace = getattr(request, "param", "42")
     issuer = BacklogIssuer(
-        backlog="github", backlog_repository="example/trial", numbering_namespace="42"
+        backlog="github",
+        backlog_repository="example/trial",
+        numbering_namespace=namespace,
     )
     settings = planning_repository.settings_at
     monkeypatch.setattr(
@@ -27,7 +30,7 @@ def graduated(tmp_path, monkeypatch, boundary):
             settings(root)
             .replace("fixture-issues", "example/trial")
             .replace('backlog = "local"', 'backlog = "github"')
-            .replace("fixture-ids", "42")
+            .replace("fixture-ids", namespace)
         ),
     )
     install = workflow.installation
@@ -243,3 +246,21 @@ def test_removed_transaction_is_a_conflict(graduated):
     )
     with pytest.raises(GraduationConflict, match="publication"):
         resume("child", projection_reader=reader)
+
+
+@pytest.mark.parametrize(
+    "graduated",
+    ["github:example/trial", "github:other/trial", "043", "43"],
+    indirect=True,
+)
+@pytest.mark.parametrize("operation", ["parent", "child"])
+def test_stored_named_issuer_only(graduated, operation):
+    resume, _ = graduated
+    reader = Observer()
+    answer = resume(operation, projection_reader=reader)
+    matches = reader.grants[0].namespace == "github:example/trial"
+    assert answer.pending == (() if matches else ("project-backlog:" + operation,))
+    assert reader.reads == int(matches)
+    assert resume(operation, projection_reader=Observer("forged")).pending == (
+        "project-backlog:" + operation,
+    )
