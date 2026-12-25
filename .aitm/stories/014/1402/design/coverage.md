@@ -41,9 +41,9 @@ Each row is a positive deliverable. Numbers are planning estimates in active age
 
 | Key | After | Hours | Deliverable and required proof |
 |---|---|---:|---|
-| H1 | Existing #1399, #1400, #1445, #1446, #1447, #1448, #1449 | 4 | Issue a public disposable plan-entry child through the installed provider. Reproduce the [visibility hold](m4/m4/packet.md), preserve private defaults, verify exact published parent, intent, claim and inventory, one send, lost response, cold observation and zero resend. Reject stale, foreign, ambiguous and unauthorized cases. |
-| H2 | H1 | 4 | Bind public membership, parent link, blocker controls and initial Project projection. Verify current IDs, signed Backlog receipts and independent GraphQL reads. Recover interrupted edges and fields without duplicates. |
-| H3 | H2 | 4 | Connect the installed operator to bounded authenticated transport, durable per-effect claims and independent signed observation for delivery and housekeeping. Prove end-to-end disconnected public history including wrong Status, stale evidence, lost replies and terminal recovery. Rebuild and rerun earlier recovery proofs on this candidate. |
+| H1 | Existing #1399, #1400, #1445, #1446, #1447, #1448, #1449 | 4 | Recheck all seven predecessor closures and receipts, then simulate issuance of a public disposable plan-entry child on disconnected copies through the installed provider. Reproduce the [visibility hold](../plan/m4/m4/packet.md), preserve private defaults, verify exact published parent, intent, claim and inventory, one send, lost response, cold observation and zero resend. Reject stale, foreign, ambiguous and unauthorized cases. |
+| H2 | H1 | 4 | On disconnected copies only, bind simulated public membership, parent link, blocker controls and initial Project projection. Verify current IDs, signed Backlog receipts and independent GraphQL reads. Recover interrupted edges and fields without duplicates. |
+| H3 | H2 | 4 | Under network denial with fake endpoints only, connect the installed operator to bounded authenticated transport, durable per-effect claims and independent signed observation for delivery and housekeeping. Prove end-to-end disconnected public history including wrong Status, stale evidence, lost replies and terminal recovery. Rebuild and rerun earlier recovery proofs on this candidate. |
 | H4 | H3 | 3 | Secure the approved public pilot setup and retirement window. Pin names, actors, rights, expiry, cost ceiling, stop conditions and permitted effects. Demonstrate private backup, restore and abort procedure before creation. Require explicit setup and cleanup decisions and a viable separate writer and viewer. |
 | E1 | H4 | 2 | Maintain independent abort and retirement coverage from before creation. Confirm the named cleanup operator is on duty before H5. Stop writers, preserve evidence, remove approved access, archive and verify retirement on normal release or immediately on abort. Verify no residual resources or access outside approved retention. |
 | H5 | H4 | 3 | Require verified active E1 coverage before provisioning one new public disposable pair. Confirm IDs before configuration. Verify enforced public branch rules without a manual protection waiver, planning readiness, authenticated identities and actual GraphQL schema, independent reads, backups and restore. Record exact execution grant before test effects. |
@@ -60,3 +60,33 @@ Each row is a positive deliverable. Numbers are planning estimates in active age
 | R7 | R6 | 3 | Verify one real native parent delivery with current descendant evidence and distinct pre-effect refusals for incomplete close, missing child proof and stale child proof, aggregate links, signed terminal package and independent history and Project 24 audit. Require delivered real parent evidence. |
 | C1 | R7 | 2 | Reconcile all three acceptance rows, current pins, actual costs and partial coverage, links, signed retrospective and independent final evidence review. Validate the epic closure inputs including the final child's prospective disposition. Supply deterministic close and readback instructions. No new qualification after this child. |
 
+
+## Binding row conditions
+
+These conditions define the terms in the inventory and the corresponding plan. H1, H2 and H3 are offline qualification of implementation work only. Require isolated units first, real installed interfaces, local Git publication and simulated transport under network denial. No real identities, target API operations, credentials, grants or pilot sends. Product changes and normal development PRs require separate authorization. H1 reproduces the refusal on the unmodified baseline, preserves it on ordinary private Host and requires success only through the explicitly scoped new route under test. H2 exercises simulated edges only. H4 obtains authority. H5 is the earliest permitted provisioning and H6 the first hosted native issue creation under separate specific authority.
+
+E1 and H5 share H4 as a finish prerequisite. Also enforce this interval invariant independently of finish order. Record the E1 operator, validity, approved cleanup procedure and start receipt after H4. Require E1 ACTIVE with current coverage before starting H5 and immediately before each H5–H8 effect. E1 cannot complete before a recorded abort or successful release by H8, and then only after verified retirement. If E1 is absent, expired, completed early or interrupted, deny H5–H8 operations and escalate under preauthorized emergency controls. A precreation abort ends that attempt and cannot satisfy permission for a later one. E1 must not depend on H8 completion to act on abort. H9 requires successful H8 and matching retired E1 for the same attempt. Reject an early finish even if all finish edges alone look valid.
+
+H7, H8, R6 and R7 each own their own terminal proof. Require all fourteen current ordered guard results by ID and phase, separate mandatory terminal validation, incomplete-close refusal before irreversible effects, distinct missing and stale mandatory proof holds, one interrupted first delivery recovered by observation without resends, current signed receipts, independent readbacks, publication and acknowledgement. H8 and R7 separately reject missing and stale child proof and verify current descendant evidence. Each verifies preservation of history and that delivered reopen, reversal, blocker restoration on reopen and a second cycle remain disabled. C1 independently reconciles those four packages, the complete graph and all remaining acceptance evidence and refuses missing or stale results. The parent performs no outstanding experiments.
+
+## Historical intake reconciliation
+
+The supplied recovery plan is an intake record. It predates the closure timestamps below. A GraphQL recheck at 2026-12-25T16:35:22Z confirmed all counts and statuses above. Selected fields from the seven native prerequisite issues follow. Columns give number, state, stateReason, closedAt, latest ClosedEvent, Project Status and populated Blocked-By value. None denotes no populated value. The actor is the public GitHub account, not proof of who operated it. The optional closer object was null.
+
+```
+1399 CLOSED COMPLETED 2026-12-22T15:38:01Z {'nodes': [{'createdAt': '2026-12-22T15:38:02Z', 'actor': {'login': 'kburson'}, 'closer': None}]} Done None
+1400 CLOSED COMPLETED 2026-12-22T17:59:00Z {'nodes': [{'createdAt': '2026-12-22T17:59:01Z', 'actor': {'login': 'kburson'}, 'closer': None}]} Done None
+1445 CLOSED COMPLETED 2026-12-25T04:43:51Z {'nodes': [{'createdAt': '2026-12-25T04:43:51Z', 'actor': {'login': 'kburson'}, 'closer': None}]} Done None
+1446 CLOSED COMPLETED 2026-12-25T05:18:57Z {'nodes': [{'createdAt': '2026-12-25T05:18:57Z', 'actor': {'login': 'kburson'}, 'closer': None}]} Done None
+1447 CLOSED COMPLETED 2026-12-25T06:18:01Z {'nodes': [{'createdAt': '2026-12-25T06:18:02Z', 'actor': {'login': 'kburson'}, 'closer': None}]} Done None
+1448 CLOSED COMPLETED 2026-12-25T07:57:37Z {'nodes': [{'createdAt': '2026-12-25T07:57:37Z', 'actor': {'login': 'kburson'}, 'closer': None}]} Done None
+1449 CLOSED COMPLETED 2026-12-25T08:43:03Z {'nodes': [{'createdAt': '2026-12-25T08:43:03Z', 'actor': {'login': 'kburson'}, 'closer': None}]} Done None
+```
+
+The active blocker projection filters out completed issues. GitHub Actions commit 51fd0cc3377778235f019bd168a7033289de3f75 removed #1449 from #1402's projection at 08:43:43Z, leaving an empty array. Native blockedBy preserves the seven historical edges. H1 owns the immediate preflight recheck of this graph and the following independent Grok XPR acceptances at planning 1d46ca690e6a7ceb201073e1dc94ba988810bf4d. Verify the original review records before pickup and invalidate affected proofs on drift.
+
+| Checkpoint | Verdict | Packet SHA256 |
+|---|---|---|
+| Launcher and history | ACCEPT | e73b7450ae9842cb79fbc93134f0aa533c8de2cc41c3e255f1d8eda22260fa68 |
+| Public parent and signed reader | ACCEPT | 0057439c8e5eaf2c72c5c3f7fbdf9a7b300377c16937344ee60e1ba06bc4c90c |
+| Interrupted repair and cumulative repeats | ACCEPT | 22acc3bb0b53889f36540967a56f99804aaa158b9bfc8deb3c4a9348137a9d93 |
