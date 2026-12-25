@@ -1,0 +1,1 @@
+design declared-manual sha256:7cd3ccc6e71eab80cf22dddbfa20dce9bd8811531be3a260dedf7aa96a332df5

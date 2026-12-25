@@ -1,0 +1,28 @@
+diff --git a/.aitm/stories/014/1402/design/coverage.md b/.aitm/stories/014/1402/design/coverage.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1402/design/coverage.md
+@@ -0,0 +1,23 @@
++# #1402 · Correct the delivery boundary
++
++25 December 2026 · Owner-directed replanning. [Original acceptance](../story.md) · [First-cycle limits](adoption.md) · [Hosted pilot evidence](../plan/m4/m4/packet.md)
++
++## What failed
++
++The hosted graph showed nine completed children and seven completed prerequisites while the epic still required substantial execution. The December 23 [gap assessment](../plan/2026-12-23-1402-acceptance-gaps.md) reserved the parent for coordination. The December 25 [recovery plan](../plan/2026-12-25-recovery.md) left hosted qualification and real adoption outside the work graph. Its statement that milestones 4 and 5 remain only acceptance obligations is withdrawn as a planning rule. Stop using that plan to declare readiness. Preserve historical evidence, the nine deliveries and five standalone repairs. Do not create retroactive work.
++
++## Delivery invariant
++
++A story is valid only if its approved scope, inputs, dependencies, authority and acceptance tests are sufficient for delivery. A pass must leave no hidden implementation, approval, activation, integration, migration, cleanup or evidence work. A refusal, report of a gap, exhausted budget, unsupported operation or ungranted live window cannot count as delivery of the required result. If the test is infeasible, return the item to planning and correct scope or prerequisites before resuming. Do not mark it Done, silently waive the test or transfer residual work to the epic.
++
++Every remaining execution obligation must be owned by an actual open child or explicit dependency with a positive exit, estimate and verifiable evidence. Include operational work, adoption, aggregate validation and release housekeeping. Record approval requirements on the owning item with exact scope and a visible waiting state or reason. Do not invent a completed authorization or a false dependency. The graph must be acyclic, reachable from eligible starting work and complete against all acceptance rows. Child delivery includes applicable current reviews, testing, publication, signed receipts, readbacks, cost record and housekeeping. Prior acceptance is reusable only within its verified scope and currency. If evidence changes or expires, hold the consuming item and track any repair before advancing.
++
++The last child must supply a current integrated delivery package sufficient to perform ordinary epic closure. After all children and dependencies deliver, only the act of recording that verified disposition through the existing closure procedure remains. No extra demonstration, engineering, approval decision, or untracked test may appear then. Stage the deterministic close inputs and verify the ability to execute that procedure before the final child closes. Never require the parent to be closed to finish the last child. Validate the post-close readback as part of recording closure. Unknown outcomes remain pending and reconcile by observation.
++
++## Preserved scope
++
++Keep original first-cycle criteria, guard order, terminal validation, manual PR limits, independent signatures, current observations, recovery and resource restrictions. A native parent and child on the public disposable pair and a distinct real non-bootstrap pair in kburson/aitm are both required. Explicitly select real subjects independent of this epic and its downstream release wave. No reliance on #1260, #1267 or automated PR delivery by #1176. The #1260 plan and JIT refresh belongs to its own entry into Dev after #1402. Keep deferred reopen and second-cycle behavior disabled. Never convert the recorded public-child refusal into release credit.
++
++## Authorization
++
++No new issues, lifecycle changes, product edits or live operations follow from this amendment. Planning aliases are not GitHub items. Treat the epic as under replanning until the owner authorizes materializing the complete graph and its readback succeeds. Keep hosted Dev unchanged pending that decision. Ask separately for any bootstrap extension, implementation or operational window outside approved authority. Keep private information off the public branch.

@@ -116,3 +116,5 @@ December 25 · M4 admission [plan XPR](../plan/reviews/1402-plan-xpr-20261225T16
 December 25 · M4 admission [m4 XPR](../plan/reviews/1402-m4-xpr-20261225T1610Z-m4/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for m4 declared-manual sha256:fdf61be510dc9ab0fa213f77d7e575674a8c91fd4d43accd2cfc537a73de69e9. [Index](m4/index.md). No hosted or adoption credit.
 
 December 25 · Delivery coverage [plan XPR](../plan/reviews/1402-plan-xpr-20261225T1624Z-replan/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for plan declared-manual sha256:31e55c42b0a1701aeb524b478e58d0d10f647c7e0d659c03a3c47c0bd229a6f1. [Index](coverage/index.md). No hosted or adoption credit.
+
+December 25 · Delivery coverage [design XPR](../design/reviews/1402-design-xpr-20261225T1624Z-replan/reviewer-response-3.md) accepted by Grok 4.7 High in round 3. Core portable replay and policy passed for design declared-manual sha256:7cd3ccc6e71eab80cf22dddbfa20dce9bd8811531be3a260dedf7aa96a332df5. [Index](coverage/index.md). No hosted or adoption credit.
