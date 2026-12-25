@@ -122,3 +122,7 @@ December 25 · Delivery coverage [design XPR](../design/reviews/1402-design-xpr-
 ## December 25 · Replanning required before further delivery
 
 The 9/9 child count and seven closed prerequisites do not cover the remaining work. The original plan is invalid for delivery. [Reviewed correction and proposed issue inventory](coverage/index.md) · [Hosted hold](m4/m4/packet.md). Do not resume execution from the old checklist. Keep existing closures. Pending owner approval to create the missing records and reconcile the hosted graph. No live grant or release.
+
+## December 25 · Owner rejected the 18-child expansion
+
+Withdraw the prior inventory and estimate. Do not materialize that proposal. [Minimum scope and explicit acceptance decision](1402-minimum-scope.md). Approval for a reduced scope, additional work and live effects remains outstanding. Historical review approvals are preserved for their original targets only.

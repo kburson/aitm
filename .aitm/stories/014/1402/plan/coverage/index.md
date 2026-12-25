@@ -7,9 +7,9 @@ Formal direct XPR under the same owner-selected procedure. Codex GPT-6 author an
 - [plan verdict](../../plan/reviews/1402-plan-xpr-20261225T1624Z-replan/reviewer-response-2.md) · [validation](../../plan/reviews/1402-plan-xpr-20261225T1624Z-replan/validation.txt)
 - [design verdict](../../design/reviews/1402-design-xpr-20261225T1624Z-replan/reviewer-response-3.md) · [validation](../../design/reviews/1402-design-xpr-20261225T1624Z-replan/validation.txt)
 
-## Owner decision pending
+## Withdrawn proposal · historical record
 
-**The existing epic plan is invalid.** The original 9/9 result omitted required work. Do not use it to authorize delivery. The graph below is proposed, and no row has a live issue ID yet. Use this as the expected inventory when creating and verifying the approved records. The #1402 hosted pilot has no dependency on installation epic #1267.
+**The existing epic plan is invalid.** The original 9/9 result omitted required work. Do not use it to authorize delivery. The owner rejected this proposed inventory. Do not create these issues or use this estimate. See the [minimum scope decision](../1402-minimum-scope.md). The #1402 hosted pilot has no dependency on installation epic #1267.
 
 | Rank | Key | Proposed title | Finish prerequisites | Hours |
 |---:|---|---|---|---:|
@@ -32,7 +32,7 @@ Formal direct XPR under the same owner-selected procedure. Codex GPT-6 author an
 | 260 | R7 | Verify one real native parent delivery | R6, selected parent | 3 |
 | 270 | C1 | Reconcile all acceptance evidence and prepare verified closure | R7 | 2 |
 
-Approval sought for planning records only, including 18 Backlog children under #1402, priority P1, native relations and matching Project 24 fields. Expected roster after reconciliation is nine Done and eighteen open. Preserve historical dependency links. E1 must start before H5, remain available through the pilot and retire the pair even on an early abort. H9 requires successful delivery and retirement. R1 must bind the external real subjects before their verification rows become eligible. Their actual delivery effort is additional and remains unknown. Each issue must inherit the applicable [binding design conditions](../../design/coverage.md) and [plan acceptance tests](../coverage.md) explicitly. No live pilot, implementation, migration or new real subject is authorized by this inventory.
+The withdrawn request covered 18 Backlog children under #1402, priority P1, native relations and matching Project 24 fields. Expected roster after reconciliation is nine Done and eighteen open. Preserve historical dependency links. E1 must start before H5, remain available through the pilot and retire the pair even on an early abort. H9 requires successful delivery and retirement. R1 must bind the external real subjects before their verification rows become eligible. Their actual delivery effort is additional and remains unknown. Each issue must inherit the applicable [binding design conditions](../../design/coverage.md) and [plan acceptance tests](../coverage.md) explicitly. No live pilot, implementation, migration or new real subject is authorized by this inventory.
 
 [Graph check](graph-check.txt) · [Checker](check-graph.py) · [Review checkpoint](https://github.com/kburson/aitm/commit/0f077042723f910cd8644fbda2782f8e7a708a38)
 
