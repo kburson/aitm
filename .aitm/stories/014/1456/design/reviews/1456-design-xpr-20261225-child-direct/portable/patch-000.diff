@@ -1,0 +1,14 @@
+diff --git a/.aitm/stories/014/1456/design/delivery.md b/.aitm/stories/014/1456/design/delivery.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1456/design/delivery.md
+@@ -0,0 +1,9 @@
++# Make planning history usable on disconnected copies
++
++The result is a repeatable installed conversion of current v0 planning into a store usable by AITM, with an independently checkable restoration path. It is a candidate for a future, freshly pinned approval. No shared migration, production keys, issue creation or activation is in scope.
++
++Use the unmodified installation from #1402 M1 after verifying its payload against pinned trunk. Restore a full two-ref bundle into independent repositories without shared objects. Run only against file remotes with network denied. For a fixed input and configuration require exact prediction and verified output in two trials. Retain the installed receipt binding planning ancestry, policy and code. Reconcile every path, mode, byte digest, story, event and relationship. Legacy observations stay historical. Preserve opaque optional records and verify all 52 original reserved keys plus any additions against the migrated receipt. Unknown required input, unsupported history, missing approval, stale tips or unprotected reservations stop the run.
++
++Follow the Core README for historical exceptions. Recompute each manual witness and both sides of every edge. Use fresh synthetic approval on the first code parent and a distinct exact configuration commit on copies only. Keep both changes separately reviewed and protected for any future activation. The installed migration and normal graph validation remain authoritative.
++
++Interrupt a publication on a copy. Reconcile authoritative refs from a new process before recovery. Require a single published successor per trial, idempotent replay, and byte-equivalent restoration of both original tracked trees and refs. On ambiguity preserve both histories and stop. Publish the sanitized input manifest, commands, measurements, expected and actual results, recovery decisions and limitations for independent review. A dry run or hold alone cannot satisfy this story. Stop at four active hours or infeasibility.
