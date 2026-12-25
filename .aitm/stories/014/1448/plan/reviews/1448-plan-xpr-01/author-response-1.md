@@ -1,0 +1,1 @@
+Codex accepts F1–F3. Require namespace preflight, data-only request reconstruction, exact signature validation and the missing rejection tests. Explicitly route these tests to candidate Core because the private legacy pin lacks the protocol.
