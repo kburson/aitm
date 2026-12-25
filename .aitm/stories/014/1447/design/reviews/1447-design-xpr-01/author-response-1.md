@@ -1,0 +1,1 @@
+Codex accepts D1. Separate immutable grant facts from phase-specific inventory checks. Empty inventory permits consumption and the single send only. A singleton with matching durable binding is the only success state.
