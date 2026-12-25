@@ -15,3 +15,7 @@ JIT verified planning receipts for design 2478cf231 and plan 85933ffb2 before cr
 [PR #1453](https://github.com/kburson/aitm/pull/1453) codex/1448-reader into trunk at the pinned base. GitHub readback matches clean e88a780c894cb1ee03d46357f359fcfb5d8dd7ea tree aa105a18a2eebc9440158d557aca89e2a87086c2. Provider suite passed 654 tests. Verify applicable CI including Integration cap and #1045 coverage floor, the isolated installed replay and separate direct source XPR covering candidate Core test routing. Trusted verifier requires reviewed tree for workflow changes.
 
 [Installed recovery](replay.md) and [source SAR](../source/reviews/1448-source-sar-01/review.md) passed. Trunk requires strict base and integration coverage with zero native approvals.
+
+## Review
+
+[Authenticated job results](../source/reviews/1448-source-xpr-01/checks.json) show 29 applicable passes and five skips. [Tested merge and parent commits](../source/reviews/1448-source-xpr-01/tested.json) match the candidate and trunk. [Separate direct review request](../source/reviews/1448-source-xpr-01/request-1.md) binds head e88a780c894cb1ee03d46357f359fcfb5d8dd7ea and tree aa105a18a2eebc9440158d557aca89e2a87086c2 and requests explicit workflow disposition.
