@@ -10,3 +10,4 @@ Owner selected OpenAI Codex as author and responder (GPT-6, effort unknown), ind
 
 - [design verdict](../../design/reviews/1402-design-xpr-20261225T1610Z-m4/reviewer-response-1.md) · [validation](../../design/reviews/1402-design-xpr-20261225T1610Z-m4/validation.txt)
 - [plan verdict](../../plan/reviews/1402-plan-xpr-20261225T1610Z-m4/reviewer-response-1.md) · [validation](../../plan/reviews/1402-plan-xpr-20261225T1610Z-m4/validation.txt)
+- [m4 verdict](../../plan/reviews/1402-m4-xpr-20261225T1610Z-m4/reviewer-response-2.md) · [validation](../../plan/reviews/1402-m4-xpr-20261225T1610Z-m4/validation.txt)
