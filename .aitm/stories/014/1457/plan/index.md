@@ -45,3 +45,5 @@ Provider-reported new input excludes separately counted cache reads. Output incl
 | Known subtotal | 867750 | 87424 | 130702 | 73853 | 0.25439956 | unknown |
 
 Provider-reported new input excludes separately counted cache reads. Output includes reasoning. Durations may overlap. Exact active engagement, Codex usage and billing are unknown.
+
+[Owner authorization superseding the pilot and #1457 budget hold](../../1457/plan/authorization.md)

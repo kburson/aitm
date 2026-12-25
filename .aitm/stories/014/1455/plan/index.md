@@ -41,3 +41,5 @@ Open in Dev. The five children are refined. Grok 4.7 High accepted the exact des
 - #1458–1460 stay Ready for Planning. No live subject selected. [Advisory comparison](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/subject-options/assessment.md) has no approval credit. Defer subject selection until a supported route fits. No dependency on #1461.
 
 The next scope decision concerns authorization of a narrowly supported installed route or continued hold. No live activation or feature spending follows. The original proposal below remains historical.
+
+[Owner authorization superseding the pilot and #1457 budget hold](../../1457/plan/authorization.md)

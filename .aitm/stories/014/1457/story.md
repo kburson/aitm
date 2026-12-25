@@ -11,16 +11,22 @@ priority: "P1"
 children: []
 blocking: [1458]
 created: "2026-12-25T19:03:06Z"
-estimate: {"agent-hours": 4, "size": "M"}
+estimate: {"agent-hours": 10, "size": "M"}
 files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T20:34:17Z"
+updated: "2026-12-25T20:54:09Z"
 ---
 
 # Enable authorized real delivery
+
+## Owner decision · 25 December 2026
+
+Remove the separate disposable hosted pilot from #1402. Rehearse the exact installed route on disconnected copies, then demonstrate one real eligible parent and leaf under separate live approval. All fourteen checks, terminal validation, recovery, evidence and independent readbacks remain required. Preserve prior pilot records as history. Any safety property still requiring hosted proof stops activation.
+
+Proceed with [#1457](https://github.com/kburson/aitm/issues/1457) under the [reviewed configuration plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/configured.md). The owner authorizes up to **10 active agent-hours** for #1457 alone, superseding its four-hour stop and the earlier planning hold. Retain Grok 4.7 High XPR. No scope expansion, separate feature budget, real-target write exception, activation or live delivery approved.
 
 ## Configuration replan · 25 December 2026
 
@@ -28,7 +34,7 @@ updated: "2026-12-25T20:34:17Z"
 
 Grok 4.7 High accepted both revisions in round two. Use the same configured GitHub path for every customer, including AITM. Keep all secrets outside the distribution. Prove the configured route can issue, link, publish, recover and close before live use.
 
-**Implementation remains on hold.** The conditional build estimate is 5–10 additional agent-hours. The existing four-hour cumulative limit still applies. No extension, pilot waiver, feature selection or live operation is approved.
+The earlier estimate and refusal below record the pre-approval decision. The authorized work is the reviewed configured path only.
 
 ## Prior admission record
 

@@ -11,18 +11,24 @@ priority: "P1"
 children: [1456, 1457, 1458, 1459, 1460]
 blocking: []
 created: "2026-12-25T18:46:59Z"
-estimate: {"agent-hours": 18, "size": "Epic"}
+estimate: {"agent-hours": 24, "size": "Epic"}
 files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:32:59Z"
+updated: "2026-12-25T20:54:08Z"
 ---
 
 # [Epic] Deliver one real parent and story through installed AITM
 
-## Current delivery decision · 25 December
+## Owner decision · 25 December 2026
+
+Remove the separate disposable hosted pilot from #1402. Rehearse the exact installed route on disconnected copies, then demonstrate one real eligible parent and leaf under separate live approval. All fourteen checks, terminal validation, recovery, evidence and independent readbacks remain required. Preserve prior pilot records as history. Any safety property still requiring hosted proof stops activation.
+
+Proceed with [#1457](https://github.com/kburson/aitm/issues/1457) under the [reviewed configuration plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/configured.md). The owner authorizes up to **10 active agent-hours** for #1457 alone, superseding its four-hour stop and the earlier planning hold. Retain Grok 4.7 High XPR. No scope expansion, separate feature budget, real-target write exception, activation or live delivery approved.
+
+## Earlier decision · superseded by the owner approval above
 
 Open in Dev. The five children are refined. Grok 4.7 High accepted the exact design and plan and independently reviewed the two holds below. Neither child has earned delivery credit.
 
@@ -39,12 +45,12 @@ The next scope decision concerns authorization of a narrowly supported installed
 | Rank | Child | Agent-hours | Requires |
 |---|---|---|---|
 | 10 | #1456 Make existing planning history usable | 3–4 | None |
-| 20 | #1457 Enable authorized real delivery | 3–4 | None |
+| 20 | #1457 Enable authorized real delivery | 5–10 | None |
 | 30 | #1458 Activate the installation | 2–3 | #1456, #1457 |
 | 40 | #1459 Deliver the selected leaf | 3–4 | #1458 |
 | 50 | #1460 Deliver the selected parent | 2–3 | #1459 |
 
-Rollup 13–18 active hours. Feature implementation has a separate budget. Separate authorization required for live activation and delivery.
+Rollup 15–24 active hours. Feature implementation has a separate budget. Separate authorization required for live activation and delivery.
 
 ## Agent Cost
 
