@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1446
 title: "[Defect] Detect a mismatched installed launcher before starting native work"
 kind: "defect"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1446"
 parent: null
 rank: 110
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:49Z"
-updated: "2026-12-25T05:11:54Z"
+updated: "2026-12-25T05:19:19Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2, "size": "S"}
 origin: "https://github.com/kburson/aitm/issues/1402"

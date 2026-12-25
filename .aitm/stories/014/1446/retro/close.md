@@ -9,3 +9,7 @@ The design and plan called for checking the actual interpreter, launcher, two ap
 Grok accepted design round 1, plan round 2 and the PR on the recovered exchange. Explicitly checking the live cache prefix and binding the read digest to the exact invocation strengthened the plan. Large unchanged lines can truncate a review request. Preserve the whole diff, verify a reduced-context copy against every change and ask the reviewer to confirm receipt through the last line. This preserved the same session and exact head. All reviews use declared-manual assurance.
 
 Started around 04:45 UTC, merged at 05:18 UTC. Elapsed through merge about 33 minutes including external waits. Provider durations total 986,926 ms and overlap that interval. Even charging them separately stays under four agent-hours. Exact active effort and billed cost unknown. The local story worktree and branch were removed after verifying a private recovery bundle. Remote source retained for traceability. No open review findings or story-owned locks.
+
+## Final readback
+
+[Sign-off publication](https://github.com/kburson/aitm/commit/d4e11ff77f2a947f11259003bdac9e92e3005b60) completed the required gates. GitHub closed #1446 as completed at 2026-12-25T05:18:57Z. Project 24 reports Done and Delivered. Confirmed the issue closing reference and Project Linked pull requests each returned only #1451, and the PR links back to #1446. The planning Done timestamp is recorded separately in events.jsonl.
