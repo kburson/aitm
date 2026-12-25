@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1447
 title: "[Defect] Issue one public pilot parent through the installed draft issuer"
 kind: "defect"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1447"
 parent: null
 rank: 120
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:49Z"
-updated: "2026-12-25T06:11:39Z"
+updated: "2026-12-25T06:18:24Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1402"
