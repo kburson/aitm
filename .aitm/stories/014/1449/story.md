@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1449
 title: "[Defect] Recover one interrupted Project field repair without a duplicate write"
 kind: "defect"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1449"
 parent: null
 rank: 140
@@ -12,7 +12,7 @@ children: []
 blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:51Z"
-updated: "2026-12-25T08:06:11Z"
+updated: "2026-12-25T08:17:51Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1402"

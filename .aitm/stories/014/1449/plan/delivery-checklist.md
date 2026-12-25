@@ -11,3 +11,5 @@ Plan session 01 is closed and superseded because design F1 changed the design di
 Grok 4.7 High [design XPR round 2](../design/reviews/1449-design-xpr-01/reviewer-response-2.md) accepted after closing F1. Core replay and policy validation passed with design declared-manual sha256:bdb7790147100a5cf781e23c6ce15b73390309da27612c15b0ca4ac7c02afbbd.
 
 Grok 4.7 High [plan XPR round 2](reviews/1449-plan-xpr-02/reviewer-response-2.md) accepted after closing P1,P2. Core replay and policy validation passed with plan declared-manual sha256:bac1d0c8d0e1770cc1abef0946611977f18d89423d83e5a705a449831c2cb958.
+
+JIT verified current receipts 2ff319c7a and 7c8f0dd0b before isolated worktree creation. Base and ownership unchanged.
