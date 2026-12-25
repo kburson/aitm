@@ -7,3 +7,5 @@ Owner selected [direct sessions](direct-review.md) for [design](../design/reader
 Grok 4.7 High [design XPR round 2](../design/reviews/1448-design-xpr-01/reviewer-response-2.md) accepted after closing F1,F2,F3. Core replay and policy validation passed with design declared-manual sha256:cc6f1b2da4efc322b2220ddf3a32d97baad1df76ca73b98d7a6f0b11c6f8aede.
 
 Grok 4.7 High [plan XPR round 2](reviews/1448-plan-xpr-01/reviewer-response-2.md) accepted after closing F1,F2,F3. Core replay and policy validation passed with plan declared-manual sha256:96a90d2aeecce71f0d4f9fc6aecd14a82ffe8b01b66758bf14f4a404a69740a1.
+
+JIT verified planning receipts for design 2478cf231 and plan 85933ffb2 before creating the isolated worktree. Both documents and trunk unchanged.
