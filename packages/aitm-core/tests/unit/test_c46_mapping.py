@@ -1,6 +1,7 @@
 """Exercise disputed legacy facts without invoking Git or a network."""
 
 import json
+from hashlib import sha256
 
 import pytest
 
@@ -373,3 +374,135 @@ def test_inventory_refuses_missing_or_nonlinear_legacy_history():
 
     with pytest.raises(ValueError, match="linear history"):
         inventory_v0(TIP, reader=MergeHistory({}))
+
+
+# Exact v0 lines from planning 1ceffa1bd4215a40455e4c72bb43c75fa1520b32.
+_UPDATES = (
+    (
+        ".aitm/stories/012/1238/events.jsonl",
+        3,
+        b'{"v": 0, "ts": "2026-12-24T15:37:24Z", "story": 1238, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"issue": "https://github.com/kburson/aitm/issues/1238", "basis": "Owner requested separate SDK and CLI scopes with shared Coast reference and #1238 prerequisite for #1438.", "scope": "SDK and standalone Coast harness"}}\n',
+    ),
+    (
+        ".aitm/stories/014/1402/events.jsonl",
+        16,
+        b'{"v": 0, "ts": "2026-12-24T21:50:03Z", "story": 1402, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"basis": "Reconcile nine closed children through #1437 and #1442 offline replay. Retain Dev and all native acceptance gates. No operational authority.", "path": "plan/2026-12-24-1402-resumption.md"}}\n',
+    ),
+    (
+        ".aitm/stories/014/1438/events.jsonl",
+        3,
+        b'{"v": 0, "ts": "2026-12-24T15:37:24Z", "story": 1438, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"issue": "https://github.com/kburson/aitm/issues/1438", "basis": "Owner requested separate SDK and CLI scopes with shared Coast reference and #1238 prerequisite for #1438.", "scope": "Installed standard CLI execution and Coast acceptance"}}\n',
+    ),
+    (
+        ".aitm/stories/014/1439/events.jsonl",
+        3,
+        b'{"v": 0, "ts": "2026-12-24T15:45:07Z", "story": 1439, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"prerequisite": 1438, "attachments": ["attachments/AITM-Getting-Started.pptx", "attachments/AITM-Coast-Lab.zip"], "revision": "c985f5331f63745772b94caa6915412c30e9d7f7", "basis": "Owner requested #1438 before tutorial delivery and the current presentation and Coast lab as starting materials."}}\n',
+    ),
+    (
+        ".aitm/stories/014/1440/events.jsonl",
+        3,
+        b'{"v": 0, "ts": "2026-12-24T16:21:05Z", "story": 1440, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"rank": 337, "from": null, "basis": "Owner approved the cleanup plan and prioritized all three phases ahead of #1402. Stop after #1441 for owner review before any #1442 implementation."}}\n',
+    ),
+    (
+        ".aitm/stories/014/1440/events.jsonl",
+        11,
+        b'{"v": 0, "ts": "2026-12-24T16:57:03Z", "story": 1440, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false}, "data": {"estimate": {"agent-hours": 1, "size": "S", "scope": "one guide insertion with seven verified paths"}, "basis": "Late scope-based effort estimate, never a prior forecast. No training.", "revision": "6fb3d9018b1bfb27c32b715683b2fd0d11de1340"}}\n',
+    ),
+    (
+        ".aitm/stories/014/1441/events.jsonl",
+        3,
+        b'{"v": 0, "ts": "2026-12-24T16:21:05Z", "story": 1441, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"rank": 338, "from": null, "basis": "Owner approved the cleanup plan and prioritized all three phases ahead of #1402. Stop after #1441 for owner review before any #1442 implementation."}}\n',
+    ),
+    (
+        ".aitm/stories/014/1441/events.jsonl",
+        8,
+        b'{"v": 0, "ts": "2026-12-24T16:57:03Z", "story": 1441, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false}, "data": {"estimate": {"agent-hours": 3, "size": "M", "scope": "seven-package inventory, permission probes and offline replay"}, "basis": "Late scope-based effort estimate, never a prior forecast. No training.", "revision": "6fb3d9018b1bfb27c32b715683b2fd0d11de1340"}}\n',
+    ),
+    (
+        ".aitm/stories/014/1442/events.jsonl",
+        3,
+        b'{"v": 0, "ts": "2026-12-24T16:21:06Z", "story": 1442, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"rank": 339, "from": null, "basis": "Owner approved the cleanup plan and prioritized all three phases ahead of #1402. Stop after #1441 for owner review before any #1442 implementation."}}\n',
+    ),
+    (
+        ".aitm/stories/014/1442/events.jsonl",
+        8,
+        b'{"v": 0, "ts": "2026-12-24T18:06:09Z", "story": 1442, "type": "core.story.updated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false}, "data": {"estimate": {"agent-hours": 3, "size": "M", "scope": "C1 implementation, three offline matrices, independent reviews and reversal"}, "basis": "C1 effort from approved plan before product edits", "revision": "6fb3d9018b1bfb27c32b715683b2fd0d11de1340"}}\n',
+    ),
+)
+
+
+def update_inventory(path, line, raw):
+    story = int(path.split("/")[-2])
+    return inventory(
+        {
+            path.replace("events.jsonl", "story.md"): header(story, "story"),
+            path: b"\n" * (line - 1) + raw,
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("path", "line", "raw"),
+    _UPDATES,
+    ids=[f"{p.split('/')[-2]}-{n}" for p, n, _ in _UPDATES],
+)
+def test_reviewed_update_is_evidence_only(path, line, raw):
+    original = update_inventory(path, line, raw)
+    mapped = map_v0(original)
+    assert mapped == map_v0(original)
+    assert not mapped.opaque
+    (event,) = mapped.events
+    row = json.loads(raw)
+    assert event.identity == f"{path}:{line}:{sha256(raw).hexdigest()}"
+    assert event.story == row["story"]
+    assert event.event_type == row["type"]
+    assert event.occurred_at == row["ts"]
+    assert event.actor.model_dump(exclude_none=True) == row["actor"]
+    assert event.data == row["data"]
+    assert event.provenance == row["provenance"]
+    assert mapped.model_copy(update={"events": ()}) == map_v0(
+        update_inventory(path, line, b"")
+    )
+
+
+def test_update_requires_exact_occurrence_and_parsed_content():
+    path, line, raw = _UPDATES[-1]
+    row = json.loads(raw)
+    for change in (
+        {"type": "core.unknown-required"},
+        {"data": {**row["data"], "estimate": False}},
+        {"data": {**row["data"], "priority": "P0"}},
+        {"provenance": {**row["provenance"], "runtime_transition": True}},
+    ):
+        changed = update_inventory(path, line, records({**row, **change}))
+        stale = update_inventory(path, line, raw)
+        stale.records[0].envelope.update(change)
+        for source in (changed, stale):
+            mapped = map_v0(source)
+            assert not mapped.events and len(mapped.opaque) == 1
+            assert [b.code for b in mapped.blockers] == [
+                "unsupported-required-legacy-event"
+            ]
+    for suffix in (raw, b" " + raw):
+        mapped = map_v0(update_inventory(path, line, raw + suffix))
+        assert [e.origin.line for e in mapped.events] == [line]
+        assert [e.origin.line for e in mapped.opaque] == [line + 1]
+        assert [b.code for b in mapped.blockers] == [
+            "unsupported-required-legacy-event"
+        ]
+    assert not map_v0(update_inventory(path, line, b" " + raw)).events
+    invalid = map_v0(update_inventory(path, line, records({**row, "v": True})))
+    assert [b.code for b in invalid.blockers] == ["unresolved-legacy-envelope"]
+
+
+def test_update_with_unserializable_envelope_or_relocated_path_stays_blocked():
+    path, line, raw = _UPDATES[0]
+    stale = update_inventory(path, line, raw)
+    stale.records[0].envelope["extra"] = float("inf")
+    relocated = update_inventory(path.replace("/012/", "/013/"), line, raw)
+    for source in (stale, relocated):
+        mapped = map_v0(source)
+        assert not mapped.events and len(mapped.opaque) == 1
+        assert [b.code for b in mapped.blockers] == [
+            "unsupported-required-legacy-event"
+        ]

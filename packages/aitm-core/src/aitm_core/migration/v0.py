@@ -1,5 +1,6 @@
 """Map legacy v0 occurrences without claiming v1 domain or runtime authority."""
 
+import json
 import re
 from collections import defaultdict
 from collections.abc import Iterable
@@ -652,6 +653,108 @@ def _issuance_aliases(
     return tuple(resolved)
 
 
+# Evidence only. Pin planning 1ceffa1bd4215a40455e4c72bb43c75fa1520b32.
+# (path, story, physical line, SHA-256 of raw line, SHA-256 of parsed envelope)
+_REVIEWED_UPDATES = frozenset(
+    (
+        (
+            ".aitm/stories/012/1238/events.jsonl",
+            1238,
+            3,
+            "e9b092a7cde2bbf4e1bde62c737c8d262dadb39e44c3ddd80b3bb8a16560f4c5",
+            "b2ae769b32c410c0b49ee80415bb5ee6f6d0d97fc4197baf979c2c30d3b27216",
+        ),
+        (
+            ".aitm/stories/014/1402/events.jsonl",
+            1402,
+            16,
+            "1412ddb09c516ce5ce0879c0bd3160e47c80ab0423010c7ced181640e1fea1f0",
+            "b25702352583e91f960061b3fde66257ec0a598bcbe3563af281730794d2b56f",
+        ),
+        (
+            ".aitm/stories/014/1438/events.jsonl",
+            1438,
+            3,
+            "bc96637a573f18b52550bc1798125b9f1631f9e00cd1b4242eeb53cabc0c5f9d",
+            "ad1d752be8f7f4108ef86ebc72eea01d7098e82f251771ef8e744afe3c629256",
+        ),
+        (
+            ".aitm/stories/014/1439/events.jsonl",
+            1439,
+            3,
+            "59b08ad5c0f997451a2da41f694b2f047e76800d46bfb5181b7e93071b7d22b3",
+            "b2a01b55d7c2acc6491d22943fc033ba07f8b82cb8cb87123e6f0df8ed010edf",
+        ),
+        (
+            ".aitm/stories/014/1440/events.jsonl",
+            1440,
+            3,
+            "e558cd5891ecc7674e3ff3795ee23aec5aa82383798d12c37ae582051b55d75a",
+            "8cc9b109c24af2fd89f2d9de5e4691a10a59246fb89e242d7a498dbf82ae45c7",
+        ),
+        (
+            ".aitm/stories/014/1440/events.jsonl",
+            1440,
+            11,
+            "8beb0ae606cb7e1d1f007987ddd8496f3d59cff63beb26f66791263d63cb7f72",
+            "2e8d508c724b8ab490218bf3014a4925779cdfeaf102686a1592655ee7162794",
+        ),
+        (
+            ".aitm/stories/014/1441/events.jsonl",
+            1441,
+            3,
+            "625e3046cc06218092a0980de90be119ba496ffd5a080d31fd13a746c451321f",
+            "e34b8bea9e4324281fbc1237c992a1e484429a5a44d706202f4dc9d2bfb34300",
+        ),
+        (
+            ".aitm/stories/014/1441/events.jsonl",
+            1441,
+            8,
+            "ba32f9ddcbac0e427343ea6628c970b3970d22d85e0186304007da90ff27c8c0",
+            "68386477c889c7122496bcde9fd7bc2ff492f1a66948039b8f9f8a873a3e0380",
+        ),
+        (
+            ".aitm/stories/014/1442/events.jsonl",
+            1442,
+            3,
+            "d8e31077ffb684004d07d4af8ca99ddd04e0a0d70c0af15138a3ce2bccb70e5a",
+            "6766d44f72675c995f39efacd770735e35bd8980fdb7aab04586a9461c00aae7",
+        ),
+        (
+            ".aitm/stories/014/1442/events.jsonl",
+            1442,
+            8,
+            "0dff68e683fa16fc8391ac23e9ad7dcbd4343e3301ef31792fb53a62f02aa851",
+            "023049b6c907ec09bcd2d1ba4bafec8e060f882760023ab53628872b65be65ff",
+        ),
+    )
+)
+
+
+def _reviewed_update(record: LegacyRecord) -> bool:
+    origin = record.origin
+    if record.envelope.get("story") != record.file_story:
+        return False
+    # In-memory envelopes can change independently of their original raw digest.
+    try:
+        encoded = json.dumps(
+            record.envelope,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError, RecursionError):
+        return False
+    return (
+        origin.path,
+        record.file_story,
+        origin.line,
+        origin.raw_digest,
+        sha256(encoded).hexdigest(),
+    ) in _REVIEWED_UPDATES
+
+
 def map_v0(inventory: MigrationInventory) -> MappedRecords:
     """Project known data and report every unsupported required input."""
     blockers = list(inventory.blockers)
@@ -674,7 +777,9 @@ def map_v0(inventory: MigrationInventory) -> MappedRecords:
                 )
             )
             continue
-        if event.event_type not in _RECORDED_CORE_TYPES:
+        if event.event_type not in _RECORDED_CORE_TYPES and not (
+            event.event_type == "core.story.updated" and _reviewed_update(record)
+        ):
             opaque.append(event)
             if event.event_type.startswith("core."):
                 blockers.append(
