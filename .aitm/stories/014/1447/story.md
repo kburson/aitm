@@ -9,7 +9,7 @@ parent: 1402
 rank: 120
 priority: "P0"
 children: []
-blocking: []
+blocking: [1402]
 blocked-by: []
 created: "2026-12-25T03:12:49Z"
 updated: "2026-12-25T03:13:18Z"
