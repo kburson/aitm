@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1455
 title: "[Epic] Deliver one real parent and story through installed AITM"
 kind: "epic"
-state: "refine"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1455"
 parent: 1
 rank: 460
@@ -11,16 +11,18 @@ priority: "P1"
 children: []
 blocking: []
 created: "2026-12-25T18:46:59Z"
-estimate: {"agent-hours": null, "size": "Epic"}
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/index.md", "plan/delivery-checklist.md"], "attachments": []}
+estimate: {"agent-hours": 18, "size": "Epic"}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T18:50:51Z"
+updated: "2026-12-25T18:52:40Z"
 ---
 
 # [Epic] Deliver one real parent and story through installed AITM
+
+[Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/design/delivery.md)
 
 Parent #1 · Enhancement · P1 · Rank 460
 
