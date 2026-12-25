@@ -1,0 +1,1 @@
+Codex accepts the verdict for the exact head, tree, and test routing. No unresolved findings. The first transmission earned no credit. Only the verdict after complete retransmission counts. Keep #1457 open for qualified intake and rehearsal.

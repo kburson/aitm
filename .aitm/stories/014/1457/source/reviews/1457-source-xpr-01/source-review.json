@@ -1,0 +1,45 @@
+{
+  "schema": "aitm.source-review/v1",
+  "record_id": "1457-source-xpr-01",
+  "story": 1457,
+  "attempt": "attempt-1",
+  "generation": 1,
+  "source": {
+    "kind": "code",
+    "repository": "kburson/aitm",
+    "scope": "PR #1462",
+    "base": "de361838e013d515e5b03465ed770abb936ccf3c",
+    "head": "0a8d3ffc0531a5c9648ed030ab108d7a716ec41a",
+    "tree": "9d3fb096d517082670a74907d81eab71cdf4f085",
+    "input_manifest": "3c328de34d93b7f300a1fff25b718029a0531ed87fd24b27e19a38b69e991ab8"
+  },
+  "implementations": [
+    {
+      "namespace": "story-1457",
+      "session": "Codex-1457",
+      "provider": "openai"
+    }
+  ],
+  "reviewer": {
+    "participant": {
+      "namespace": "story-1457",
+      "session": "1457-source-xpr-01",
+      "provider": "xai"
+    },
+    "host": "grok",
+    "model": "grok-4.7",
+    "effort": "high",
+    "provenance": "direct CLI with declared aliases"
+  },
+  "reviewed_at": "2026-12-25T21:41:45.782376+00:00",
+  "verdict": "pass",
+  "findings": [],
+  "responses": [
+    {
+      "path": "reviewer-response-4.md",
+      "digest": "35cc71c548199b645d4109d4b8d2df06b0069a666f4089b337afa19de0fe0477"
+    }
+  ],
+  "adapter_version": "direct-manual-1",
+  "assurance": "declared-manual"
+}

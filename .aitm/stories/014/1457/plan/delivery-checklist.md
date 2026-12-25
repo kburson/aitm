@@ -17,3 +17,5 @@ December 25 · Configuration replan [plan XPR](../plan/reviews/1457-plan-xpr-202
 25 December · [Namespace design and plan](index.md#installed-namespace-verification) accepted by independent Grok 4.7 High XPR. Both exact portable bundles passed Core replay. Configured GitHub namespace only. No new scope, spending, or live authorization.
 
 25 December · [#1462](https://github.com/kburson/aitm/pull/1462) candidate 0a8d3ffc0531a5c9648ed030ab108d7a716ec41a. [Self-review](../source/reviews/1457-source-sar-01/review-1.md) and [admission replay](configured-proof/4/README.md). Both wheel hashes and the last four observations reproduced in a second scratch directory, 727 installed tests passed again. Earlier SHA e42d7fcfc failed README list style. No subject or delivery credit. Exact source and results XPR tracked separately.
+
+[PR #1462 XPR](../source/reviews/1457-source-xpr-01/README.md) accepted the exact head and tree with 29 passing checks, five skipped and successful trusted readback. No live authorization or subject rehearsal credit.

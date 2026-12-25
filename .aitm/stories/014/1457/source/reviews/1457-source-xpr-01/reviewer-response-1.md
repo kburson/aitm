@@ -1,0 +1,1 @@
+The review has to cover the full diff, including the omitted middle. I will read that section and the registered XPR procedure, then decide from the packet alone.

@@ -1,0 +1,2 @@
+Segments 2 to 4 equal packet 1 138526 3c328de34d93b7f300a1fff25b718029a0531ed87fd24b27e19a38b69e991ab8
+Core source record validation passed. Declared manual only. 9f512b4c527c6a1826748ed76b3db2a5271a963d4956e6e1150cc3f4101d83e7
