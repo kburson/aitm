@@ -2397,6 +2397,14 @@ tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_existing_decl
 tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_single_scope_and_unknown_blockers_fail_before_writes	fast-unit	yes	yes
 tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_reads_exact_fetched_planning_and_regular_blobs	fast-unit	yes	yes
 tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_selected_nonregular_mode_refuses_before_blob_read	fast-unit	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_import_origin	fast-unit	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_isolation_flags	fast-unit	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_keyword_contract	fast-unit	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_refuse_before_dispatch	local-integration	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_selected_process_is_explicit	fast-unit	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_shadow_refused_before_import	fast-unit	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_single_read_and_refusals	fast-unit	yes	yes
+tools/ci/tests/test_adoption_launcher.py::test_verified_files_repeat	local-integration	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_archive_reader_requires_exact_members	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_artifact_digest_and_attempt_binding	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_authenticated_failure_survives_missing_job_and_artifact	fast-unit	yes	yes

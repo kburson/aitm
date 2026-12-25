@@ -85,3 +85,50 @@ The example uses an existing story number. It does not authorize its execution. 
 Use a canonical UUID for the cycle. Use `core-unit` only with a separately qualified environment and reviewed specification. Each successful assessment obtains two matching fresh reads. A check, including replay, takes another pair after receiving the journal result. Verification never launches work. An unrelated planning descendant can qualify when the six records are unchanged and ancestry from both the approved base and execution revision is confirmed. Keep the original evidence if a later assessment holds. Older receipts without the execution revision cannot establish ancestry.
 
 Only current successful verification exits zero. Failed checks exit 1, stale inputs or missing discrepancy review exit 2, and unavailable authority or evidence exits 5. Inspect is read-only and reports no execution verdict. A change restored between reads or made after the final observation can escape detection. Repeat verification at use. No command awards credit or changes workflow state.
+
+## Check the #1446 adoption launcher offline
+
+This one-run macOS arm64 check targets Core and GitHub from source
+`d948ddf54473c4339650adbe1e22c1791306191a`. The reviewed wheel hashes,
+CPython 3.13.9 executable hash and uv script body hash are in
+[the qualification script](../../tools/qualification/adoption_launcher.py).
+Use the retained wheels with those exact hashes. A rebuild or a matching
+version label does not establish that identity.
+
+Use a trusted checkout of the tool with the pinned planning history available.
+Set `TRUSTED_PYTHON` to the absolute path of a trusted CPython 3.13.9,
+`VENV` to the physical root of the selected private uv environment,
+`WHEELS` to the physical directory containing the two reviewed wheels and
+`EVIDENCE` to a fresh private directory outside the checkout. Keep the
+installation and wheels quiescent. The OS, standard library and independently
+qualified third-party dependencies are trusted. The verifier checks the two
+application packages and their imports. It does not audit dependencies or
+protect against a concurrent replacement.
+
+Run from the repository root. The shell retains the first stdout receipt.
+The sandbox denies networking and ordinary file writes, allowing Git to open
+`/dev/null`. Use only a successful, nonempty receipt.
+
+```sh
+(
+  set -euC
+  umask 077
+  check_adoption_launcher() {
+    env -i HOME="$EVIDENCE" PATH=/usr/bin:/bin GIT_OPTIONAL_LOCKS=0 \
+      GIT_ALLOW_PROTOCOL="" GIT_NO_LAZY_FETCH=1 /usr/bin/sandbox-exec \
+      -p '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (literal "/dev/null"))' \
+      "$TRUSTED_PYTHON" -I -S -B -X pycache_prefix=/dev/null \
+      tools/qualification/adoption_launcher.py "$VENV" "$WHEELS"
+  }
+  check_adoption_launcher > "$EVIDENCE/first.json"
+  test -s "$EVIDENCE/first.json"
+  check_adoption_launcher > "$EVIDENCE/repeat.json"
+  cmp "$EVIDENCE/first.json" "$EVIDENCE/repeat.json"
+)
+```
+
+The selected interpreter rechecks the installation before loading application
+code. It calls the verified console entry point with no injected services for
+one pinned migration dry run. On failure, retain stderr, inspect the reported
+boundary and stop. A match grants no hosted authority, changes no user launcher
+and cannot authorize a later invocation. Recheck before further work.
