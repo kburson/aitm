@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from time import time
 
 from aitm_core.models.config import BacklogIssuer
@@ -13,7 +14,7 @@ from aitm_core.providers.projection_recovery import (
     Observation,
 )
 
-from .host import Scope
+from .host import Scope, check
 from .project import OWNER, SET, Projection
 from .source import digest, positive
 
@@ -78,6 +79,10 @@ def _expected(scope: Scope, grant: Grant) -> Acknowledgement:
 
 
 def _matches(response, scope: Scope, viewer: int, ack: Acknowledgement) -> bool:
+    return _item_matches(response, scope, viewer, ack, ack.grant.option, "Backlog")
+
+
+def _item_matches(response, scope, viewer, ack, option, name):
     grant = ack.grant
     data = response["data"]
     node = data["node"]
@@ -121,8 +126,8 @@ def _matches(response, scope: Scope, viewer: int, ack: Acknowledgement) -> bool:
         and dict(
             __typename="ProjectV2ItemFieldSingleSelectValue",
             field=dict(id=grant.field, name="Status"),
-            optionId=grant.option,
-            name="Backlog",
+            optionId=option,
+            name=name,
         )
         in rows
     )
@@ -208,3 +213,37 @@ class BacklogReader:
         except Exception:
             return None
         return None
+
+
+@dataclass(frozen=True)
+class Status:
+    """Raw item state only. Never a Core acknowledgement."""
+
+    option: str
+    name: str
+    owner: str
+    version: str
+
+
+_STATUS_QUERY = QUERY.replace("id isArchived", "id updatedAt isArchived")
+
+
+def read_status(reader: BacklogReader, dev: str) -> Status:
+    """Use the same independent viewer without granting signed acceptance."""
+    grant = reader.grant
+    check(
+        reader.active(grant)
+        and type(dev) is str
+        and dev.strip()
+        and dev != grant.option
+    )
+    expected = _expected(reader.scope, grant)
+    response = reader.read(_STATUS_QUERY, {"id": grant.item})
+    for option, name in ((grant.option, "Backlog"), (dev, "Dev")):
+        if _item_matches(response, reader.scope, reader.viewer, expected, option, name):
+            version = response["data"]["node"]["updatedAt"]
+            check(type(version) is str and version.endswith("Z") and "T" in version)
+            datetime.fromisoformat(version)
+            check(reader.active(grant))
+            return Status(option, name, expected.revision, version)
+    raise ValueError("Unverified Status")
