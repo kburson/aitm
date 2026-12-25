@@ -1,0 +1,13 @@
+diff --git a/.aitm/stories/014/1402/design/rerun.md b/.aitm/stories/014/1402/design/rerun.md
+--- a/.aitm/stories/014/1402/design/rerun.md
++++ b/.aitm/stories/014/1402/design/rerun.md
+@@ -9,3 +9,9 @@
+ 3. Independently use disconnected original #1437 child publication copies, never a reconstructed substitute. Persist one simulated wrong-to-correct Status SET after durable claim and die before reply. Restart by observation, verify unchanged identity and Owner, publish local proof by expected tip and observe again. Replay must never resend. Already correct on another copy must consume and send nothing. Single-writer cooperation and authoritative synthetic reads are assumptions.
+ 
+ Every stage repeats all earlier gates on fresh inputs, including a second isolated replay. Compare semantic outcomes despite fresh keys, paths and Git IDs. Stop progression at first regression, retain failing input, expected versus actual effects, time, prior success and proposed decision. Distinguish harness failure from product failure. Require fresh independent direct Grok 4.7 High acceptance for design and plan before implementation and each exact evidence packet before advancement. No credit on drift. Preserve unanswered gates, especially hosted integration and real adoption.
++
++## Separate history oracles
++
++Historical 1ceffa1bd4215a40455e4c72bb43c75fa1520b32 alone must move from 9,788 mapped of 9,801 to 9,798. Require exactly the ten core.story.updated identities at #1238:3, #1402:16, #1438:3, #1439:3, #1440:3,11, #1441:3,8 and #1442:3,8. Compare the entire historical ordered mapping against the hash-pinned pre-fix model after moving just these ten from opaque and removing only their ten cutover blockers. For each verify original path, line, raw digest, complete preserved event including provenance and data against the original evidence. The three #1158 opaque records are additional and remain unchanged.
++
++For refreshed planning independently enumerate all records by path, line and raw digest. Require unchanged historical records and evidence including the ten above, same three opaque identities and same reservation set. Inventory every addition with its own source identity, type and disposition. Require each mapped once with no missing, extra, conflicting or blocked additions. Derive totals from this inventory, never apply the historical count delta to later events. Stop on unexplained differences.
