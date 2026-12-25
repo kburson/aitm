@@ -219,4 +219,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1440 · Three-phase codebase cleanup
 
 [Shared plan review for #1440, #1441 and #1442](stories/014/1440/plan/reviews/cleanup.md)
-| [#1445](stories/014/1445/story.md) | [design](stories/014/1445/design/reviews/) · [plan](stories/014/1445/plan/reviews/) · [source](stories/014/1445/source/reviews/) |
+
+## #1445 · Legacy story updates
+
+[design](stories/014/1445/design/reviews/) · [plan](stories/014/1445/plan/reviews/) · [source](stories/014/1445/source/reviews/)
