@@ -3,3 +3,5 @@
 25 December 2026 UTC from 08:02. Codex implements and owns closure. Attempt 1, no prerequisites. Target trunk 015952247f60df364ec27e60d2c59425c1088642. [Ordinary admission](admission.json) clear. [Installed baseline](baseline.txt) confirms the default manual hold. Require isolated tests, disconnected installed proof, applicable CI, trusted verification and SAR.
 
 Owner selected [direct sessions](direct-review.md) for [design](../design/repair.md), [plan](repair.md) and current PR head. Grok 4.7 High reviews and Codex responds. No legacy tool, advisory credit, new story or live operation.
+
+Grok 4.7 High [plan XPR](reviews/1449-plan-xpr-01/reviewer-response-1.md) accepted round 1 with no findings. Core replay and policy validation passed with plan declared-manual sha256:6818f793cc79f3dbb23a60a8dd6ff17cc9b53ef99835c7aa0ad77ac2475a4923. No native protocol receipt claimed.
