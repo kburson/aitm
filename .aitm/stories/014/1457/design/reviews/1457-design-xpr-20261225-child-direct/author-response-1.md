@@ -1,0 +1,1 @@
+F1: bind the exact tuple and recheck at send. F2: require every operation, with the same change gate for each. F3: explicitly require signed independent reads and receipts, missing-proof refusal, no resend and no out-of-scope change.

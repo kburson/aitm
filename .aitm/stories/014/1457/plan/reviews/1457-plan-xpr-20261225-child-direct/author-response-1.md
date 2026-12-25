@@ -1,0 +1,1 @@
+F1: default denial and positive simulation are separate obligations, with only the authorized simulated route relevant to feasibility. F2: cost the complete remaining route under one cap. F3: verify the complete predicate regardless of graph location.
