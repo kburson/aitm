@@ -235,3 +235,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1448 · Independent Backlog reader
 
 [Design](stories/014/1448/design/reviews/) · [Plan](stories/014/1448/plan/reviews/) · [Source](stories/014/1448/source/reviews/)
+
+## #1449 · Interrupted Status repair
+
+[Design](stories/014/1449/design/reviews/) · [Plan](stories/014/1449/plan/reviews/) · [Source](stories/014/1449/source/reviews/)

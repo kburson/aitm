@@ -1,0 +1,5 @@
+Original #1437 child 2 3e507f8bf7538b3b36c03f04513341c77f543fb7 5fe66c794e341129cdbfccaf87260da80879796999ba1d8307390bdf7ea39ac8 workflow_id='aitm-delivery' revision='f9c4d2734b7caefc5f038be95bb7fec045bb1552715d50707b98bdcde1b61ca7' state_id='backlog' label='Backlog' terminal=False capability=None
+Installed Live.prepare_send, synthetic pages only, observed Observation(value='dev', version='80665e2dff0af832c583beeb258b656387102c716a342a1635c83b0a2c4ec9e1', complete=True) desired backlog, Hold: repair status on #2 manually with authorization and re-read before resuming
+8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14  aitm_core-0.1.0-py3-none-any.whl
+fd21042dadbac772aebf0b1b8c8ae4c974ca0b83035bc2aded27f81ba76d8493  aitm_github-0.2.0-py3-none-any.whl
+Python 3.13.9 -IB network denied. Original records tip 5304e95b51a161a103947ea1e9456f2754accb1c matches #1437 ledger. Exact child publication is its ancestor. Original grants expired, no reuse for authority.
