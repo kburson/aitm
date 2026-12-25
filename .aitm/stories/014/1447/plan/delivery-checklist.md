@@ -7,3 +7,5 @@ Owner selected [direct sessions](direct-review.md) for [design](../design/draft.
 Grok 4.7 High [design XPR round 2](../design/reviews/1447-design-xpr-01/reviewer-response-2.md) accepted after closing D1. Core replay and policy validation passed with design declared-manual sha256:d259c9b8b33b8ab67248ce82ae19dca21a9f29684dff484e57933ef4b922de7f.
 
 Grok 4.7 High [plan XPR round 2](reviews/1447-plan-xpr-01/reviewer-response-2.md) accepted after closing F1,F2,F3. Core replay and policy validation passed with plan declared-manual sha256:e1c6c4864823fa117a82e1a393e66d834115cdb03de75b214cc91acf13dc0b2e.
+
+JIT confirmed on 25 December. [Design receipt](https://github.com/kburson/aitm/commit/183d1904e) and [plan receipt](https://github.com/kburson/aitm/commit/e240add3b) read back before worktree creation. Portable plan import renames embedded Decision headings to avoid duplicate sections. Original replies retained unchanged.
