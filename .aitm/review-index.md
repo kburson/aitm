@@ -223,3 +223,7 @@ The [review archive retention index](../docs/private-review-archive-retention.md
 ## #1445 · Legacy story updates
 
 [design](stories/014/1445/design/reviews/) · [plan](stories/014/1445/plan/reviews/) · [source](stories/014/1445/source/reviews/)
+
+## #1446 · Installed launcher
+
+[Design](stories/014/1446/design/reviews/) · [Plan](stories/014/1446/plan/reviews/) · [Source](stories/014/1446/source/reviews/)

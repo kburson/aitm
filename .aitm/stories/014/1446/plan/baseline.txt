@@ -1,0 +1,3 @@
+2026-12-25 UTC. Network and file writes denied for read-only signature inspection on macOS, isolated Python -IB. No operator commands or external sends. Both have the same interpreter binary digest.
+PATH resolves 0edce47af26f6db957664cc97a36cd3062af9ca2. Core 0.1.0 main() -> int. Missing draft_issuer, plan_entry_issuer and projection_reader.
+Selected Core d948ddf54473c4339650adbe1e22c1791306191a tree a52f7f12bcb637fe1922be7481c127f505f31912. Core 0.1.0 main(*, draft_issuer=None, projection_reader=None, plan_entry_issuer=None) -> int. GitHub package unchanged since build 4637c7bc4. Expected pins in design.
