@@ -5,3 +5,5 @@
 Owner selected separate [direct sessions](direct-review.md) for [design](../design/launcher.md), [plan](launcher.md) and PR head. Grok 4.7 High reviews and Codex responds. Keep SAR separate. No legacy tool or advisory credit. No authorization for additional stories, global installs or hosted adoption.
 
 Grok 4.7 High [design XPR](../design/reviews/1446-design-xpr-01/reviewer-response-1.md) accepted round 1 with no findings. Core replay and policy validation passed with design declared-manual sha256:cc71acc382b8b950c8c1a290e8adf78fd45adebfb3cf135a3027fd753d6c76b0. No native protocol receipt claimed.
+
+Grok 4.7 High [plan XPR round 2](reviews/1446-plan-xpr-01/reviewer-response-2.md) accepted dabbee887699f247c1b742f9d48ceab75072e6b47085a4cb9e7cfc9b4f834a82 with both F1 and F2 closed. Core verified both rounds, patch chain and participant policy as declared manual. JIT confirms unchanged base, ownership and pins. Wheel contents agree with all 291 Core and 21 GitHub source files.
