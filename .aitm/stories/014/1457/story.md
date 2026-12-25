@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1457
 title: "Enable authorized real delivery"
 kind: "story"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1457"
 parent: 1455
 rank: 20
@@ -12,15 +12,17 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:06Z"
 estimate: {"agent-hours": 4, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/index.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:15:29Z"
+updated: "2026-12-25T19:24:30Z"
 ---
 
 # Enable authorized real delivery
+
+[Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/delivery.md)
 
 Parent #1455 · Rank 20 · P1 · 4 h upper estimate
 
