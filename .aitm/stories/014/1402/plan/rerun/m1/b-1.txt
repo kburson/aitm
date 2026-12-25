@@ -1,0 +1,78 @@
+2026-12-25T08:58:51Z
+51fd0cc3377778235f019bd168a7033289de3f75 refs/heads/planning
+de361838e013d515e5b03465ed770abb936ccf3c refs/heads/trunk
+{"expected_build": "de361838e013d515e5b03465ed770abb936ccf3c", "mismatch": "payload inventory"}
+stale exit 1 empty stdout
+{"build": "de361838e013d515e5b03465ed770abb936ccf3c", "imports": ["aitm_core", "aitm_github", "aitm_core.cli.app"], "input": "1ceffa1bd4215a40455e4c72bb43c75fa1520b32", "interfaces": ["draft_issuer", "plan_entry_issuer", "projection_reader"], "interpreter": "b64058cfba60c56399509ef923a2b39457c621095583aaff7488c93f1ee9e60a", "launcher": "e9ea62877f449eb1548f9748678fd59bfb6826581f8510c3ff06c1e9587e3a9c", "location": "e7da74964e74abb4346c430e0459d1af381943c99a1adec06f8b90d79d1d1b38", "result": "b62b790992439f34d69e87793f2ce3e4072d253ec7d987f72e149c65766edcbb", "wheels": {"aitm_core-0.1.0-py3-none-any.whl": "8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14", "aitm_github-0.2.0-py3-none-any.whl": "54aa10179b4e54b2f94d8f28f56df707f5a1f0b3bf756d5fbcdd4ef83b693f7d"}}
+b62b790992439f34d69e87793f2ce3e4072d253ec7d987f72e149c65766edcbb  1ceffa1bd4215a40455e4c72bb43c75fa1520b32.1
+b62b790992439f34d69e87793f2ce3e4072d253ec7d987f72e149c65766edcbb  1ceffa1bd4215a40455e4c72bb43c75fa1520b32.2
+d32e9e47ac921ce68dbbd678ed948a741b498993e96a502b85aa6122830338ef  51fd0cc3377778235f019bd168a7033289de3f75.1
+d32e9e47ac921ce68dbbd678ed948a741b498993e96a502b85aa6122830338ef  51fd0cc3377778235f019bd168a7033289de3f75.2
+aitm_core 291 8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14
+aitm_github 24 54aa10179b4e54b2f94d8f28f56df707f5a1f0b3bf756d5fbcdd4ef83b693f7d
+restored .aitm/stories/012/1238/events.jsonl 3 e9b092a7cde2bbf4e1bde62c737c8d262dadb39e44c3ddd80b3bb8a16560f4c5 core.story.updated mapped
+restored .aitm/stories/014/1402/events.jsonl 16 1412ddb09c516ce5ce0879c0bd3160e47c80ab0423010c7ced181640e1fea1f0 core.story.updated mapped
+restored .aitm/stories/014/1438/events.jsonl 3 bc96637a573f18b52550bc1798125b9f1631f9e00cd1b4242eeb53cabc0c5f9d core.story.updated mapped
+restored .aitm/stories/014/1439/events.jsonl 3 59b08ad5c0f997451a2da41f694b2f047e76800d46bfb5181b7e93071b7d22b3 core.story.updated mapped
+restored .aitm/stories/014/1440/events.jsonl 3 e558cd5891ecc7674e3ff3795ee23aec5aa82383798d12c37ae582051b55d75a core.story.updated mapped
+restored .aitm/stories/014/1440/events.jsonl 11 8beb0ae606cb7e1d1f007987ddd8496f3d59cff63beb26f66791263d63cb7f72 core.story.updated mapped
+restored .aitm/stories/014/1441/events.jsonl 3 625e3046cc06218092a0980de90be119ba496ffd5a080d31fd13a746c451321f core.story.updated mapped
+restored .aitm/stories/014/1441/events.jsonl 8 ba32f9ddcbac0e427343ea6628c970b3970d22d85e0186304007da90ff27c8c0 core.story.updated mapped
+restored .aitm/stories/014/1442/events.jsonl 3 d8e31077ffb684004d07d4af8ca99ddd04e0a0d70c0af15138a3ce2bccb70e5a core.story.updated mapped
+restored .aitm/stories/014/1442/events.jsonl 8 0dff68e683fa16fc8391ac23e9ad7dcbd4343e3301ef31792fb53a62f02aa851 core.story.updated mapped
+1ceffa1bd4215a40455e4c72bb43c75fa1520b32 824 9801 9798 3 52 58a1972b3839f1a94e788d638761c6883fc82884006c0ffc10040d6fd90ad7dd cutover blockers 0, injected unsupported-required-legacy-event
+added .aitm/stories/014/1402/events.jsonl 17 543b0c79e32c5b838184df743412c8d547c9ac7e9a9f8213d2d71e7df629d95a core.children.added mapped
+added .aitm/stories/014/1402/events.jsonl 18 7b6d46e3c2bc503bdeb5d94b217cfca61ae6f86c3459d84036bac32e261c79ac core.link.parentage-reconciled mapped
+added .aitm/stories/014/1402/events.jsonl 19 7dd20602c6b79c709c6400033eb5a18b3b406618246d5eaedd2210cfaf11b437 core.link.dependency-reconciled mapped
+added .aitm/stories/014/1445/events.jsonl 1 0b214d114f1cebb7854e9e3cb2729c9eb04376eea78df1fd05b5b05138292524 core.story.graduated mapped
+added .aitm/stories/014/1445/events.jsonl 2 cee3ab005e825c3724be4f94362de47214bda3ae228bafcfc717dadb9a85c7dc core.state.entered mapped
+added .aitm/stories/014/1445/events.jsonl 3 d7b4f447ceaa97e783e8e42c1cfcf8cbd7a381dd5b35eccad3f2a9aa4cf4aae4 core.link.parent-set mapped
+added .aitm/stories/014/1445/events.jsonl 4 5ad776fba9077354745b419cb28d6de1d45e6e4135d484bda24cfb7461f47a65 core.link.dependency-reconciled mapped
+added .aitm/stories/014/1445/events.jsonl 5 bafee244f48a02c11de25e1782d7e4e5f69bd456cad952a20d2c4b42db793697 core.state.entered mapped
+added .aitm/stories/014/1445/events.jsonl 6 20f7b96539b2559e01a7d5d14a1548871fe0e4471cc44f883ff1758742b687bd core.state.entered mapped
+added .aitm/stories/014/1445/events.jsonl 7 1dcb568cc4a7ebf30420b343af5b7c4b146eff40e0a6ab3475115c96114c0c7f core.state.entered mapped
+added .aitm/stories/014/1445/events.jsonl 8 63f0a272061d0cc10a3878d34ce7ef7e9023a6f960d033db610d7f1a8c944eec core.state.entered mapped
+added .aitm/stories/014/1445/events.jsonl 9 2a76fb990eb2b1a99007f91de3c6ef4e65de73794bcc16cc586503fd8f15106a core.state.entered mapped
+added .aitm/stories/014/1446/events.jsonl 1 20c6f17f8d4b48623a67761cbb8713def2c472c7a3610bd297cf728b9ea30525 core.story.graduated mapped
+added .aitm/stories/014/1446/events.jsonl 2 e3b5eba923726390e4d680390e8f1a50f11cb958ee00d0ba4872cd9b4987d412 core.state.entered mapped
+added .aitm/stories/014/1446/events.jsonl 3 7d6f869bf416ecc656afb25366a2b332bc6376514c522a2fafb7f47c504e2d9b core.link.parent-set mapped
+added .aitm/stories/014/1446/events.jsonl 4 3880b07f964e9156fc6d55ffd7a8df0c1d2020a502ceff761fafa4d1f376ddb4 core.link.dependency-reconciled mapped
+added .aitm/stories/014/1446/events.jsonl 5 979cb1734f3251e2553359abca7c9b193df6e08a44824907fabb7dd176c24dd6 core.state.entered mapped
+added .aitm/stories/014/1446/events.jsonl 6 db8406a2735ac301c362e56c2f8af913bdaee811af5344fc2b46760ff03f03c0 core.state.entered mapped
+added .aitm/stories/014/1446/events.jsonl 7 ec592b13db493efe320db0ac135437556f81c6475dbf5445be0b18b0802194d4 core.state.entered mapped
+added .aitm/stories/014/1446/events.jsonl 8 b4611bcfc36f3680291abd533796dbc5e6c1992f9b823b0073458039c2652dbb core.state.entered mapped
+added .aitm/stories/014/1446/events.jsonl 9 2a2f7073d0fff553053f16fce9f3f40cb2c48f8def762ce82dbf00034b17fb9f core.state.entered mapped
+added .aitm/stories/014/1447/events.jsonl 1 78278f839f89a05fa219b712386fe7a23ee1b11b59a2172d098c06dd63cb67dc core.story.graduated mapped
+added .aitm/stories/014/1447/events.jsonl 2 9dadc162bf59d7cb53c975482d34d3a93c24e99fb4e4b5be5d412d8e6674ae81 core.state.entered mapped
+added .aitm/stories/014/1447/events.jsonl 3 b32917dab33d8ac2ac4ff243d7600abbf85571d5fa87ec5d786fac739878fb68 core.link.parent-set mapped
+added .aitm/stories/014/1447/events.jsonl 4 4218e1c6c1e0f61b42043945f13a6e6447dfea9d89ffd030af4b4cc14cc298ff core.link.dependency-reconciled mapped
+added .aitm/stories/014/1447/events.jsonl 5 0f1efd1957bbeedc3395d04d74de1cf5b98785e0178d0aa42f700de86b6a2acf core.state.entered mapped
+added .aitm/stories/014/1447/events.jsonl 6 3fc6067db6009c46b8a0ce488035d529d6abfc497c807035c0d739496c020304 core.state.entered mapped
+added .aitm/stories/014/1447/events.jsonl 7 624505a42dcf2a11615491d5444d93411fc08282bff40e76e2982123c42c7dd6 core.state.entered mapped
+added .aitm/stories/014/1447/events.jsonl 8 b50271f168875832cf63c80861b73abd2adad36a630c11c4a7dbea2634047d8f core.state.entered mapped
+added .aitm/stories/014/1447/events.jsonl 9 ce070fe8cb152a8f49212454226fc4a2c9615029289fdd038c74ebf934dddbe9 core.state.entered mapped
+added .aitm/stories/014/1448/events.jsonl 1 b81cc1410ab4064847306d8f3b4e191862b094eb42cee2cdc201adf2b32c352a core.story.graduated mapped
+added .aitm/stories/014/1448/events.jsonl 2 b12c2f12d0032b136727e0b1ddcb12088e931bfdb45ecbd8208db695914d340e core.state.entered mapped
+added .aitm/stories/014/1448/events.jsonl 3 0c3393323160297c57bd2b0da1bdab6ae05003edde698cf4479c29f308495825 core.link.parent-set mapped
+added .aitm/stories/014/1448/events.jsonl 4 0037fb0ae9e8502534430a7a2a8199bf0a2f3391a79c5ac733ebb3e02ef912be core.link.dependency-reconciled mapped
+added .aitm/stories/014/1448/events.jsonl 5 9199c51ab4b492586550562aa1a189aa96f579bcae24f38050ba171ae82f96dc core.state.entered mapped
+added .aitm/stories/014/1448/events.jsonl 6 a6a474bf0857f90faec5011105d73be324ce37dd2a7be9ebf78ed103b53d4d7d core.state.entered mapped
+added .aitm/stories/014/1448/events.jsonl 7 65585ca6b9a861f10808fcad921ea83f2a47fadcfc316a152263a056a6c503fd core.state.entered mapped
+added .aitm/stories/014/1448/events.jsonl 8 214f1b820761966832456bf8cee0e896c943fa090a3f4424acd5010e78cca51b core.state.entered mapped
+added .aitm/stories/014/1448/events.jsonl 9 395a706924ac3f3d48ed8eddea28d809dd9cf196a3df58ab8c29c1885aeea5ec core.state.entered mapped
+added .aitm/stories/014/1449/events.jsonl 1 88efd6d890fcad43c93afac43e7f8c6d7598e41ee71d85715f5cbaf79528c79c core.story.graduated mapped
+added .aitm/stories/014/1449/events.jsonl 2 4311ffc0e0c6baf92d17dfc467825bf914829a93580930526911f7a0bdafafbb core.state.entered mapped
+added .aitm/stories/014/1449/events.jsonl 3 48e0e82f3b6b41405baa661d05128cbe7485b48cd95a9c0539a362fadcf59841 core.link.parent-set mapped
+added .aitm/stories/014/1449/events.jsonl 4 aadd4fd6d109be8f12a96490ed7dc1164d6ef240afe6b04e4eeb456043b077c2 core.link.dependency-reconciled mapped
+added .aitm/stories/014/1449/events.jsonl 5 e8300a82c78c5b00c47d6b41dcf0eb4e3b98e4bfd0453be07a0849c9c20a4e59 core.state.entered mapped
+added .aitm/stories/014/1449/events.jsonl 6 f52a2fc03ffd5bdb912aba8fba3eafa80f3233213ec01298d2200a3782520cc2 core.state.entered mapped
+added .aitm/stories/014/1449/events.jsonl 7 3467ac9dfe5215b7d14914c6d38568b01ef198fa2b4b1cf83819f5e1c8135ec9 core.state.entered mapped
+added .aitm/stories/014/1449/events.jsonl 8 bcc1a0988e53f79cede6814b1b268a090270648c2f898a663fd44b7858899144 core.state.entered mapped
+added .aitm/stories/014/1449/events.jsonl 9 9efeb8bf65e8b13b496a6271f2aaa238c34adfaea7533e59cd4f879117c70aef core.state.entered mapped
+51fd0cc3377778235f019bd168a7033289de3f75 829 9849 9846 3 52 58a1972b3839f1a94e788d638761c6883fc82884006c0ffc10040d6fd90ad7dd cutover blockers 0, injected unsupported-required-legacy-event
+refs unchanged
+
+real	0m24.115s
+user	0m22.308s
+sys	0m2.660s
+2026-12-25T08:59:15Z

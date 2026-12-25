@@ -1,0 +1,12 @@
+set -eu
+cd "$D"
+test "$(git -C "$T" ls-remote origin refs/heads/trunk|cut -f1)" = de361838e013d515e5b03465ed770abb936ccf3c
+test "$(git -C "$P" ls-remote origin refs/heads/planning|cut -f1)" = "$(git -C "$P" rev-parse HEAD)"
+git -C "$P" diff --name-only 51fd0cc33 HEAD |grep -v '^.aitm/stories/014/1402/' && exit 7
+for trial in a b;do
+ for i in $(seq 1 "$1");do
+  export X=$D/$2-$trial-$i
+  (date -u +%FT%TZ; time bash "$D/lab/m$i/run.sh"; date -u +%FT%TZ) >"$X.log" 2>&1
+  tail -5 "$X.log"
+ done
+done
