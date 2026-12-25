@@ -5,3 +5,5 @@ Manual tracking only. Live operations require separate approval.
 December 25 · Child delivery [plan XPR](../plan/reviews/1457-plan-xpr-20261225-child-direct/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for plan declared-manual sha256:6287f393163d17c3fa79c9cfc913c5c86abb0a3103e35193a1dc5e8c5db79ab3. [Index](index.md). No hosted or adoption credit.
 
 December 25 · Child delivery [design XPR](../design/reviews/1457-design-xpr-20261225-child-direct/reviewer-response-3.md) accepted by Grok 4.7 High in round 3. Core portable replay and policy passed for design declared-manual sha256:e42e63c3fa17988f8aad9a9f232bcb342b0df9a00943f5fb929bbe4e0ac85807. [Index](index.md). No hosted or adoption credit.
+
+December 25 · Child delivery [results XPR](../plan/reviews/1457-results-xpr-20261225-child-direct/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for results declared-manual sha256:45ad06f967f1c68bd1da8c83e0bf57d5193ec94ee9cd11aa540f08662460e5e2. [Index](index.md). No hosted or adoption credit.
