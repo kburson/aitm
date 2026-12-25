@@ -45,7 +45,7 @@ Stop if the available read transport cannot establish the required facts. No tok
 
 ## Review gates
 
-- [ ] Grok XPR accepted the exact story design.
+- [x] Grok XPR accepted the exact story design.
 - [ ] Separate Grok XPR accepted the exact implementation plan before implementation.
 - [ ] Grok XPR accepted each PR at its current head before merge. Verify required CI and independent reviews. Renew review after changes.
 
