@@ -47,7 +47,7 @@ Stop at one draft identity. No child issuance, production access, global visibil
 
 - [x] Grok XPR accepted the exact story design.
 - [x] Separate Grok XPR accepted the exact implementation plan before implementation.
-- [ ] Grok XPR accepted each PR at its current head before merge. Verify required CI and independent reviews. Renew review after changes.
+- [x] Grok XPR accepted each PR at its current head before merge. Verify required CI and independent reviews. Renew review after changes.
 
 Advisory consultations do not satisfy these gates. Owner authorized #1447 delivery using [formal direct sessions](plan/direct-review.md). See [delivery record](plan/delivery-checklist.md). No migration apply or cutover.
 

@@ -1,0 +1,11 @@
+Independent Grok 4.7 High XPR, round 1, of the Codex candidate for kburson/aitm PR 1452 (#1447). Packet complete: sentinel `END-1447-1452` is present. Reviewed head `f25aa04c770e82e90dcb47c6a034232768325c41`, tree `f44d876cdc04e5160bedb8f0d3c0ba92a07b3d2c`, base `2e44bea8fac4004538df67af75165fa7d4291ba1`. Merge `c8bc69f87ce60dc39dc5b627bc8ff4ad17cf09e0` records those parents and that tree. No tools used. CI was not re-run.
+
+**ACCEPT** head `f25aa04c770e82e90dcb47c6a034232768325c41` tree `f44d876cdc04e5160bedb8f0d3c0ba92a07b3d2c`.
+
+Findings: none.
+
+Default `Host` still requires a private repository and a private Project. Only `_PilotHost` admits `private is False`, `visibility == "public"`, and Project `public is True`. The change adds no public Host factory, Core edit, child path, transport, toggle, or second identity. Shared `_payload` keeps the existing marker and title.
+
+The port admits one epic parent, `refs/heads/trunk`, a SHA-256 policy, and an unexpired clock, then delegates matching, generation-one shape, marker, dispatch, and observe to `DraftIssuer`, and lookup to Backlog. The ledger key is `draft:` plus the stable semantic key. The stored digest binds scope, approved intent, policy, expiry, the full reservation, the claim token, and the ordinary POST digest. Consume runs only after an empty inventory, a scope check, and the published-authority predicate. Readback, scope, an empty inventory, and authority run again before the single POST. Later drift returns uncertain and does not send. Success requires one non-PR row, list/detail agreement on a positive number and database id, a nonempty node, the actor, the repository URL, the generated title and body, live scope, and that binding. Booleans fail closed. A copied marker without the ledger cannot authorize.
+
+Isolated tests cover create, loss, hidden and duplicate reads, drift, expiry, policy, unrelated rows, and missing proof. The reported install replay shows one consume, one create, restart observe to issue 1, and zero creates for foreign, expired, visibility, and unrelated fixtures. Reported required CI for this tree passed. No material correctness, scope, regression, test, or conformance issue remains.
