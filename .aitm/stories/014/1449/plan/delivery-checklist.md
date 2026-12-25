@@ -25,3 +25,5 @@ JIT verified current receipts 2ff319c7a and 7c8f0dd0b before isolated worktree c
 [Authenticated job results](../source/reviews/1449-source-xpr-01/checks.json) show 29 applicable passes and five skips. [Tested merge and parents](../source/reviews/1449-source-xpr-01/tested.json) match the candidate and trunk. [Separate direct review request](../source/reviews/1449-source-xpr-01/request-1.md) binds head 3112184371a3b945c7c8c454237b5d9c4359fb5e and tree d6e795705aeca07f2cc73bc2338376b32dabf055 and requests explicit workflow disposition.
 
 [Grok 4.7 High off-platform XPR](../source/reviews/1449-source-xpr-01/reviewer-response-1.md) accepted the exact head, tree and workflow routing in round 1 with no findings. [Core validation](../source/reviews/1449-source-xpr-01/validation.txt) passed with declared-manual assurance. No native approval claimed. [Trusted verification](../source/reviews/1449-source-xpr-01/verified.json) passed on independently reviewed tree d6e795705aeca07f2cc73bc2338376b32dabf055. [Readmission](readmission.json) clear.
+
+[Verified delivery and sign-off](../retro/close.md) · [Agent Cost](../retro/cost.md)
