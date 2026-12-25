@@ -12,15 +12,32 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:06Z"
 estimate: {"agent-hours": 4, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:24:30Z"
+updated: "2026-12-25T19:29:44Z"
 ---
 
 # Enable authorized real delivery
+
+**On hold in Dev.** Generic offline admission failed for two independent reasons. The installed issuers reject the repository identity and terminal dispatch refuses the real repository or Project. No feature choice can fix these restrictions. No live pair selected, no implementation extension approved. [Results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/results.md) · [XPR and evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/index.md)
+
+## Agent Cost
+
+| Participant | Duration ms | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Codex author and responder | unknown | unknown | unknown | unknown | unknown | unknown |
+| Grok 4.7 High design round 1 | 197413 | 8832 | 14359 | 16006 | 0.0439178 | unknown |
+| Grok 4.7 High design round 2 | 103674 | 8832 | 34516 | 7798 | 0.04088024 | unknown |
+| Grok 4.7 High design round 3 | 54222 | 43264 | 12008 | 4353 | 0.02440044 | unknown |
+| Grok 4.7 High plan round 1 | 197029 | 8832 | 15339 | 16427 | 0.04544304 | unknown |
+| Grok 4.7 High plan round 2 | 144936 | 8832 | 36999 | 11854 | 0.05084292 | unknown |
+| Grok 4.7 High results round 1 | 170476 | 8832 | 17481 | 17415 | 0.04891512 | unknown |
+| Known subtotal | 867750 | 87424 | 130702 | 73853 | 0.25439956 | unknown |
+
+Provider-reported new input excludes separately counted cache reads. Output includes reasoning. Durations may overlap. Exact active engagement, Codex usage and billing are unknown.
 
 [Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/delivery.md)
 
