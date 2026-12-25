@@ -1,0 +1,5 @@
+# Advisory comparison for owner selection
+
+The owner requested a separate Grok recommendation. This is advisory and has no XPR credit. Codex agrees with option A for its utility and isolated change to an existing read-only preview. The tool computes both sets before its early return. The workflow already runs the board tests for PRs. Keep the parent an epic, with exactly one story, and apply the repository’s four-hour leaf ceiling. Grok’s non-epic suggestion and five-hour ceiling are unsuitable. Do not create subjects, change links or authorize spending based on this comparison.
+
+B concerns qualification tooling. C could use the existing affected_operation field to count reservation findings without changing migration. There is no dedicated tally. C risks overlap with the capability being demonstrated. D leaves the installed proof open. No live pair is needed before the isolated rehearsal. The chosen intake and graph must be checked before activation and again as identities are issued.
