@@ -1,0 +1,9 @@
+# #1457 · One authorized delivery route
+
+The unit of success is an installed operation against the real repository and Project identity, rehearsed under network denial. A fake may replace transport and external responses only. A stand-alone GraphQL script, overriding a refusal, manually posting an issue or closing through an unrelated provider fails. No live delivery effects, pilot resources or grants here.
+
+Start with the exact supported surface. Follow installed selection from Core to the provider for a draft parent, its plan-entry child, membership, parent links, fields, Git publication, state changes and terminal closeout. Manual PR management remains separate. Identify the writer and independent authenticated reader at each boundary. Select genuine work with the owner and verify the accepted eligibility predicate before subject-specific tests. Reviewing the surface and running generic no-effect admission controls can precede subject selection.
+
+For any viable path require default denial and signed short-lived authorization bound to the exact actor, operation, intent, subject or pre-issuance identity, prior value, policy and destination. Check the current grant at dispatch. Persist a unique claim before send. Separate fresh-process observation from dispatch. Verify rejection, reply loss, stale evidence, ambiguous holds, already correct zero writes and one verified effect under the accepted plan. No generic platform or automated PR work.
+
+If the installed surface cannot support the first mandatory effect, identify the narrowest safe change, assess the remaining mandatory operations against the same four-hour budget and obtain fresh exact design and JIT acceptance before any code change. Preserve a specific hold and return for decision if the route is infeasible or the pair remains unidentified. Never claim delivery for a hold.

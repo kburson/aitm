@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1457
 title: "Enable authorized real delivery"
 kind: "story"
-state: "ready-for-plan"
+state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1457"
 parent: 1455
 rank: 20
@@ -17,7 +17,7 @@ expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:03:28Z"
+updated: "2026-12-25T19:15:29Z"
 ---
 
 # Enable authorized real delivery
