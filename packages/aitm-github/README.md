@@ -244,18 +244,18 @@ project files. The operator must check the active remote URLs, refs, policy,
 workflow, operation, subject and account on each call. Never retry a mutation
 or follow redirects. Return sanitized errors only.
 
-* Pass `configured_issues.IssueHost(route).issuer(intent)` as the appropriate
+- Pass `configured_issues.IssueHost(route).issuer(intent)` as the appropriate
   Core main draft or plan-entry issuer. Core assigns the invocation ID.
   The approved source and target remain fixed. Use `link` only for the
   admitted sole child. The independent reader must confirm parent Dev from
   current published Git and board evidence.
-* Use `configured_board.Board(route, number, issue_node)` for membership and
+- Use `configured_board.Board(route, number, issue_node)` for membership and
   an authorized Status transition. Map fields by ID and type. For an
   issue-backed Disposition supply its separate issue-field ID and a readable
   witness issue on the same board with that field populated. Pin its GraphQL
   option IDs. Verify size, estimate and manual PR links separately. Unknown
   blockers require reconciliation outside this path.
-* Return `configured_close.Close` from the authorized session coordinator.
+- Return `configured_close.Close` from the authorized session coordinator.
   Its native source implements Core hosted receipts, authorization, drift and
   native observations. It must check the exact subject, revision, graph,
   approvals, cost, child evidence and publication independently. Terminal
