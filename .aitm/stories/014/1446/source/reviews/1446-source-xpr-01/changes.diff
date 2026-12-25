@@ -1,0 +1,535 @@
+diff --git a/docs/learn/private-build.md b/docs/learn/private-build.md
+index ba12c501927d552c5d73a19fdaf9852b525c3ba2..95b5780ce4e52d0c2c748e82600e25ca7b1e25e3 100644
+--- a/docs/learn/private-build.md
++++ b/docs/learn/private-build.md
+@@ -87,0 +88,47 @@ Only current successful verification exits zero. Failed checks exit 1, stale inp
++
++## Check the #1446 adoption launcher offline
++
++This one-run macOS arm64 check targets Core and GitHub from source
++`d948ddf54473c4339650adbe1e22c1791306191a`. The reviewed wheel hashes,
++CPython 3.13.9 executable hash and uv script body hash are in
++[the qualification script](../../tools/qualification/adoption_launcher.py).
++Use the retained wheels with those exact hashes. A rebuild or a matching
++version label does not establish that identity.
++
++Use a trusted checkout of the tool with the pinned planning history available.
++Set `TRUSTED_PYTHON` to the absolute path of a trusted CPython 3.13.9,
++`VENV` to the physical root of the selected private uv environment,
++`WHEELS` to the physical directory containing the two reviewed wheels and
++`EVIDENCE` to a fresh private directory outside the checkout. Keep the
++installation and wheels quiescent. The OS, standard library and independently
++qualified third-party dependencies are trusted. The verifier checks the two
++application packages and their imports. It does not audit dependencies or
++protect against a concurrent replacement.
++
++Run from the repository root. The shell retains the first stdout receipt.
++The sandbox denies networking and ordinary file writes, allowing Git to open
++`/dev/null`. Use only a successful, nonempty receipt.
++
++```sh
++(
++  set -euC
++  umask 077
++  check_adoption_launcher() {
++    env -i HOME="$EVIDENCE" PATH=/usr/bin:/bin GIT_OPTIONAL_LOCKS=0 \
++      GIT_ALLOW_PROTOCOL="" GIT_NO_LAZY_FETCH=1 /usr/bin/sandbox-exec \
++      -p '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (literal "/dev/null"))' \
++      "$TRUSTED_PYTHON" -I -S -B -X pycache_prefix=/dev/null \
++      tools/qualification/adoption_launcher.py "$VENV" "$WHEELS"
++  }
++  check_adoption_launcher > "$EVIDENCE/first.json"
++  test -s "$EVIDENCE/first.json"
++  check_adoption_launcher > "$EVIDENCE/repeat.json"
++  cmp "$EVIDENCE/first.json" "$EVIDENCE/repeat.json"
++)
++```
++
++The selected interpreter rechecks the installation before loading application
++code. It calls the verified console entry point with no injected services for
++one pinned migration dry run. On failure, retain stderr, inspect the reported
++boundary and stop. A match grants no hosted authority, changes no user launcher
++and cannot authorize a later invocation. Recheck before further work.
+diff --git a/tools/ci/category_sweep_catalog.tsv b/tools/ci/category_sweep_catalog.tsv
+index 76594c2ac57b0d46443520e1726317705f4230f1..7f33ef7c50a95737b72a30a8a36004f985e55ed3 100644
+--- a/tools/ci/category_sweep_catalog.tsv
++++ b/tools/ci/category_sweep_catalog.tsv
+@@ -2399,0 +2400,8 @@ tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_selected_non
++tools/ci/tests/test_adoption_launcher.py::test_import_origin	fast-unit	yes	yes
++tools/ci/tests/test_adoption_launcher.py::test_isolation_flags	fast-unit	yes	yes
++tools/ci/tests/test_adoption_launcher.py::test_keyword_contract	fast-unit	yes	yes
++tools/ci/tests/test_adoption_launcher.py::test_refuse_before_dispatch	local-integration	yes	yes
++tools/ci/tests/test_adoption_launcher.py::test_selected_process_is_explicit	fast-unit	yes	yes
++tools/ci/tests/test_adoption_launcher.py::test_shadow_refused_before_import	fast-unit	yes	yes
++tools/ci/tests/test_adoption_launcher.py::test_single_read_and_refusals	fast-unit	yes	yes
++tools/ci/tests/test_adoption_launcher.py::test_verified_files_repeat	local-integration	yes	yes
+diff --git a/tools/ci/external_call_policy.json b/tools/ci/external_call_policy.json
+index ea459518d2fc9228650ba83394a27b3fde44b7d8..4822fd0fbd4af51cf7a7b27f950c30adb5fc7eb3 100644
+--- a/tools/ci/external_call_policy.json
++++ b/tools/ci/external_call_policy.json
+@@ -5,0 +6,5 @@
++    {"site": ["tools/qualification/adoption_launcher.py", "dispatch", "process", "0989b94f4def1995aeee5c522d062b2e883371892eb6c278a0d52dd735c1dcfa"], "reason": "Re-execute only the verified private interpreter with isolated flags and fixed qualification script."},
++    {"site": ["tools/qualification/adoption_launcher.py", "verify_launcher", "filesystem", "24f61104937cade5558f5920dc1082ebabbbb8bee7ad90e9e860bd0b6f4e4a29"], "reason": "Read private interpreter and launcher bytes for the fixed adoption pins."},
++    {"site": ["tools/qualification/adoption_launcher.py", "verify_launcher", "filesystem", "f4ed1e58e0ead9b0774f3d76edbb3afd33bca2d5883a4e165f636df1999f5bfe"], "reason": "Read private interpreter and launcher bytes for the fixed adoption pins."},
++    {"site": ["tools/qualification/adoption_launcher.py", "verify_packages", "filesystem", "989f36a27ae6f7c93df7923a2b09e842135648541d0302129a1ba3cd3814d0d9"], "reason": "Compare reviewed wheel and installed package bytes before import."},
++    {"site": ["tools/qualification/adoption_launcher.py", "verify_packages", "filesystem", "d27f944cc07ed43e113f67faa7431c18454c4a9beb4471bd10235f09a48903d5"], "reason": "Compare reviewed wheel and installed package bytes before import."},
+diff --git a/tools/ci/tests/test_adoption_launcher.py b/tools/ci/tests/test_adoption_launcher.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d2c06adb8e6698002ad081f3680aa7c74f0b56e6
+--- /dev/null
++++ b/tools/ci/tests/test_adoption_launcher.py
+@@ -0,0 +1,198 @@
++"""Small independent launch fixtures. Never execute the fake interpreter."""
++
++import sys
++from hashlib import sha256
++from pathlib import Path
++from types import SimpleNamespace
++from zipfile import ZipFile
++
++import pytest
++
++from tools.qualification import adoption_launcher as guard
++
++
++def example(*, draft_issuer=None, plan_entry_issuer=None, projection_reader=None):
++    print("inventory")
++    return 0
++
++
++def test_keyword_contract():
++    guard.check_ports(example)
++
++    def positional(draft_issuer=None, /, **kwargs):
++        pass
++
++    for invalid in (
++        lambda: None,
++        lambda **kwargs: None,
++        positional,
++        lambda draft_issuer=None, plan_entry_issuer=None: None,
++        lambda draft_issuer=None, projection_reader=None: None,
++        lambda plan_entry_issuer=None, projection_reader=None: None,
++        lambda draft_issuer, projection_reader=None, plan_entry_issuer=None: None,
++        lambda other, draft_issuer=None, projection_reader=None, plan_entry_issuer=None: (
++            None
++        ),
++    ):
++        with pytest.raises(ValueError, match="interface"):
++            guard.check_ports(invalid)
++
++
++def test_single_read_and_refusals(monkeypatch):
++    calls = []
++    original = sys.argv
++
++    def read():
++        calls.append(tuple(sys.argv))
++        return example()
++
++    monkeypatch.setattr(guard, "RESULT", sha256(b"inventory\n").hexdigest())
++    receipt = guard.read_once(read)
++    assert receipt == guard.RESULT
++    assert sys.argv is original
++    assert calls == [
++        (
++            "aitm",
++            "--json",
++            "migrate",
++            "v0",
++            "--dry-run",
++            "--tip",
++            "1ceffa1bd4215a40455e4c72bb43c75fa1520b32",
++            "--planning-branch",
++            "planning",
++            "--default-branch",
++            "trunk",
++        )
++    ]
++    for failure in (lambda: 1, lambda: 0):
++        with pytest.raises(ValueError, match="read"):
++            guard.read_once(failure)
++    assert sys.argv is original
++
++
++def test_import_origin():
++    site = Path("/venv/lib/python3.13/site-packages")
++    name = "aitm_core/cli/app.py"
++
++    def check(file):
++        guard.check_origins(
++            {"aitm_core.cli.app": SimpleNamespace(__file__=str(file))}, site, {name}
++        )
++
++    check(site / name)
++    for wrong in (
++        Path("/other") / name,
++        site / "other.py",
++        site / "aitm_core/wrong.py",
++    ):
++        with pytest.raises(ValueError, match="import"):
++            check(wrong)
++
++
++def test_isolation_flags(monkeypatch):
++    monkeypatch.setattr(sys, "pycache_prefix", None)
++    with pytest.raises(ValueError, match="isolation"):
++        guard.check_isolation()
++
++
++@pytest.fixture
++def installation(tmp_path, monkeypatch):
++    root = tmp_path.resolve()
++    bin_dir = root / "bin"
++    bin_dir.mkdir()
++    python = bin_dir / "python"
++    python.write_bytes(b"python")
++    python.chmod(0o700)
++    launcher = bin_dir / "aitm"
++    launcher.write_bytes(f"#!{python}\n".encode() + b"launch")
++    launcher.chmod(0o700)
++    monkeypatch.setattr(guard, "PYTHON", sha256(b"python").hexdigest())
++    monkeypatch.setattr(guard, "LAUNCHER", sha256(b"launch").hexdigest())
++    pkg = root / "lib/python3.13/site-packages/aitm_core"
++    pkg.mkdir(parents=True)
++    (pkg / "__init__.py").write_bytes(b"content")
++    wheel = root / "aitm_core-0.whl"
++    with ZipFile(wheel, "w") as archive:
++        archive.writestr("aitm_core/__init__.py", b"content")
++    monkeypatch.setattr(
++        guard, "WHEELS", {wheel.name: sha256(wheel.read_bytes()).hexdigest()}
++    )
++    return root, pkg
++
++
++def test_verified_files_repeat(installation):
++    root, pkg = installation
++    (pkg / "__pycache__").mkdir()
++    (pkg / "__pycache__/ignored.pyc").write_bytes(b"ignored")
++    assert guard.verify_packages(pkg.parent, root) == {"aitm_core/__init__.py"}
++    assert guard.verify_launcher(root) == guard.verify_launcher(root)
++
++
++def test_refuse_before_dispatch(installation, monkeypatch):
++    root, pkg = installation
++    monkeypatch.setattr(guard, "check_isolation", lambda: None)
++    monkeypatch.setattr(
++        guard, "dispatch", lambda *args: pytest.fail("unexpected dispatch")
++    )
++
++    def refused(reason):
++        with pytest.raises(ValueError, match=reason):
++            guard.qualify(root, root)
++
++    for path, reason in (
++        (root / "bin/python", "interpreter"),
++        (root / "bin/aitm", "launcher"),
++        (root / "aitm_core-0.whl", "wheel"),
++        (pkg / "__init__.py", "payload"),
++    ):
++        raw = path.read_bytes()
++        path.write_bytes(raw + b"changed")
++        refused(reason)
++        path.write_bytes(raw)
++    extra = pkg / "unreviewed.pyc"
++    extra.touch()
++    refused("payload")
++    extra.unlink()
++    original = pkg / "__init__.py"
++    original.unlink()
++    refused("payload")
++    original.symlink_to(root / "bin/python")
++    refused("payload")
++
++
++def test_selected_process_is_explicit(monkeypatch):
++    root = Path("/selection")
++    seen = []
++
++    def observe(executable, args):
++        seen.append((executable, args))
++        raise SystemExit
++
++    monkeypatch.setattr(guard.os, "execv", observe)
++    with pytest.raises(SystemExit):
++        guard.dispatch(root, Path("/wheels"), None, set())
++    ((executable, args),) = seen
++    assert executable == root / "bin/python"
++    assert args[:6] == [
++        str(executable),
++        "-I",
++        "-S",
++        "-B",
++        "-X",
++        "pycache_prefix=/dev/null",
++    ]
++    assert args[-3:] == [str(root), "/wheels", "--selected"]
++
++
++def test_shadow_refused_before_import(monkeypatch):
++    monkeypatch.setattr(sys, "executable", "/selection/bin/python")
++    monkeypatch.setattr(sys, "path", sys.path.copy())
++    monkeypatch.setattr(
++        guard, "find_spec", lambda name: SimpleNamespace(origin="/wrong")
++    )
++    monkeypatch.setattr(
++        guard, "import_module", lambda name: pytest.fail("shadow loaded")
++    )
++    with pytest.raises(ValueError, match="import"):
++        guard.dispatch(Path("/selection"), Path("/wheels"), Path("/site"), set())
+diff --git a/tools/qualification/adoption_launcher.py b/tools/qualification/adoption_launcher.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e41314100bb065312416e0ff8f16e2373af09b0f
+--- /dev/null
++++ b/tools/qualification/adoption_launcher.py
+@@ -0,0 +1,250 @@
++"""Qualify one reviewed private installation for a disconnected adoption read."""
++
++import inspect
++import io
++import json
++import os
++import sys
++from contextlib import redirect_stdout
++from hashlib import sha256
++from importlib import import_module
++from importlib.util import find_spec
++from pathlib import Path
++from zipfile import ZipFile
++
++BUILD = "d948ddf54473c4339650adbe1e22c1791306191a"
++PYTHON = "b64058cfba60c56399509ef923a2b39457c621095583aaff7488c93f1ee9e60a"
++LAUNCHER = "f430f746ca3a57eb562d7f2f73e23a18311894235505e17174d7d221b84bc7b4"
++WHEELS = {
++    "aitm_core-0.1.0-py3-none-any.whl": "8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14",
++    "aitm_github-0.2.0-py3-none-any.whl": "a30b5b7c07604f9e558667ff7e0874eb1ebe557d88ef3c0b1e1f4528e36c86fa",
++}
++TIP = "1ceffa1bd4215a40455e4c72bb43c75fa1520b32"
++RESULT = "b62b790992439f34d69e87793f2ce3e4072d253ec7d987f72e149c65766edcbb"
++PORTS = ("draft_issuer", "plan_entry_issuer", "projection_reader")
++FLAGS = ("-I", "-S", "-B", "-X", "pycache_prefix=/dev/null")
++
++
++class Mismatch(ValueError):
++    """Only fixed boundary names may appear in the public diagnostic."""
++
++
++def require(condition, boundary):
++    if not condition:
++        raise Mismatch(boundary)
++
++
++def check_isolation():
++    flags = sys.flags
++    require(
++        flags.isolated
++        and flags.no_site
++        and flags.dont_write_bytecode
++        and sys.pycache_prefix == "/dev/null"
++        and sys.version_info[:3] == (3, 13, 9),
++        "interpreter isolation",
++    )
++
++
++def verify_launcher(root):
++    python = root / "bin/python"
++    launcher = root / "bin/aitm"
++    require(
++        python.is_file()
++        and os.access(python, os.X_OK)
++        and sha256(python.read_bytes()).hexdigest() == PYTHON,
++        "interpreter",
++    )
++    require(
++        launcher.is_file()
++        and launcher.resolve() == launcher
++        and os.access(launcher, os.X_OK),
++        "launcher",
++    )
++    raw = launcher.read_bytes()
++    shebang, _, body = raw.partition(b"\n")
++    require(
++        shebang == b"#!" + os.fsencode(python) and sha256(body).hexdigest() == LAUNCHER,
++        "launcher",
++    )
++    return sha256(raw).hexdigest()
++
++
++def payload_files(directory):
++    for path in directory.iterdir():
++        require(not path.is_symlink(), "payload link")
++        if path.is_dir():
++            # check_isolation has already redirected all cache reads to /dev/null.
++            if path.name != "__pycache__":
++                yield from payload_files(path)
++        else:
++            require(path.is_file(), "payload type")
++            yield path
++
++
++def verify_packages(site, wheels):
++    require(site.is_dir() and site.resolve() == site, "payload site")
++    verified = set()
++    for name, digest in WHEELS.items():
++        wheel = wheels / name
++        require(wheel.is_file() and not wheel.is_symlink(), "wheel")
++        raw = wheel.read_bytes()
++        require(sha256(raw).hexdigest() == digest, "wheel digest")
++        package = name.split("-", 1)[0]
++        root = site / package
++        require(root.is_dir() and not root.is_symlink(), "payload root")
++        with ZipFile(io.BytesIO(raw)) as archive:
++            expected = {
++                n
++                for n in archive.namelist()
++                if n.startswith(package + "/") and not n.endswith("/")
++            }
++            actual = {p.relative_to(site).as_posix() for p in payload_files(root)}
++            require(expected and actual == expected, "payload inventory")
++            for member in sorted(expected):
++                require(
++                    (site / member).read_bytes() == archive.read(member),
++                    "payload bytes",
++                )
++        verified.update(expected)
++    return verified
++
++
++def check_origins(modules, site, verified):
++    for name, module in modules.items():
++        if name.partition(".")[0] not in ("aitm_core", "aitm_github"):
++            continue
++        stem = name.replace(".", "/")
++        allowed = {stem + ".py", stem + "/__init__.py"} & verified
++        require(
++            getattr(module, "__file__", None) in {str(site / p) for p in allowed},
++            "import origin",
++        )
++
++
++def check_ports(main):
++    signature = inspect.signature(main)
++    for name in PORTS:
++        port = signature.parameters.get(name)
++        require(
++            port
++            and port.kind in (port.KEYWORD_ONLY, port.POSITIONAL_OR_KEYWORD)
++            and port.default is None,
++            "interface " + name,
++        )
++    try:
++        signature.bind()
++    except TypeError as exc:
++        raise Mismatch("interface defaults") from exc
++
++
++def read_once(main):
++    output = io.StringIO()
++    saved = sys.argv
++    try:
++        sys.argv = [
++            "aitm",
++            "--json",
++            "migrate",
++            "v0",
++            "--dry-run",
++            "--tip",
++            TIP,
++            "--planning-branch",
++            "planning",
++            "--default-branch",
++            "trunk",
++        ]
++        with redirect_stdout(output):
++            code = main()
++    finally:
++        sys.argv = saved
++    digest = sha256(output.getvalue().encode()).hexdigest()
++    require(code == 0 and digest == RESULT, "read result")
++    return digest
++
++
++def dispatch(root, wheels, site, verified):
++    python = root / "bin/python"
++    if sys.executable != str(python):
++        # The new interpreter repeats every check before loading any application code.
++        os.execv(
++            python,
++            [
++                str(python),
++                *FLAGS,
++                str(Path(__file__).resolve()),
++                str(root),
++                str(wheels),
++                "--selected",
++            ],
++        )
++    sys.path.append(str(site))
++    imports = ("aitm_core", "aitm_github", "aitm_core.cli.app")
++    for name in imports:
++        spec = find_spec(name)
++        member = name.replace(".", "/") + (
++            ".py" if name.endswith(".app") else "/__init__.py"
++        )
++        require(
++            spec and spec.origin == str(site / member) and member in verified,
++            "import " + name,
++        )
++        import_module(name)
++    main = sys.modules["aitm_core.cli.app"].main
++    check_origins(sys.modules, site, verified)
++    check_ports(main)
++    result = read_once(main)
++    check_origins(sys.modules, site, verified)
++    return {"imports": imports, "interfaces": PORTS, "input": TIP, "result": result}
++
++
++def qualify(root, wheels):
++    check_isolation()
++    for path in (root, wheels):
++        require(
++            path.is_absolute() and path.resolve() == path and path.is_dir(), "location"
++        )
++    launcher = verify_launcher(root)
++    site = root / "lib/python3.13/site-packages"
++    verified = verify_packages(site, wheels)
++    return {
++        "build": BUILD,
++        "location": sha256(os.fsencode(root)).hexdigest(),
++        "interpreter": PYTHON,
++        "launcher": launcher,
++        "wheels": WHEELS,
++        **dispatch(root, wheels, site, verified),
++    }
++
++
++if __name__ == "__main__":
++    boundary = "unavailable input"
++    try:
++        args = sys.argv[1:]
++        require(
++            len(args) == 2
++            or (
++                len(args) == 3
++                and args[2] == "--selected"
++                and sys.executable == str(Path(args[0]) / "bin/python")
++            ),
++            "invocation",
++        )
++        receipt = qualify(Path(args[0]), Path(args[1]))
++    except Mismatch as exc:
++        boundary = str(exc)
++    except (
++        OSError,
++        RuntimeError,
++        ImportError,
++        ValueError,
++        AttributeError,
++        TypeError,
++    ) as exc:
++        boundary = type(exc).__name__
++    else:
++        print(json.dumps(receipt, sort_keys=True))
++        raise SystemExit(0)
++    print(json.dumps({"expected_build": BUILD, "mismatch": boundary}), file=sys.stderr)
++    raise SystemExit(1)

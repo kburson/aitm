@@ -1,0 +1,1 @@
+The supplied diff is truncated in the middle of the qualification script. I will read only that omitted section so the verdict covers the full change.

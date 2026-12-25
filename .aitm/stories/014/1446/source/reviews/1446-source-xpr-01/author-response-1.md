@@ -1,0 +1,1 @@
+Incomplete transport. No verdict or acceptance. Unchanged contextual line 81 of the original full diff occupied 67,168 characters. Resume the same review with zero unchanged context, preserving every changed line, exactly the same head, tree and control scope. No change to product or tests.
