@@ -21,3 +21,5 @@ JIT verified planning receipts for design 2478cf231 and plan 85933ffb2 before cr
 [Authenticated job results](../source/reviews/1448-source-xpr-01/checks.json) show 29 applicable passes and five skips. [Tested merge and parent commits](../source/reviews/1448-source-xpr-01/tested.json) match the candidate and trunk. [Separate direct review request](../source/reviews/1448-source-xpr-01/request-1.md) binds head e88a780c894cb1ee03d46357f359fcfb5d8dd7ea and tree aa105a18a2eebc9440158d557aca89e2a87086c2 and requests explicit workflow disposition.
 
 [Grok 4.7 High off-platform XPR](../source/reviews/1448-source-xpr-01/reviewer-response-1.md) accepted the exact head, tree and workflow routing in round 1 with no findings. [Core validation](../source/reviews/1448-source-xpr-01/validation.txt) passed with declared-manual assurance. No native approval claimed. [Trusted verification](../source/reviews/1448-source-xpr-01/verified.json) passed on independently reviewed tree aa105a18a2eebc9440158d557aca89e2a87086c2. [Readmission](readmission.json) clear.
+
+[Verified delivery and sign-off](../retro/close.md) · [Agent Cost](../retro/cost.md)
