@@ -12,15 +12,29 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:05Z"
 estimate: {"agent-hours": 4, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:09:46Z"
+updated: "2026-12-25T19:32:57Z"
 ---
 
 # Make existing planning history usable
+
+**On hold in Dev.** Two copies produced identical results. The importer still revives the superseded #129 dependency on #135. A [copy-only comparison](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/plan/alternative/README.md) removed only that link with two additional observations. Shared correction and activation remain unapproved. [Results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/plan/results.md) · [XPR and evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/plan/index.md)
+
+## Agent Cost
+
+| Participant | Duration ms | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Codex author and responder | unknown | unknown | unknown | unknown | unknown | unknown |
+| Grok 4.7 High design round 1 | 221621 | 8832 | 13980 | 18018 | 0.04776456 | unknown |
+| Grok 4.7 High plan round 1 | 340183 | 8832 | 15069 | 26479 | 0.06576552 | unknown |
+| Grok 4.7 High results round 1 | 255339 | 8832 | 20572 | 20101 | 0.05649644 | unknown |
+| Known subtotal | 817143 | 26496 | 49621 | 64598 | 0.17002652 | unknown |
+
+Provider-reported new input excludes separately counted cache reads. Output includes reasoning. Durations may overlap. Exact active engagement, Codex usage and billing are unknown.
 
 [Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/plan/delivery.md)
 

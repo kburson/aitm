@@ -17,10 +17,20 @@ expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:03:31Z"
+updated: "2026-12-25T19:32:59Z"
 ---
 
 # [Epic] Deliver one real parent and story through installed AITM
+
+## Current delivery decision · 25 December
+
+Open in Dev. The five children are refined. Grok 4.7 High accepted the exact design and plan and independently reviewed the two holds below. Neither child has earned delivery credit.
+
+- #1456 · [Two disconnected conversions and recovery](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/plan/results.md) passed mechanically. One superseded relationship returns. [Two additional observations on a private copy](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/plan/alternative/README.md) removed just that edge. No shared change authorized.
+- #1457 · [Installed checks](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/results.md) reached two explicit pilot restrictions. [Host scope](https://github.com/kburson/aitm/blob/de361838e013d515e5b03465ed770abb936ccf3c/packages/aitm-github/src/aitm_github/host.py#L41-L52) requires a disposable repository name. [Terminal](https://github.com/kburson/aitm/blob/de361838e013d515e5b03465ed770abb936ccf3c/packages/aitm-github/src/aitm_github/adoption.py#L225-L251) rejects new sends to the repository or Project 24. These are local checks, independent of GitHub permissions. The combined change estimate exceeds the four-hour cap. No increase authorized.
+- #1458–1460 stay Ready for Planning. No live subject selected. [Advisory comparison](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/subject-options/assessment.md) has no approval credit. Defer subject selection until a supported route fits. No dependency on #1461.
+
+The next scope decision concerns authorization of a narrowly supported installed route or continued hold. No live activation or feature spending follows. The original proposal below remains historical.
 
 [Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/plan/delivery.md)
 
