@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1456
 title: "Make existing planning history usable"
 kind: "story"
-state: "plan"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1456"
 parent: 1455
 rank: 10
@@ -12,15 +12,17 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:05Z"
 estimate: {"agent-hours": 4, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/index.md", "plan/delivery-checklist.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T19:03:33Z"
+updated: "2026-12-25T19:09:46Z"
 ---
 
 # Make existing planning history usable
+
+[Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1456/plan/delivery.md)
 
 Parent #1455 · Rank 10 · P1 · 4 h upper estimate
 
