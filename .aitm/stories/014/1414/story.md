@@ -10,7 +10,7 @@ priority: "P1"
 children: []
 blocking: [1176, 1415]
 created: "2026-12-23T01:41:46Z"
-updated: "2026-12-23T03:36:50Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
 files: {"events": "events.jsonl", "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1414-provision.md"]}
@@ -18,7 +18,7 @@ expansions: []
 trips: []
 blocked-by: [1413]
 last-branch: "planning"
-rank: 348.2
+rank: 440
 ---
 
 # Provision a governed branch and draft PR through the installed provider

@@ -10,7 +10,7 @@ priority: "P1"
 children: []
 blocking: [1176, 1414]
 created: "2026-12-23T01:41:46Z"
-updated: "2026-12-23T02:45:35Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"
 files: {"events": "events.jsonl", "plan": ["plan/delivery-checklist.md", "plan/2026-12-23-1413-ready.md", "plan/2026-12-23-1413-adapter.md"]}
@@ -18,7 +18,7 @@ expansions: []
 trips: []
 blocked-by: [1412]
 last-branch: "planning"
-rank: 348.1
+rank: 430
 ---
 
 # Bind the installed local coordinator to a single-use GitHub broker

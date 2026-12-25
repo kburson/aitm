@@ -11,7 +11,7 @@ children: [68, 69, 70, 71, 72, 1158]
 blocking: []
 blocked-by: [8, 23, 56, 58, 62, 66, 81, 505]
 created: "2026-11-27T04:48:57Z"
-updated: "2026-12-13T11:51:49Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.5, "size": "Feature"}
@@ -22,6 +22,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [],
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP22","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 230
 ---
 
 # [Epic] Core — Core packaging and release qualification

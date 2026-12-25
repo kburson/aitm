@@ -6,11 +6,11 @@ kind: "epic"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1240"
 parent: 1
-rank: 340
+rank: 380
 children: [1372, 1373, 1374, 1375]
 blocking: [1241]
 created: "2026-12-17T22:35:25Z"
-updated: "2026-12-21T03:58:38Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 14.0, "size": "Epic", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"

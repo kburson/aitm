@@ -6,12 +6,12 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/523"
 parent: 1
-rank: 490
+rank: 630
 children: []
 blocking: []
 blocked-by: [51, 72, 229, 522, 1199]
 created: "2026-11-27T05:59:08Z"
-updated: "2026-12-16T03:05:34Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 estimate: {"agent-hours": 21.5, "size": "Feature", "scope": "milestone refinement forecast"}
 priority: "P3"

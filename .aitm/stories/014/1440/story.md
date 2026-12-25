@@ -6,12 +6,12 @@ kind: "story"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1440"
 parent: 1
-rank: 337
+rank: 350
 priority: null
 children: []
 blocking: [1441]
 created: "2026-12-24T16:14:25Z"
-updated: "2026-12-24T16:57:03Z"
+updated: "2026-12-25T18:49:52Z"
 blocked-by: []
 last-branch: "planning"
 estimate: {"agent-hours": 1, "size": "S", "scope": "one guide insertion with seven verified paths"}

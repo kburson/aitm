@@ -11,7 +11,7 @@ children: [240, 242, 1136, 513, 514]
 blocking: []
 blocked-by: [15, 66, 81, 508, 512]
 created: "2026-11-27T04:48:56Z"
-updated: "2026-12-10T12:56:28Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.5, "size": "Feature"}
@@ -22,6 +22,7 @@ files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/202
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP21","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 220
 ---
 
 # [Epic] Core — Installed hosted delivery composition

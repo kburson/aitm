@@ -6,11 +6,11 @@ kind: "story"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1239"
 parent: 1
-rank: 330
+rank: 340
 children: []
 blocking: [1240]
 created: "2026-12-17T22:35:09Z"
-updated: "2026-12-21T03:25:23Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 3.75, "size": "M", "scope": "preliminary implementation"}
 priority: "P3"
 origin: ".aitm/stories/002/264/plan/viewer-pickup.md"

@@ -6,11 +6,11 @@ kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1238"
 parent: 1
-rank: 480
+rank: 620
 children: []
 blocking: [1438]
 created: "2026-12-17T22:25:19Z"
-updated: "2026-12-24T15:37:24Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P2"
 origin: ".aitm/stories/012/1237/story.md"

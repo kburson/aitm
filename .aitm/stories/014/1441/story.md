@@ -6,12 +6,12 @@ kind: "story"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1441"
 parent: 1
-rank: 338
+rank: 360
 priority: null
 children: []
 blocking: [1442]
 created: "2026-12-24T16:14:26Z"
-updated: "2026-12-24T17:26:57Z"
+updated: "2026-12-25T18:49:52Z"
 blocked-by: [1440]
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": "M", "scope": "seven-package inventory, permission probes and offline replay"}

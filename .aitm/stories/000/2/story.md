@@ -11,7 +11,7 @@ children: [228, 229]
 blocking: [247]
 blocked-by: [456]
 created: 2026-11-08T19:24:20Z
-updated: "2026-12-14T03:54:15Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: planning
 last-worktree: /Users/kpburson/projects/aitm-workspace/planning
 estimate: {"agent-hours": 4, "size": "S", "scope": "direct coordination"}
@@ -27,6 +27,7 @@ files:
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1],"scope_entry":"#2","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 240
 ---
 
 # [Epic] aitm-core: story store, state machine, CLI, extension API

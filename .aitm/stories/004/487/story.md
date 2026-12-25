@@ -11,7 +11,7 @@ children: [51, 52, 57, 65, 66, 67, 1082, 1083, 1084, 1085, 1089, 1090, 1091, 109
 blocking: []
 blocked-by: [15, 23, 27, 31, 35, 48, 56, 58, 81, 500, 502, 504, 505]
 created: "2026-11-27T04:48:54Z"
-updated: "2026-12-10T00:57:19Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 43.9, "size": "Feature"}
@@ -22,6 +22,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["p
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP18","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 190
 ---
 
 # [Epic] Core — Installed local lifecycle and evidence

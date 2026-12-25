@@ -13,10 +13,10 @@ trips: []
 title: "[Epic] Production metrics publication and Viewer parity"
 state: "ready-for-plan"
 parent: 1
-rank: 465
+rank: 600
 children: [1384, 1385, 1386, 257, 1387, 259]
 blocked-by: [1171, 1313, 1331]
-updated: "2026-12-21T07:22:12Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 22.5, "size": "Epic", "scope": "sum of children"}
 blocking: [1381, 1388]
 ---

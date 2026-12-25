@@ -10,7 +10,7 @@ children: [16, 17, 18, 23]
 blocking: []
 blocked-by: [8, 13, 15]
 created: "2026-11-27T04:48:42Z"
-updated: "2026-11-27T20:32:06.760+00:00"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 14.5, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [],
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP05","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 60
 ---
 
 # [Epic] Core — Store readback and publication recovery

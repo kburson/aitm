@@ -6,11 +6,11 @@ kind: "epic"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/1313"
 parent: 1
-rank: 430
+rank: 560
 children: [1314, 1315, 1316, 1317, 1318]
 blocking: [1380, 1384]
 created: "2026-12-19T06:46:11Z"
-updated: "2026-12-19T06:48:46.117Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 20, "size": "Epic", "scope": "sum of children"}
 priority: "P3"
 origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"

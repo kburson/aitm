@@ -10,7 +10,7 @@ children: [30, 31, 39, 40, 41, 590, 594, 595]
 blocking: []
 blocked-by: [13, 15, 23, 27, 500, 502, 504]
 created: "2026-11-27T04:48:47Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 21.5, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [],
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP11","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 120
 ---
 
 # [Epic] Core — Attempt control and verification preparation

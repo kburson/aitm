@@ -6,13 +6,13 @@ kind: "defect"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1401"
 parent: 1
-rank: 348
+rank: 420
 priority: "P1"
 children: []
 blocking: [1176]
 blocked-by: []
 created: "2026-12-22T13:35:44Z"
-updated: "2026-12-23T01:17:10Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: "https://github.com/kburson/aitm/issues/1176"

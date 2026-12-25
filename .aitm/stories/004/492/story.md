@@ -11,7 +11,7 @@ children: [515, 516, 517, 518]
 blocking: []
 blocked-by: []
 created: "2026-11-27T04:48:58Z"
-updated: "2026-12-14T14:41:34Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.0, "size": "Feature"}
@@ -21,6 +21,7 @@ plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df01
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md"], "attachments": []}
 expansions: []
 trips: []
+rank: 250
 ---
 
 # [Epic] TIA package

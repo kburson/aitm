@@ -11,7 +11,7 @@ children: [53, 54, 55, 56, 78, 510]
 blocking: []
 blocked-by: [8, 13, 23, 35, 81, 500, 502, 504, 508]
 created: "2026-11-27T04:48:53Z"
-updated: "2026-12-09T02:50:40Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 21.0, "size": "Feature"}
@@ -22,6 +22,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["p
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP17","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 180
 ---
 
 # [Epic] Core — Legacy adoption and workflow cutover

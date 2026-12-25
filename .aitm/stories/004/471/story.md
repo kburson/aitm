@@ -10,7 +10,7 @@ children: [494, 495, 496, 497]
 blocking: []
 blocked-by: []
 created: "2026-11-27T04:48:38Z"
-updated: "2026-11-27T11:57:08.533Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.0, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [],
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP02","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 30
 ---
 
 # [Epic] Core — Legacy rule and policy qualification

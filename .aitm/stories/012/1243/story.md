@@ -6,11 +6,11 @@ kind: "epic"
 state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1243"
 parent: 1
-rank: 320
+rank: 330
 children: [1244, 1245, 1246, 1247, 1248, 1249]
 blocking: [1260]
 created: "2026-12-18T00:29:02Z"
-updated: "2026-12-19T06:48:46.117Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 44, "size": "Epic", "scope": "sum of six children"}
 priority: "P1"
 origin: ".aitm/stories/012/1237/retro/delivery.md"

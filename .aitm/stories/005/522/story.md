@@ -7,12 +7,12 @@ state: done
 linked-pr: "https://github.com/kburson/aitm/pull/1198"
 issue: "https://github.com/kburson/aitm/issues/522"
 parent: 1
-rank: 290
+rank: 300
 children: [1192, 1193, 1194, 1195, 1196, 1197]
 blocking: [523]
 blocked-by: [72, 525]
 created: "2026-11-27T05:59:07Z"
-updated: "2026-12-15T14:14:09Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 estimate: {"agent-hours":22.5,"size":"XL","scope":"six delivery units"}
 priority: "P2"

@@ -11,7 +11,7 @@ children: [19, 20, 21, 22, 500]
 blocking: []
 blocked-by: [13, 15, 23]
 created: "2026-11-27T04:48:43Z"
-updated: "2026-11-27T23:31:22.561170+00:00"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 17.0, "size": "Feature"}
@@ -22,6 +22,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["p
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP06","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 70
 ---
 
 # [Epic] Core — Installation and worktree binding

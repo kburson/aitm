@@ -13,10 +13,10 @@ trips: []
 title: "[Epic] Viewer distribution decision and optional release"
 state: "ready-for-plan"
 parent: 1
-rank: 495
+rank: 640
 children: [1388, 260]
 blocked-by: [1171, 1380]
-updated: "2026-12-21T07:22:12Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 5.5, "size": "Epic", "scope": "2 decision plus 3.5 conditional"}
 blocking: []
 ---

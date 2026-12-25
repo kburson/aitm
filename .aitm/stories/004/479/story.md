@@ -10,7 +10,7 @@ children: [37, 38, 76, 503, 504]
 blocking: []
 blocked-by: [15, 23, 27, 35, 497, 500, 502]
 created: "2026-11-27T04:48:46Z"
-updated: "2026-11-28T09:12:56.713652+00:00"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 17.5, "size": "Feature"}
@@ -22,6 +22,7 @@ expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP10","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
 linked-pr: "https://github.com/kburson/aitm/pull/584"
+rank: 110
 ---
 
 # [Epic] Core — Configured state transitions

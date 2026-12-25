@@ -6,12 +6,12 @@ kind: epic
 state: "done"
 issue: https://github.com/kburson/aitm/issues/1171
 parent: 1
-rank: 345
+rank: 390
 children: [258, 1382, 1383, 1241]
 blocking: [1380, 1381, 1388]
 blocked-by: []
 created: "2026-12-14T04:11:08Z"
-updated: "2026-12-22T04:15:12Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: planning
 estimate: {"agent-hours": 14, "size": "Epic", "scope": "sum including synthetic baseline"}
 priority: "P3"

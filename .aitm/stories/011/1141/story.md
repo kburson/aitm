@@ -6,12 +6,12 @@ kind: "epic"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1141"
 parent: 1
-rank: 280
+rank: 290
 children: [1143, 1144, 1145, 1147, 1148, 1149, 1150, 1151, 1153, 1156]
 blocking: []
 blocked-by: []
 created: "2026-12-10T13:13:43Z"
-updated: "2026-12-12T19:09:31Z"
+updated: "2026-12-25T18:49:52Z"
 files: {"events":"events.jsonl","design":["design/actual-delivery-time-design.md"],"plan":["plan/actual-delivery-time.md","plan/2026-12-10-event-measurement-spikes.md","plan/2026-12-10-research-pickup.md","plan/2026-12-12-1141-verified-delivery-actual.md"]}
 ---
 

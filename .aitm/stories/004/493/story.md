@@ -11,7 +11,7 @@ children: [230, 519, 520, 521]
 blocking: []
 blocked-by: []
 created: "2026-11-27T04:48:59Z"
-updated: "2026-12-15T03:14:06Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 13.75, "size": "Feature"}
@@ -21,6 +21,7 @@ plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df01
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/delivery.md", "plan/reviews.md"], "attachments": []}
 expansions: []
 trips: []
+rank: 260
 ---
 
 # [Epic] Agent Cost Capture package

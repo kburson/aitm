@@ -10,7 +10,7 @@ children: [50, 58, 63, 64]
 blocking: []
 blocked-by: [8, 15, 23, 27, 31, 48, 500, 504, 505]
 created: "2026-11-27T04:48:50Z"
-updated: "2026-11-30T14:38:26Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 14.5, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["p
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP14","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 150
 ---
 
 # [Epic] Core — Durable actions and installed extension composition

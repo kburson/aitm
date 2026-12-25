@@ -10,7 +10,7 @@ children: [3, 4, 5, 6, 7, 8]
 blocking: []
 blocked-by: [83]
 created: "2026-11-27T04:48:37Z"
-updated: "2026-11-27T10:19:11.515Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 20.0, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [],
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP01","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 20
 ---
 
 # [Epic] Core — Core records and reducers

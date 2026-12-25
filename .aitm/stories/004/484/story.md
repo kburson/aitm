@@ -10,7 +10,7 @@ children: [79, 80, 81, 82, 506, 507]
 blocking: []
 blocked-by: [15, 23, 27, 31, 48, 58, 497, 502, 504, 505]
 created: "2026-11-27T04:48:51Z"
-updated: "2026-12-08T06:50:13Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 21.5, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["p
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP15","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 160
 ---
 
 # [Epic] Core — Installed lifecycle guards and recovery

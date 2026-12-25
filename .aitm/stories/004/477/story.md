@@ -10,7 +10,7 @@ children: [29, 32, 33, 34, 35]
 blocking: []
 blocked-by: [8, 15, 23, 500]
 created: "2026-11-27T04:48:45Z"
-updated: "2026-11-28T06:13:59.239027+00:00"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.0, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["p
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP08","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 90
 ---
 
 # [Epic] Core — Design and plan review evidence

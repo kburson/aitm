@@ -10,7 +10,7 @@ children: [9, 10, 11, 12, 13]
 blocking: []
 blocked-by: [8, 497]
 created: "2026-11-27T04:48:39Z"
-updated: "2026-11-27T16:21:06.378Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 19.0, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [],
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP03","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 40
 ---
 
 # [Epic] Core — Trusted Git story store

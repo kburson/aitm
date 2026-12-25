@@ -6,12 +6,12 @@ kind: "story"
 state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1176"
 parent: 1
-rank: 510
+rank: 650
 children: []
 blocking: []
 blocked-by: [1401, 1412, 1413, 1414, 1415, 1419]
 created: "2026-12-15T03:50:38Z"
-updated: "2026-12-23T04:42:29Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4, "size": "M"}
 origin: ".aitm/stories/005/524/plan/provider.md"

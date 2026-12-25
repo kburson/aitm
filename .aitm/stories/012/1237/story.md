@@ -6,11 +6,11 @@ kind: "story"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1237"
 parent: 1
-rank: 310
+rank: 320
 children: []
 blocking: []
 created: "2026-12-17T20:03:43Z"
-updated: "2026-12-18T00:04:12.521Z"
+updated: "2026-12-25T18:49:52Z"
 estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
 priority: "P1"
 origin: ".aitm/stories/011/1199/plan/housekeeping.md"

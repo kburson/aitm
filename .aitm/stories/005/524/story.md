@@ -11,7 +11,7 @@ children: [525, 1178, 1179, 1180, 1181, 1182, 1183, 1184, 1185, 1186, 1187, 1188
 blocking: [1382]
 blocked-by: [72]
 created: "2026-11-27T06:05:33Z"
-updated: "2026-12-15T05:32:48Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 estimate: {"agent-hours":50.75,"size":"XL","scope":"reviewed provider decomposition"}
 priority: "P1"
@@ -19,6 +19,7 @@ origin: ".aitm/drafts/2026-11/20261108-1310-github-extension"
 files: {"draft":"draft.md","events":"events.jsonl","design":["design/github-extension-design.md"],"plan":["plan/provider.md","plan/reviews.md"],"attachments":[]}
 expansions: []
 trips: []
+rank: 270
 ---
 
 # [Epic] M2 GitHub provider and first hosted delivery

@@ -11,7 +11,7 @@ children: [238, 239, 241, 511, 512]
 blocking: []
 blocked-by: [15, 48, 81, 497, 505, 508]
 created: "2026-11-27T04:48:55Z"
-updated: "2026-12-10T08:05:04Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 18.0, "size": "Feature"}
@@ -22,6 +22,7 @@ files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/202
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP20","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 210
 ---
 
 # [Epic] Core — Governed PR delivery decisions

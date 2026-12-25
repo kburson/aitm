@@ -6,12 +6,12 @@ kind: "story"
 state: "done"
 issue: "https://github.com/kburson/aitm/issues/1442"
 parent: 1
-rank: 339
+rank: 370
 priority: null
 children: []
 blocking: []
 created: "2026-12-24T16:14:27Z"
-updated: "2026-12-24T21:27:33Z"
+updated: "2026-12-25T18:49:52Z"
 blocked-by: [1441]
 last-branch: "planning"
 estimate: {"agent-hours": 3, "size": "M", "scope": "C1 implementation, three offline matrices, independent reviews and reversal"}

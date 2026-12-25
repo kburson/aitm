@@ -10,7 +10,7 @@ children: [45, 46, 47, 48, 49, 77, 608]
 blocking: []
 blocked-by: [8, 13, 31, 35, 500, 504, 505]
 created: "2026-11-27T04:48:49Z"
-updated: "2026-11-30T03:20:10Z"
+updated: "2026-12-25T18:49:52Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 25.5, "size": "Feature"}
@@ -21,6 +21,7 @@ files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["p
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP13","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+rank: 140
 ---
 
 # [Epic] Core — Source review, delivery and sign-off evidence

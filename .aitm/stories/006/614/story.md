@@ -10,8 +10,8 @@ children: []
 blocking: [48]
 blocked-by: []
 created: "2026-11-30T00:31:21Z"
-updated: "2026-11-30T03:02:09Z"
-rank: 5
+updated: "2026-12-25T18:49:52Z"
+rank: 10
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
 files: {"events": "events.jsonl", "plan": ["plan/2026-11-29-614-core-test-suite-optimization.md"]}
