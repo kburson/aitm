@@ -19,3 +19,5 @@ Grok 4.7 High [plan XPR round 2](reviews/1446-plan-xpr-01/reviewer-response-2.md
 The first source exchange stopped without a verdict after Grok reported truncation. The full packet included a 67,168-character unchanged policy line. Recovered once in the same session. The zero-context diff retained every added line, checked against the initial diff, and there were no deleted lines. The reviewer acknowledged END-1446-508 and [accepted the exact head and tree, including CI controls](../source/reviews/1446-source-xpr-01/reviewer-response-2.md). No open findings. Core source validation passed under declared-manual assurance. No native approval claimed.
 
 [Trusted verifier](../source/reviews/1446-source-xpr-01/verified.json) passed against the independently reviewed tree and synthetic merge a93bda27818709bad90ad76549991c340d9bb234. [Authenticated job evidence](../source/reviews/1446-source-xpr-01/checks.json). [Readmission](readmission.json) was clear.
+
+[Verified delivery and sign-off](../retro/close.md) · [Agent Cost](../retro/cost.md)
