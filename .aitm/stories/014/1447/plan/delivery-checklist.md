@@ -13,3 +13,7 @@ JIT confirmed on 25 December. [Design receipt](https://github.com/kburson/aitm/c
 ## Test
 
 [PR #1452](https://github.com/kburson/aitm/pull/1452) codex/1447-draft into trunk at the pinned base. GitHub readback matched clean f25aa04c770e82e90dcb47c6a034232768325c41 tree f44d876cdc04e5160bedb8f0d3c0ba92a07b3d2c. [Installed replay](replay.md) and [SAR](../source/reviews/1447-source-sar-01/review.md) passed. Trunk requires the Integration cap and #1045 coverage floor, strict base and zero native approvals. Await all applicable CI, trusted verification and current-head XPR.
+
+## Review
+
+[Authenticated job results](../source/reviews/1447-source-xpr-01/checks.json) show 29 applicable passes and five skips. [Trusted verification](../source/reviews/1447-source-xpr-01/verified.json) passed on [tested merge](../source/reviews/1447-source-xpr-01/tested.json) c8bc69f87ce60dc39dc5b627bc8ff4ad17cf09e0. [Separate direct review request](../source/reviews/1447-source-xpr-01/request-1.md) binds head f25aa04c770e82e90dcb47c6a034232768325c41 and tree f44d876cdc04e5160bedb8f0d3c0ba92a07b3d2c.
