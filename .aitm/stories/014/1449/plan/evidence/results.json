@@ -1,0 +1,191 @@
+{
+  "phases": [
+    {
+      "phase": "correct",
+      "result": "verified",
+      "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "after": "2a146dfec22ebc64012c5b5d51a8be1264f3abb6",
+      "reads": [
+        [
+          "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+          "backlog",
+          "2026-12-25T08:00:00Z"
+        ],
+        [
+          "2a146dfec22ebc64012c5b5d51a8be1264f3abb6",
+          "backlog",
+          "2026-12-25T08:00:00Z"
+        ]
+      ],
+      "claims": 0,
+      "sends": 0,
+      "final": [
+        "backlog",
+        "Backlog",
+        "2026-12-25T08:00:00Z"
+      ]
+    },
+    {
+      "phase": "drift",
+      "result": "hold",
+      "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "reads": [
+        [
+          "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+          "dev",
+          "2026-12-25T08:00:00Z"
+        ]
+      ],
+      "claims": 0,
+      "sends": 0,
+      "final": [
+        "dev",
+        "Dev",
+        "2026-12-25T08:00:00Z"
+      ]
+    },
+    {
+      "phase": "ambiguous",
+      "result": "hold",
+      "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "reads": [
+        [
+          "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+          "dev",
+          "2026-12-25T08:00:00Z"
+        ]
+      ],
+      "claims": 0,
+      "sends": 0,
+      "final": [
+        "dev",
+        "Dev",
+        "2026-12-25T08:00:00Z"
+      ]
+    },
+    {
+      "phase": "missing",
+      "result": "hold",
+      "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "reads": [],
+      "claims": 0,
+      "sends": 0,
+      "final": [
+        "dev",
+        "Dev",
+        "2026-12-25T08:00:00Z"
+      ]
+    },
+    {
+      "phase": "competitor",
+      "result": "hold",
+      "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "reads": [],
+      "claims": 0,
+      "sends": 0,
+      "final": [
+        "dev",
+        "Dev",
+        "2026-12-25T08:00:00Z"
+      ]
+    },
+    {
+      "phase": "recover",
+      "result": "verified",
+      "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+      "after": "8f0641902f1169ce626ac3572457afb3ca2cfcdd",
+      "reads": [
+        [
+          "3e507f8bf7538b3b36c03f04513341c77f543fb7",
+          "backlog",
+          "2026-12-25T08:00:01Z"
+        ],
+        [
+          "8f0641902f1169ce626ac3572457afb3ca2cfcdd",
+          "backlog",
+          "2026-12-25T08:00:01Z"
+        ]
+      ],
+      "claims": 1,
+      "sends": 1,
+      "final": [
+        "backlog",
+        "Backlog",
+        "2026-12-25T08:00:01Z"
+      ]
+    },
+    {
+      "phase": "replay",
+      "result": "verified",
+      "before": "8f0641902f1169ce626ac3572457afb3ca2cfcdd",
+      "after": "8f0641902f1169ce626ac3572457afb3ca2cfcdd",
+      "reads": [
+        [
+          "8f0641902f1169ce626ac3572457afb3ca2cfcdd",
+          "backlog",
+          "2026-12-25T08:00:01Z"
+        ],
+        [
+          "8f0641902f1169ce626ac3572457afb3ca2cfcdd",
+          "backlog",
+          "2026-12-25T08:00:01Z"
+        ]
+      ],
+      "claims": 1,
+      "sends": 1,
+      "final": [
+        "backlog",
+        "Backlog",
+        "2026-12-25T08:00:01Z"
+      ]
+    }
+  ],
+  "crash": {
+    "exit": 75,
+    "observed": "committed single Status SET, dropping response"
+  },
+  "correct": {
+    "before": {
+      "name": "Backlog",
+      "option": "backlog",
+      "owner": "4d9cc9d99e60ddf7bda4de1634cf478ddfafbcc08165e4ef0798cf42b43c40ea",
+      "version": "2026-12-25T08:00:00Z"
+    },
+    "binding": "fe4e930853169b59991c724ffc54e7694f177f141d5ceeec0d363d722e6fa4af",
+    "claimed": false,
+    "intended": "backlog",
+    "key": "status:a866c38814a0f767ee132a3b9cbebd5465d4ba8760b0e37d464c50f8a6bee1cc",
+    "observed": {
+      "name": "Backlog",
+      "option": "backlog",
+      "owner": "4d9cc9d99e60ddf7bda4de1634cf478ddfafbcc08165e4ef0798cf42b43c40ea",
+      "version": "2026-12-25T08:00:00Z"
+    }
+  },
+  "repair": {
+    "before": {
+      "name": "Dev",
+      "option": "dev",
+      "owner": "4d9cc9d99e60ddf7bda4de1634cf478ddfafbcc08165e4ef0798cf42b43c40ea",
+      "version": "2026-12-25T08:00:00Z"
+    },
+    "binding": "d0d51fff02c26a7a5b519775ef7795f7bd0392aace75e8fe65b902703c5614cb",
+    "claimed": true,
+    "intended": "backlog",
+    "key": "status:a866c38814a0f767ee132a3b9cbebd5465d4ba8760b0e37d464c50f8a6bee1cc",
+    "observed": {
+      "name": "Backlog",
+      "option": "backlog",
+      "owner": "4d9cc9d99e60ddf7bda4de1634cf478ddfafbcc08165e4ef0798cf42b43c40ea",
+      "version": "2026-12-25T08:00:01Z"
+    }
+  },
+  "pins": {
+    "binding": "1cb62ba62118787240cf75626119fae7e41e52e39f0475e1971fea38b4992a32",
+    "records_bundle": "2399ad9083c049b83a04d33a1d86d25ec3bc873b1526eefcd6587297a19bc3ac"
+  }
+}
