@@ -1,0 +1,13 @@
+=========================== short test summary info ============================
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1238-3]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1402-16]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1438-3]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1439-3]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1440-3]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1440-11]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1441-3]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1441-8]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1442-3]
+FAILED tests/unit/test_c46_mapping.py::test_reviewed_update_is_evidence_only[1442-8]
+FAILED tests/unit/test_c46_mapping.py::test_update_requires_exact_occurrence_and_parsed_content
+11 failed, 12 deselected in 0.37s

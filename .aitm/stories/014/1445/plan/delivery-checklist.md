@@ -7,3 +7,11 @@ Owner adopted [formal direct review](direct-review.md) for [design](../design/up
 Grok 4.7 High [design XPR](../design/reviews/1445-design-xpr-01/reviewer-response-1.md) accepted round 1 with no findings. Core replay and policy validation passed with design declared-manual sha256:1c7f5f157c5640b6dd054fc60bda641b8b5f65c832748105f818bfe81b6d8f80. No native protocol receipt claimed.
 
 Grok 4.7 High [plan XPR](reviews/1445-plan-xpr-01/reviewer-response-1.md) accepted round 1 with no findings. Core replay and policy validation passed with plan declared-manual sha256:e551e166bf0a3c24fced03bc9d4ad309f12689afbc36e738bd3fcc81cd488ccb. No native protocol receipt claimed.
+
+## Candidate 17bd2d0e3dc841df8a728096de2474978027ab92
+
+JIT clarification. The design's bucket label “thousands” is a typo. Each reviewed path is the literal Git path in the signed-off request's observations (012 and 014). No bucket inference or change to the ten bound occurrences. Document acceptances d0209a2fa and 3a57af19a preceded implementation.
+
+[Red unit proof](evidence/red.txt) on 4637c7bc4823aa4efb53e85f288c3e26159f8a97. All ten positives and the duplicate control failed as expected before the fix. The final mapping file passed 24 tests, the locked Core unit suite passed 5,319. Ruff format and lint passed on both files. [Installed replay](evidence/replay.txt) lists input, baseline and candidate output digests, counts and wheel hash. Columns after old/new are stories, inputs, mapped, opaque, blockers and reserved. Candidate CLI ran twice per tip, identical JSON. Both installations used isolated Python 3.13.9 with network denied and no publication. Candidate files matched wheel and changed module matched candidate Git. Old Core wheel SHA-256 628890138a7141997c784486cb342ad4129e1a49026aae8b99549d7f1306154d.
+
+For each tip run the installed console script with --json migrate v0 --dry-run --tip TIP --planning-branch planning --default-branch trunk. Compare every output field and ordered map_v0 models after moving just the ten reviewed events, removing their required blockers and updating counts. Check source bytes and all 52 reservation predicates and a free key. Prediction remains unavailable without declaration. Zero remote effects from replay. No apply.
