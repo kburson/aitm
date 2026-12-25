@@ -118,3 +118,7 @@ December 25 · M4 admission [m4 XPR](../plan/reviews/1402-m4-xpr-20261225T1610Z-
 December 25 · Delivery coverage [plan XPR](../plan/reviews/1402-plan-xpr-20261225T1624Z-replan/reviewer-response-2.md) accepted by Grok 4.7 High in round 2. Core portable replay and policy passed for plan declared-manual sha256:31e55c42b0a1701aeb524b478e58d0d10f647c7e0d659c03a3c47c0bd229a6f1. [Index](coverage/index.md). No hosted or adoption credit.
 
 December 25 · Delivery coverage [design XPR](../design/reviews/1402-design-xpr-20261225T1624Z-replan/reviewer-response-3.md) accepted by Grok 4.7 High in round 3. Core portable replay and policy passed for design declared-manual sha256:7cd3ccc6e71eab80cf22dddbfa20dce9bd8811531be3a260dedf7aa96a332df5. [Index](coverage/index.md). No hosted or adoption credit.
+
+## December 25 · Replanning required before further delivery
+
+The 9/9 child count and seven closed prerequisites do not cover the remaining work. The original plan is invalid for delivery. [Reviewed correction and proposed issue inventory](coverage/index.md) · [Hosted hold](m4/m4/packet.md). Do not resume execution from the old checklist. Keep existing closures. Pending owner approval to create the missing records and reconcile the hosted graph. No live grant or release.
