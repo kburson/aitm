@@ -1,0 +1,6 @@
+set -eu
+O=$(cd ../../1402-rerun-de361838e && pwd)
+git -C "$T" ls-remote origin refs/heads/trunk refs/heads/planning
+test "$(git -C "$T" rev-parse HEAD)" = de361838e013d515e5b03465ed770abb936ccf3c
+cd "$T"
+env -i PATH=/usr/bin:/bin HOME="$D/runner" GIT_ALLOW_PROTOCOL=file sandbox-exec -p '(version 1)(allow default)(deny network*)' "$O/install/bin/python" -IB "$D/admission.py" "$O"

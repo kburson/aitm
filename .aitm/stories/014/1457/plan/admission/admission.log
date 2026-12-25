@@ -1,0 +1,11 @@
+bede83398ce3cdd17012a89f95f593cbda16b465	refs/heads/planning
+de361838e013d515e5b03465ed770abb936ccf3c	refs/heads/trunk
+3.13.9 (main, Oct 28 2025, 12:02:14) [Clang 20.1.4 ] e9ea62877f449eb1548f9748678fd59bfb6826581f8510c3ff06c1e9587e3a9c
+aitm_core 291 8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14
+aitm_github 24 54aa10179b4e54b2f94d8f28f56df707f5a1f0b3bf756d5fbcdd4ef83b693f7d
+scope rejected: Require exact disposable repository and field pins
+scope rejected: Require exact disposable repository and field pins
+kburson/aitm real project live cutover disabled
+kburson/aitm other project live cutover disabled
+kburson/aitm-m2-524-check real project live cutover disabled
+mock disposable preparation only, no sends
