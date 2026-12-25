@@ -1,0 +1,530 @@
+diff --git a/.github/workflows/github-provider.yml b/.github/workflows/github-provider.yml
+index 36655ccee414cc2a1dbe910664ae148031870353..65fb5e3e0abe781d5db776a1131467e76be13c85 100644
+--- a/.github/workflows/github-provider.yml
++++ b/.github/workflows/github-provider.yml
+@@ -50,7 +50,7 @@ jobs:
+           uv pip check --python "$py"
+           metrics=packages/aitm-github/tests/test_metrics_projection.py
+           housekeeping=packages/aitm-github/tests/test_housekeeping.py
+-          "$py" -m pytest -q packages/aitm-github/tests --ignore=packages/aitm-github/tests/test_local_inputs.py --ignore="$metrics" --ignore="$housekeeping" --ignore=packages/aitm-github/tests/test_project24.py --ignore=packages/aitm-github/tests/test_live_housekeeping.py --ignore=packages/aitm-github/tests/test_ordered.py
++          "$py" -m pytest -q packages/aitm-github/tests --ignore=packages/aitm-github/tests/test_local_inputs.py --ignore="$metrics" --ignore="$housekeeping" --ignore=packages/aitm-github/tests/test_project24.py --ignore=packages/aitm-github/tests/test_live_housekeeping.py --ignore=packages/aitm-github/tests/test_ordered.py --ignore=packages/aitm-github/tests/test_projection_reader.py
+           "$py" -I - <<'PYTHON'
+           from aitm_github.project import metrics_preview
+           try:
+@@ -63,4 +63,4 @@ jobs:
+       - name: Verify installed provider against candidate Core metrics, housekeeping and local inputs
+         run: |
+           export PYTHONPATH="$PWD/packages/aitm-core/src"
+-          "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/aitm-github/tests/test_local_inputs.py packages/aitm-github/tests/test_metrics_projection.py packages/aitm-github/tests/test_housekeeping.py packages/aitm-github/tests/test_project24.py packages/aitm-github/tests/test_live_housekeeping.py packages/aitm-github/tests/test_ordered.py
++          "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/aitm-github/tests/test_local_inputs.py packages/aitm-github/tests/test_metrics_projection.py packages/aitm-github/tests/test_housekeeping.py packages/aitm-github/tests/test_project24.py packages/aitm-github/tests/test_live_housekeeping.py packages/aitm-github/tests/test_ordered.py packages/aitm-github/tests/test_projection_reader.py
+diff --git a/packages/aitm-github/src/aitm_github/projection_reader.py b/packages/aitm-github/src/aitm_github/projection_reader.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..76c2dcf658d7284c92ad1523d76ef3d398783f8a
+--- /dev/null
++++ b/packages/aitm-github/src/aitm_github/projection_reader.py
+@@ -0,0 +1,210 @@
++"""Read-only evidence for one published public disposable Backlog projection."""
++
++from collections.abc import Callable, Sequence
++from dataclasses import dataclass
++from time import time
++
++from aitm_core.models.config import BacklogIssuer
++from aitm_core.providers.backlog import ActionKey, IssueRef, PublishedStory
++from aitm_core.providers.projection_recovery import (
++    Acknowledgement,
++    Binding,
++    Grant,
++    Observation,
++)
++
++from .host import Scope
++from .project import OWNER, SET, Projection
++from .source import digest, positive
++
++QUERY = """query BacklogItem($id:ID!){
++ viewer{databaseId}
++ node(id:$id){... on ProjectV2Item{
++  id isArchived project{id number title public closed}
++  content{__typename ... on Issue{id number repository{databaseId nameWithOwner visibility}}}
++  fieldValues(first:100){totalCount pageInfo{hasNextPage} nodes{
++   __typename
++   ... on ProjectV2ItemFieldSingleSelectValue{
++    optionId name field{... on ProjectV2FieldCommon{id name}}}
++   ... on ProjectV2ItemFieldTextValue{
++    text field{... on ProjectV2FieldCommon{id name}}}
++  }}
++ }}
++}"""
++
++# The operator's original request bytes are comparison data only.
++_ADMIT = """mutation Admit($project:ID!,$content:ID!){
++ addProjectV2ItemById(input:{projectId:$project,contentId:$content}){item{id}}}"""
++
++
++def _expected(scope: Scope, grant: Grant) -> Acknowledgement:
++    b = grant.binding
++    issuer = BacklogIssuer(
++        backlog="github",
++        backlog_repository=b.repository,
++        numbering_namespace=b.namespace,
++    )
++    publication = PublishedStory(
++        issue=IssueRef(issuer=issuer, number=b.issue), planning_commit=b.publication
++    )
++    action = ActionKey(operation_id=b.operation, action_id=b.action)
++    projection = Projection(publication, action, grant.item, (), status="Backlog")
++    steps = projection.stages(
++        {"Status": {"options": [{"name": "Backlog", "id": grant.option}]}}
++    )
++    fields = dict(scope.fields)
++    requests = [
++        dict(
++            query=_ADMIT,
++            variables=dict(project=grant.project, content=grant.issue_node),
++        )
++    ]
++    for name, value, _ in steps[1:]:
++        kind = "text" if name == OWNER else "singleSelectOptionId"
++        requests.append(
++            dict(
++                query=SET,
++                variables=dict(
++                    project=grant.project,
++                    item=grant.item,
++                    field=fields[name],
++                    value={kind: value},
++                ),
++            )
++        )
++    return Acknowledgement(
++        grant=grant, revision=steps[-1][2][OWNER], request_digest=digest(requests)
++    )
++
++
++def _matches(response, scope: Scope, viewer: int, ack: Acknowledgement) -> bool:
++    grant = ack.grant
++    data = response["data"]
++    node = data["node"]
++    project = node["project"]
++    issue = node["content"]
++    repo = issue["repository"]
++    values = node["fieldValues"]
++    rows = values["nodes"]
++    owner = dict(scope.fields)[OWNER]
++    return (
++        "errors" not in response
++        and positive(data["viewer"]["databaseId"])
++        and data["viewer"]["databaseId"] == viewer
++        and node["id"] == grant.item
++        and node["isArchived"] is False
++        and project["id"] == grant.project
++        and project["public"] is True
++        and project["closed"] is False
++        and project["title"] == scope.project_title
++        and positive(project["number"])
++        and project["number"] == scope.project_number
++        and issue["__typename"] == "Issue"
++        and issue["id"] == grant.issue_node
++        and positive(issue["number"])
++        and issue["number"] == grant.binding.issue
++        and repo["nameWithOwner"] == scope.repository
++        and repo["visibility"] == "PUBLIC"
++        and positive(repo["databaseId"])
++        and repo["databaseId"] == grant.repository
++        and values["pageInfo"]["hasNextPage"] is False
++        and positive(values["totalCount"])
++        and values["totalCount"] == 2
++        and type(rows) is list
++        and len(rows) == 2
++        and dict(
++            __typename="ProjectV2ItemFieldTextValue",
++            field=dict(id=owner, name=OWNER),
++            text=ack.revision,
++        )
++        in rows
++        and dict(
++            __typename="ProjectV2ItemFieldSingleSelectValue",
++            field=dict(id=grant.field, name="Status"),
++            optionId=grant.option,
++            name="Backlog",
++        )
++        in rows
++    )
++
++
++@dataclass(frozen=True)
++class BacklogReader:
++    """Operator-injected ProjectionReader. The operator independently pins
++    the writer grant, distinct authenticated reader, and issuer verifier.
++    Records must return all current durable (body, signature) pairs for the
++    grant. Only the issuer's key is trusted. Never wire writer callbacks here.
++    """
++
++    scope: Scope
++    grant: Grant
++    viewer: int
++    authorized: Callable[[Grant], bool]
++    records: Callable[[Grant], Sequence[tuple[bytes, bytes]]]
++    verify: Callable[[bytes, bytes], bool]
++    read: Callable[[str, dict], dict]
++
++    def resolve(self, binding: Binding) -> Grant | None:
++        if self.active(self.grant) and self.grant.binding == binding:
++            return self.grant
++        return None
++
++    def active(self, grant: Grant) -> bool:
++        try:
++            b = grant.binding
++            return (
++                type(grant) is Grant
++                and Grant.model_validate(grant) == self.grant == grant
++                and b.state == "backlog"
++                and b.repository == self.scope.repository
++                and str(grant.repository)
++                == b.namespace
++                == str(self.scope.repository_id)
++                and grant.actor == self.scope.actor_id
++                and positive(self.viewer)
++                and grant.actor != self.viewer
++                and grant.project == self.scope.project
++                and grant.field == dict(self.scope.fields)["Status"]
++                and self.authorized(grant) is True
++                and grant.expires > time()
++            )
++        except Exception:
++            # A failed authority dependency must leave installed recovery pending.
++            return False
++
++    def receipt(self, grant: Grant) -> Acknowledgement | None:
++        try:
++            if not self.active(grant):
++                return None
++            expected = _expected(self.scope, grant)
++            ((body, signature),) = self.records(grant)
++            if (
++                type(body) is bytes
++                and type(signature) is bytes
++                and signature
++                and body == expected.model_dump_json().encode()
++                and self.verify(body, signature) is True
++            ):
++                return expected
++        except Exception:
++            return None
++        return None
++
++    def authenticate(self, receipt: Acknowledgement) -> bool:
++        return type(receipt) is Acknowledgement and self.receipt(self.grant) == receipt
++
++    def observe(self, grant: Grant) -> Observation | None:
++        try:
++            ack = self.receipt(grant)
++            if ack is None:
++                return None
++            response = self.read(QUERY, {"id": grant.item})
++            if (
++                _matches(response, self.scope, self.viewer, ack)
++                and self.authenticate(ack)
++                and self.active(grant)
++            ):
++                return Observation(grant=grant, revision=ack.revision, complete=True)
++        except Exception:
++            return None
++        return None
+diff --git a/packages/aitm-github/tests/test_projection_reader.py b/packages/aitm-github/tests/test_projection_reader.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ef23292d2d1d40cbbe7659beb04e9c7c9daecdc
+--- /dev/null
++++ b/packages/aitm-github/tests/test_projection_reader.py
+@@ -0,0 +1,289 @@
++"""Isolated evidence for the independent Backlog reader."""
++
++from dataclasses import replace
++from unittest.mock import Mock
++
++import pytest
++from aitm_core.providers.projection_recovery import (
++    Acknowledgement,
++    Binding,
++    Grant,
++    verified,
++)
++from test_host import scope
++
++from aitm_github.project import SET
++from aitm_github.projection_reader import QUERY, BacklogReader
++from aitm_github.source import digest
++
++
++def published():
++    return Binding(
++        routing="a" * 64,
++        repository=scope().repository,
++        namespace="42",
++        issue=1,
++        source="b" * 64,
++        operation="op",
++        transaction="tx",
++        publication="c" * 40,
++        policy="d" * 64,
++        workflow="e" * 64,
++        state="backlog",
++    )
++
++
++def fixture(grant):
++    """Independent fixture matching the operator's four recorded payloads."""
++    b = grant.binding
++    pub = dict(
++        version=1,
++        issue=dict(
++            version=1,
++            issuer=dict(
++                backlog="github",
++                backlog_repository=b.repository,
++                numbering_namespace=b.namespace,
++            ),
++            number=b.issue,
++        ),
++        planning_commit=b.publication,
++    )
++    action = dict(version=1, operation_id=b.operation, action_id="project-backlog")
++    revision = digest([pub, action, grant.item, [["Status", "backlog"]]])
++    owner = "Owner revision-id"
++    requests = [
++        dict(
++            query="""mutation Admit($project:ID!,$content:ID!){
++ addProjectV2ItemById(input:{projectId:$project,contentId:$content}){item{id}}}""",
++            variables=dict(project="project", content="N1"),
++        )
++    ]
++    for field, value in [
++        (owner, {"text": "pending-" + revision}),
++        ("Status-id", {"singleSelectOptionId": "backlog"}),
++        (owner, {"text": revision}),
++    ]:
++        requests.append(
++            dict(
++                query=SET,
++                variables=dict(project="project", item="I1", field=field, value=value),
++            )
++        )
++    ack = Acknowledgement(
++        grant=grant, revision=revision, request_digest=digest(requests)
++    )
++    values = [
++        dict(
++            __typename="ProjectV2ItemFieldTextValue",
++            field=dict(id=owner, name="Owner revision"),
++            text=revision,
++        ),
++        dict(
++            __typename="ProjectV2ItemFieldSingleSelectValue",
++            field=dict(id="Status-id", name="Status"),
++            optionId="backlog",
++            name="Backlog",
++        ),
++    ]
++    node = dict(
++        id="I1",
++        isArchived=False,
++        project=dict(
++            id="project",
++            number=25,
++            title=scope().project_title,
++            public=True,
++            closed=False,
++        ),
++        content=dict(
++            __typename="Issue",
++            id="N1",
++            number=1,
++            repository=dict(
++                databaseId=42, nameWithOwner=b.repository, visibility="PUBLIC"
++            ),
++        ),
++        fieldValues=dict(nodes=values, pageInfo=dict(hasNextPage=False), totalCount=2),
++    )
++    return ack, dict(data=dict(viewer=dict(databaseId=8), node=node))
++
++
++@pytest.fixture
++def port():
++    g = Grant(
++        binding=published(),
++        actor=7,
++        repository=42,
++        issue_node="N1",
++        project="project",
++        item="I1",
++        field="Status-id",
++        option="backlog",
++        expires=4000000000,
++    )
++    ack, response = fixture(g)
++    raw = ack.model_dump_json().encode()
++    return BacklogReader(
++        scope(),
++        g,
++        8,
++        Mock(return_value=True),
++        Mock(return_value=[(raw, b"issuer")]),
++        Mock(side_effect=lambda body, sig: body == raw and sig == b"issuer"),
++        Mock(return_value=response),
++    )
++
++
++def valid(port):
++    return verified(port, published(), lambda: True)
++
++
++def test_current_and_recheck(port):
++    assert valid(port)
++    port.read.assert_called_once_with(QUERY, {"id": "I1"})
++    assert QUERY.lstrip().startswith("query ") and "mutation" not in QUERY
++    port.read.return_value["data"]["node"]["fieldValues"]["nodes"][0]["text"] = "stale"
++    assert not valid(port)
++
++
++@pytest.mark.parametrize(
++    "path,value",
++    [
++        ("viewer.databaseId", 7),
++        ("viewer.databaseId", 9),
++        ("node.id", "I2"),
++        ("node.isArchived", True),
++        ("node.project.id", "other"),
++        ("node.project.closed", True),
++        ("node.project.public", False),
++        ("node.project.number", True),
++        ("node.project.title", "other"),
++        ("node.content.__typename", "PullRequest"),
++        ("node.content.id", "other"),
++        ("node.content.number", True),
++        ("node.content.repository.visibility", "PRIVATE"),
++        ("node.content.repository.databaseId", 43),
++        ("node.content.repository.nameWithOwner", "other"),
++        ("node.fieldValues.pageInfo.hasNextPage", True),
++        ("node.fieldValues.totalCount", 3),
++        ("node.fieldValues.nodes.0.text", "stale"),
++        ("node.fieldValues.nodes.1.field.id", "foreign"),
++        ("node.fieldValues.nodes.1.name", "Done"),
++        ("node.fieldValues.nodes.1.optionId", "other"),
++        ("node.fieldValues.nodes.0.field.name", "foreign"),
++        ("node.fieldValues.nodes.0.__typename", "Other"),
++        ("node.fieldValues.nodes", None),
++    ],
++)
++def test_observation_mismatch(port, path, value):
++    row = port.read.return_value["data"]
++    *keys, last = path.split(".")
++    for key in keys:
++        row = row[int(key) if key.isdigit() else key]
++    row[last] = value
++    assert not valid(port)
++
++
++@pytest.mark.parametrize(
++    "mode", ["duplicate", "foreign", "missing", "errors", "metadata"]
++)
++def test_incomplete(port, mode):
++    response = port.read.return_value
++    values = response["data"]["node"]["fieldValues"]
++    rows = values["nodes"]
++    if mode == "duplicate":
++        rows[1] = rows[0]
++    if mode == "foreign":
++        rows.append({"field": {"id": "foreign"}})
++        values["totalCount"] = 3
++    if mode == "missing":
++        rows.pop()
++    if mode == "errors":
++        response["errors"] = [{"message": "partial"}]
++    if mode == "metadata":
++        response["data"].pop("node")
++    assert not valid(port)
++
++
++@pytest.mark.parametrize(
++    "field,value",
++    [
++        ("actor", 8),
++        ("repository", 43),
++        ("project", "other"),
++        ("expires", 1),
++        ("field", "foreign"),
++        ("item", "other"),
++        ("option", "other"),
++        ("issue_node", "N2"),
++    ],
++)
++def test_grant(port, field, value):
++    assert not valid(replace(port, grant=port.grant.model_copy(update={field: value})))
++
++
++def test_authority(port):
++    assert not valid(replace(port, viewer=7))
++    assert not verified(
++        port, published().model_copy(update={"policy": "f" * 64}), lambda: True
++    )
++    assert not verified(port, published(), lambda: False)
++    for field, value in [
++        ("namespace", "0042"),
++        ("state", "dev"),
++        ("repository", "other"),
++    ]:
++        binding = published().model_copy(update={field: value})
++        grant = port.grant.model_copy(update={"binding": binding})
++        assert replace(port, grant=grant).resolve(binding) is None
++
++
++@pytest.mark.parametrize(
++    "mode",
++    [
++        "missing",
++        "duplicate",
++        "writer",
++        "malformed",
++        "digest",
++        "revision",
++        "replaced",
++        "revoked",
++    ],
++)
++def test_receipt(port, mode):
++    ((raw, sig),) = port.records.return_value
++    if mode == "missing":
++        port.records.return_value = []
++    if mode == "duplicate":
++        port.records.return_value *= 2
++    if mode == "writer":
++        port.records.return_value = [(raw, b"writer")]
++    if mode == "malformed":
++        port.records.return_value = [(raw + b" ", sig)]
++    if mode in ("digest", "revision"):
++        key = "request_digest" if mode == "digest" else mode
++        bad = Acknowledgement.model_validate_json(raw).model_copy(
++            update={key: "f" * 64}
++        )
++        port.records.return_value = [(bad.model_dump_json().encode(), sig)]
++        port.verify.side_effect = None
++        port.verify.return_value = True
++    if mode in ("replaced", "revoked"):
++
++        def drift(*_):
++            if mode == "replaced":
++                port.records.return_value = []
++            else:
++                port.authorized.return_value = False
++            return port.read.return_value
++
++        port.read.side_effect = drift
++    assert not valid(port)
++
++
++@pytest.mark.parametrize("dependency", ["authorized", "records", "verify", "read"])
++def test_unavailable(port, dependency):
++    getattr(port, dependency).side_effect = LookupError()
++    assert not valid(port)

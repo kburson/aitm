@@ -1,0 +1,147 @@
+{
+  "issuer_grant": {
+    "grant": {
+      "actor": 7,
+      "repository": 42,
+      "issue_node": "N1",
+      "project": "project",
+      "item": "I1",
+      "field": "Status-id",
+      "option": "backlog",
+      "expires": 1800000000
+    },
+    "revision": "2b08b62c2f6688488d97df421fbe6c0c40816269447d762e4a80df2b3b4b5017",
+    "request_digest": "fb0c8e7129407d0ae8dc19b78008954b836296cf86bcc645b4e0f3c1439da1a5"
+  },
+  "binding": {
+    "routing": "71c1e3e6e4636df94c89c6fa6da370628199ab25d88f61b29076e9f76fb654ad",
+    "repository": "example/aitm-m2-524-fixture",
+    "namespace": "42",
+    "issue": 1,
+    "source": "1a0e706357e993ad5b46dbe46a91f4a39ea5826fa72afa54f5d215a8a035cf00",
+    "publication": "183022c95df849938ea3b399826a988f687da274",
+    "policy": "ed39adb1d98d96bfbf646e30dc7df0249a8d5f4bfd59e0aa99e0ab2b6aaf0b6c",
+    "workflow": "f9c4d2734b7caefc5f038be95bb7fec045bb1552715d50707b98bdcde1b61ca7",
+    "state": "backlog",
+    "action": "project-backlog"
+  },
+  "pins": {
+    "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+    "board": "505123f2106e061e939fdc77caca3e872599e68a07d3f4b956a098b5e4453b8b",
+    "receipt": "6d731e9f9bc939dcb0e4668018bc833ec0473fff49953fc288da88673d06b7bb",
+    "wrong": "b552d7253b56467b140e757a0e9300fd80016077cb01030cb4e0ceacfc62ed27",
+    "issuer.pub": "4c8a406eb16eca7834df575fce5ee8e8915343eac5a70d4e980a7d72dc95afc7",
+    "writer.pub": "e6e981c6b1223e368a0b6e7172829e3e2f534578fe8835ea4155977668e0ffc6"
+  },
+  "viewer": 8,
+  "phases": [
+    {
+      "phase": "substituted",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 1,
+      "signature_checks": 3,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "stale",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 1,
+      "signature_checks": 3,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "missing",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 0,
+      "signature_checks": 0,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "incomplete",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 1,
+      "signature_checks": 3,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "writer",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 0,
+      "signature_checks": 1,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "self",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 1,
+      "signature_checks": 3,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "digest",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 0,
+      "signature_checks": 0,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "accepted",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": false,
+      "exact_pending_checked": true,
+      "queries": 1,
+      "signature_checks": 4,
+      "writes": 0,
+      "evidence_unchanged": true
+    },
+    {
+      "phase": "recheck",
+      "publication": "verified",
+      "tip": "183022c95df849938ea3b399826a988f687da274",
+      "binding": "cd5619cf8071fe7e8bf6339f82de4b6fcd12984d9a82119927ca0d84a6c6a4a2",
+      "pending": true,
+      "exact_pending_checked": true,
+      "queries": 1,
+      "signature_checks": 3,
+      "writes": 0,
+      "evidence_unchanged": true
+    }
+  ]
+}
