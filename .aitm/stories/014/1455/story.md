@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1455
 title: "[Epic] Deliver one real parent and story through installed AITM"
 kind: "epic"
-state: "backlog"
+state: "refine"
 issue: "https://github.com/kburson/aitm/issues/1455"
 parent: 1
 rank: 460
@@ -17,7 +17,7 @@ expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T18:49:52Z"
+updated: "2026-12-25T18:50:51Z"
 ---
 
 # [Epic] Deliver one real parent and story through installed AITM
