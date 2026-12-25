@@ -19,3 +19,7 @@ For each tip run the installed console script with --json migrate v0 --dry-run -
 ## Test
 
 [PR #1450](https://github.com/kburson/aitm/pull/1450) read back against the declared base with candidate 17bd2d0e3dc841df8a728096de2474978027ab92. Clean source. 15 adjacent integration checks passed across test_v0_cutover, test_c46 and test_review_import. No new integration tests.
+
+## Independent review
+
+All 29 applicable jobs passed and five publication or downstream jobs were skipped. [Core](https://github.com/kburson/aitm/actions/runs/51723875690) and [signed CI](https://github.com/kburson/aitm/actions/runs/51723875671) passed. Trusted trunk verifier passed on the exact head and base. Fourth installed comparison against 51486a8a6 preserved the same delta after the Test checkpoint. The SAR record is separate from independent XPR.
