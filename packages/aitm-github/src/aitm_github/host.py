@@ -110,11 +110,17 @@ class Host:
         except (OSError, TimeoutError, ValueError):
             raise Unavailable("unavailable") from None
 
+    def _repository_visibility(self, row):
+        check(row["private"] is True, "repository-public")
+
+    def _project_visibility(self, project):
+        return project["public"] is False
+
     def repository(self):
         row = self._call("GET", "repos/" + self.scope.repository)
         check(row["id"] == self.scope.repository_id, "repository-id")
         check(row["full_name"] == self.scope.repository, "repository-name")
-        check(row["private"] is True, "repository-public")
+        self._repository_visibility(row)
         check(row["archived"] is False, "repository-archived")
         return row
 
@@ -142,7 +148,7 @@ class Host:
             project
             and project["title"] == self.scope.project_title
             and project["id"] == self.scope.project
-            and project["public"] is False
+            and self._project_visibility(project)
             and project["closed"] is False
             and project["viewerCanUpdate"] is True,
             "project-unavailable",

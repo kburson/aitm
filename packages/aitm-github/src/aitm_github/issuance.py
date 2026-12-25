@@ -19,6 +19,22 @@ from .host import Host, Unavailable
 from .source import digest
 
 
+def _payload(namespace, scope, reservation, claim):
+    key = digest(
+        [
+            f"github.{namespace}/v1",
+            scope.project,
+            scope.actor_id,
+            reservation.model_dump(mode="json"),
+            claim.token,
+        ]
+    )
+    return key, dict(
+        title=f"AITM {reservation.intent.kind} {reservation.key[:12]}",
+        body=f"<!-- aitm.{namespace}/v1 {key} -->",
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _Issuer(ABC):
     """Opt in through installed Core main for a single scoped invocation.
@@ -79,16 +95,8 @@ class _Issuer(ABC):
         ):
             return IdentityResult(reservation=reservation, status="unsupported")
 
-        key = digest(
-            [
-                f"github.{self.namespace}/v1",
-                scope.project,
-                scope.actor_id,
-                reservation.model_dump(mode="json"),
-                claim.token,
-            ]
-        )
-        marker = f"<!-- aitm.{self.namespace}/v1 {key} -->"
+        key, payload = _payload(self.namespace, scope, reservation, claim)
+        marker = payload["body"]
         try:
             self.host.check()
             ref = backlog._find(marker)
@@ -101,9 +109,7 @@ class _Issuer(ABC):
                     self.namespace + ":" + reservation.key,
                     "POST",
                     f"repos/{scope.repository}/issues",
-                    dict(
-                        title=f"AITM {intent.kind} {reservation.key[:12]}", body=marker
-                    ),
+                    payload,
                 )
                 ref = backlog._find(marker)
             if ref is not None:
