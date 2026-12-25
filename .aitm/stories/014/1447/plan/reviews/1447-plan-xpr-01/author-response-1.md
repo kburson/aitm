@@ -1,0 +1,1 @@
+Codex accepts F1–F3. Step 3 will specify the stable semantic key independently of the bound digest and both checks around consumption. Steps 2 and 4 will exercise unrelated inventory with zero sends and distinguish installed negative controls from provider tests. The installed evidence will include all story rejects, provenance and effort.
