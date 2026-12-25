@@ -110,3 +110,5 @@ December 25 · Disconnected rerun [m3 XPR](../plan/reviews/1402-m3-xpr-20261225T
 December 25 · [Milestones 1–3 evidence and final review](https://github.com/kburson/aitm/commit/04a703811eb53dfc35ba5949bb7217ca4bab5a09) · [Rerun results, costs and limitations](rerun/index.md). Disconnected proofs only. #1402 remains Dev and #1260 blocked.
 
 December 25 · M4 admission [design XPR](../design/reviews/1402-design-xpr-20261225T1610Z-m4/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for design declared-manual sha256:000262da572111f2ce3d0d0b4f53502aa59c93e0f811b4a7c82b26c98fd9f7ce. [Index](m4/index.md). No hosted or adoption credit.
+
+December 25 · M4 admission [plan XPR](../plan/reviews/1402-plan-xpr-20261225T1610Z-m4/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for plan declared-manual sha256:1ca5300bde6489b5258518b3590de659b31874f911fba33b9575f7f407fe3520. [Index](m4/index.md). No hosted or adoption credit.
