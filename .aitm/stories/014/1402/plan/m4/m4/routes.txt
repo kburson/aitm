@@ -1,0 +1,10 @@
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/host.py:113:    def _repository_visibility(self, row):
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/host.py:116:    def _project_visibility(self, project):
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/host.py:123:        self._repository_visibility(row)
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/host.py:151:            and self._project_visibility(project)
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/issuance.py:39:class _Issuer(ABC):
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/issuance.py:128:class DraftIssuer(_Issuer):
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/issuance.py:142:class PlanEntryIssuer(_Issuer):
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/pilot_draft.py:141:class _PilotHost(Host):
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/pilot_draft.py:150:    def _repository_visibility(self, row):
+de361838e013d515e5b03465ed770abb936ccf3c:packages/aitm-github/src/aitm_github/pilot_draft.py:157:    def _project_visibility(self, project):

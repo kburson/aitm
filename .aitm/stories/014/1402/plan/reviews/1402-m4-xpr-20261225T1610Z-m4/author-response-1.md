@@ -1,0 +1,1 @@
+Codex agrees M4-R1-F1 needed explicit separation of the launcher fixture from the outer Git check. Appended ancestry and path delta, leaving the original traces unchanged. New SHA256 fdf61be510dc9ab0fa213f77d7e575674a8c91fd4d43accd2cfc537a73de69e9. Owner has since directed replanning for untracked work. This review is solely of the observed hold.

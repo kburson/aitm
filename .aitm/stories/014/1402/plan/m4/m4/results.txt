@@ -1,0 +1,48 @@
+aitm_core-0.1.0-py3-none-any.whl: OK
+aitm_github-0.2.0-py3-none-any.whl: OK
+eee6a6b6c8203454ca0feed642ee24881b15d15978f53aa08b8dbfa126238ce3  pilot_operator.py
+3cb6f4b1ca357d07a0fbcce4e0139b8f60f2694167925e2c6e4fced1711b5d1a  src/packages/aitm-github/tests/test_issuance.py
+c2e57aa8c2f8dfcd935e75db4adf9d48ca7bb6a94471185743d4a6f616bf2d58  src/packages/aitm-github/tests/test_host.py
+65ba61f856b6d1e1731ab5dba2413f411eb4483bbd1743c9c77b763744197f83  src/packages/aitm-github/tests/test_backlog.py
+2026-12-25T16:18:21Z
+51fd0cc3377778235f019bd168a7033289de3f75 refs/heads/planning
+de361838e013d515e5b03465ed770abb936ccf3c refs/heads/trunk
+{"expected_build": "de361838e013d515e5b03465ed770abb936ccf3c", "mismatch": "payload inventory"}
+stale exit 1 empty stdout
+{"build": "de361838e013d515e5b03465ed770abb936ccf3c", "imports": ["aitm_core", "aitm_github", "aitm_core.cli.app"], "input": "1ceffa1bd4215a40455e4c72bb43c75fa1520b32", "interfaces": ["draft_issuer", "plan_entry_issuer", "projection_reader"], "interpreter": "b64058cfba60c56399509ef923a2b39457c621095583aaff7488c93f1ee9e60a", "launcher": "e9ea62877f449eb1548f9748678fd59bfb6826581f8510c3ff06c1e9587e3a9c", "location": "e7da74964e74abb4346c430e0459d1af381943c99a1adec06f8b90d79d1d1b38", "result": "b62b790992439f34d69e87793f2ce3e4072d253ec7d987f72e149c65766edcbb", "wheels": {"aitm_core-0.1.0-py3-none-any.whl": "8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14", "aitm_github-0.2.0-py3-none-any.whl": "54aa10179b4e54b2f94d8f28f56df707f5a1f0b3bf756d5fbcdd4ef83b693f7d"}}
+
+real	0m5.483s
+user	0m5.633s
+sys	0m0.869s
+aitm_core 291 8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14
+aitm_github 24 54aa10179b4e54b2f94d8f28f56df707f5a1f0b3bf756d5fbcdd4ef83b693f7d
+installed origins verified, operator eee6a6b6c8203454ca0feed642ee24881b15d15978f53aa08b8dbfa126238ce3
+{"case": "private-private", "eligible": true, "epic_grant_rejected": true, "host": "ok", "before": [0, 0, 0], "dispatch": "uncertain", "mid": [1, 1, 1], "observe": "issued", "issue": 1, "after": [1, 1, 1], "dispatch_ms": 3.314, "observe_ms": 1.81, "calls": ["GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "POST repos/example/aitm-m2-524-fixture/issues", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100", "GET repos/example/aitm-m2-524-fixture/issues/1"], "request": "cd25703a7fbd01e3bef8c5192cf146ce367919241c6265f56587dfd99d438770"}
+{"case": "private-public", "eligible": true, "epic_grant_rejected": true, "host": "project-unavailable", "before": [0, 0, 0], "dispatch": "uncertain", "mid": [0, 0, 0], "observe": "uncertain", "issue": null, "after": [0, 0, 0], "dispatch_ms": 1.01, "observe_ms": 1.385, "calls": ["GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG"], "request": "cd25703a7fbd01e3bef8c5192cf146ce367919241c6265f56587dfd99d438770"}
+{"case": "public-public", "eligible": true, "epic_grant_rejected": true, "host": "repository-public", "before": [0, 0, 0], "dispatch": "uncertain", "mid": [0, 0, 0], "observe": "uncertain", "issue": null, "after": [0, 0, 0], "dispatch_ms": 0.551, "observe_ms": 0.933, "calls": ["GET repos/example/aitm-m2-524-fixture", "GET repos/example/aitm-m2-524-fixture", "GET repos/example/aitm-m2-524-fixture"], "request": "cd25703a7fbd01e3bef8c5192cf146ce367919241c6265f56587dfd99d438770"}
+
+real	0m0.644s
+user	0m0.514s
+sys	0m0.079s
+2026-12-25T16:18:27Z
+2026-12-25T16:18:27Z
+51fd0cc3377778235f019bd168a7033289de3f75 refs/heads/planning
+de361838e013d515e5b03465ed770abb936ccf3c refs/heads/trunk
+{"expected_build": "de361838e013d515e5b03465ed770abb936ccf3c", "mismatch": "payload inventory"}
+stale exit 1 empty stdout
+{"build": "de361838e013d515e5b03465ed770abb936ccf3c", "imports": ["aitm_core", "aitm_github", "aitm_core.cli.app"], "input": "1ceffa1bd4215a40455e4c72bb43c75fa1520b32", "interfaces": ["draft_issuer", "plan_entry_issuer", "projection_reader"], "interpreter": "b64058cfba60c56399509ef923a2b39457c621095583aaff7488c93f1ee9e60a", "launcher": "e9ea62877f449eb1548f9748678fd59bfb6826581f8510c3ff06c1e9587e3a9c", "location": "e7da74964e74abb4346c430e0459d1af381943c99a1adec06f8b90d79d1d1b38", "result": "b62b790992439f34d69e87793f2ce3e4072d253ec7d987f72e149c65766edcbb", "wheels": {"aitm_core-0.1.0-py3-none-any.whl": "8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14", "aitm_github-0.2.0-py3-none-any.whl": "54aa10179b4e54b2f94d8f28f56df707f5a1f0b3bf756d5fbcdd4ef83b693f7d"}}
+
+real	0m5.144s
+user	0m5.559s
+sys	0m0.822s
+aitm_core 291 8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14
+aitm_github 24 54aa10179b4e54b2f94d8f28f56df707f5a1f0b3bf756d5fbcdd4ef83b693f7d
+installed origins verified, operator eee6a6b6c8203454ca0feed642ee24881b15d15978f53aa08b8dbfa126238ce3
+{"case": "private-private", "eligible": true, "epic_grant_rejected": true, "host": "ok", "before": [0, 0, 0], "dispatch": "uncertain", "mid": [1, 1, 1], "observe": "issued", "issue": 1, "after": [1, 1, 1], "dispatch_ms": 3.382, "observe_ms": 1.951, "calls": ["GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "POST repos/example/aitm-m2-524-fixture/issues", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100", "GET repos/example/aitm-m2-524-fixture/issues/1"], "request": "cd25703a7fbd01e3bef8c5192cf146ce367919241c6265f56587dfd99d438770"}
+{"case": "private-public", "eligible": true, "epic_grant_rejected": true, "host": "project-unavailable", "before": [0, 0, 0], "dispatch": "uncertain", "mid": [0, 0, 0], "observe": "uncertain", "issue": null, "after": [0, 0, 0], "dispatch_ms": 0.924, "observe_ms": 1.352, "calls": ["GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG", "GET repos/example/aitm-m2-524-fixture", "GET user", "CONFIG"], "request": "cd25703a7fbd01e3bef8c5192cf146ce367919241c6265f56587dfd99d438770"}
+{"case": "public-public", "eligible": true, "epic_grant_rejected": true, "host": "repository-public", "before": [0, 0, 0], "dispatch": "uncertain", "mid": [0, 0, 0], "observe": "uncertain", "issue": null, "after": [0, 0, 0], "dispatch_ms": 0.606, "observe_ms": 1.545, "calls": ["GET repos/example/aitm-m2-524-fixture", "GET repos/example/aitm-m2-524-fixture", "GET repos/example/aitm-m2-524-fixture"], "request": "cd25703a7fbd01e3bef8c5192cf146ce367919241c6265f56587dfd99d438770"}
+
+real	0m0.575s
+user	0m0.504s
+sys	0m0.064s
+2026-12-25T16:18:33Z
