@@ -8,3 +8,9 @@
 6. Open one PR to trunk. Record clean head and tree, SAR and all applicable CI. Obtain separate direct Grok 4.7 High acceptance for the exact passing head including workflow routing. Run trusted verification on the accepted tree. Revalidate drift, merge after all gates, compare landed tree, sign retrospective, reconcile linked PR, issue and Project and retain all review rounds. Leave #1402 open.
 
 For steps 3–5, compare the raw Status option ID, unchanged Owner revision text and item updatedAt timestamp as distinct fields. Only updatedAt is the item version. Follow the three admissible paths in the revised design and hold on every other combination.
+
+## Mandatory claim and reader separation
+
+P1. The frozen repair grant extends the Core grant. Store the canonical provider digest over the Core Grant with full Binding, disposable Scope, independent reader and writer IDs, exclusive window identity and expiry, original publication revision, child event SHA-256, approved prior option ID and exact name, approved raw updatedAt, pinned Dev and mapped Backlog option IDs and exact names, and the exact Status SET query and variables. The stable claim key uses only target coordinates and original publication, excluding caller, renewal, prior and version. Replacing any authorization pin must never confer another send. Test changed pins with the existing claim.
+
+P2. Use a separate raw Status record containing option ID, exact option name, Owner revision text and updatedAt for all repair reads including the no-op, pre-SET recheck, recovery and post-publication check. The repair requires no acknowledgement receipt and cannot clear any pending Core action. Preserve receipt, authenticate, observe and verified exclusively for signed Backlog acknowledgement. Keep the signed predicate Backlog-only, with no updatedAt requirement. Test that a pinned Dev response allowed for raw comparison still fails signed verification and that a correct raw no-op uses no receipt.
