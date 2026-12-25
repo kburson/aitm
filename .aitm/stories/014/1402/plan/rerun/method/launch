@@ -1,0 +1,23 @@
+set -eu
+umask 077
+k=$1; n=$2; dir=plan; if [[ $k == design ]]; then dir=design; fi
+r=$S/$dir/reviews/1402-$k-xpr-20261225T0845Z-a
+mkdir -p "$r"
+if [[ $n == 1 ]]; then uuidgen|tr A-Z a-z >$D/$k.id; flag=--session-id; else flag=--resume;fi
+t=$S/$dir/rerun.md
+if [[ $k == m* ]];then t=$S/plan/rerun/$k/packet.md;fi
+h=$(shasum -a 256 "$t"|cut -d' ' -f1)
+{
+echo "Formal direct XPR kburson/aitm #1402 $k round $n. Independent Grok 4.7 High reviewer, Codex author/responder. No tools or delegation. Assess exact $k SHA256 $h below for material correctness, evidence and scope. Decide independently. Return ACCEPT or REVISE naming kind and exact digest, open finding IDs with reasons or explicitly none, under 400 words. Require all material findings closed. Document reviews precede implementation. Evidence reviews assess whether reported outcomes including any hold are justified."
+echo TARGET START; cat "$t";echo TARGET END
+echo "Owner authorizes only disconnected M1–3 reruns, planning evidence, ordinary Git readback and direct formal XPR as in #1449, superseding broker requirement. No live operations, credentials, new stories, product changes or PR. Planning base 51fd0cc3377778235f019bd168a7033289de3f75."
+cat "$S/plan/2026-12-25-recovery.md"
+if [[ $k != design ]]; then cat "$S/design/rerun.md";fi
+if [[ $k == m* ]];then cat "$S/plan/rerun.md";fi
+if [[ $n != 1 ]];then cat "$r/author-response-$((n-1)).md";fi
+} >"$r/request-$n.md"
+date -u +%FT%TZ >"$r/start-$n.txt"
+cd "$D/runner"
+grok "$flag" "$(cat $D/$k.id)" --tools '' --model grok-4.7 --reasoning-effort high --no-memory --no-subagents --disable-web-search --permission-mode dontAsk --max-turns 1 --output-format json --prompt-file "$r/request-$n.md" >$D/$k-$n.json 2>$D/$k-$n.log
+date -u +%FT%TZ >"$r/end-$n.txt"
+python3 "$D/archive.py" "$k" "$n"

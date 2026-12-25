@@ -106,3 +106,5 @@ December 25 · Disconnected rerun [m1 XPR](../plan/reviews/1402-m1-xpr-20261225T
 December 25 · Disconnected rerun [m2 XPR](../plan/reviews/1402-m2-xpr-20261225T0845Z-a/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for m2 declared-manual sha256:0057439c8e5eaf2c72c5c3f7fbdf9a7b300377c16937344ee60e1ba06bc4c90c. [Index](rerun/index.md). No hosted or adoption credit.
 
 December 25 · Disconnected rerun [m3 XPR](../plan/reviews/1402-m3-xpr-20261225T0845Z-a/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for m3 declared-manual sha256:22acc3bb0b53889f36540967a56f99804aaa158b9bfc8deb3c4a9348137a9d93. [Index](rerun/index.md). No hosted or adoption credit.
+
+December 25 · [Milestones 1–3 evidence and final review](https://github.com/kburson/aitm/commit/04a703811eb53dfc35ba5949bb7217ca4bab5a09) · [Rerun results, costs and limitations](rerun/index.md). Disconnected proofs only. #1402 remains Dev and #1260 blocked.
