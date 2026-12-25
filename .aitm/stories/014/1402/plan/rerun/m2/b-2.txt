@@ -1,0 +1,96 @@
+2026-12-25T09:09:33Z
+initial records 84f7a83e255c8ad816dc8faaaf8773cd67ee80c3
+send
+create persisted, dropping reply send 1
+send 5 unavailable pending None {'claims': 1, 'requests': 1, 'issues': 1, 'reads': 3}
+{"after": "7b554c2663b759def35a1851bf8ece6fa87ad93a", "approved_sha256": "75ae2eb003287ef87d3243cb2872a59ef68514c559d112cd40e4b0b5871e9bc5", "before": "84f7a83e255c8ad816dc8faaaf8773cd67ee80c3", "binding": "3a07abe2999b94c2e33ec5397ba4971888dc11c436d3c5c90c886e0c7e1fd6ef", "code": 5, "counts": {"claims": 1, "issues": 1, "reads": 3, "requests": 1}, "issue": null, "local": "unavailable", "phase": "send", "pid": 12406, "policy": "6f52a1f15fcffb1e6f00240de084cfc35dbf7279d53cee193ec23490e871d024", "publication": "pending"}
+
+real	0m29.357s
+user	0m12.627s
+sys	0m11.998s
+hidden
+hidden 5 unavailable pending None {'claims': 1, 'requests': 1, 'issues': 1, 'reads': 4}
+{"after": "7b554c2663b759def35a1851bf8ece6fa87ad93a", "approved_sha256": "75ae2eb003287ef87d3243cb2872a59ef68514c559d112cd40e4b0b5871e9bc5", "before": "7b554c2663b759def35a1851bf8ece6fa87ad93a", "binding": "3a07abe2999b94c2e33ec5397ba4971888dc11c436d3c5c90c886e0c7e1fd6ef", "code": 5, "counts": {"claims": 1, "issues": 1, "reads": 4, "requests": 1}, "issue": null, "local": "unavailable", "phase": "hidden", "pid": 14678, "policy": "6f52a1f15fcffb1e6f00240de084cfc35dbf7279d53cee193ec23490e871d024", "publication": "pending"}
+
+real	0m7.112s
+user	0m3.222s
+sys	0m2.788s
+duplicate
+duplicate 5 unavailable pending None {'claims': 1, 'requests': 1, 'issues': 1, 'reads': 5}
+{"after": "7b554c2663b759def35a1851bf8ece6fa87ad93a", "approved_sha256": "75ae2eb003287ef87d3243cb2872a59ef68514c559d112cd40e4b0b5871e9bc5", "before": "7b554c2663b759def35a1851bf8ece6fa87ad93a", "binding": "3a07abe2999b94c2e33ec5397ba4971888dc11c436d3c5c90c886e0c7e1fd6ef", "code": 5, "counts": {"claims": 1, "issues": 1, "reads": 5, "requests": 1}, "issue": null, "local": "unavailable", "phase": "duplicate", "pid": 15214, "policy": "6f52a1f15fcffb1e6f00240de084cfc35dbf7279d53cee193ec23490e871d024", "publication": "pending"}
+
+real	0m7.463s
+user	0m3.296s
+sys	0m2.917s
+recover
+recover 0 completed verified 1 {'claims': 1, 'requests': 1, 'issues': 1, 'reads': 7}
+{"after": "0468a388ca03c2b9a1849fc4f8d217475a770106", "approved_sha256": "75ae2eb003287ef87d3243cb2872a59ef68514c559d112cd40e4b0b5871e9bc5", "before": "7b554c2663b759def35a1851bf8ece6fa87ad93a", "binding": "3a07abe2999b94c2e33ec5397ba4971888dc11c436d3c5c90c886e0c7e1fd6ef", "code": 0, "counts": {"claims": 1, "issues": 1, "reads": 7, "requests": 1}, "issue": 1, "local": "completed", "phase": "recover", "pid": 16610, "policy": "6f52a1f15fcffb1e6f00240de084cfc35dbf7279d53cee193ec23490e871d024", "publication": "verified"}
+published pending ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c']
+reads [('send', 'repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100', 0), ('send', 'repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100', 0), ('send', 'repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100', 0), ('hidden', 'repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100', 0), ('duplicate', 'repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100', 2), ('recover', 'repos/example/aitm-m2-524-fixture/issues?state=all&per_page=100', 1), ('recover', 'repos/example/aitm-m2-524-fixture/issues/1', 1)]
+
+real	0m31.377s
+user	0m13.386s
+sys	0m12.975s
+capture verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] []
+422052a4c72193f3ab7b9762768b7197a1a89f10f234ab3e11423466c8180777 bc7323c045e248ec2edb3ed421e6d6fa2099658890a1a8dbf32f49af59fca8bd
+substituted verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] ['verify', 'verify', 'verify', 'query']
+{"phase": "substituted", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 1, "signature_checks": 3, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.531s
+user	0m4.188s
+sys	0m3.837s
+stale verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] ['verify', 'verify', 'verify', 'query']
+{"phase": "stale", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 1, "signature_checks": 3, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.810s
+user	0m4.281s
+sys	0m3.979s
+missing verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] []
+{"phase": "missing", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 0, "signature_checks": 0, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.655s
+user	0m4.214s
+sys	0m3.914s
+incomplete verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] ['verify', 'verify', 'verify', 'query']
+{"phase": "incomplete", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 1, "signature_checks": 3, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.659s
+user	0m4.227s
+sys	0m3.892s
+writer verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] ['verify']
+{"phase": "writer", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 0, "signature_checks": 1, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.421s
+user	0m4.161s
+sys	0m3.803s
+self verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] ['verify', 'verify', 'verify', 'query']
+{"phase": "self", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 1, "signature_checks": 3, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.580s
+user	0m4.199s
+sys	0m3.835s
+digest verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] []
+{"phase": "digest", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 0, "signature_checks": 0, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.255s
+user	0m4.115s
+sys	0m3.699s
+accepted verified [] ['verify', 'verify', 'verify', 'query', 'verify']
+{"phase": "accepted", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": false, "exact_pending_checked": true, "queries": 1, "signature_checks": 4, "writes": 0, "evidence_unchanged": true}
+signed evidence hashes {"allowed": "823bf9e98d260c5d69a63976c7c4617df6c75a6bff1a1c4b3c6667ce2dc2b1b1", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "board": "9583d6af0d05bbad65b49e28b207e097fc8ec430366ebb4a7deb8fdfa8c74df8", "issuer.sig": "83b4c4e2c870f260ffbc03186865c41bf57dc878077e6ea20b335cec1e1d80f6", "receipt": "5aa448e53604af093b7e9d4fc4a9bc801136eb9c09be72be1870b14d7fa7d5bf", "server.db": "0ce0f8772e06d81eb1e0e4a6adb97d8bf545ed158fa474f71ff411aeea7857fe", "writer.sig": "1df4bdcb6bd1c3b0d7bc8a5a31e44bb35b4904e81fa4b50c7d26c20a745d14b0", "wrong": "f489d12f4bdad916f4038ee3aafdb56dde194770291af075c2cbe22c3e24192e", "wrong.sig": "037b6838e172216a086c5f2142728db03d70727c9360ccef68e9972a90ed9e70"}
+
+real	0m11.640s
+user	0m5.070s
+sys	0m4.725s
+recheck verified ['project-backlog:f1515c2c231d4b44a3b84fb2fcca316c'] ['verify', 'verify', 'verify', 'query']
+{"phase": "recheck", "publication": "verified", "tip": "0468a388ca03c2b9a1849fc4f8d217475a770106", "binding": "f7bf5f236e357d738dd71aaa31b20cb45689e5a6e0b48554727637649b3c2751", "pending": true, "exact_pending_checked": true, "queries": 1, "signature_checks": 3, "writes": 0, "evidence_unchanged": true}
+
+real	0m9.492s
+user	0m4.188s
+sys	0m3.836s
+one durable claim, one POST, one issue, zero resend, continuous records
+
+real	3m10.629s
+user	1m23.298s
+sys	1m16.984s
+2026-12-25T09:12:43Z

@@ -102,3 +102,5 @@ December 25 · Disconnected rerun [design XPR](../design/reviews/1402-design-xpr
 December 25 · Disconnected rerun [plan XPR](../plan/reviews/1402-plan-xpr-20261225T0845Z-a/reviewer-response-3.md) accepted by Grok 4.7 High in round 3. Core portable replay and policy passed for plan declared-manual sha256:abc0ff4ba89d59766b1e8b408714ff7f9834acf111564e6457734157f152eb43. [Index](rerun/index.md). No hosted or adoption credit.
 
 December 25 · Disconnected rerun [m1 XPR](../plan/reviews/1402-m1-xpr-20261225T0845Z-a/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for m1 declared-manual sha256:e73b7450ae9842cb79fbc93134f0aa533c8de2cc41c3e255f1d8eda22260fa68. [Index](rerun/index.md). No hosted or adoption credit.
+
+December 25 · Disconnected rerun [m2 XPR](../plan/reviews/1402-m2-xpr-20261225T0845Z-a/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for m2 declared-manual sha256:0057439c8e5eaf2c72c5c3f7fbdf9a7b300377c16937344ee60e1ba06bc4c90c. [Index](rerun/index.md). No hosted or adoption credit.

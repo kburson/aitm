@@ -1,0 +1,2 @@
+a M1 equal, M2 one POST, six queries, one current acceptance, no reader writes
+b M1 equal, M2 one POST, six queries, one current acceptance, no reader writes
