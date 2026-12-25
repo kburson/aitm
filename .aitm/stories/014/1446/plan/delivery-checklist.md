@@ -3,3 +3,5 @@
 25 December 2026 UTC. Codex implements and owns closure. Attempt 1, no prerequisites. Target trunk d948ddf54473c4339650adbe1e22c1791306191a. [Ordinary admission](admission.json) had no holds. [Baseline](baseline.txt) shows the version ambiguity. Require isolated tests, disconnected installed replay, production and tooling checks, authenticated CI and trusted verification.
 
 Owner selected separate [direct sessions](direct-review.md) for [design](../design/launcher.md), [plan](launcher.md) and PR head. Grok 4.7 High reviews and Codex responds. Keep SAR separate. No legacy tool or advisory credit. No authorization for additional stories, global installs or hosted adoption.
+
+Grok 4.7 High [design XPR](../design/reviews/1446-design-xpr-01/reviewer-response-1.md) accepted round 1 with no findings. Core replay and policy validation passed with design declared-manual sha256:cc71acc382b8b950c8c1a290e8adf78fd45adebfb3cf135a3027fd753d6c76b0. No native protocol receipt claimed.
