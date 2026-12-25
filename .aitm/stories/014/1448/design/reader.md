@@ -25,3 +25,9 @@ Only a complete current match produces Observation. Core remains responsible for
 ## Proof
 
 Exercise installed Core on an isolated published parent, with independently signed test evidence, populated query fixture and separate viewer. Verify exact pending action on rejection and removal on success, then invalidate a fact and require pending again. Count reader writes and compare publication tips. Synthetic credentials and responses establish isolated behavior only.
+
+## Exact acceptance rules
+
+- The approved grant and published binding must satisfy str(grant.repository) == binding.namespace == str(scope.repository_id). The binding repository is the pinned owner/name. No alternate decimal spellings.
+- Build the published story from the exact GitHub issuer, issue number and publication commit. Use the bound operation and project-backlog action. The final Owner text from Projection.stages equals digest of the list containing the publication dump, action dump, item ID and edits consisting solely of the Status and pinned Backlog option pair. Acknowledgement.revision and the live Owner text must both equal this value. Independently, request_digest equals digest of the four ordered payload objects including queries and variables, starting with Admit, then SET pending Owner, SET Status, SET final Owner.
+- Substituted item, stale revision, missing receipt, incomplete response and writer self-attestation each leave exactly project-backlog:<operation> pending. One current match returns Observation with the validated grant, complete true and revision equal to final Owner text. It removes that pending action. Invalidate a previously accepted fact and the exact action must be pending again. Record zero reader writes and unchanged publication tip throughout the disconnected proof.
