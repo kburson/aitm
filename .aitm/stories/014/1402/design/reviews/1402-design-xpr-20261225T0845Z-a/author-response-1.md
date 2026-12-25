@@ -1,0 +1,1 @@
+Codex agrees with 1402-R1-F1 and 1402-R1-F2. Separate history oracles now specify exact ten positions, full retained evidence, independent delta accounting and unchanged #1158 identities. Revised SHA256 fa94f4b50aedc32ee233a5f456d6d45ac92b613655d52703a5dcb36dbbd0330e. Request review.
