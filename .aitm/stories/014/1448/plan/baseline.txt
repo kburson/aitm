@@ -1,0 +1,5 @@
+Installed writer helper _read, requested I1, returned node other, no receipt or independent viewer. Values returned: {'Status': 'backlog', 'Owner revision': 'stale'}
+Metadata-only input has no issue, item, field values or authenticated receipt. Existing helper is not a ProjectionReader.
+8aed8880e9879ef819130774b565ef25183c6476109629dfb9d2766bc86ced14  aitm_core-0.1.0-py3-none-any.whl
+fff89dc19806922127f8cef9ca00dc9a73977cc18162e969e72018abf9c19afa  aitm_github-0.2.0-py3-none-any.whl
+Network denied, Python 3.13.9 -IB. Core projection_recovery.py and GitHub project.py matched trunk 721d09fd50702ac5f7df43372734320aef3b369e byte for byte.
