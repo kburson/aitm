@@ -1,0 +1,45 @@
+{
+  "generation": 1,
+  "key": "draft:f3dd12f7e8fc7369a3d7e105632be0f75a6d45eaa92b7c8b9bae41a15f57d9b5",
+  "token": "withheld",
+  "binding": "51064420ecf1a24012d2de1f5125bf3619cf998a3bda841c9fd53ba5646ab3a6",
+  "path": "repos/example/aitm-m2-524-fixture/issues",
+  "body_sha256": "949f56bdd07c231864ce86258b484343373c6ee3fc6ffa4f08e83406727cf47e",
+  "published_sha256": {
+    "reservation": "6d92c633eb5cbc1e36049e6d4cd2d6023de85926126b4bc82c87fdf5288d56e2",
+    "claim-1": "50909b343c43c9156ae15b5aebf3b2bd40c29561c1c400ed2a8856ff061c4c72",
+    "issue": "d19e78a05cdd1d110cea502084070910beb0349a37ecc21c86de1424f36045c2",
+    "owner": "1b57a7fbe09e80ff0a179101a729a3ca9deb8e71a9d2f0015552b8f91813b589",
+    "graduated": "2a77cd498ef6a67bf91cfa72f538e1775455d7fdd6d022cfac2d2f84f64a9ce6"
+  },
+  "reads": [
+    [
+      "send",
+      0
+    ],
+    [
+      "send",
+      0
+    ],
+    [
+      "send",
+      0
+    ],
+    [
+      "hidden",
+      0
+    ],
+    [
+      "duplicate",
+      2
+    ],
+    [
+      "recover",
+      1
+    ],
+    [
+      "recover",
+      1
+    ]
+  ]
+}

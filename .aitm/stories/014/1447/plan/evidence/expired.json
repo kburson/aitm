@@ -1,0 +1,19 @@
+{
+  "phase": "expired",
+  "pid": 45667,
+  "policy": "1a4250e7c38b8c57f09ca03799739c505788dbf5453e2e74f18086dfe47652ad",
+  "approved_sha256": "71a96265eeb4d88938980c5d4da062a1c6bb6f6f2fd458802d36a4b613e73983",
+  "before": "7767fc211ca146423f4e543ff01ad73b5e17a0fd",
+  "after": "7767fc211ca146423f4e543ff01ad73b5e17a0fd",
+  "code": 5,
+  "counts": {
+    "claims": 0,
+    "requests": 0,
+    "issues": 0,
+    "reads": 0
+  },
+  "local": "unavailable",
+  "publication": "not-applicable",
+  "issue": null,
+  "binding": null
+}

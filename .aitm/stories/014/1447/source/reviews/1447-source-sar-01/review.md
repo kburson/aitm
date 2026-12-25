@@ -1,0 +1,5 @@
+# #1447 source SAR · 25 December 2026 UTC
+
+Codex implementing author, self-review round 1. Reviewed [full candidate](candidate.diff) f25aa04c770e82e90dcb47c6a034232768325c41 tree f44d876cdc04e5160bedb8f0d3c0ba92a07b3d2c against 2e44bea8fac4004538df67af75165fa7d4291ba1 and both accepted documents.
+
+PASS. Host retains default private checks. Payload extraction preserves namespace, marker formula, actor, title and path. The private host exists per dispatch/observe. The durable key is stable across claim and operation changes. Exact request binding, complete empty checks around consumption, and post-detail validation prevent authority drift or preexisting rows from producing credit. The complete inventory and exclusive access contract matters. No provider guarantee of atomic remote conditional creation or automated recovery of a consumed but never-sent operation. The operator must exclude production, supply trusted facts and disable transport retries. No CI controls, native selectors, public network path or Core change. Installed replay and 603 provider tests passed. No open findings. Separate external XPR required.

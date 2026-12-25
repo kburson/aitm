@@ -1,0 +1,560 @@
+diff --git a/packages/aitm-github/src/aitm_github/host.py b/packages/aitm-github/src/aitm_github/host.py
+index 243e896b42e7833403e22ef0a63fa6804cfdadf1..bb4295df146e3335da6b951903102ba2d5b72e0b 100644
+--- a/packages/aitm-github/src/aitm_github/host.py
++++ b/packages/aitm-github/src/aitm_github/host.py
+@@ -110,11 +110,17 @@ class Host:
+         except (OSError, TimeoutError, ValueError):
+             raise Unavailable("unavailable") from None
+ 
++    def _repository_visibility(self, row):
++        check(row["private"] is True, "repository-public")
++
++    def _project_visibility(self, project):
++        return project["public"] is False
++
+     def repository(self):
+         row = self._call("GET", "repos/" + self.scope.repository)
+         check(row["id"] == self.scope.repository_id, "repository-id")
+         check(row["full_name"] == self.scope.repository, "repository-name")
+-        check(row["private"] is True, "repository-public")
++        self._repository_visibility(row)
+         check(row["archived"] is False, "repository-archived")
+         return row
+ 
+@@ -142,7 +148,7 @@ class Host:
+             project
+             and project["title"] == self.scope.project_title
+             and project["id"] == self.scope.project
+-            and project["public"] is False
++            and self._project_visibility(project)
+             and project["closed"] is False
+             and project["viewerCanUpdate"] is True,
+             "project-unavailable",
+diff --git a/packages/aitm-github/src/aitm_github/issuance.py b/packages/aitm-github/src/aitm_github/issuance.py
+index e31e2ae29dc0cc74883e59d2fff1c10563c4040c..8ee6f3afd68d87e2e6d1b0fba8d83df677c00272 100644
+--- a/packages/aitm-github/src/aitm_github/issuance.py
++++ b/packages/aitm-github/src/aitm_github/issuance.py
+@@ -19,6 +19,22 @@ from .host import Host, Unavailable
+ from .source import digest
+ 
+ 
++def _payload(namespace, scope, reservation, claim):
++    key = digest(
++        [
++            f"github.{namespace}/v1",
++            scope.project,
++            scope.actor_id,
++            reservation.model_dump(mode="json"),
++            claim.token,
++        ]
++    )
++    return key, dict(
++        title=f"AITM {reservation.intent.kind} {reservation.key[:12]}",
++        body=f"<!-- aitm.{namespace}/v1 {key} -->",
++    )
++
++
+ @dataclass(frozen=True, slots=True)
+ class _Issuer(ABC):
+     """Opt in through installed Core main for a single scoped invocation.
+@@ -79,16 +95,8 @@ class _Issuer(ABC):
+         ):
+             return IdentityResult(reservation=reservation, status="unsupported")
+ 
+-        key = digest(
+-            [
+-                f"github.{self.namespace}/v1",
+-                scope.project,
+-                scope.actor_id,
+-                reservation.model_dump(mode="json"),
+-                claim.token,
+-            ]
+-        )
+-        marker = f"<!-- aitm.{self.namespace}/v1 {key} -->"
++        key, payload = _payload(self.namespace, scope, reservation, claim)
++        marker = payload["body"]
+         try:
+             self.host.check()
+             ref = backlog._find(marker)
+@@ -101,9 +109,7 @@ class _Issuer(ABC):
+                     self.namespace + ":" + reservation.key,
+                     "POST",
+                     f"repos/{scope.repository}/issues",
+-                    dict(
+-                        title=f"AITM {intent.kind} {reservation.key[:12]}", body=marker
+-                    ),
++                    payload,
+                 )
+                 ref = backlog._find(marker)
+             if ref is not None:
+diff --git a/packages/aitm-github/src/aitm_github/pilot_draft.py b/packages/aitm-github/src/aitm_github/pilot_draft.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b667fdb9fbc8ddae6524a29ae08aebd996c072cc
+--- /dev/null
++++ b/packages/aitm-github/src/aitm_github/pilot_draft.py
+@@ -0,0 +1,219 @@
++"""Explicit installed Core port for one synthetic public disposable epic.
++
++The trusted operator supplies the grant independently of the command, complete
++exclusive reads, non-retrying transport, published-fact verification and a
++single durable atomic consume/read ledger across restarts. No hosted defaults.
++"""
++
++import re
++from collections.abc import Callable
++from dataclasses import asdict, dataclass, field
++
++from aitm_core.providers.backlog import GraduationIntent, IdentityResult
++from aitm_core.providers.identity import DispatchObservation
++
++from .backlog import INVALID
++from .host import Host, Scope, Unavailable, check
++from .issuance import DraftIssuer, _payload
++from .source import digest, positive
++
++
++@dataclass(frozen=True)
++class PilotGrant:
++    scope: Scope
++    approved: GraduationIntent
++    policy: str
++    expires: int
++
++    def __post_init__(self):
++        target = self.approved.delivery_target
++        if not (
++            self.approved.kind == "epic"
++            and target
++            and target.ref == "refs/heads/trunk"
++            and re.fullmatch("[a-f0-9]{64}", self.policy)
++            and positive(self.expires)
++            and self.scope.project_title.strip()
++        ):
++            raise ValueError("Invalid public epic grant")
++
++
++@dataclass(frozen=True)
++class PilotDraftIssuer:
++    grant: PilotGrant
++    exchange: Callable
++    consume: Callable[[str, str], bool]
++    lookup: Callable[[str], str | None]
++    clock: Callable[[], int]
++    policy: Callable[[], str]
++    published: Callable
++
++    def _active(self):
++        now = self.clock()
++        return (
++            positive(now)
++            and now < self.grant.expires
++            and self.policy() == self.grant.policy
++        )
++
++    def _draft(self):
++        return DraftIssuer(
++            Host(self.grant.scope, self.exchange, self.consume),
++            self.grant.approved,
++            self._active,
++        )
++
++    @property
++    def issuer(self):
++        return self._draft().issuer
++
++    def allows(self, intent):
++        try:
++            return self._draft().allows(intent)
++        except (Unavailable, OSError, *INVALID):
++            return False
++
++    def dispatch(self, reservation, claim):
++        return self._issue(reservation, claim, send=True)
++
++    def observe(self, reservation, claim):
++        return DispatchObservation(
++            claim=claim.token, result=self._issue(reservation, claim, send=False)
++        )
++
++    def _issue(self, reservation, claim, *, send):
++        def authorized():
++            return (
++                self.published(self.grant, reservation, claim) is True
++                and self._active()
++            )
++
++        try:
++            if not self.allows(reservation.intent) or not authorized():
++                return IdentityResult(reservation=reservation, status="unsupported")
++            scope = self.grant.scope
++            _, payload = _payload("draft", scope, reservation, claim)
++            path = f"repos/{scope.repository}/issues"
++            request = digest(
++                [scope.repository_id, scope.project, "POST", path, payload]
++            )
++            binding = digest(
++                [
++                    "github.public-draft/v1",
++                    asdict(scope),
++                    self.grant.approved.model_dump(mode="json"),
++                    self.grant.policy,
++                    self.grant.expires,
++                    reservation.model_dump(mode="json"),
++                    claim.token,
++                    request,
++                ]
++            )
++            key = "draft:" + reservation.key
++            host = _PilotHost(
++                scope,
++                self.exchange,
++                self.consume,
++                key,
++                request,
++                binding,
++                payload,
++                self.lookup,
++                authorized,
++            )
++            draft = DraftIssuer(host, self.grant.approved, authorized)
++            result = (
++                draft.dispatch(reservation, claim)
++                if send
++                else draft.observe(reservation, claim).result
++            )
++            if result.status == "issued":
++                host.check()
++                host.require_binding()
++            return result
++        except (Unavailable, OSError, *INVALID):
++            return IdentityResult(
++                reservation=reservation, status="uncertain", evidence=("observe-only",)
++            )
++
++
++@dataclass(frozen=True)
++class _PilotHost(Host):
++    key: str
++    request: str
++    binding: str
++    payload: dict
++    lookup: Callable
++    authorized: Callable
++    listed: list = field(default_factory=list, init=False)
++
++    def _repository_visibility(self, row):
++        check(
++            positive(row["id"])
++            and row["private"] is False
++            and row["visibility"] == "public"
++        )
++
++    def _project_visibility(self, project):
++        return project["public"] is True
++
++    def _call(self, method, path, data=None):
++        result = super()._call(method, path, data)
++        if path == "user":
++            check(positive(result["id"]))
++        return result
++
++    def require_binding(self):
++        check(self.lookup(self.key) == self.binding and self.authorized())
++
++    def _inventory(self):
++        rows = super().read("issues?state=all&per_page=100")
++        check(type(rows) is list and len(rows) <= 1)
++        return rows
++
++    def _identity(self, row):
++        check(
++            "pull_request" not in row
++            and positive(row["id"])
++            and positive(row["number"])
++            and type(row["node_id"]) is str
++            and row["node_id"].strip()
++            and positive(row["user"]["id"])
++            and row["user"]["id"] == self.scope.actor_id
++            and row["repository_url"]
++            == "https://api.github.com/repos/" + self.scope.repository
++            and all(row[k] == v for k, v in self.payload.items())
++        )
++        return row["number"], row["id"], row["node_id"]
++
++    def read(self, suffix):
++        if suffix == "issues?state=all&per_page=100":
++            self.listed.clear()
++            rows = self._inventory()
++            if rows:
++                self.require_binding()
++                self.listed.append(self._identity(rows[0]))
++            return rows
++        check(self.listed and suffix == f"issues/{self.listed[0][0]}")
++        detail = super().read(suffix)
++        check(self._identity(detail) == self.listed.pop())
++        return detail
++
++    def _effect(self, key, method, path, data, *, conditional=None):
++        check(
++            key == self.key
++            and method == "POST"
++            and path == f"repos/{self.scope.repository}/issues"
++            and conditional is None
++            and digest(
++                [self.scope.repository_id, self.scope.project, method, path, data]
++            )
++            == self.request
++        )
++        self.check()
++        check(not self._inventory() and self.authorized())
++        check(self.claim(key, self.binding) is True, "already-claimed")
++        self.check()
++        check(not self._inventory())
++        self.require_binding()
++        return self._call(method, path, data)
+diff --git a/packages/aitm-github/tests/test_pilot_draft.py b/packages/aitm-github/tests/test_pilot_draft.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb4cfbef0e1cd0174249d521eb6708114b0d1c76
+--- /dev/null
++++ b/packages/aitm-github/tests/test_pilot_draft.py
+@@ -0,0 +1,240 @@
++"""Isolated public draft port checks with injected operator facts."""
++
++from dataclasses import replace
++
++import pytest
++from test_backlog import issue
++from test_issuance import CLAIM, Server, reservation
++
++from aitm_github.host import Unavailable
++from aitm_github.pilot_draft import PilotDraftIssuer, PilotGrant
++
++
++@pytest.fixture
++def pilot():
++    server = Server()
++    private = server.provider()
++    server.repo.update(private=False, visibility="public")
++    server.project["public"] = True
++    record = reservation(private, kind="epic")
++    grant = PilotGrant(private.host.scope, record.intent, "d" * 64, 100)
++    port = PilotDraftIssuer(
++        grant,
++        server,
++        server.claim,
++        server.claims.get,
++        lambda: 99,
++        lambda: grant.policy,
++        lambda g, r, c: (g, r, c) == (grant, record, CLAIM),
++    )
++    return port, record, server
++
++
++def test_single_create(pilot):
++    port, record, server = pilot
++    with pytest.raises(Unavailable, match="repository-public"):
++        server.provider().host.check()
++    assert port.dispatch(record, CLAIM).issue.number == 1
++    assert port.dispatch(record, CLAIM).issue.number == 1
++    assert list(server.claims) == ["draft:" + record.key]
++    assert len(server.sent) == 1
++
++
++def test_loss_hidden_and_recovery(pilot):
++    port, record, server = pilot
++    server.lose = True
++    assert port.dispatch(record, CLAIM).status == "uncertain"
++    server.hidden = True
++    assert port.observe(record, CLAIM).result.status == "uncertain"
++    assert port.dispatch(record, CLAIM).status == "uncertain"
++    server.hidden = False
++    assert replace(port).observe(record, CLAIM).result.issue.number == 1
++    assert len(server.sent) == 1
++
++
++@pytest.mark.parametrize(
++    "change",
++    [
++        "expired",
++        "policy",
++        "publication",
++        "target",
++        "private",
++        "project",
++        "actor",
++        "repository",
++        "prior",
++        "child",
++        "ref",
++        "token",
++        "generation",
++        "project_id",
++    ],
++)
++def test_refusal(pilot, change):
++    port, record, server = pilot
++    intent = record.intent
++    claim = CLAIM
++    if change == "expired":
++        port = replace(port, clock=lambda: 100)
++    if change == "policy":
++        port = replace(port, policy=lambda: "e" * 64)
++    if change == "publication":
++        port = replace(port, published=lambda *_: False)
++    if change == "target":
++        intent = intent.model_copy(
++            update={
++                "delivery_target": intent.delivery_target.model_copy(
++                    update={"repository": "example/aitm-m2-524-other"}
++                )
++            }
++        )
++    if change == "private":
++        server.repo["private"] = True
++    if change == "project":
++        server.project["public"] = False
++    if change == "actor":
++        port = replace(
++            port, exchange=lambda m, p, d: {"id": 8} if p == "user" else server(m, p, d)
++        )
++    if change == "repository":
++        server.repo["id"] = True
++    if change == "prior":
++        server.rows.append(issue(1))
++    if change == "child":
++        intent = intent.model_copy(update={"parent": 1})
++    if change == "ref":
++        intent = intent.model_copy(
++            update={
++                "delivery_target": intent.delivery_target.model_copy(
++                    update={"ref": "refs/heads/main"}
++                )
++            }
++        )
++    if change == "token":
++        claim = claim.model_copy(update={"token": "other"})
++    if change == "generation":
++        claim = claim.model_copy(update={"generation": 2})
++    if change == "project_id":
++        server.project["id"] = "other"
++    record = record.model_copy(update={"intent": intent})
++    assert port.dispatch(record, claim).issue is None
++    assert not server.sent and not server.claims
++
++
++@pytest.mark.parametrize(
++    "change", ["visibility", "expired", "policy", "prior", "binding", "publication"]
++)
++def test_drift_at_consumption(pilot, change):
++    port, record, server = pilot
++
++    def consume(key, value):
++        if change == "visibility":
++            server.repo["visibility"] = "internal"
++        if change == "prior":
++            server.rows.append(issue(1))
++        return server.claim(key, "different" if change == "binding" else value)
++
++    port = replace(
++        port,
++        consume=consume,
++        clock=lambda: 100 if server.claims and change == "expired" else 98,
++        policy=lambda: (
++            "e" * 64 if server.claims and change == "policy" else port.grant.policy
++        ),
++        published=lambda *_: not (server.claims and change == "publication"),
++    )
++    assert port.dispatch(record, CLAIM).status == "uncertain"
++    assert server.claims and not server.sent
++    server.rows.clear()
++    assert port.observe(record, CLAIM).result.issue is None
++    assert not server.sent
++
++
++@pytest.mark.parametrize(
++    "change",
++    [
++        "duplicate",
++        "unrelated",
++        "title",
++        "actor",
++        "id",
++        "detail",
++        "missing",
++        "expired",
++        "policy",
++        "visibility",
++        "token",
++        "grant",
++        "op",
++    ],
++)
++def test_recovery_requires_exact_proof(pilot, change):
++    port, record, server = pilot
++    server.lose = True
++    assert port.dispatch(record, CLAIM).status == "uncertain"
++    row = server.rows[0]
++    if change == "duplicate":
++        server.rows.append(row.copy())
++    if change == "unrelated":
++        server.rows.append(issue(2))
++    if change == "title":
++        row["title"] = "other"
++    if change == "actor":
++        row["user"]["id"] = 8
++    if change == "id":
++        row["id"] = True
++    if change == "detail":
++        server.handler = lambda m, p, d: (
++            row | {"node_id": "N2"} if p.endswith("/1") else [row]
++        )
++    if change == "missing":
++        server.claims.clear()
++    if change == "expired":
++        port = replace(port, clock=lambda: 100)
++    if change == "policy":
++        port = replace(port, policy=lambda: "e" * 64)
++    if change == "visibility":
++        server.project["public"] = False
++    if change == "grant":
++        port = replace(
++            port, grant=replace(port.grant, expires=101), published=lambda *_: True
++        )
++    claim = CLAIM
++    if change in ("op", "token"):
++        server.hidden = True
++        port = replace(port, published=lambda *_: True)
++        if change == "op":
++            record = record.model_copy(
++                update={
++                    "intent": record.intent.model_copy(update={"operation_id": "new"})
++                }
++            )
++        else:
++            claim = claim.model_copy(update={"token": "new"})
++        assert port.dispatch(record, claim).issue is None
++    assert port.observe(record, claim).result.issue is None
++    assert len(server.sent) == 1
++
++
++def test_no_acceptance_after_drift_during_detail(pilot):
++    port, record, server = pilot
++
++    def exchange(method, path, data):
++        row = server(method, path, data)
++        if path.endswith("/issues/1"):
++            server.repo["private"] = True
++        return row
++
++    assert (
++        replace(port, exchange=exchange).dispatch(record, CLAIM).status == "uncertain"
++    )
++    assert len(server.sent) == 1
++
++
++def test_copied_marker_without_claim_cannot_authorize(pilot):
++    port, record, server = pilot
++    assert port.dispatch(record, CLAIM).issue.number == 1
++    server.claims.clear()
++    assert port.dispatch(record, CLAIM).status == "uncertain"
++    assert not server.claims and len(server.sent) == 1

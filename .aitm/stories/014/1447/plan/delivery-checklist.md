@@ -9,3 +9,7 @@ Grok 4.7 High [design XPR round 2](../design/reviews/1447-design-xpr-01/reviewer
 Grok 4.7 High [plan XPR round 2](reviews/1447-plan-xpr-01/reviewer-response-2.md) accepted after closing F1,F2,F3. Core replay and policy validation passed with plan declared-manual sha256:e1c6c4864823fa117a82e1a393e66d834115cdb03de75b214cc91acf13dc0b2e.
 
 JIT confirmed on 25 December. [Design receipt](https://github.com/kburson/aitm/commit/183d1904e) and [plan receipt](https://github.com/kburson/aitm/commit/e240add3b) read back before worktree creation. Portable plan import renames embedded Decision headings to avoid duplicate sections. Original replies retained unchanged.
+
+## Test
+
+[PR #1452](https://github.com/kburson/aitm/pull/1452) codex/1447-draft into trunk at the pinned base. GitHub readback matched clean f25aa04c770e82e90dcb47c6a034232768325c41 tree f44d876cdc04e5160bedb8f0d3c0ba92a07b3d2c. [Installed replay](replay.md) and [SAR](../source/reviews/1447-source-sar-01/review.md) passed. Trunk requires the Integration cap and #1045 coverage floor, strict base and zero native approvals. Await all applicable CI, trusted verification and current-head XPR.

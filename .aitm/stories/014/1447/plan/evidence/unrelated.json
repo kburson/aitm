@@ -1,0 +1,19 @@
+{
+  "phase": "unrelated",
+  "pid": 45668,
+  "policy": "1883a9566431176449e52bbbffcdbf0cfb5c9555c2fe9b7616ad986470238465",
+  "approved_sha256": "dbaf1be2784ba9474759b230836ef48fe7de2df888881236baefc091357a42b9",
+  "before": "cb7d015cb9f5b62d93d8b68a2c1f33909a12d323",
+  "after": "89b8b40a9c3ee45cc3038ea1129aceada507a6d9",
+  "code": 5,
+  "counts": {
+    "claims": 0,
+    "requests": 0,
+    "issues": 0,
+    "reads": 1
+  },
+  "local": "unavailable",
+  "publication": "pending",
+  "issue": null,
+  "binding": null
+}

@@ -1,0 +1,19 @@
+{
+  "phase": "foreign",
+  "pid": 45663,
+  "policy": "dd6a7455cb88508ada9b48cab1d46ffc528ae6b29c0779d891981b9809284ebf",
+  "approved_sha256": "ca41670a129d61d81ed805506707c0d15111d80023e0bea3102a810a7a467ca2",
+  "before": "e2a61a7538f940460822b1a18bc29d354aec6aa1",
+  "after": "e2a61a7538f940460822b1a18bc29d354aec6aa1",
+  "code": 5,
+  "counts": {
+    "claims": 0,
+    "requests": 0,
+    "issues": 0,
+    "reads": 0
+  },
+  "local": "unavailable",
+  "publication": "not-applicable",
+  "issue": null,
+  "binding": null
+}

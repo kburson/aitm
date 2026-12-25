@@ -1,0 +1,19 @@
+{
+  "phase": "visibility",
+  "pid": 45665,
+  "policy": "53d8b7433e68e37694891178b68dc097c1e61fc3ef6ae827396c35f52e5d0f59",
+  "approved_sha256": "27a8e92f9954f1dea39d70045bf127ce15cca54092bcc557927e7a3f52821d7d",
+  "before": "32e79466e436c2a0ad0b5bdcb6c71193f9afdf97",
+  "after": "975fba495a80c82f3cc5cae706210bf902f738a6",
+  "code": 5,
+  "counts": {
+    "claims": 0,
+    "requests": 0,
+    "issues": 0,
+    "reads": 0
+  },
+  "local": "unavailable",
+  "publication": "pending",
+  "issue": null,
+  "binding": null
+}
