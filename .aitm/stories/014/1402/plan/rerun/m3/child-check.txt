@@ -1,0 +1,2 @@
+a one durable claim, one SET, death before reply, fresh pre/post publication reads, stable repeat, zero claims and sends on correct copy
+b one durable claim, one SET, death before reply, fresh pre/post publication reads, stable repeat, zero claims and sends on correct copy

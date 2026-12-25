@@ -1,0 +1,81 @@
+2026-12-25T09:20:41Z
+1cb62ba62118787240cf75626119fae7e41e52e39f0475e1971fea38b4992a32  source/ack-binding
+ec2d95671dfcab196301be83fd04b94aefca3c4c619582d94c5ae04cb92390d2  source/ack-board.db
+2399ad9083c049b83a04d33a1d86d25ec3bc873b1526eefcd6587297a19bc3ac  source/records.bundle
+$X/source/records.bundle is okay
+The bundle contains this ref:
+5304e95b51a161a103947ea1e9456f2754accb1c refs/heads/records
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+$X/source/records.bundle is okay
+The bundle contains this ref:
+5304e95b51a161a103947ea1e9456f2754accb1c refs/heads/records
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+{"phase": "correct", "window": "CC7731B1-9D58-4F31-B47C-AAF4BE58F671\n", "pid": 41783, "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "initial": ["backlog", "Backlog", "2026-12-25T08:00:00Z"], "claims": 0, "sends": 0, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "correct", "result": "verified", "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "after": "2c93168bdb096ba64a4f4cc4406ee067cadc5334", "reads": [["3e507f8bf7538b3b36c03f04513341c77f543fb7", "backlog", "2026-12-25T08:00:00Z"], ["2c93168bdb096ba64a4f4cc4406ee067cadc5334", "backlog", "2026-12-25T08:00:00Z"]], "claims": 0, "sends": 0, "final": ["backlog", "Backlog", "2026-12-25T08:00:00Z"]}
+
+real	0m0.922s
+user	0m0.625s
+sys	0m0.224s
+correct exit 0
+{"audit": "correct", "tip": "2c93168bdb096ba64a4f4cc4406ee067cadc5334", "cell": ["backlog", "Backlog", "2026-12-25T08:00:00Z"], "claims": [], "sends": 0, "evidence": "fcd8e85da20deffaf5273cbd5ac99b0a59e437de3ad67904c0a20b6378eef940"}
+{"phase": "drift", "window": "865AB897-C7C9-4470-B942-01E63C3B8B3D\n", "pid": 41830, "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "initial": ["dev", "Dev", "2026-12-25T08:00:00Z"], "claims": 0, "sends": 0, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "drift", "result": "hold", "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "reads": [["3e507f8bf7538b3b36c03f04513341c77f543fb7", "dev", "2026-12-25T08:00:00Z"]], "claims": 0, "sends": 0, "final": ["dev", "Dev", "2026-12-25T08:00:00Z"]}
+
+real	0m0.611s
+user	0m0.497s
+sys	0m0.089s
+drift exit 0
+{"phase": "ambiguous", "window": "865AB897-C7C9-4470-B942-01E63C3B8B3D\n", "pid": 41841, "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "initial": ["dev", "Dev", "2026-12-25T08:00:00Z"], "claims": 0, "sends": 0, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "ambiguous", "result": "hold", "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "reads": [["3e507f8bf7538b3b36c03f04513341c77f543fb7", "dev", "2026-12-25T08:00:00Z"]], "claims": 0, "sends": 0, "final": ["dev", "Dev", "2026-12-25T08:00:00Z"]}
+
+real	0m0.619s
+user	0m0.504s
+sys	0m0.092s
+ambiguous exit 0
+{"phase": "missing", "window": "865AB897-C7C9-4470-B942-01E63C3B8B3D\n", "pid": 41852, "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "initial": ["dev", "Dev", "2026-12-25T08:00:00Z"], "claims": 0, "sends": 0, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "missing", "result": "hold", "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "reads": [], "claims": 0, "sends": 0, "final": ["dev", "Dev", "2026-12-25T08:00:00Z"]}
+
+real	0m0.616s
+user	0m0.504s
+sys	0m0.089s
+missing exit 0
+{"phase": "competitor", "window": "865AB897-C7C9-4470-B942-01E63C3B8B3D\n", "pid": 41862, "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "initial": ["dev", "Dev", "2026-12-25T08:00:00Z"], "claims": 0, "sends": 0, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "competitor", "result": "hold", "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "after": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "reads": [], "claims": 0, "sends": 0, "final": ["dev", "Dev", "2026-12-25T08:00:00Z"]}
+
+real	0m0.616s
+user	0m0.499s
+sys	0m0.094s
+competitor exit 0
+{"phase": "crash", "window": "865AB897-C7C9-4470-B942-01E63C3B8B3D\n", "pid": 41872, "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "initial": ["dev", "Dev", "2026-12-25T08:00:00Z"], "claims": 0, "sends": 0, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "crash", "reads": [["3e507f8bf7538b3b36c03f04513341c77f543fb7", "dev", "2026-12-25T08:00:00Z"], ["3e507f8bf7538b3b36c03f04513341c77f543fb7", "dev", "2026-12-25T08:00:00Z"], ["3e507f8bf7538b3b36c03f04513341c77f543fb7", "dev", "2026-12-25T08:00:00Z"]], "prior": "dev", "after": ["backlog", "Backlog", "2026-12-25T08:00:01Z"], "claims": 1, "sends": 1, "payload_hash": "dc502a8f00c49e9afc9efa3f7cb8b8a56cebdccc26f3669fcb7f8624b9dfa215", "claim": ["status:a866c38814a0f767ee132a3b9cbebd5465d4ba8760b0e37d464c50f8a6bee1cc", "5e5abc7f6b52ff6f94a67ac6ec01c592ba9eae91b3a45f24574f0b05b8e23bcb"]}
+committed single Status SET, dropping response
+
+real	0m0.633s
+user	0m0.484s
+sys	0m0.114s
+crash exit 75
+{"audit": "crash", "tip": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "cell": ["backlog", "Backlog", "2026-12-25T08:00:01Z"], "claims": [["status:a866c38814a0f767ee132a3b9cbebd5465d4ba8760b0e37d464c50f8a6bee1cc", "5e5abc7f6b52ff6f94a67ac6ec01c592ba9eae91b3a45f24574f0b05b8e23bcb"]], "sends": 1, "evidence": null}
+{"phase": "recover", "window": "865AB897-C7C9-4470-B942-01E63C3B8B3D\n", "pid": 41890, "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "initial": ["backlog", "Backlog", "2026-12-25T08:00:01Z"], "claims": 1, "sends": 1, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "recover", "result": "verified", "before": "3e507f8bf7538b3b36c03f04513341c77f543fb7", "after": "4876ba5fe740d062e99ce2ab98912d7ab8a29704", "reads": [["3e507f8bf7538b3b36c03f04513341c77f543fb7", "backlog", "2026-12-25T08:00:01Z"], ["4876ba5fe740d062e99ce2ab98912d7ab8a29704", "backlog", "2026-12-25T08:00:01Z"]], "claims": 1, "sends": 1, "final": ["backlog", "Backlog", "2026-12-25T08:00:01Z"]}
+
+real	0m0.875s
+user	0m0.606s
+sys	0m0.201s
+recover exit 0
+{"audit": "recover", "tip": "4876ba5fe740d062e99ce2ab98912d7ab8a29704", "cell": ["backlog", "Backlog", "2026-12-25T08:00:01Z"], "claims": [["status:a866c38814a0f767ee132a3b9cbebd5465d4ba8760b0e37d464c50f8a6bee1cc", "5e5abc7f6b52ff6f94a67ac6ec01c592ba9eae91b3a45f24574f0b05b8e23bcb"]], "sends": 1, "evidence": "7a0d0046c9ab1321308b26c4addb0aa6ff2ce1f67b3eb320242bdf76a5b6af64"}
+{"phase": "replay", "window": "865AB897-C7C9-4470-B942-01E63C3B8B3D\n", "pid": 41927, "before": "4876ba5fe740d062e99ce2ab98912d7ab8a29704", "initial": ["backlog", "Backlog", "2026-12-25T08:00:01Z"], "claims": 1, "sends": 1, "owner_digest": "84a02a56f6de56c57f62bb22dad78b824484d34fdab86e38154ef8d8beb1ddb6"}
+{"phase": "replay", "result": "verified", "before": "4876ba5fe740d062e99ce2ab98912d7ab8a29704", "after": "4876ba5fe740d062e99ce2ab98912d7ab8a29704", "reads": [["4876ba5fe740d062e99ce2ab98912d7ab8a29704", "backlog", "2026-12-25T08:00:01Z"], ["4876ba5fe740d062e99ce2ab98912d7ab8a29704", "backlog", "2026-12-25T08:00:01Z"]], "claims": 1, "sends": 1, "final": ["backlog", "Backlog", "2026-12-25T08:00:01Z"]}
+
+real	0m0.958s
+user	0m0.650s
+sys	0m0.235s
+replay exit 0
+{"audit": "replay", "tip": "4876ba5fe740d062e99ce2ab98912d7ab8a29704", "cell": ["backlog", "Backlog", "2026-12-25T08:00:01Z"], "claims": [["status:a866c38814a0f767ee132a3b9cbebd5465d4ba8760b0e37d464c50f8a6bee1cc", "5e5abc7f6b52ff6f94a67ac6ec01c592ba9eae91b3a45f24574f0b05b8e23bcb"]], "sends": 1, "evidence": "7a0d0046c9ab1321308b26c4addb0aa6ff2ce1f67b3eb320242bdf76a5b6af64"}
+original inputs unchanged
+
+real	0m6.760s
+user	0m4.818s
+sys	0m1.401s
+2026-12-25T09:20:47Z
