@@ -1,0 +1,3 @@
+pin=$(head -1 pins|cut -f1);code=$(tail -1 pins|cut -f1); export pin code
+py(){ "$O/install/bin/python" -IB "$@"; }
+cli(){ py "$O/install/bin/aitm" --json migrate v0 --default-branch trunk --planning-branch planning "$@"; }

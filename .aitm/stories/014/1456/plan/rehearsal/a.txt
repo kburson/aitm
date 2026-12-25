@@ -1,0 +1,5 @@
+Fri Dec 25 19:12:40 UTC 2026
+{"schema":"aitm.command-result/v1","operation_id":"6352f93bbe4c920ed65cfd7cd107a036d287c0c5646494f065d79a75f5c02eff","local":"completed","publication":"verified","pending":[],"evidence":["{\n  \"migration_id\": \"6352f93bbe4c920ed65cfd7cd107a036d287c
+A local c135956f43be60741584d4ce865f0dc6fb68804c remote c135956f43be60741584d4ce865f0dc6fb68804c
+Fri Dec 25 19:23:27 UTC 2026
+run: line 6: cd: <scratch>/B: No such file or directory

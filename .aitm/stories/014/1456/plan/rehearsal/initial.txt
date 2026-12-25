@@ -1,0 +1,23 @@
+Fri Dec 25 19:10:06 UTC 2026
+<scratch>/input.bundle is okay
+The bundle contains these 2 refs:
+8fc9c613b169b9502c37158e15773028ecc5c6b2 refs/heads/planning
+de361838e013d515e5b03465ed770abb936ccf3c refs/heads/trunk
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+<scratch>/input.bundle is okay
+The bundle contains these 2 refs:
+8fc9c613b169b9502c37158e15773028ecc5c6b2 refs/heads/planning
+de361838e013d515e5b03465ed770abb936ccf3c refs/heads/trunk
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+<scratch>/input.bundle is okay
+The bundle contains these 2 refs:
+8fc9c613b169b9502c37158e15773028ecc5c6b2 refs/heads/planning
+de361838e013d515e5b03465ed770abb936ccf3c refs/heads/trunk
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+planning 8fc9c613b169b9502c37158e15773028ecc5c6b2 11946 a8549c01aac4f6c14e4d790b4a56806222e5fdd1dbc8775607ea9ed076714a2d
+trunk de361838e013d515e5b03465ed770abb936ccf3c 1368 b27dcb324f6dd44df4c9b6675cbde203bc9a4a74c039f6a6fe35f97aba672936
+{"schema":"aitm.command-result/v1","operation_id":"migrate-v0","local":"conflict","publication":"not-applicable","pending":[],"evidence":["Commit an exact legacy adoption declaration before apply."],"recovery":null}
+Fri Dec 25 19:10:30 UTC 2026

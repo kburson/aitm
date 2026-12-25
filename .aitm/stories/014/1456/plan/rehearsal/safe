@@ -1,0 +1,5 @@
+set -eu
+cd "$(dirname "$0")"
+export D=$PWD O=$(cd ../../1402-rerun-de361838e && pwd)
+mkdir -p home tmp
+env -i D="$D" O="$O" PATH=/usr/bin:/bin HOME="$D/home" TMPDIR="$D/tmp" GIT_ALLOW_PROTOCOL=file GIT_NO_LAZY_FETCH=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 GIT_AUTHOR_NAME=Simulation GIT_COMMITTER_NAME=Simulation GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_EMAIL=test@example.invalid sandbox-exec -p '(version 1)(allow default)(deny network*)' /bin/bash -eu "$@"

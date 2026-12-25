@@ -1,0 +1,4 @@
+source ./lib
+cd A
+test "$(git rev-parse planning)" = "$pin"
+cli --prepare --expected-tip "$pin" --allow-deviation legacy-actor-unavailable --allow-deviation legacy-bucket-alias --allow-deviation opaque-optional-legacy-events --allow-deviation "read-only-$(shasum -a 256 ../history.json|cut -f1 -d' ')" > ../proposal.json

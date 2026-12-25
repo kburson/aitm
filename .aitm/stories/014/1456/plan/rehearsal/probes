@@ -1,0 +1,5 @@
+source ./lib
+test "$(git -C A.git rev-parse planning)" != "$pin"
+for n in 0 1 2 3;do py probe.py $n > "key$n.log" 2>&1 & done
+wait
+grep -hc 'reserved' key*.log

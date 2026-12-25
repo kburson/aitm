@@ -1,0 +1,34 @@
+set -eu
+source ./lib
+git init -q -b trunk alternate-copy
+cd alternate-copy
+git fetch -q "$D/input.bundle" 'refs/heads/planning:refs/heads/planning' 'refs/heads/trunk:refs/remotes/copy/trunk'
+git checkout -q -b trunk refs/remotes/copy/trunk
+git checkout -q planning
+py - <<'PY'
+from pathlib import Path
+import json
+for i,k,n in [(129,'removed_prerequisite',135),(135,'removed_dependent',129)]:
+ f=Path(f'.aitm/stories/001/{i}/events.jsonl')
+ assert f.read_bytes().endswith(b'\n')
+ with f.open('a') as out:out.write(json.dumps(dict(v=0,story=i,ts='2026-12-25T19:28:00Z',type='core.link.dependency-reconciled',actor=dict(kind='agent',harness='codex'),data={k:n},provenance=dict(route='manual-bootstrap',runtime_transition=False,implementation_clock=False,authority='Isolated hypothetical input only. No shared correction authorized.')))+'\n')
+PY
+git add .aitm/stories/001/{129,135}/events.jsonl
+git commit -qm 'Hypothetical two-observation input, never publish'
+git diff --numstat "$pin" HEAD
+git checkout -q trunk
+cli --dry-run --tip "$(git rev-parse planning)" > ../alternate.json
+py - <<'PY'
+from aitm_core.migration.inventory import inventory_v0
+from aitm_core.migration.v0 import map_v0
+import json,os,subprocess
+before=json.load(open('../links.json'))
+old={(int(n),p) for n,v in before.items() for p in v['blocked_by']}
+m=map_v0(inventory_v0(subprocess.check_output(['git','rev-parse','planning']).decode().strip()))
+new={(x.story,x.prerequisite) for x in m.dependencies}
+assert new==old-{(129,135)} and (129,300) in new
+assert {(x.child,x.parent) for x in m.parentage}=={(int(n),v['parent']) for n,v in before.items() if v['parent']}
+def report(f):return json.loads(json.load(open(f))['evidence'][0])
+assert report('../alternate.json')['deviations']==report('../inventory.json')['deviations']
+print('No shared changes. Removed only (129,135). Retained (129,300).',len(new),'dependencies, unchanged parentage and deviations.')
+PY

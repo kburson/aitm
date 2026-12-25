@@ -1,0 +1,23 @@
+source ./lib
+date -u
+for r in restore.git A B; do
+ git init -q -b trunk --bare "$r"
+ git -C "$r" bundle verify "$D/input.bundle"
+ git -C "$r" fetch -q "$D/input.bundle" 'refs/heads/*:refs/heads/*'
+ git -C "$r" fsck --full --no-dangling
+ test "$(git -C "$r" rev-parse planning)" = "$pin"
+ test "$(git -C "$r" rev-parse trunk)" = "$code"
+ if [[ $r != restore.git ]]; then
+  mkdir "$r.new"; mv "$r" "$r.new/.git"; mv "$r.new" "$r"
+  git -C "$r" config core.bare false
+  git -C "$r" checkout -q -f trunk
+  git clone --bare --no-local -q "$r" "$r.git"
+  git -C "$r" remote add origin "file://$D/$r.git"
+ fi
+done
+py verify_input.py
+cd A
+cli --dry-run --tip "$pin" > ../inventory.json
+cli --apply --expected-tip "$pin" > ../missing.json || true
+cat ../missing.json|head -c450
+date -u

@@ -1,0 +1,30 @@
+source ./lib
+cmp A.preview B.preview
+grep -q '"local":"conflict"' stale.json
+grep -q '"local":"conflict"' missing.json
+for r in A B;do
+ cd "$D/$r"
+ test "$(git rev-parse planning)" = "$pin"
+ test "$(git -C ../$r.git rev-parse planning)" = "$pin"
+ cat > ../$r.git/hooks/pre-receive <<'HOOK'
+#!/bin/sh
+cat >> attempts
+case "$PWD" in */B.git) test "$(wc -l <attempts)" -gt 1;; *) exit 0;; esac
+HOOK
+ chmod +x ../$r.git/hooks/pre-receive
+ date -u
+ cli --apply --expected-tip "$pin" > ../$r.apply || true
+ head -c250 ../$r.apply; echo
+ c=$(git rev-parse planning); remote=$(git -C ../$r.git rev-parse planning);echo "$r local $c remote $remote"
+ test "$(git rev-parse planning^)" = "$pin"
+ if [[ $r = B ]];then
+  test "$remote" = "$pin"
+  grep -q '"publication":"pending"' ../B.apply
+  test "$(cat ../B.git/attempts)" = "$pin $c refs/heads/planning"
+  cli --apply --expected-tip "$pin" > ../B.resume
+ fi
+ test "$(git -C ../$r.git rev-parse planning)" = "$c"
+ cli --apply --expected-tip "$pin" > ../$r.replay
+ grep -q '"publication":"verified"' ../$r.replay
+ date -u
+done
