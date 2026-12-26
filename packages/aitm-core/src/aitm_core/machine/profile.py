@@ -15,6 +15,7 @@ from aitm_core.models.events import DIGEST
 if TYPE_CHECKING:
     from aitm_core.machine.obligations import DeliveryContract
 
+CHILDREN_READY = "core.epic.children-ready"
 RECOVERY_CHECKPOINT_GUARD = "core.recovery.terminal-checkpoint-current"
 
 
@@ -43,6 +44,9 @@ class WorkflowState(_ProfileRecord):
     label: Nonblank
     on_enter: tuple[Identifier, ...] = Field(default=(), alias="onEnter")
     action: tuple[Identifier, ...] = ()
+    child_ready_state: Name | None = Field(
+        default=None, alias="childReadyState", exclude_if=lambda value: value is None
+    )
     on_exit: tuple[Identifier, ...] = Field(default=(), alias="onExit")
 
     @model_validator(mode="after")
@@ -160,6 +164,19 @@ class WorkflowProfile(_ProfileRecord):
         ids = {state.id for state in self.states}
         if len(ids) != len(self.states):
             raise ValueError("duplicate state ID")
+        for state in self.states:
+            if CHILDREN_READY in (*state.on_enter, *state.action):
+                raise ValueError("child readiness belongs on state exit")
+            if CHILDREN_READY in state.on_exit:
+                if (
+                    state.child_ready_state not in ids
+                    or state.child_ready_state == self.lifecycle.terminal
+                ):
+                    raise ValueError(
+                        "child readiness requires a configured nonterminal checkpoint"
+                    )
+            elif state.child_ready_state is not None:
+                raise ValueError("unused child readiness checkpoint")
         for destinations in (self.lifecycle, self.recovery):
             for purpose, destination in destinations.model_dump().items():
                 if destination not in ids:
@@ -171,6 +188,8 @@ class WorkflowProfile(_ProfileRecord):
         pairs: set[tuple[str, str]] = set()
         ordinary = set(self._ordinary_pairs)
         for edge in self.edges:
+            if CHILDREN_READY in (*edge.prepare, *edge.guards, edge.operation):
+                raise ValueError("child readiness belongs on state exit")
             pair = edge.source, edge.target
             if not ids.issuperset(pair):
                 raise ValueError(f"edge {pair} refers to an unknown state")

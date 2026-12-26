@@ -7,11 +7,11 @@ contract = "core.hosted-delivery/v1"
 [lifecycle]
 terminal = "done"
 non_delivery = "done"
-reopen_design = "design"
+reopen_design = "backlog"
 reopen_plan = "plan"
 
 [recovery]
-design_rework = "design"
+design_rework = "backlog"
 implementation_rework = "dev"
 trip = "plan"
 scope_pivot = "plan"
@@ -22,13 +22,6 @@ label = "Backlog"
 onEnter = ["core.story.identity-recorded"]
 action = []
 onExit = ["core.story.description-complete"]
-
-[[states]]
-id = "design"
-label = "Design"
-onEnter = []
-action = []
-onExit = ["core.design.accepted-current"]
 
 [[states]]
 id = "refine"
@@ -49,14 +42,22 @@ id = "plan"
 label = "Plan"
 onEnter = ["core.plan.admission-ready"]
 action = []
-onExit = ["core.plan.pickup-basis-current"]
+childReadyState = "ready-for-plan"
+onExit = ["core.epic.children-ready", "core.plan.pickup-basis-current"]
 
 [[states]]
 id = "dev"
 label = "Dev"
 onEnter = ["core.dev.binding-ready"]
 action = []
-onExit = ["core.dev.review-candidate-current"]
+onExit = ["core.dev.deliverable-registered"]
+
+[[states]]
+id = "test"
+label = "Test"
+onEnter = []
+action = []
+onExit = []
 
 [[states]]
 id = "review"
