@@ -26,6 +26,10 @@ def test_default():
         s for s in configured.states if "core.epic.children-ready" in s.on_exit
     )
     assert exit_state.child_ready_state in states
+    (refinement,) = (
+        s for s in configured.states if "core.refine.complete" in s.on_exit
+    )
+    assert "core.design.accepted-current" in refinement.on_enter
     assert "core.refine.complete" in states[exit_state.child_ready_state]["onEnter"]
     assert "core.plan.pickup-basis-current" in exit_state.on_exit
     review = states[HOSTED_DELIVERY.review]
