@@ -1,0 +1,5 @@
+before 900002 ready-for-plan 280342dff0392c62d8fb748ffa424a754f759ea4 bind
+outcome completed not-applicable ready-for-plan 280342dff0392c62d8fb748ffa424a754f759ea4 280342dff0392c62d8fb748ffa424a754f759ea4
+before 900002 ready-for-plan 280342dff0392c62d8fb748ffa424a754f759ea4 promote
+outcome completed verified plan 55c74cc3848c00fcf99b7d7c00381ab5c4ea27fe 55c74cc3848c00fcf99b7d7c00381ab5c4ea27fe
+binding planning

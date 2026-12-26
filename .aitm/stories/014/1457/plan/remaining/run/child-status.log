@@ -1,0 +1,6 @@
+set-plan 99f77b00fcdacf5fe6ca6c2d005680919b8bb3ae dev plan 13 dfc4101ba1d9b95b02784bd4de91de666ca534c2b5778ebe833927d714be1dde ['Dev', 'Ready for Planning']
+persisted then process death set-plan ['offline-item-900002', '658d1445']
+verify-plan 99f77b00fcdacf5fe6ca6c2d005680919b8bb3ae dev plan 14 0bbdba1a5bfb4615cdc21936b763e5644fd965061e686fdb16e18c3327074f09 ['Dev', 'Planning']
+confirmed 900002 Planning 14
+verify-plan 99f77b00fcdacf5fe6ca6c2d005680919b8bb3ae dev plan 14 0bbdba1a5bfb4615cdc21936b763e5644fd965061e686fdb16e18c3327074f09 ['Dev', 'Planning']
+confirmed 900002 Planning 14

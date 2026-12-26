@@ -1,0 +1,3 @@
+before 900002 dev 027e4069c653c404c3175f90825048b5faef6171 promote
+outcome unavailable not-applicable dev 027e4069c653c404c3175f90825048b5faef6171 027e4069c653c404c3175f90825048b5faef6171
+{"schema": "aitm.command-result/v1", "operation_id": "bac68b3ba35344d3aa3be33c06c20b90", "local": "unavailable", "publication": "not-applicable", "pending": [], "evidence": ["Hosted phase capability is unavailable."], "recovery": null}

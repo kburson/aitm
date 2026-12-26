@@ -1,0 +1,6 @@
+set -eu
+bash off "$Z/explain.py" "$L" >evidence/explain.log
+grep 'onExit core.epic.children-ready pass' evidence/explain.log
+grep 'onExit core.plan.pickup-basis-current pass' evidence/explain.log
+grep 'state plan toward dev outcome completed' evidence/explain.log
+bash off "$Z/move.py" "$L" 900001 dev plan >parent.log

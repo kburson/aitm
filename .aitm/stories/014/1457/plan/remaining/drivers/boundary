@@ -1,0 +1,11 @@
+set -eu
+rc=0
+bash off "$Z/move.py" "$L" 900002 review dev >evidence/promotion.log || rc=$?
+tail -c 1150 evidence/promotion.log
+test "$rc" = 2
+bash off "$Z/why.py" "$L" 900002 >evidence/recheck.log
+cmp evidence/why.log evidence/recheck.log
+bash off "$Z/board.py" "$L" inspect >evidence/final.log
+bash off "$Z/ledger.py" "$L" >evidence/recheck-ledger.log
+cmp evidence/ledger.log evidence/recheck-ledger.log
+cat evidence/final.log

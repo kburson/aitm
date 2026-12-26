@@ -1,0 +1,6 @@
+implementation 2 refs/heads/fixture-900002 offline-1457-1 8620726aa297177c963ebdc5da6d9f9e75466b2d
+before 900002 dev 027e4069c653c404c3175f90825048b5faef6171 promote
+basis 900002 offline-1457-1 2 head equals baseline 8620726aa297177c963ebdc5da6d9f9e75466b2d no execution records
+basis 900002 offline-1457-1 2 head equals baseline 8620726aa297177c963ebdc5da6d9f9e75466b2d no execution records
+outcome refused not-applicable dev 72d4d785a0d985c053915b5ee69a9402576cdae6 027e4069c653c404c3175f90825048b5faef6171
+{"schema": "aitm.command-result/v1", "operation_id": "f340579ea6a143d3b1d37315616e642a", "local": "refused", "publication": "not-applicable", "pending": [], "evidence": ["Completed transition prerequisite operation d432771c52d547b19fba014899cb6519.", "No selected authored changes.", "Code policy freshness: fresh.", "Committed policy 8620726aa297177c963ebdc5da6d9f9e75466b2d (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).", "Shared planning status: verified."], "recovery": null}

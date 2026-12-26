@@ -1,0 +1,3 @@
+published f584ac7648273d4957065697fc459b70c74a8b92 state plan toward dev outcome completed reason None
+onExit core.epic.children-ready pass children-ready
+onExit core.plan.pickup-basis-current pass accepted-child-scope-current

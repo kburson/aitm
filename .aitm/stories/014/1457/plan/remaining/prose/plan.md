@@ -1,0 +1,8 @@
+---
+{"schema":"aitm.doc/v1","role":"plan","story":900002,"title":"Preview exact blocker additions and removals","source":"source:8620726aa297177c963ebdc5da6d9f9e75466b2d:912c695cff46be025030f2709c26340e53cd5d58"}
+---
+Disconnected JIT input for parent 900001 entry first, S, 3.5 hours, P1. The source is a synthetic profile snapshot. No implementation, real repository change or feature budget is authorized. The following describes the work if separately commissioned.
+
+1. Add failing isolated board-sync tests. Fake issue reads. Spy on all planning, board and relationship writes. Exercise only additions, only removals, mixed changes with unsorted IDs, and no changes. Capture existing default output byte for byte and existing check exit codes for changes and no changes. Cover missing --check, missing issue and multiple issues.
+2. In tools/board_sync/local_sync.py validate --details before comparison or sync. Require --check and exactly one issue. Invalid requests exit unsuccessfully with no comparison output, sync or write. For valid requests render the already-computed adding and removing sets in separate groups at the existing check return. Sort prerequisite numbers numerically ascending within each group. Use an explicit empty marker for each empty group.
+3. Run the focused board-sync suite. Require both groups and correct ordering, unchanged default bytes and exit behavior, zero writes for all previews and invalid requests, and unchanged normal sync behavior under fakes. Leave comparison, repair and sync logic alone. Retain outputs and spy counts for review. Only actual verified delivery could satisfy the parent's completion condition.

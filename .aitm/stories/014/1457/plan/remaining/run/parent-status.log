@@ -1,0 +1,6 @@
+set-dev 7414b7c931f38b284bebef2221302d515121589a dev ready-for-plan 12 e275b9cccc0aecff3dce5c333f5843f568fda16ef764a376b0ccc9dfa8e09a98 ['Planning', 'Ready for Planning']
+persisted then process death set-dev ['offline-item-900001', '47fc9ee4']
+verify-dev 7414b7c931f38b284bebef2221302d515121589a dev ready-for-plan 13 dfc4101ba1d9b95b02784bd4de91de666ca534c2b5778ebe833927d714be1dde ['Dev', 'Ready for Planning']
+confirmed 900001 Dev 13
+verify-dev 7414b7c931f38b284bebef2221302d515121589a dev ready-for-plan 13 dfc4101ba1d9b95b02784bd4de91de666ca534c2b5778ebe833927d714be1dde ['Dev', 'Ready for Planning']
+confirmed 900001 Dev 13

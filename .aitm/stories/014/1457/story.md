@@ -12,15 +12,19 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:06Z"
 estimate: {"agent-hours": 10, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md", "design/namespace.md", "design/workflow.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md", "plan/authorization.md", "plan/namespace.md", "plan/configured-results.md", "plan/preview/results.md", "plan/workflow-direction.md", "plan/workflow.md", "plan/workflow-results.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md", "design/namespace.md", "design/workflow.md", "plan/remaining/design.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md", "plan/authorization.md", "plan/namespace.md", "plan/configured-results.md", "plan/preview/results.md", "plan/workflow-direction.md", "plan/workflow.md", "plan/workflow-results.md", "plan/remaining/plan.md", "plan/remaining/results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-26T06:12:18Z"
+updated: "2026-12-26T06:49:39Z"
 ---
 
 # Enable authorized real delivery
+
+## Disconnected continuation · 26 December 2026
+
+**Open in Dev.** [Both fixture subjects reached Dev](plan/remaining/results.md). The child lacked a verified candidate. The parent still has an undelivered child. [Reviews and measurements](plan/remaining/README.md). No live delivery or feature authority.
 
 ## Workflow correction · 26 December 2026
 
@@ -78,7 +82,12 @@ The earlier estimate and refusal below record the pre-approval decision. The aut
 | Grok 4.7 High workflow subject leaf design | 85795 | 8832 | 11310 | 8356 | 0.02623848 | unknown |
 | Grok 4.7 High workflow results | 328441 | 45696 | 73237 | 31534 | 0.12189884 | unknown |
 | Grok 4.7 High PR #1463 | 378675 | 8832 | 25688 | 35404 | 0.09119344 | unknown |
-| Known XPR subtotal | 5138063 | 634240 | 746189 | 458204 | 1.54996548 | unknown |
+| Grok 4.7 High continuation design | 169998 | 8832 | 12736 | 17674 | 0.04621688 | unknown |
+| Grok 4.7 High continuation plan | 298653 | 31488 | 33044 | 27160 | 0.08322928 | unknown |
+| Grok 4.7 High first child plan | 110413 | 8832 | 12004 | 8834 | 0.02768552 | unknown |
+| Grok 4.7 High structured child plan | 112870 | 8832 | 12577 | 10010 | 0.0304742 | unknown |
+| Grok 4.7 High continuation results | 114987 | 8832 | 26878 | 16370 | 0.05317328 | unknown |
+| Known XPR subtotal | 5944984 | 701056 | 843428 | 538252 | 1.79074464 | unknown |
 
 Provider-reported XPR runs including packet retransmission. Unknowns are excluded from totals. These durations do not measure active author time. See the review records for individual rounds.
 
