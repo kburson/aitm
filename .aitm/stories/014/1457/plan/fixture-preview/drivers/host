@@ -1,0 +1,6 @@
+set -eu
+rc=0
+bash off "$Z/host.py" "$L" "$1" || rc=$?
+test "$rc" = 75
+bash off "$Z/host.py" "$L" "$1-check"
+bash off "$Z/host.py" "$L" "$1-check"

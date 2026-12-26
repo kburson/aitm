@@ -1,0 +1,7 @@
+aitm_core-0.1.0-py3-none-any.whl: OK
+aitm_github-0.2.0-py3-none-any.whl: OK
+7ba6c97ffef3698fbf6418959c1113dba82dbf70e3c5c7678f01e98fc224d8a0  aitm_core-0.1.0-py3-none-any.whl
+7b61a765a62816fad0734d183375dfe4eb6818c4ad9bd562a47c78abc1f8c324  aitm_github-0.2.0-py3-none-any.whl
+3b00444618eaa874f2f6a0710df760f86c51626bd1a7ab329cf7e710e2d93843  venv/bin/aitm
+3.13.9 (main, Oct 28 2025, 12:02:14) [Clang 20.1.4 ]
+Both imports in installed environment

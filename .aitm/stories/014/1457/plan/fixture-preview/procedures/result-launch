@@ -1,0 +1,21 @@
+set -eu
+k=$1;n=$2
+r=$D/reviews/$k
+mkdir -p "$r"
+test "$n" -le 20
+if [[ "$n" = 1 ]];then uuidgen|tr A-Z a-z >"$D/$k.id";flag=--session-id;else flag=--resume;fi
+h=$(shasum -a 256 "$D/docs/$k.md"|cut -d' ' -f1)
+{
+echo "Formal direct XPR #1457 $k round $n. Grok 4.7 High independent reviewer. Codex author and responder. No tools, no delegation. Decide ACCEPT or REVISE naming exact SHA256 $h. List actionable findings with IDs or none. Under 300 words."
+echo "Evaluate the exact $k for fixture-only continuation. Owner now explicitly directs implementation of the Blocked-By preview exclusively inside the disconnected fixture and remaining rehearsal under the same ten-hour cap with Grok 4.7 High. This supersedes prior no-feature restriction only in that fixture. No live operations, no product or scope expansion. No credit beyond demonstrated stages. Check evidence and limitations appropriate to this artifact."
+echo TARGET START; cat "$D/docs/$k.md"; echo TARGET END
+cat "$D/result-support.txt"
+if [[ "$k" == plan ]];then cat "$D/docs/design.md";fi
+echo "END OF EVIDENCE 1457. Include end marker 1457 in verdict."
+if [[ "$n" != 1 ]];then cat "$r/author-response-$((n-1)).md";fi
+} >"$r/request-$n.md"
+date -u +%FT%TZ >"$r/start-$n.txt"
+cd "$D/runner"
+grok "$flag" "$(cat $D/$k.id)" --tools '' --model grok-4.7 --reasoning-effort high --no-memory --no-subagents --disable-web-search --permission-mode dontAsk --max-turns 1 --output-format json --prompt-file "$r/request-$n.md" >$D/$k-$n.json 2>$D/$k-$n.log
+date -u +%FT%TZ >"$r/end-$n.txt"
+python3 "$D/archive.py" "$k" "$n"

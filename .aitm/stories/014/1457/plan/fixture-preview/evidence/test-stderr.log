@@ -1,0 +1,32 @@
+test_details (test_details.Preview.test_details) ... ok
+test_invalid (test_details.Preview.test_invalid) ... ok
+test_normal_output (test_details.Preview.test_normal_output) ... ok
+test_normal_sync (test_details.Preview.test_normal_sync) ... ok
+test_baseline_requires_agreement_to_bootstrap (test_local_sync.FileTests.test_baseline_requires_agreement_to_bootstrap) ... ok
+test_planning_first_edit_repairs_reverse_index (test_local_sync.FileTests.test_planning_first_edit_repairs_reverse_index) ... ok
+test_updates_only_frontmatter_and_preserves_body_bytes (test_local_sync.FileTests.test_updates_only_frontmatter_and_preserves_body_bytes) ... ok
+test_baseline_rejects_invalid_schema_edges_and_duplicates (test_local_sync.LocalRefusalTests.test_baseline_rejects_invalid_schema_edges_and_duplicates) ... ok
+test_check_projects_added_and_removed_relationships_without_mutation (test_local_sync.LocalRefusalTests.test_check_projects_added_and_removed_relationships_without_mutation) ... Blocked-By single: 0 relationship removals, 1 additions, 4 planning files, 1 board fields.
+Blocked-By single: 1 relationship removals, 0 additions, 4 planning files, 0 board fields.
+ok
+test_cli_parses_edit_and_prints_read_only_backlog (test_local_sync.LocalRefusalTests.test_cli_parses_edit_and_prints_read_only_backlog) ... ok
+test_cli_returns_failure_when_sync_is_refused (test_local_sync.LocalRefusalTests.test_cli_returns_failure_when_sync_is_refused) ... ok
+test_existing_declarations_reject_duplicate_keys_and_invalid_indexes (test_local_sync.LocalRefusalTests.test_existing_declarations_reject_duplicate_keys_and_invalid_indexes) ... ok
+test_single_scope_and_unknown_blockers_fail_before_writes (test_local_sync.LocalRefusalTests.test_single_scope_and_unknown_blockers_fail_before_writes) ... ok
+test_dependency_readback_mismatch_stops_planning_publication (test_local_sync.PublicationTests.test_dependency_readback_mismatch_stops_planning_publication) ... Blocked-By open: 0 relationship removals, 1 additions, 3 planning files, 1 board fields.
+ok
+test_existing_readback_reconciles_only_a_matching_field_after_refusal (test_local_sync.PublicationTests.test_existing_readback_reconciles_only_a_matching_field_after_refusal) ... Blocked-By open: 0 relationship removals, 0 additions, 1 planning files, 1 board fields.
+Blocked-By open: 0 relationship removals, 0 additions, 1 planning files, 1 board fields.
+ok
+test_reconciles_again_after_a_concurrent_close_overlaps_board_write (test_local_sync.PublicationTests.test_reconciles_again_after_a_concurrent_close_overlaps_board_write) ... Blocked-By open: 0 relationship removals, 0 additions, 1 planning files, 1 board fields.
+Planning advanced during projection. Reconciling once from fresh data.
+Blocked-By open: 0 relationship removals, 0 additions, 0 planning files, 1 board fields.
+ok
+test_replays_and_disjoint_changes_preserve_prior_result (test_local_sync.ScopeTests.test_replays_and_disjoint_changes_preserve_prior_result) ... ok
+test_single_includes_both_directions_while_batches_use_dependent_state (test_local_sync.ScopeTests.test_single_includes_both_directions_while_batches_use_dependent_state) ... ok
+test_unselected_drift_is_not_propagated (test_local_sync.ScopeTests.test_unselected_drift_is_not_propagated) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.019s
+
+OK

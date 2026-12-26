@@ -1,0 +1,1 @@
+The full request encountered a CLI turn limit. There is no verdict and no acceptance credit. The same reviewer will receive every byte of the unchanged patch in ordered sections. No tools are allowed. Final disposition required after all sections.

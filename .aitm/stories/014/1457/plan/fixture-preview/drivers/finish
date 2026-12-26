@@ -1,0 +1,8 @@
+set -eu
+export D=$PWD L=$PWD/case
+test "$(grep -c '^confirmed 900002 Planning 14' evidence/child-status.log)" = 2
+bash off "$Z/move.py" "$L" 900002 accept >evidence/jit.log
+bash off "$Z/jit.py" "$L" 900002 >evidence/binding.log
+bash off "$Z/pickup.py" "$L" 900002 attach >evidence/attach.log
+bash off "$Z/pickup.py" "$L" 900002 pickup >evidence/pickup.log
+bash transition 900002 dev >evidence/child-dev.log

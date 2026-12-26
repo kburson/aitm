@@ -58,6 +58,8 @@ The earlier estimate and refusal below record the pre-approval decision. The aut
 
 **On hold in Dev.** Generic offline admission failed for two independent reasons. The installed issuers reject the repository identity and terminal dispatch refuses the real repository or Project. No feature choice can fix these restrictions. No live pair selected, no implementation extension approved. [Results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/results.md) · [XPR and evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/index.md)
 
+[Fixture-only rehearsal results](plan/fixture-preview/results.md) · [Review and evidence index](plan/fixture-preview/README.md)
+
 ## Agent Cost
 
 | Participant | Duration ms | Cached input | New input | Output | Provider USD | Billed USD |
@@ -87,7 +89,12 @@ The earlier estimate and refusal below record the pre-approval decision. The aut
 | Grok 4.7 High first child plan | 110413 | 8832 | 12004 | 8834 | 0.02768552 | unknown |
 | Grok 4.7 High structured child plan | 112870 | 8832 | 12577 | 10010 | 0.0304742 | unknown |
 | Grok 4.7 High continuation results | 114987 | 8832 | 26878 | 16370 | 0.05317328 | unknown |
-| Known XPR subtotal | 5944984 | 701056 | 843428 | 538252 | 1.79074464 | unknown |
+| Grok 4.7 High fixture design | 158706 | 8832 | 14260 | 13954 | 0.0396644 | unknown |
+| Grok 4.7 High fixture plan | 373389 | 17664 | 54825 | 29528 | 0.10052100 | unknown |
+| Grok 4.7 High fixture preparation | 316847 | 31232 | 39992 | 28995 | 0.09165380 | unknown |
+| Grok 4.7 High fixture source | 259178 | 566144 | 95116 | 22611 | 0.20704980 | unknown |
+| Grok 4.7 High fixture results | 212158 | 8832 | 28340 | 21625 | 0.06488764 | unknown |
+| Known XPR subtotal | 7265262 | 1333760 | 1075961 | 654965 | 2.29452128 | unknown |
 
 Provider-reported XPR runs including packet retransmission. Unknowns are excluded from totals. These durations do not measure active author time. See the review records for individual rounds.
 

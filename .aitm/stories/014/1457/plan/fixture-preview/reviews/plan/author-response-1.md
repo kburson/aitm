@@ -1,0 +1,1 @@
+F1 added the direct parent and scoped change evidence. F2 cited the synthetic test command, lock preparation and example, and the authorization plus exact terminal profile and all checks. F3 made the fixture-only commission explicit as the sole override and retained the original accepted bytes.

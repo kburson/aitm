@@ -1,0 +1,11 @@
+set -eu
+export D=$PWD L=$PWD/case
+bash off "$Z/copy.py" "$A/subjects" "$L"
+bash off "$Z/board.py" "$L" baseline >evidence/baseline.log
+cmp evidence/baseline.log "$O/replay/evidence/baseline.log"
+bash advance
+cp parent.log evidence/
+bash transition 900001 dev >evidence/parent-status.log
+bash off "$Z/move.py" "$L" 900002 plan ready-for-plan >evidence/child.log
+bash transition 900002 plan >evidence/child-status.log
+cat evidence/child-status.log

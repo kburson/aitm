@@ -1,0 +1,6 @@
+set-dev 4ff95f7c44530877a9132311524b90636c3c88c0 dev dev 14 8e40b88eb065772a35dbf65a5f1d47dc84caad607a49fa95d9c85ccf20e74d72 ['Dev', 'Planning']
+persisted then process death set-dev ['offline-item-900002', '47fc9ee4']
+verify-dev 4ff95f7c44530877a9132311524b90636c3c88c0 dev dev 15 2ddfe722e1bb2ef900db8b739bdf66f0426f7f2878b4fbeea1ec75917d41b2f3 ['Dev', 'Dev']
+confirmed 900002 Dev 15
+verify-dev 4ff95f7c44530877a9132311524b90636c3c88c0 dev dev 15 2ddfe722e1bb2ef900db8b739bdf66f0426f7f2878b4fbeea1ec75917d41b2f3 ['Dev', 'Dev']
+confirmed 900002 Dev 15

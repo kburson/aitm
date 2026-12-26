@@ -1,0 +1,55 @@
+# Active AITM repository policy. This file replaces the complete default.
+# Commit removal to return to aitm.default.toml. Never store credentials here.
+[enforcement]
+mode = "enforce"
+
+[store]
+branch = "records"
+trunk = "fixture-remote/trunk"
+remote = "fixture-planning"
+uuid = "3345095f-f28e-4d96-b76e-555326110658"
+root_commit = "3d2766a213e5aae195de1af7f5930b28800e46a9"
+code_repository = "kburson/aitm"
+repository = "kburson/aitm"
+
+[limits]
+leaf_agent_hours = 4
+expansions_per_attempt = 1
+idle_gap_minutes = 15
+
+[providers]
+backlog = "github"
+backlog_repository = "kburson/aitm"
+numbering_namespace = "github:kburson/aitm"
+githost = "github"
+
+[extensions]
+enabled = ["github"]
+
+[test]
+command = "uv run python checker.py"
+inputs = []
+assurance = "captured-export"
+prepare_network = "deny"
+
+[review]
+schema = "aitm.review-policy/v1"
+id = "aitm-review-v1"
+
+[review.documents]
+binding = "exact-content"
+design_coverage = "own-document"
+design = ["xpr"]
+plan = ["xpr"]
+assurances = ["declared-manual"]
+
+[review.source]
+record_schema = "aitm.source-review/v1"
+independence = "distinct-session"
+assurances = ["declared-manual"]
+
+[review.exceptions]
+enabled = false
+
+[workflow]
+file = "aitm-workflow.toml"

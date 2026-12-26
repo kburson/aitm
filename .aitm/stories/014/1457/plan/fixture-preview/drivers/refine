@@ -1,0 +1,8 @@
+set -eu
+for key in size estimate;do
+ rc=0
+ bash off "$Z/refine.py" "$L" "$1" "$key" write || rc=$?
+ test "$rc" = 75
+ bash off "$Z/refine.py" "$L" "$1" "$key" verify
+ bash off "$Z/refine.py" "$L" "$1" "$key" verify
+done

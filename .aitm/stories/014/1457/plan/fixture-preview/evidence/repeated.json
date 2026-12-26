@@ -1,0 +1,1317 @@
+{
+  "base": "f584ac7648273d4957065697fc459b70c74a8b92",
+  "code": {
+    "base": "8620726aa297177c963ebdc5da6d9f9e75466b2d",
+    "code": 0,
+    "head": "cefec159c90944f6863cea0654e8423705509b17",
+    "pr": 910002,
+    "simulated": true,
+    "stderr": "acbc01e0c3c60a972c6d7fe817192d0fce97c30a368585eeeb0dfec09ff34ffe",
+    "stdout": "3f0fed0b66fdbee2b75016fb9b89e0bfb85bfcd172af52cefae20a37ab332893",
+    "story": 900002,
+    "tested": "27f28f339fc1ca0fab6d45d7536575f4e08b23f9",
+    "tree": "ca30dd85a8b796c60bd77e8e55ececf5e5e49d4d"
+  },
+  "commits": [
+    "43d220a3eb37aa045b434ec9f2cf7e36cc3eae5c",
+    "a64fcb423f0f8fb444c38dab73abe9386b40e98d",
+    "d38b021abb22c142d225a6efe452d405b6112e14",
+    "ceb1c2155914004256273f414f0248cb815db786",
+    "5986d9ad88c4ac7430fb9018f28f3a63a5d061b1",
+    "44b5fc9d23daa3c19b68cc6674d1b894a9f3f6e2",
+    "5d2cbd545c9cf896ee9c72c9ea0dfe29a83398a3",
+    "9e35788352d0a1bff6cf4be3f74362d8a3417355",
+    "a205f9ec693d5bacbc08f460a6f9e4d608dd5da4",
+    "4ff95f7c44530877a9132311524b90636c3c88c0",
+    "7b6da7c774618c8ea7ebe85f00dc0af3d6c0595e",
+    "724b0c65d6e10730e4bf11080ddbd8769650176b",
+    "ca9010ad955568860744783b1f63b535a02964a9",
+    "2de93963bafc99ad09b59aa55aa7758d2fd0da7b",
+    "d245a924ebff509dc17c975f670e34ecd3ef9efe",
+    "d1e400ffc3a9ca9fdd87be385aa1d51d9daad9c4",
+    "d9da811c32330f66ec5b08f737f27a36970a5b0f",
+    "efb4cdf1808cf662290058a04ce98eab05c543ea",
+    "16954e1d70902e664ef33a3eb7a956527304b2a7",
+    "5713845dc12c86c67b5735ffe86a84f794f76d65",
+    "b61b52eb9b0340b12b287f6c8bf7d4c07dcb8612",
+    "d2e481082a9e119dfbb5bd9c49937f2655f69ea8",
+    "0e45b5549104bcccfc4b79e933fe392dbb9658bf",
+    "e427d18b67ec55a25e7eec94755514ae67d8fe7a",
+    "3a7e1e905ab0f2baba64c2e1be9c6551f6b9c027",
+    "838cd2618c9db137c5fd302ab22860ef9773e811",
+    "e98b20e68733daa40ef292536a1cdfffaf2b6690",
+    "82bb689b343690f2fb731edcf79348d9346ec524",
+    "2c86a69c4209402ef91dfe7deca271adc70c6ce6",
+    "705b71225de25ee588299c7faddd2588d90d25d8",
+    "6a593681dd1c61d639e547b631854333801d0358",
+    "db96c798331d0346c3e5ea10ebf5c3bff2dbb99c",
+    "e0afa8b9d5db15d8cf6675f9134b75421583aab0",
+    "650d2b26c6a0983c3b30028242d5bce54bb10f62",
+    "8ff6b8321a5c78328f5a8efa8910856f20439772",
+    "d9bd950f3740c9763fd022cb68d43b1d99f70dba",
+    "0f1a59035be272b85685a94976d5f2cb07ab8e7d",
+    "76693c1b7fff8b3a15e587e336ac1bd422d79898",
+    "0a4ae4493663e89b068e1b88160612d921e43ed2",
+    "879d0bb1fc11efb7993779a5deb3e951046ad40a",
+    "be1bb97612ccafbf81b8412840ce4507cb225cc0",
+    "4ea8e6830556b9f5d926dbb88ae583029b05bcea",
+    "c4759b57affd4433b56ff7203a437c83606a0d01",
+    "4e39698107acbd0383982f50585cadddddfdd7d1",
+    "380a619ae2c05801c672d6516a4b1dfa490b4dc4",
+    "98a465810aef61abe276e4951442e69992eedfbe",
+    "9ca39ff163ccabc8e8438c0831a6bb13ac33d576",
+    "e8bc6330a92499191a860c24c9178b7feae6248d",
+    "f213cb791dc59a03e21987804221d785b07b3123",
+    "d0c5fee9d73163a0a759c18f58bd2c1203a9841b"
+  ],
+  "effects": [
+    {
+      "actor": 802,
+      "fingerprint": "af636be1ebd0d16234f6f24e0500cc8d1eaac73a93c05a7d780a1dd4fc4a50e3",
+      "index": 13,
+      "key": "c740114773527078c240e281a2fe203877a795bff143c1e778ab31f3162c1e12",
+      "operation": "stage-43d220a3eb37aa045b434ec9f2cf7e36cc3eae5c",
+      "request": "e9605f95d51243592493198b38268633c1486c9a4a7bbe5eacae8e3367a6a36b",
+      "result": [
+        "offline-item-900001",
+        "47fc9ee4"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "da2a2b9286d758dac2ec2ffb0f68459cf2deea398c3e99460b93659583cd3072",
+      "index": 14,
+      "key": "706e723607a342a3738a443685d5e24af637d07e95b6715ba7277eaccccc9f3e",
+      "operation": "stage-a64fcb423f0f8fb444c38dab73abe9386b40e98d",
+      "request": "4f54f8c33e938e1b8904bb5f7b78f13b49024f3b662a47a12464c8b8d66f06cb",
+      "result": [
+        "offline-item-900002",
+        "658d1445"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "84e8a84b49d554ad7028966bbdc5e67c8b7c7070b28537741df2db6123fb76fe",
+      "index": 15,
+      "key": "dac85670c1680301de63cf79f35e4cc5b0b62b26b012b0663c62c515983fa9b8",
+      "operation": "stage-4ff95f7c44530877a9132311524b90636c3c88c0",
+      "request": "8d8f47e4adc00d5333f9c6e143633322a7ed0d91b9366f69bc4dcd85d1beeb9d",
+      "result": [
+        "offline-item-900002",
+        "47fc9ee4"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "ddc5c79aba5bffd6d0b20149d1d655425af65ec8d65ce904cc0453c4545959a4",
+      "index": 16,
+      "key": "043f698f8115a4252d22fd043c5dfbc0ebedb23d9441909506c3cee976998a3f",
+      "operation": "stage-2de93963bafc99ad09b59aa55aa7758d2fd0da7b",
+      "request": "9263b916027a51761d585a42bec38aa833e6827774a2dc15546542e24f0a8a38",
+      "result": [
+        "offline-item-900002",
+        "4cc61d42"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "6e5d1591f07b7d7e3af90daa47a96986b43c7c79707a3fb961657b5b342288e8",
+      "index": 17,
+      "key": "0c467cc748cc4831895ae261b00765e3bec38d3c35b62f1a846098cf533a799b",
+      "operation": "refine-d9da811c32330f66ec5b08f737f27a36970a5b0f-size",
+      "request": "290c407d06e8a43c0433fd0eb8ce0d663fb7904a80a6985a16c66c3bee48cc9d",
+      "result": [
+        "offline-item-900002",
+        "size",
+        "S"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "61cd58906ae9d3bf5340419effff045ad12fecbd3e90d1ce429ebcde1cdd7317",
+      "index": 18,
+      "key": "4857d6f45f31cf43e3d01b2c08d9801b44d38f529fc4bac028e6dfaa1aff9a68",
+      "operation": "refine-d9da811c32330f66ec5b08f737f27a36970a5b0f-estimate",
+      "request": "8448007f793cc60d1bfb8fc0049221b045d28f7c1a6a036f3611496b3b4cb4ec",
+      "result": [
+        "offline-item-900002",
+        "estimate",
+        3.5
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "690688a07f2404901c7d327d17f2d5798edadc5abc7685f31c6688ca6993b93b",
+      "index": 19,
+      "key": "e458d972560436ee0e12043b719396a7bfc4bfc21ed1565cd5f4ed67665b13e7",
+      "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+      "request": "7ab544d4dbbb1797c5c9f369d74b919599294953d3e3228984f126cb0b9307c9",
+      "result": [
+        "offline-item-900002",
+        "actual",
+        0.3167
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "10f8895ff2861ca9e33bc3ab7874e2be5d6f599a829187b3794e1f0d91737650",
+      "index": 20,
+      "key": "8bb9ad6c7cb82cc0a2ca76136db7846b077b910f5f5e913e8bd435b632024e6d",
+      "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+      "request": "5ed2c7f640479fe5f93261769ab4a21b42d596af84a780c1110b8c9ce100c3dd",
+      "result": [
+        "offline-item-900002",
+        "actual-coverage",
+        "Verified"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "0d99a37d1a9e4e28102f71dd906a53188d45be10b78cedb624e6357a8996e9f6",
+      "index": 21,
+      "key": "b480200277f6e0773709bac755bbb7b0c7a58ba1ab15a0a1cc1acb76a463f201",
+      "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+      "request": "9467d7982884740f7033abb74179b4b2e5eb2d9bb82fc8e2e86bc5e3c95891f7",
+      "result": [
+        "offline-item-900002",
+        "disposition",
+        "IFSSO_kgDOBTX4kQ"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "ee1868cbd371c15f2652deb04b7382918ed2c59731764a745b50c83b328d044e",
+      "index": 22,
+      "key": "88fd5d7b5dd29413497a6838a15da701a827753e473ec85d1e8e42df8924b24b",
+      "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+      "request": "96f399a263503a31c8f1f52da08ba031be65a6145df586205f04bc70033ff626",
+      "result": [
+        "offline-item-900002",
+        "cost",
+        0.2070498
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "4490f23ad0c1c7aadbe53f4fa7e92e4f21e428ec82a72767e8f5342367ac3f9f",
+      "index": 23,
+      "key": "74c9372b4e777f1b7bc3c77391e5730d1d002dda8240940ac0a7755213892a15",
+      "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+      "request": "46b2d957d50b2e27246b4d4ff70d4f9a773c8329b449e71a98e8947ba36ae5a8",
+      "result": [
+        "offline-issue-900002",
+        "COMPLETED"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "315c6f4fbd9a3379abb5302642346b5c2fb0116d66ecdc87bd9e8591916de93a",
+      "index": 24,
+      "key": "855cf66506dc3f8d575e8d44b9c43343bb89ab039897db89c123908b85815591",
+      "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+      "request": "6710d26d309ccf0d2fb2d2cdacbf8617534341da1a7beb8454c74275711ddc41",
+      "result": [
+        "offline-item-900002",
+        "98236657"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "21afba1f93d4ec7a3668330bacde330f5c6c22d61a11a062867ce9ebc155a89b",
+      "index": 25,
+      "key": "f06f8f8aa6bacba9ed7a0b067edd697f4673586acb2aad80bcff946eb6dc44a3",
+      "operation": "stage-e0afa8b9d5db15d8cf6675f9134b75421583aab0",
+      "request": "7a35d5d845bfc515b1e2cd5b004c08aae2e22efc8bd9aef79fbc3e283622ec70",
+      "result": [
+        "offline-item-900001",
+        "4cc61d42"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "f6ccfd97e7c0380dadb67c15be95168942f78769da4b4c2aeaa5344683bdc8c3",
+      "index": 26,
+      "key": "505a3ccccad7333c68afe06b0756cf448ff4e3e399e34d3808283ad55be21368",
+      "operation": "refine-e0afa8b9d5db15d8cf6675f9134b75421583aab0-size",
+      "request": "b34dfc93db307e38f92085cc5322712ddc5ffd46440d1ffafd278e2128006767",
+      "result": [
+        "offline-item-900001",
+        "size",
+        "S"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "2ee83031dbe40d3e56ce036a7e9111d53652871eb213d4f000b5f76550030eeb",
+      "index": 27,
+      "key": "cacbfe44ec09b52f46b80410241c29baae0b5c1eb76ed8e3b7bc067fec9b2479",
+      "operation": "refine-e0afa8b9d5db15d8cf6675f9134b75421583aab0-estimate",
+      "request": "3349ffb5c9ce0ba21d15c52ceb097a7786053b16fce741b43658b46768fda354",
+      "result": [
+        "offline-item-900001",
+        "estimate",
+        3.5
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "8201d5de7b93079f2f066e68bdab0b03b07b02b682ac2e20647bc33d64977c61",
+      "index": 28,
+      "key": "074aa04bcc917c6bfc6281faf05ec9358f1e0cfe27bd34c7d87a4928d3ee40d8",
+      "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+      "request": "bf122188e7111710215d524fba2699047c234710309bd4e22f6de6cd67cb37ae",
+      "result": [
+        "offline-item-900001",
+        "actual",
+        0.7187
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "4228cbfe5f708297d6e5bac06fb3a7b91530327c022959051532ba3d6dd6a2cb",
+      "index": 29,
+      "key": "f5e9e3c2dd7bc4b8e38296199d8d6c21ff29050e6e300ca9ffd2860efc18e08d",
+      "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+      "request": "7a1389ba5a5ecfa863466a8498cd9d5d0e5612c4bc7277bb5ae9eb30ba005220",
+      "result": [
+        "offline-item-900001",
+        "actual-coverage",
+        "Verified"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "8e87057d7c5395dc46f248b79e7956cd1c9ed720fcc6355f4102733678a7d18d",
+      "index": 30,
+      "key": "45919a918299acd08bed66c499b01a79e57c4e48bc90af661487481b031ccf1d",
+      "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+      "request": "1295524adcd158c841f2869e4c7d7debbe1439aa75bbeb239dfec7db45061b36",
+      "result": [
+        "offline-item-900001",
+        "disposition",
+        "IFSSO_kgDOBTX4kQ"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "c8ed6a8033d910c72ea83bb9c2775f319104f01f3a100c72a4d3d70895aaa033",
+      "index": 31,
+      "key": "b68aad5a0ec46c2ae35cdddd1b3680983e6f4c7f6d0f7e4bfff0b638412a700a",
+      "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+      "request": "e13dafd3c393f9b7f39a71a12208f0cf061cbbd5cbfa482035dfc7563a7b93d1",
+      "result": [
+        "offline-item-900001",
+        "cost",
+        0.2318392
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "254d815c1a6b267dbeaeb728c0160dc80f5325433d19356fe4b6b2ca880c5f2b",
+      "index": 32,
+      "key": "df272678c64ade725e329b6bda723a370722de4e3978bc58b3492bd8b7dc589c",
+      "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+      "request": "e9edb54227147e504d00b83933ab10c9cc9d86691f1d618b0f3513eec267ce18",
+      "result": [
+        "offline-issue-900001",
+        "COMPLETED"
+      ]
+    },
+    {
+      "actor": 802,
+      "fingerprint": "d6863e24075fb721b61b31904036d582503b0375426a41ab000e23df5ae20621",
+      "index": 33,
+      "key": "7159d94493e2c2fba0186c7d3329ad96ad0e2cf138cd86ec68d2883f6a7fdcf4",
+      "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+      "request": "49d41b2285ea47c03a9619a70af4aab78473709eafe7fbda55732add37a8fd88",
+      "result": [
+        "offline-item-900001",
+        "98236657"
+      ]
+    }
+  ],
+  "paths": [
+    ".aitm/operations/04e64a84a58721f39c9ba7da225b54ad1bf6b96a70be4fc5a991f8e4ce71bfb5.json",
+    ".aitm/operations/079c9b9062d6d75859f30f6a19ecd7c7b08f7f3e5cb8c2323ebabc5a43783aa0.json",
+    ".aitm/operations/0b4b4c382da3472076bfd1a2720502b83d8e21b420c4e2ea7ca5dd534a8eeb5a.json",
+    ".aitm/operations/1d8e003c0e271144977ceec7aad17932b241cce63098daae9dc73c2084ddb579.json",
+    ".aitm/operations/1f3bd2d8f949e96149597750931d9b35bd75aaef9387ad5b3f49de7943224953.json",
+    ".aitm/operations/26ced06321d759baa0de7b8aad20810dd708331394e1d88682efeb410db822c2.json",
+    ".aitm/operations/2fa6c0baa30e22b0cd4e2ade32fd12e4d7345727e20e79f04f087389fe370e55.json",
+    ".aitm/operations/31003ba61e5f3adbb303dce594c5348e16b7898011d8c2357a5d813a40571683.json",
+    ".aitm/operations/34cab0a4eea4b5b1b3f489531f3c101efee28ef3ee2e6cccb52f5b8b3259aecc.json",
+    ".aitm/operations/43100443a113ff25d07e9e9f96fab21729f145e4ecdc78dd249e50c82345ceba.json",
+    ".aitm/operations/43e5d76b23882279e4598effb53056c9a858d6aeb79222cd3e31ac755b873388.json",
+    ".aitm/operations/4a626f0cc11a316d8ebc87bbdbb0f47766a0c202e4cdc426ffe8d3c0d966286b.json",
+    ".aitm/operations/53d8799993504e4a4c821147bbd4943e6f679100d594645a3544afc5dea2cc41.json",
+    ".aitm/operations/574284e37f662aa49587cd12c9076f0e57bb6798cd1dd8b8d25db9bacf2afddb.json",
+    ".aitm/operations/5d0c25adebbb189a175ed04d8ad373bb3c289d22a0bdbf05f73c68a4d0010eea.json",
+    ".aitm/operations/5da76b0da3a1b50a201756d8dd609153d50f0acbfd503fc6b46b6fac6991f8ef.json",
+    ".aitm/operations/5f75fb2f2ba878bb63c2df1a6d71219b74ac9ac94166497fe6caeccc9c9fb895.json",
+    ".aitm/operations/73fa07204d1ba38424b2ed7c6dfc5cf2236ff09e3ded9b03378a2a879c5dd539.json",
+    ".aitm/operations/740efa963e0700b733d469c3ebf551706f6d0c029d4abe27079234fe6ea93cfa.json",
+    ".aitm/operations/77b662659f67fe2b6d53fb4d502c55694d41c831a252edacc5d019b7f2d6d532.json",
+    ".aitm/operations/7847a901b4a48035ca15c8871cc3b1ec235e30417d13271c34c29bdd861a69f5.json",
+    ".aitm/operations/7b103bfe0b74d355788956d338fe9f46a5d827745ddea31b91b7af52a5913e49.json",
+    ".aitm/operations/7b319f535003a8662b3d9d32967bd75f49368fda4cc3dc975d5d3cff8dfc5c7a.json",
+    ".aitm/operations/7d82a4c527a4ff781e9a43cd0d83db372ddcd62d3c47b5bb7fac6834bf25bf3f.json",
+    ".aitm/operations/82f80ac51b55ca8c6ea81b51c4c8f3c21dafcbdb2a310e7b604edceb3c3806fe.json",
+    ".aitm/operations/856128a475dd8e19f2c08f7c6b9cb4b102fb5eb639be1935f13efd2fcba7c437.json",
+    ".aitm/operations/85eefd09668f804e881caa70a5749c78a62ab9d167fa2f4f84233265b70f63fa.json",
+    ".aitm/operations/883b140c411aa62425329af157ae29ac344ac0cbe11a46a98c6789ecf18b6d8e.json",
+    ".aitm/operations/8fe59b2c71fc4ad331320322cebb64cf65a5f868281863b67645d9944dfd89ba.json",
+    ".aitm/operations/950deeb758b7d23bf7a85ec82402844d76b8a9d8a11b52c5eb5276fac38a9a45.json",
+    ".aitm/operations/95b2485663996ec46cf0e9313a76f17bc95e157d57e8a2b86d1a40757c1ba626.json",
+    ".aitm/operations/9bec81680c0e333f506b816590d98de8e992f2698d8a07456ca72bdb90926968.json",
+    ".aitm/operations/9e671c13e2787c54607538b272d13acc7eb52f5173e72f5f5e0f326c5a5b691b.json",
+    ".aitm/operations/a92bb57048121725fb99fb4d1dc391cd078d84f822bd3cb07b18b83960071e6a.json",
+    ".aitm/operations/a9d108c3065be222d8dd0af2949ccc0d71dac652415d67489b3296483ba8cc30.json",
+    ".aitm/operations/aa768b261311e3a58ce9d6e44424bd3020627a60c125d25e5d034a515a656bf6.json",
+    ".aitm/operations/ad03c2b77e4d5cb4cc378ea3d2b29e0498d5871b9ac54385c718888011a491bf.json",
+    ".aitm/operations/af87bb0bbb92607f7586d2b6b3531433fb5b78fca40564266b8d54da54b50d34.json",
+    ".aitm/operations/b02101cfa836ac01aa33fb8fc10830aa360a43f182dc74eb3d714ca92286761a.json",
+    ".aitm/operations/b0829de2503b8c5c98319e4c17cb867234f2f99345f623a48ca77dc782f920d4.json",
+    ".aitm/operations/b0fac917025b0d0faebc4cb76cdcbccb2b8610e761eea0345b29bc666b7a5545.json",
+    ".aitm/operations/b33b8a6abf0a573fcddedb556998169022ff41908096e0e6aea034fda4785f22.json",
+    ".aitm/operations/b5b2ef61f82c6fbdd59aa6d478b0cf4e010b1fecf9e0fab914b23425b8536ce7.json",
+    ".aitm/operations/cf79f571fd794bc249ad366e4fdca09fa19b5f5c3b80fee707d394776a8300cf.json",
+    ".aitm/operations/e5bb5953ff7eb16eec23e812157a7e4cdd98dc2a765fa445db0931f6429a4666.json",
+    ".aitm/operations/e6201b077e0762f96821a775d2692ccf8f0f6f8b2d51e7f5bc55b60ad26ebb20.json",
+    ".aitm/operations/e9cf72cccc45575e1aa57d126eac0d550d761320a5df49fc7d90a6fbd2755e2e.json",
+    ".aitm/operations/ebd75d4f002e7f058b8f006d2e3ea13c45f89a1b1f852eb61c13932af5adc6ba.json",
+    ".aitm/operations/ed3f0d9f21175110a29f1b50027dd96a9acc694a3b78d0a52fd7d7f513efe9f8.json",
+    ".aitm/operations/fa9c01ffcb8df528f3b73dd50b6fecdc7fb830f5100392ac54f00c6b510a1b00.json",
+    ".aitm/stories/9000/900001/events.jsonl",
+    ".aitm/stories/9000/900001/evidence/closeout/closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496.json",
+    ".aitm/stories/9000/900001/evidence/housekeeping/d981ca9395ce31cc6a02fc57ac213c0a50297967b2879dd57464ca0601102d22.json",
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/21b7a72a07a8c9a1a2c8d78f0d94100cad50b43063440ce9972eb4f40494d49a.json",
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/5fe55886e8d000261d0300f53c31a99b5456766e09d981465ac1e25b41599bfd.json",
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/724593e8782b1ec8cf3b478574c6ce49701ae6dc228b61ddc4b7d9750cd943c2.json",
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/d8cc562a5fe43f4ff067ce0050656f86fe87d572ec3d71da26db5944d40e5bef.json",
+    ".aitm/stories/9000/900001/evidence/housekeeping/intents/d981ca9395ce31cc6a02fc57ac213c0a50297967b2879dd57464ca0601102d22.json",
+    ".aitm/stories/9000/900001/retro/Epic-aggregate-metrics.md",
+    ".aitm/stories/9000/900001/retro/rehearsal.md",
+    ".aitm/stories/9000/900002/attachments/pickup.json",
+    ".aitm/stories/9000/900002/events.jsonl",
+    ".aitm/stories/9000/900002/evidence/closeout/closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b.json",
+    ".aitm/stories/9000/900002/evidence/housekeeping/52562fe42fc55d9ab0fce4f1cab65c209af513d22b3b78134f5f74fe8e5bdb47.json",
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/3e3b122eccbcf6e452744dc8b549cf2aa2554b236acae30d79ecd91e4171dede.json",
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/547f5755983db3816dc1f6060c64b73677c3eef3a1af79d07bafecf47f38997d.json",
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/76ad63730f20bbb5c6311686534347651b05cddfc02ab3951a9ad7e27472e836.json",
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/e7805e7d7b2bc910226c1db10ecd6b92b6621f124fdd593bf534b9fadbcbb447.json",
+    ".aitm/stories/9000/900002/evidence/housekeeping/intents/52562fe42fc55d9ab0fce4f1cab65c209af513d22b3b78134f5f74fe8e5bdb47.json",
+    ".aitm/stories/9000/900002/evidence/review-identities/507b7f15a0a954f844965515bed044b478b86189550abcf12bf7dfd986f9401f.json",
+    ".aitm/stories/9000/900002/evidence/reviews/review-900002-08e90bbd43217eb49dbb56d3/author-response-1.md",
+    ".aitm/stories/9000/900002/evidence/reviews/review-900002-08e90bbd43217eb49dbb56d3/patch-000.diff",
+    ".aitm/stories/9000/900002/evidence/reviews/review-900002-08e90bbd43217eb49dbb56d3/patch-001.diff",
+    ".aitm/stories/9000/900002/evidence/reviews/review-900002-08e90bbd43217eb49dbb56d3/review-manifest.md",
+    ".aitm/stories/9000/900002/evidence/reviews/review-900002-08e90bbd43217eb49dbb56d3/reviewer-response-1.md",
+    ".aitm/stories/9000/900002/evidence/source-review/4232413bfd9aa5e9ba78e888251991c3065326aa337706dbe0ca182ff6605d4e.json",
+    ".aitm/stories/9000/900002/evidence/transition-preparation/1781372aa7373ca89bf791fceea969e1a23e66d60c166eeb49581aaf472400ac.json",
+    ".aitm/stories/9000/900002/evidence/verified-delivery/599ea37d03467c8f6b4b6ac2098b934ebc8e26c5dded74d58d34a6ba1771345c.json",
+    ".aitm/stories/9000/900002/plan/current.md",
+    ".aitm/stories/9000/900002/retro/rehearsal.md"
+  ],
+  "projection_mutations": {
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/21b7a72a07a8c9a1a2c8d78f0d94100cad50b43063440ce9972eb4f40494d49a.json": [
+      {
+        "commit": "d9bd950f3740c9763fd022cb68d43b1d99f70dba",
+        "desired": 0.7187,
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "b60131d40098922338e0cb54bcbc42534108f7e01b860579badbacdd8f850842"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "0f1a59035be272b85685a94976d5f2cb07ab8e7d",
+        "desired": 0.7187,
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "b60131d40098922338e0cb54bcbc42534108f7e01b860579badbacdd8f850842"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "76693c1b7fff8b3a15e587e336ac1bd422d79898",
+        "desired": 0.7187,
+        "observation": {
+          "complete": true,
+          "value": 0.7187,
+          "version": "1b7b03ad0006b4f3a0687576d1a7008f01d9b906b24c7c81fec7ef7aa866c8a7"
+        },
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "b60131d40098922338e0cb54bcbc42534108f7e01b860579badbacdd8f850842"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual",
+          "story": 900001
+        }
+      }
+    ],
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/5fe55886e8d000261d0300f53c31a99b5456766e09d981465ac1e25b41599bfd.json": [
+      {
+        "commit": "4ea8e6830556b9f5d926dbb88ae583029b05bcea",
+        "desired": "IFSSO_kgDOBTX4kQ",
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "2839a5a793a852277e85e5f8001a0cf05284409e1797f7d642dd2ca71ecabf7e"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "disposition",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "c4759b57affd4433b56ff7203a437c83606a0d01",
+        "desired": "IFSSO_kgDOBTX4kQ",
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "2839a5a793a852277e85e5f8001a0cf05284409e1797f7d642dd2ca71ecabf7e"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "disposition",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "4e39698107acbd0383982f50585cadddddfdd7d1",
+        "desired": "IFSSO_kgDOBTX4kQ",
+        "observation": {
+          "complete": true,
+          "value": "IFSSO_kgDOBTX4kQ",
+          "version": "c0a3ae0fd04d32293273ea4a9d0b9d796b198bf0a35475c15c7de804287a5ce3"
+        },
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "2839a5a793a852277e85e5f8001a0cf05284409e1797f7d642dd2ca71ecabf7e"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "disposition",
+          "story": 900001
+        }
+      }
+    ],
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/724593e8782b1ec8cf3b478574c6ce49701ae6dc228b61ddc4b7d9750cd943c2.json": [
+      {
+        "commit": "0a4ae4493663e89b068e1b88160612d921e43ed2",
+        "desired": "Verified",
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "a8746c95c2512fcbdec0ec93b6d7a7e90f9e90ca6a22b4ad5660fff0e6c8b262"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual-coverage",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "879d0bb1fc11efb7993779a5deb3e951046ad40a",
+        "desired": "Verified",
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "a8746c95c2512fcbdec0ec93b6d7a7e90f9e90ca6a22b4ad5660fff0e6c8b262"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual-coverage",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "be1bb97612ccafbf81b8412840ce4507cb225cc0",
+        "desired": "Verified",
+        "observation": {
+          "complete": true,
+          "value": "Verified",
+          "version": "ee2d0a7c5592857198300fcfcddce0398b0f365389a1c4fa0f3d567b0def8368"
+        },
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "a8746c95c2512fcbdec0ec93b6d7a7e90f9e90ca6a22b4ad5660fff0e6c8b262"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual-coverage",
+          "story": 900001
+        }
+      }
+    ],
+    ".aitm/stories/9000/900001/evidence/housekeeping/effects/d8cc562a5fe43f4ff067ce0050656f86fe87d572ec3d71da26db5944d40e5bef.json": [
+      {
+        "commit": "380a619ae2c05801c672d6516a4b1dfa490b4dc4",
+        "desired": 0.2318392,
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "039ad406847fd204c1411379563528319c56b50297ab1c3e39633341989adebf"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "cost",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "98a465810aef61abe276e4951442e69992eedfbe",
+        "desired": 0.2318392,
+        "observation": null,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "039ad406847fd204c1411379563528319c56b50297ab1c3e39633341989adebf"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "cost",
+          "story": 900001
+        }
+      },
+      {
+        "commit": "9ca39ff163ccabc8e8438c0831a6bb13ac33d576",
+        "desired": 0.2318392,
+        "observation": {
+          "complete": true,
+          "value": 0.2318392,
+          "version": "415c08de51dd4132bc1288a435990be8e9940fedd21bfbe598108fc422783f06"
+        },
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "039ad406847fd204c1411379563528319c56b50297ab1c3e39633341989adebf"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "cost",
+          "story": 900001
+        }
+      }
+    ],
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/3e3b122eccbcf6e452744dc8b549cf2aa2554b236acae30d79ecd91e4171dede.json": [
+      {
+        "commit": "d2e481082a9e119dfbb5bd9c49937f2655f69ea8",
+        "desired": "Verified",
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "9a98f55f6757186d0477db35c91fd3ca59e33f92434e987f252b1462dc9e3744"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual-coverage",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "0e45b5549104bcccfc4b79e933fe392dbb9658bf",
+        "desired": "Verified",
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "9a98f55f6757186d0477db35c91fd3ca59e33f92434e987f252b1462dc9e3744"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual-coverage",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "e427d18b67ec55a25e7eec94755514ae67d8fe7a",
+        "desired": "Verified",
+        "observation": {
+          "complete": true,
+          "value": "Verified",
+          "version": "007262a3d17281337cd3f5c4aeb670ddb3e728ee28867ea5c1155eee0d51e41e"
+        },
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "9a98f55f6757186d0477db35c91fd3ca59e33f92434e987f252b1462dc9e3744"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual-coverage",
+          "story": 900002
+        }
+      }
+    ],
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/547f5755983db3816dc1f6060c64b73677c3eef3a1af79d07bafecf47f38997d.json": [
+      {
+        "commit": "82bb689b343690f2fb731edcf79348d9346ec524",
+        "desired": 0.2070498,
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "a3a4288defca5d993dcc7c8184151c083d728dc758bca180983b387448c585d4"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "cost",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "2c86a69c4209402ef91dfe7deca271adc70c6ce6",
+        "desired": 0.2070498,
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "a3a4288defca5d993dcc7c8184151c083d728dc758bca180983b387448c585d4"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "cost",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "705b71225de25ee588299c7faddd2588d90d25d8",
+        "desired": 0.2070498,
+        "observation": {
+          "complete": true,
+          "value": 0.2070498,
+          "version": "e2a207e9783914e261092d0b875ce5c798d60ee4198529fd67eace08cee6c60b"
+        },
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "a3a4288defca5d993dcc7c8184151c083d728dc758bca180983b387448c585d4"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "cost",
+          "story": 900002
+        }
+      }
+    ],
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/76ad63730f20bbb5c6311686534347651b05cddfc02ab3951a9ad7e27472e836.json": [
+      {
+        "commit": "16954e1d70902e664ef33a3eb7a956527304b2a7",
+        "desired": 0.3167,
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "7ac0c713812a82316cc0add2349d549de5adf0e6f21e1c641dbc58997a6c74bc"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "5713845dc12c86c67b5735ffe86a84f794f76d65",
+        "desired": 0.3167,
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "7ac0c713812a82316cc0add2349d549de5adf0e6f21e1c641dbc58997a6c74bc"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "b61b52eb9b0340b12b287f6c8bf7d4c07dcb8612",
+        "desired": 0.3167,
+        "observation": {
+          "complete": true,
+          "value": 0.3167,
+          "version": "2de494ad50b8c7e0103be91ac8af299eb819b8600ccf38cc3d31399b376a1f09"
+        },
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "7ac0c713812a82316cc0add2349d549de5adf0e6f21e1c641dbc58997a6c74bc"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "actual",
+          "story": 900002
+        }
+      }
+    ],
+    ".aitm/stories/9000/900002/evidence/housekeeping/effects/e7805e7d7b2bc910226c1db10ecd6b92b6621f124fdd593bf534b9fadbcbb447.json": [
+      {
+        "commit": "3a7e1e905ab0f2baba64c2e1be9c6551f6b9c027",
+        "desired": "IFSSO_kgDOBTX4kQ",
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "f27a1bf8a1afe3cfda5155beec1607bd60e33c5b922a38d666b904bc52b4d8ec"
+        },
+        "state": "proposed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "disposition",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "838cd2618c9db137c5fd302ab22860ef9773e811",
+        "desired": "IFSSO_kgDOBTX4kQ",
+        "observation": null,
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "f27a1bf8a1afe3cfda5155beec1607bd60e33c5b922a38d666b904bc52b4d8ec"
+        },
+        "state": "claimed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "disposition",
+          "story": 900002
+        }
+      },
+      {
+        "commit": "e98b20e68733daa40ef292536a1cdfffaf2b6690",
+        "desired": "IFSSO_kgDOBTX4kQ",
+        "observation": {
+          "complete": true,
+          "value": "IFSSO_kgDOBTX4kQ",
+          "version": "a712a6e23d5de3bbd0c50d5b1f4423829e3fb15a996ccd5abec211f428692000"
+        },
+        "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+        "prior": {
+          "complete": true,
+          "value": null,
+          "version": "f27a1bf8a1afe3cfda5155beec1607bd60e33c5b922a38d666b904bc52b4d8ec"
+        },
+        "state": "confirmed",
+        "target": {
+          "authority": "kburson/aitm",
+          "field": "disposition",
+          "story": 900002
+        }
+      }
+    ]
+  },
+  "snapshot": [
+    "d0c5fee9d73163a0a759c18f58bd2c1203a9841b",
+    "done",
+    "done",
+    33,
+    "494781f3deed82e16b21acc7e024aac12ada2dada6c7c44ecfcfe52773905c29"
+  ],
+  "subjects": {
+    "900001": {
+      "action_projection": {
+        "completed": "6eb0fed2227b4811990c9fe924597abf:action-result:900001",
+        "outstanding": 0,
+        "pending": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496:action:core.backlog.project:900001",
+        "proof": [
+          "projection:verified-readback"
+        ]
+      },
+      "closeout": "a9eb7625ef569326aa495eb0a7dd17264e595f03b3805b2016bb1869107a137f",
+      "events": [
+        [
+          "2026-12-26T07:06:57.031552+00:00",
+          "core.guard.evaluated",
+          "c6c2e40cd64d4f86b552c6f2c6c00308:guard:0",
+          "children-ready",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:06:57.031552+00:00",
+          "core.guard.evaluated",
+          "c6c2e40cd64d4f86b552c6f2c6c00308:guard:1",
+          "accepted-child-scope-current",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:06:57.031552+00:00",
+          "core.state.changed",
+          "c6c2e40cd64d4f86b552c6f2c6c00308:state",
+          null,
+          null,
+          "dev"
+        ],
+        [
+          "2026-12-26T07:47:22.377783+00:00",
+          "core.guard.evaluated",
+          "b935ebdea4894d69bdd9c5929cae8dd1:guard:0",
+          "aggregate-required-scope-current",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:47:22.377783+00:00",
+          "core.guard.evaluated",
+          "b935ebdea4894d69bdd9c5929cae8dd1:guard:1",
+          "aggregate-required-scope-current",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:47:22.377783+00:00",
+          "core.state.changed",
+          "b935ebdea4894d69bdd9c5929cae8dd1:state",
+          null,
+          null,
+          "review"
+        ],
+        [
+          "2026-12-26T08:07:14.469411+00:00",
+          "core.signoff.recorded",
+          "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496:signoff:900001",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T08:07:14.469411+00:00",
+          "core.outcome.recorded",
+          "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496:outcome:900001",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T08:07:14.469411+00:00",
+          "core.guard.evaluated",
+          "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496:aggregate-close:900001",
+          "aggregate-required-scope-current",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T08:07:14.469411+00:00",
+          "core.state.changed",
+          "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496:done:900001",
+          null,
+          null,
+          "done"
+        ],
+        [
+          "2026-12-26T08:07:14.469411+00:00",
+          "core.action.pending",
+          "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496:action:core.backlog.project:900001",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T08:09:08.084698+00:00",
+          "core.action.completed",
+          "6eb0fed2227b4811990c9fe924597abf:action-result:900001",
+          null,
+          null,
+          null
+        ]
+      ],
+      "log": "ff7617a41c9044fe3352a7d7b126489a9a452742bc81567d18550e04741d0d50",
+      "manifest": "cfd37d7cf2d405ba7fe0279a7ca12a10372650c6029650a2632144d0d420a99c",
+      "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+      "retro": "ecefeb7f8f50821f3ee6393a04804269cef0f8e880fabda92517a8994707492b",
+      "terminal_guard": {
+        "code": "aggregate-required-scope-current",
+        "guard": "core.closeout.terminal-disposition-valid",
+        "guard_version": "1",
+        "mode": "enforce",
+        "ok": true,
+        "operation": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496",
+        "policy_digest": "796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36",
+        "read_set_digest": "f8f109d37ef8f9a50b12491967ba8d23ff3659f88f36771e60fac001293d6a15",
+        "reason": null,
+        "slot": "edge",
+        "workflow": {
+          "capability": null,
+          "label": "Done",
+          "revision": "023b0d682944f055269b7fda848ee6133917b364400fada44038a2aceab400e9",
+          "state_id": "done",
+          "terminal": true,
+          "workflow_id": "aitm-delivery"
+        }
+      }
+    },
+    "900002": {
+      "action_projection": {
+        "completed": "0731842d038244c5b51728c0df0e10c6:action-result:900002",
+        "outstanding": 0,
+        "pending": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:action:core.backlog.project:900002",
+        "proof": [
+          "projection:verified-readback"
+        ]
+      },
+      "closeout": "19c074cc43e40d90236eac7180adb5617c1912383aa6e817910c80b6a225dafd",
+      "events": [
+        [
+          "2026-12-26T07:08:13.215367+00:00",
+          "core.guard.evaluated",
+          "16d7ca25997c4078b767ef82d3832760:guard:0",
+          "kind-applicable-to-plan",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:08:13.215367+00:00",
+          "core.guard.evaluated",
+          "16d7ca25997c4078b767ef82d3832760:guard:1",
+          "kind-applicable-to-plan",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:08:13.215367+00:00",
+          "core.state.changed",
+          "16d7ca25997c4078b767ef82d3832760:state",
+          null,
+          null,
+          "plan"
+        ],
+        [
+          "2026-12-26T06:36:39Z",
+          "core.doc-review.submitted",
+          "705dd190f2d94ae58781bff2a965cd15:review-0",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T06:36:48Z",
+          "core.doc-review.submitted",
+          "705dd190f2d94ae58781bff2a965cd15:review-1",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T06:36:48Z",
+          "core.doc-review.completed",
+          "705dd190f2d94ae58781bff2a965cd15:review-2",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:10:19.692118+00:00",
+          "core.doc.accepted",
+          "ec1027175a4448059f865758c6d807b8:accepted",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:11:04.590953+00:00",
+          "core.session.started",
+          "implementation-baa1e5ebecba5497d42e716f9caca4c0dbfbc46401a3a2be8c06faeb95809673:holder:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:11:41.554578+00:00",
+          "core.jit.recorded",
+          "02eb2b49543e4913a0a8461f4d938ed0:planning",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:12:54.837554+00:00",
+          "core.attempt.started",
+          "b1d39e1abb37476bbe8986ede171a5d1:started",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:12:54.837554+00:00",
+          "core.attempt.clock.changed",
+          "b1d39e1abb37476bbe8986ede171a5d1:clock",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:12:54.837554+00:00",
+          "core.guard.evaluated",
+          "b1d39e1abb37476bbe8986ede171a5d1:guard:0",
+          "child-readiness-inapplicable",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:12:54.837554+00:00",
+          "core.guard.evaluated",
+          "b1d39e1abb37476bbe8986ede171a5d1:guard:1",
+          "issued-child-jit-current",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:12:54.837554+00:00",
+          "core.guard.evaluated",
+          "b1d39e1abb37476bbe8986ede171a5d1:guard:2",
+          "transition-preparation-verified",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:12:54.837554+00:00",
+          "core.guard.evaluated",
+          "b1d39e1abb37476bbe8986ede171a5d1:guard:3",
+          "qualified-implementation-binding",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:12:54.837554+00:00",
+          "core.state.changed",
+          "b1d39e1abb37476bbe8986ede171a5d1:state",
+          null,
+          null,
+          "dev"
+        ],
+        [
+          "2026-12-26T07:22:40.625964+00:00",
+          "core.execution.recorded",
+          "901f6b5ca384412095fe7ab097c89f20:prepared:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:22:40.625964+00:00",
+          "core.execution.recorded",
+          "901f6b5ca384412095fe7ab097c89f20:admitted:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:23:19.761066+00:00",
+          "core.execution.recorded",
+          "200488ba59d746b5a4be54c1959ca519:started:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:24:00.515692+00:00",
+          "core.execution.recorded",
+          "0cf30f8c2334498b9ce706fba614b730:finished:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:25:38.320452+00:00",
+          "core.guard.evaluated",
+          "b450f11410af4df59a77af224cff77f5:guard:0",
+          "exact-candidate-verification-current",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:25:38.320452+00:00",
+          "core.guard.evaluated",
+          "b450f11410af4df59a77af224cff77f5:guard:1",
+          "exact-candidate-verification-current",
+          true,
+          null
+        ],
+        [
+          "2026-12-26T07:25:38.320452+00:00",
+          "core.state.changed",
+          "b450f11410af4df59a77af224cff77f5:state",
+          null,
+          null,
+          "review"
+        ],
+        [
+          "2026-12-26T07:30:31.439794+00:00",
+          "core.review.recorded",
+          "2f2f135161954cc7a70bc9a67dc92129:verdict:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:31:08.497135+00:00",
+          "core.review.activated",
+          "57a478debd1346bc88d962ddfe4c81c6:activated:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:31:08.497135+00:00",
+          "core.attempt.clock.changed",
+          "57a478debd1346bc88d962ddfe4c81c6:clock:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:31:54.922171+00:00",
+          "core.delivery.verified",
+          "04f81da3ac7d403aa8164b268a9f5d7e:delivery:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:46:03.163045+00:00",
+          "core.signoff.recorded",
+          "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:signoff:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:46:03.163045+00:00",
+          "core.outcome.recorded",
+          "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:outcome:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:46:03.163045+00:00",
+          "core.state.changed",
+          "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:done:900002",
+          null,
+          null,
+          "done"
+        ],
+        [
+          "2026-12-26T07:46:03.163045+00:00",
+          "core.attempt.closed",
+          "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:stop:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:46:03.163045+00:00",
+          "core.attempt.clock.changed",
+          "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:clock-stopped:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:46:03.163045+00:00",
+          "core.session.ended",
+          "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:end-session:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:46:03.163045+00:00",
+          "core.action.pending",
+          "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b:action:core.backlog.project:900002",
+          null,
+          null,
+          null
+        ],
+        [
+          "2026-12-26T07:51:05.323436+00:00",
+          "core.action.completed",
+          "0731842d038244c5b51728c0df0e10c6:action-result:900002",
+          null,
+          null,
+          null
+        ]
+      ],
+      "log": "43832a0ce95cf091205e7a901f2c3bfdabeb255edcf7fd5de723be8c764393aa",
+      "manifest": "0c27bb4fc808c21fa4f3d0c4b08f1ceb6d4938dee3638a0363fdbe2a48917e8c",
+      "operation": "closeout-ff43159a44c2811067acae9c14465d4b98e92372d1f8e9d0aeb84b3d6e7dbc0b",
+      "retro": "9a813b1f27501f027353a8c668a2cc02d3dd74b5c3a1a164fb1d5380035bb724",
+      "terminal_guard": {
+        "guard": "core.closeout.terminal-disposition-valid",
+        "omission": "verified-delivery-required",
+        "retained_replay": "ordinary-completion-current"
+      }
+    }
+  }
+}

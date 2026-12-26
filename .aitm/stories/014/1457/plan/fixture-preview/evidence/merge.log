@@ -1,0 +1,3 @@
+file Git committed then death {'actor': 'fixture-operator', 'target': 'fixture-remote', 'ref': 'refs/heads/trunk', 'prior': '8620726aa297177c963ebdc5da6d9f9e75466b2d', 'desired': '27f28f339fc1ca0fab6d45d7536575f4e08b23f9', 'head': 'cefec159c90944f6863cea0654e8423705509b17', 'tree': 'ca30dd85a8b796c60bd77e8e55ececf5e5e49d4d', 'tip': 'd1e400ffc3a9ca9fdd87be385aa1d51d9daad9c4', 'story': 900002, 'pr': 910002}
+independent signed observer, no resend refs/heads/trunk 27f28f339fc1ca0fab6d45d7536575f4e08b23f9 956e4d1aaeb3d2b761004deb0a59b92e7887ccbfcfc501cdb3df0224622c45fd
+independent signed observer, no resend refs/heads/trunk 27f28f339fc1ca0fab6d45d7536575f4e08b23f9 956e4d1aaeb3d2b761004deb0a59b92e7887ccbfcfc501cdb3df0224622c45fd

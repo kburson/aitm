@@ -1,0 +1,13 @@
+set -eu
+bash off "$Z/prewarm.py" "$L" 900002 prewarm >evidence/prewarm.json
+cat evidence/prewarm.json
+bash off "$Z/verify.py" "$L" 900002 prepare >prepare.log
+python3 - <<'PY'
+import json
+a=json.load(open('evidence/prewarm.json'))
+b=json.loads(json.load(open('prepare-raw.json'))['evidence'][0])
+assert all(b[k]==a[k] for k in ('identity','inventory'))
+assert b['environment'].endswith('/'+a['runtime']+'/environment')
+print('same exact prewarmed runtime and identity')
+PY
+tail -n +6 candidate |bash -e

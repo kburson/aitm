@@ -1,0 +1,12 @@
+signed d9da811c32330f66ec5b08f737f27a36970a5b0f 900002 size {'value': None, 'version': '040dbad256fc66a49e80ca77a320ef915fa3e7ca66fa577c8d6b1ec0cfc6e7cb', 'complete': True}
+persisted then process death refine-d9da811c32330f66ec5b08f737f27a36970a5b0f-size size ['offline-item-900002', 'size', 'S'] 0c467cc748cc4831895ae261b00765e3bec38d3c35b62f1a846098cf533a799b
+signed d9da811c32330f66ec5b08f737f27a36970a5b0f 900002 size {'value': 'S', 'version': 'c3684fd9d7b16c2237a4595df5ba720d11fe69da3ca078d171d5f6594ad44ad8', 'complete': True}
+confirmed exact claim and unchanged 900002 size S
+signed d9da811c32330f66ec5b08f737f27a36970a5b0f 900002 size {'value': 'S', 'version': 'c3684fd9d7b16c2237a4595df5ba720d11fe69da3ca078d171d5f6594ad44ad8', 'complete': True}
+confirmed exact claim and unchanged 900002 size S
+signed d9da811c32330f66ec5b08f737f27a36970a5b0f 900002 estimate {'value': None, 'version': '99a26e84a36a87d0519dfaea3dbecf9aeb9e1c2081611315cdd55c4a324d3256', 'complete': True}
+persisted then process death refine-d9da811c32330f66ec5b08f737f27a36970a5b0f-estimate estimate ['offline-item-900002', 'estimate', 3.5] 4857d6f45f31cf43e3d01b2c08d9801b44d38f529fc4bac028e6dfaa1aff9a68
+signed d9da811c32330f66ec5b08f737f27a36970a5b0f 900002 estimate {'value': 3.5, 'version': '58a1df36e924d8e6021b99f526a4609a0df765f2646a49d3f4f94da4afb9cd0e', 'complete': True}
+confirmed exact claim and unchanged 900002 estimate 3.5
+signed d9da811c32330f66ec5b08f737f27a36970a5b0f 900002 estimate {'value': 3.5, 'version': '58a1df36e924d8e6021b99f526a4609a0df765f2646a49d3f4f94da4afb9cd0e', 'complete': True}
+confirmed exact claim and unchanged 900002 estimate 3.5

@@ -1,0 +1,9 @@
+Parts 1–6 are present and concatenate into the complete fixture diff. Part 1 is `checker.py`, `pyproject.toml`, and `blocked_by.py`. Part 2 is `graphql_reads.py` and `graphql_writes.py`. Part 3 is `local_sync.py`. Part 4 is `test_details.py` and `test_local_sync.py`. Part 5 is `github_transport.py`. Part 6 is `path_map.py` and `uv.lock`.
+
+ACCEPT head `cefec159c90944f6863cea0654e8423705509b17` and tree `ca30dd85a8b796c60bd77e8e55ececf5e5e49d4d` against baseline `8620726aa297177c963ebdc5da6d9f9e75466b2d`.
+
+Findings: none.
+
+`--details` is accepted only with `--check` and `single`. Any other use calls `parser.error` before `GitHub()` and before `read_planning_files`. `run_once` repeats that guard before comparison. A valid request keeps the existing stderr summary, then prints `Add` and `Remove` from the already computed native sets `next_native - native` and `native - next_native`. Order is prerequisite (`edge[1]`) then dependent (`edge[0]`), rendered as `#{prerequisite} blocks #{dependent}`. An empty group prints `(none)`. `single` uses `issue in edge`, so both directions appear. `check` returns before relationship, planning, and board writes. `run()` is unchanged and does not take `details`, so default invocations keep their call shape, exit codes, and output. Tests use fake reads and write spies and cover additions, removals, mixed unsorted ids, no change, byte-for-byte default stderr, exit 0 for change and no change, and invalid combinations. The retained capture is 19 run, 0 skipped, exit 0, for this head and tree. Vendored imports and the dependency-free runner stay inside the fixture.
+
+Terminal sentinel: END-1457-cefec159c90944f6863cea0654e8423705509b17

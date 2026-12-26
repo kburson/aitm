@@ -1,0 +1,63 @@
+{
+  "schema": "aitm.managed-verification/v1",
+  "request": {
+    "attempt": "offline-1457-1",
+    "generation": 2,
+    "story": 900002,
+    "binding": "167991b396832127ce2cc9722443358b0f305fc5eabc742a6a102bf51aa951da",
+    "session": "Codex-1457",
+    "request_id": "449856f2e05a4c1fb9d05c6e4189858d",
+    "action_key": "core.verify.local-pre-push",
+    "executor": "core.managed-verification/v1",
+    "candidate": {
+      "source": {
+        "commit": "cefec159c90944f6863cea0654e8423705509b17",
+        "tree": "ca30dd85a8b796c60bd77e8e55ececf5e5e49d4d"
+      },
+      "capture_manifest": "f0113c1a0e2b586d70c1918fc6127938733a44afb1ff927948c78d64dbcd1b53"
+    }
+  },
+  "admission_commit": "7b6da7c774618c8ea7ebe85f00dc0af3d6c0595e",
+  "source": {
+    "commit": "cefec159c90944f6863cea0654e8423705509b17",
+    "tree": "ca30dd85a8b796c60bd77e8e55ececf5e5e49d4d"
+  },
+  "capture_manifest": "f0113c1a0e2b586d70c1918fc6127938733a44afb1ff927948c78d64dbcd1b53",
+  "policy_digest": "796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36",
+  "environment_identity": "6d425204bbe279ba1869ed96e2a928cd7e1f52bc399ab93ed4ff5563c8a42546",
+  "environment_inventory": "ae2c8460774f5efdfa68151f4983d370623627a555016df3b5d75d4e0236b40b",
+  "selected_assurance": "captured-export",
+  "proven_assurance": "captured-export",
+  "command": [
+    "$HOME/.local/bin/uv",
+    "--no-config",
+    "run",
+    "--no-sync",
+    "--offline",
+    "--no-python-downloads",
+    "--",
+    "python",
+    "checker.py"
+  ],
+  "result": "passed",
+  "exit_code": 0,
+  "stdout_sha256": "3f0fed0b66fdbee2b75016fb9b89e0bfb85bfcd172af52cefae20a37ab332893",
+  "stderr_sha256": "3b76d674ac57961185403f62aa2b3c58aec1eeba54a7e65d4a32377fa61067f3",
+  "selection": {
+    "mode": "baseline",
+    "command": "uv run python checker.py",
+    "base": {
+      "commit": "8620726aa297177c963ebdc5da6d9f9e75466b2d",
+      "tree": "912c695cff46be025030f2709c26340e53cd5d58"
+    },
+    "request_digest": "842b8ea3a438947e2824a421621f5120b119a1c459bb6fc0b6d1ed6359978a3b",
+    "capture_manifest": "f0113c1a0e2b586d70c1918fc6127938733a44afb1ff927948c78d64dbcd1b53",
+    "policy_digest": "796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36",
+    "strategy": null,
+    "provider": null,
+    "provider_version": null,
+    "obligations": [],
+    "fallback": false,
+    "reason": "Baseline test policy."
+  }
+}

@@ -1,0 +1,6 @@
+set-review e0afa8b9d5db15d8cf6675f9134b75421583aab0 review done 24 4225b91d91a5908076e303daf097155ff9b17992bd1c7025256b6b5fd21622da ['Dev', 'Done']
+persisted then process death set-review ['offline-item-900001', '4cc61d42']
+verify-review e0afa8b9d5db15d8cf6675f9134b75421583aab0 review done 25 1ec02052caaf4d5d53d4844e4e7c490dc15b72fa409f82141af92b608459d6bb ['In review', 'Done']
+confirmed 900001 In review 25
+verify-review e0afa8b9d5db15d8cf6675f9134b75421583aab0 review done 25 1ec02052caaf4d5d53d4844e4e7c490dc15b72fa409f82141af92b608459d6bb ['In review', 'Done']
+confirmed 900001 In review 25

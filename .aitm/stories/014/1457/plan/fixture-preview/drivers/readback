@@ -1,0 +1,21 @@
+set -eu
+test "$(git -C "$T" rev-parse HEAD)" = 01eecb693ac8006f5d1c9598ba2e68ddc662fbc7
+test "$(git -C "$P" rev-parse HEAD)" = c4af4c998fbcbf12b694d7845e07b543313f7a26
+test -z "$(git -C "$T" status --short)"
+test -z "$(git -C "$P" status --short)"
+for n in 900002 900001;do
+ bash off "$Z/confirm.py" "$L" "$n" >evidence/$n-final.json
+ git -C "$L/fixture-planning" show records:.aitm/stories/9000/$n/retro/rehearsal.md >evidence/$n-retro.md
+done
+bash off "$Z/audit-post.py" "$L" >evidence/final.json
+bash off "$Z/audit-post.py" "$L" >evidence/repeated.json
+cmp evidence/{final,repeated}.json
+cp "$L/dispatch.jsonl" evidence/
+git -C "$L/fixture-planning" ls-tree -r --name-only records |grep -i 'Epic-aggregate-metrics.md' >metrics-path
+test "$(wc -l < metrics-path)" -eq 1
+git -C "$L/fixture-planning" show "records:$(cat metrics-path)" >evidence/aggregate.md
+git -C "$L/fixture-remote" show trunk:aitm-workflow.toml >evidence/workflow.toml
+git -C "$L/fixture-remote" show trunk:aitm.user.toml >evidence/fixture-policy.toml
+test "$(shasum -a 256 evidence/workflow.toml |cut -d' ' -f1)" = 023b0d682944f055269b7fda848ee6133917b364400fada44038a2aceab400e9
+test "$(shasum -a 256 evidence/fixture-policy.toml |cut -d' ' -f1)" = 24556dead18d3fcc38e6d8248a36669af07e85759c0f6ef1aa61d8741cfd3139
+jq -c '.snapshot,.subjects[].terminal_guard' evidence/final.json

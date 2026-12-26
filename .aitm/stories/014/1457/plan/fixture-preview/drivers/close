@@ -1,0 +1,16 @@
+set -eu
+n=$1; i=${2:-1}
+test -s evidence/"$n"-ready
+while [[ "$i" -le 7 ]];do
+ rc=0
+ j=$((i+0))
+ while test -f "evidence/$n-$j.log";do j=$((j+1));done
+ fn=$n-$j
+ echo "attempt $fn"
+ bash off "$Z/terminal.py" "$L" "$n" signoff >"evidence/$fn.log" 2>"$fn-error.log" || rc=$?
+ tail -2 "evidence/$fn.log"|cut -c1-265
+ if [[ "$rc" == 0 ]]; then exit 0;fi
+ test "$rc" = 75
+ i=$((i+1))
+done
+exit 3

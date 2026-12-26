@@ -1,0 +1,1 @@
+The review has to cover the exact fixture patch, including the middle section that was not in the visible excerpt. I will read that section and then give the verdict.

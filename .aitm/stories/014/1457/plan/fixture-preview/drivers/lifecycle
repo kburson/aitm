@@ -1,0 +1,17 @@
+set -eu
+k=$1
+test -f "$L/review/record.json"
+if [[ "$k" == pass ]];then
+ test "$(grep -c '^confirmed 900002 In review 16' evidence/child-review.log)" = 2
+ bash off "$Z/verify.py" "$L" 900002 review.pass >evidence/review-pass.log 2>review-pass-error.log
+ git -C "$L/fixture-planning" show records:.aitm/stories/9000/900002/events.jsonl|jq -sce '[.[]|select(.type=="core.review.activated" or .type=="core.review.invalidated")]|last|select(.type=="core.review.activated" and .data.review_id=="fixture-XPR-1457") | [.type,.id,.data.review_id]' >evidence/activation.log
+fi
+if [[ "$k" == pass || "$k" == merge ]];then
+ bash host merge >evidence/merge.log 2>merge-error.log
+fi
+if [[ "$k" == pass || "$k" == merge || "$k" == deliver ]];then
+ bash off "$Z/verify.py" "$L" 900002 deliver >evidence/deliver.log 2>deliver-error.log
+ git -C "$L/fixture-planning" show records:.aitm/stories/9000/900002/events.jsonl|jq -sce '[.[]|select(.type=="core.delivery.verified")]|select(length==1)|first|[.type,.id,.data.result_ref,.data.receipt_digest]' >evidence/delivery-event.log
+fi
+bash refine 900002 >evidence/child-refine.log 2>child-refine-error.log
+bash off "$Z/terminal.py" "$L" 900002 signoff inspect >evidence/child-native.log 2>child-native-error.log

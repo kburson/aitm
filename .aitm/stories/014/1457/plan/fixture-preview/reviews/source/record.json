@@ -1,0 +1,45 @@
+{
+  "schema": "aitm.source-review/v1",
+  "record_id": "fixture-XPR-1457",
+  "story": 900002,
+  "attempt": "offline-1457-1",
+  "generation": 2,
+  "implementations": [
+    {
+      "namespace": "story-900002",
+      "session": "Codex-1457",
+      "provider": "openai"
+    }
+  ],
+  "source": {
+    "kind": "code",
+    "repository": "kburson/aitm",
+    "scope": "refs/heads/trunk",
+    "base": "8620726aa297177c963ebdc5da6d9f9e75466b2d",
+    "head": "cefec159c90944f6863cea0654e8423705509b17",
+    "tree": "ca30dd85a8b796c60bd77e8e55ececf5e5e49d4d",
+    "input_manifest": "f0113c1a0e2b586d70c1918fc6127938733a44afb1ff927948c78d64dbcd1b53"
+  },
+  "reviewer": {
+    "participant": {
+      "namespace": "story-900002",
+      "session": "fixture-XPR-1457",
+      "provider": "xai"
+    },
+    "host": "grok",
+    "model": "grok-4.7",
+    "effort": "high",
+    "provenance": "Direct CLI reviewer with declared manual binding in isolated fixture"
+  },
+  "reviewed_at": "2026-12-26T07:30:01Z",
+  "verdict": "pass",
+  "findings": [],
+  "assurance": "declared-manual",
+  "adapter_version": "direct-manual-1",
+  "responses": [
+    {
+      "path": "response.md",
+      "digest": "ecddd682592b4752d325ca3561cbb2c958da8146af20adc8c4f508f9c2b751a9"
+    }
+  ]
+}

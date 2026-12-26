@@ -1,0 +1,6 @@
+set -eu
+k=$1;n=$2;shift 2
+r=reviews/$k
+echo "Codex acknowledges exact acceptance of the exact fixture-only artifact only, with no PR or live credit." > "$r/author-response-$n.md"
+PYTHONPATH=$C/.. "$B/python" "$D/result-bundle.py" "$k" "$@" > "$r/validation.txt"
+cat "$r/validation.txt"

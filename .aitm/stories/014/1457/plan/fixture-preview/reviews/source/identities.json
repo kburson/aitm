@@ -1,0 +1,23 @@
+{
+  "evidence": "Direct manual provider sessions with source XPR collateral under #1457",
+  "bindings": [
+    {
+      "participant": {
+        "namespace": "story-900002",
+        "session": "Codex-1457",
+        "provider": "openai"
+      },
+      "session_id": "Codex-1457",
+      "provider_family": "openai"
+    },
+    {
+      "participant": {
+        "namespace": "story-900002",
+        "session": "fixture-XPR-1457",
+        "provider": "xai"
+      },
+      "session_id": "fixture-XPR-1457",
+      "provider_family": "xai"
+    }
+  ]
+}

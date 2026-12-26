@@ -1,0 +1,57 @@
+--- a/tools/board_sync/local_sync.py
++++ b/tools/board_sync/local_sync.py
+@@ -209,7 +209,10 @@
+     edit: Edge | None = None,
+     add: bool = False,
+     check: bool = False,
++    details: bool = False,
+ ) -> dict[int, tuple[int, ...]]:
++    if details and (not check or mode != "single" or issue is None or edit is not None):
++        raise ValueError("Details require a read-only single-issue check")
+     head, files = board.read_planning_files(remote, github.ref, (BASELINE,))
+     paths = board.story_paths(files)
+     stories = {
+@@ -270,6 +273,11 @@
+         file=sys.stderr,
+     )
+     if check:
++        if details:
++            for label, edges in (("Add", adding), ("Remove", removing)):
++                ordered = sorted(edges, key=lambda edge: (edge[1], edge[0]))
++                changes = ", ".join(f"#{b} blocks #{d}" for d, b in ordered)
++                print(f"{label}: {changes or '(none)'}")
+         return desired
+     if github.branch_head() != head:
+         raise RuntimeError(
+@@ -351,6 +359,11 @@
+     parser.add_argument(
+         "--check", action="store_true", help="Calculate changes without writing"
+     )
++    parser.add_argument(
++        "--details",
++        action="store_true",
++        help="Show relationship changes with --check single ISSUE",
++    )
+     commands = parser.add_subparsers(dest="command", required=True)
+     single = commands.add_parser(
+         "single", help="Sync all relationships touching one issue"
+@@ -368,12 +381,18 @@
+         edit.add_argument("issue", type=issue_number)
+         edit.add_argument("blocker", type=issue_number)
+     args = parser.parse_args()
++    if args.details and (not args.check or args.command != "single"):
++        parser.error("--details requires --check single ISSUE")
+     os.environ["GH_PROMPT_DISABLED"] = "1"
+     try:
+         github = GitHub(
+             args.repository, f"refs/heads/{args.planning_branch}", args.field_id
+         )
+-        if args.command in {"add", "remove"}:
++        if args.details:
++            run_once(
++                github, args.remote, "single", args.issue, check=True, details=True
++            )
++        elif args.command in {"add", "remove"}:
+             run(
+                 github,
+                 args.remote,

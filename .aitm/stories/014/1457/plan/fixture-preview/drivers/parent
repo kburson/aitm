@@ -1,0 +1,6 @@
+set -eu
+test -s evidence/900002-confirmed.json
+bash off "$Z/move.py" "$L" 900001 review dev >evidence/parent-review-promote.log 2>parent-review-promote-error.log
+bash parent-transition 900001 review >evidence/parent-review.log 2>parent-review-error.log
+bash refine 900001 >evidence/parent-refine.log 2>parent-refine-error.log
+bash off "$Z/terminal.py" "$L" 900001 signoff inspect >evidence/parent-native.log 2>parent-native-error.log

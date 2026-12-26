@@ -1,0 +1,4 @@
+set -eu
+for invocation in first again;do
+ bash off "$Z/actions.py" "$L" "$1" "$invocation" >"evidence/$1-action-$invocation.log" 2>"$1-action-$invocation-error.log"
+done

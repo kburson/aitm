@@ -1,0 +1,46 @@
+set -eu
+k=source
+r="$D/reviews/source"
+h=$(git -C "$L/root" rev-parse HEAD)
+t=$(git -C "$L/root" rev-parse HEAD^{tree})
+b=$(git -C "$L/root" rev-parse trunk)
+git -C "$L/root" diff --full-index "$b" "$h" |cmp "$r/full-1.diff" -
+python3 - <<'PY'
+from pathlib import Path
+import hashlib
+r=Path('reviews/source')
+rows=(r/'full-1.diff').read_bytes().splitlines(keepends=True)
+bounds=[0,489,911,1347,1763,2379,len(rows)]
+parts=[b''.join(rows[i:j]) for i,j in zip(bounds,bounds[1:])]
+assert b''.join(parts)==(r/'full-1.diff').read_bytes()
+for i,p in enumerate(parts,1):
+ assert p.startswith(b'diff --git ') and len(p)<24000
+ (r/f'part-{i}.diff').write_bytes(p)
+PY
+for n in 2 3 4 5 6 7 8;do
+ test "$n" -ge "${1:-2}" || continue
+ j=$((n-1))
+ test ! -e "$r/request-$n.md"
+ {
+ echo "Round $n/20 of the SAME #1457 source XPR. NO tools, shell, files, external access, delegation or tool requests. Codex author, Grok 4.7 High reviewer. The first request lacked a verdict. All 6 ordered chunks are exact concatenable bytes of full-1.diff for head $h against base $b."
+ if test "$n" -le 7; then
+ echo "Transmission only. Retain part $j of 6 for the final review. Reply only with ACK-$j and the last sentinel, without analysis or tools. Do not attempt verdict until all six parts have arrived and I explicitly request it."
+ echo "BEGIN-$j"
+ cat "$r/part-$j.diff"
+ echo "END-PART-$j-$h"
+ else
+ echo "All six parts sent. Reconcile the previously received parts, full target and support below. Provide the formal source verdict NOW for the complete patch, after verifying every part. If any part missing identify exactly which. No tools. No credit for truncation. Acknowledge coverage of parts 1-6 and quote the terminal sentinel verbatim."
+ sed '/^Full diff follows\.$/,$d' "$r/request-1.md" |sed "s/Round 1 of 20/Round $n of 20/"
+ cat "$r/self-review.md"
+ echo "END-1457-$h"
+ fi
+ } >"$r/request-$n.md"
+ date -u +%FT%TZ >"$r/start-$n.txt"
+ (cd "$D/runner"; grok --resume "$(cat $D/$k.id)" --tools '' --model grok-4.7 --reasoning-effort high --no-memory --no-subagents --disable-web-search --permission-mode dontAsk --max-turns 1 --output-format json --prompt-file "$r/request-$n.md" >$D/$k-$n.json 2>$D/$k-$n.log)
+ date -u +%FT%TZ >"$r/end-$n.txt"
+ python3 "$D/archive.py" "$k" "$n"
+ if [[ "$n" -le 7 ]]; then
+ grep -q "END-PART-$j-$h" "$r/reviewer-response-$n.md"
+ echo "Codex records the transmission acknowledgement for part $j only. No independent verdict yet." > "$r/author-response-$n.md"
+ fi
+done

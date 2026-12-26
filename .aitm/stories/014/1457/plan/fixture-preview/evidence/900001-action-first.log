@@ -1,0 +1,12 @@
+before f213cb791dc59a03e21987804221d785b07b3123 900001 closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496 core core.backlog.project 1 1
+fresh signed audit status agreement
+fresh signed audit linked-pr agreement
+fresh signed audit size agreement
+fresh signed audit estimate agreement
+fresh signed audit actual agreement
+fresh signed audit actual-coverage agreement
+fresh signed audit disposition agreement
+fresh signed audit cost agreement
+fresh signed audit blocked agreement
+{"schema": "aitm.command-result/v1", "operation_id": "6eb0fed2227b4811990c9fe924597abf", "local": "completed", "publication": "verified", "pending": [], "evidence": ["Code policy freshness: fresh.", "Committed policy 27f28f339fc1ca0fab6d45d7536575f4e08b23f9 (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).", "Shared planning status: verified.", "projection:verified-readback"], "recovery": null}
+verified terminal audit, unchanged provider 900001 closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496 d0c5fee9d73163a0a759c18f58bd2c1203a9841b

@@ -1,0 +1,10 @@
+set -eu
+test "$(grep -c '^confirmed 900002 Dev 15' evidence/child-dev.log)" = 2
+bash off "$Z/commit.py" "$L" >evidence/commit.log
+cat evidence/commit.log
+bash off "$Z/verify.py" "$L" 900002 prepare >prepare.log
+bash off "$Z/verify.py" "$L" 900002 test >test.log
+bash host publish >evidence/publish.log
+bash off "$Z/host.py" "$L" ci >evidence/ci.log
+cp "$L"/ci{.json,-stdout.log,-stderr.log} evidence/
+cat evidence/ci.log

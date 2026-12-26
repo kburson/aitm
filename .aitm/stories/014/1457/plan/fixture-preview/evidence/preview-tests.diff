@@ -1,0 +1,125 @@
+diff --git a/tools/board_sync/tests/test_details.py b/tools/board_sync/tests/test_details.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..15be95dbc100441f8929227b6b8b306717b39a8b
+--- /dev/null
++++ b/tools/board_sync/tests/test_details.py
+@@ -0,0 +1,119 @@
++"""Isolated command checks for one issue, including its dependent issues."""
++
++import contextlib
++import io
++import json
++import os
++import sys
++import unittest
++from unittest.mock import Mock, patch
++
++from tools.board_sync import local_sync as sync
++
++
++class Preview(unittest.TestCase):
++    def invoke(self, args, before=(), after=(), *, invalid=False, write=False):
++        numbers = (2, 3, 7, 10, 11, 12, 20)
++        files = {
++            f".aitm/stories/000/{n}/story.md": (
++                f"---\nid: {n}\nstate: backlog\nblocked-by: "
++                f"{[b for d, b in after if d == n]}\n---\n"
++            )
++            for n in numbers
++        }
++        files[sync.BASELINE] = json.dumps({"schema": sync.SCHEMA, "edges": before})
++        gh = Mock(ref="refs/heads/planning")
++        gh.issues.return_value = {
++            n: sync.board.Issue(str(n), True, None) for n in numbers
++        }
++        gh.relationships.side_effect = [set(before), set(after)]
++        gh.branch_head.side_effect = ["base", "new", "new"]
++        gh.commit_files.return_value = "new"
++        stdout, stderr = io.StringIO(), io.StringIO()
++        with (
++            patch.dict(os.environ),
++            patch.object(sys, "argv", ["sync", *args]),
++            patch.object(sync, "GitHub", return_value=gh) as provider,
++            patch.object(
++                sync.board, "read_planning_files", return_value=("base", files)
++            ) as read,
++            contextlib.redirect_stdout(stdout),
++            contextlib.redirect_stderr(stderr),
++        ):
++            if invalid:
++                with self.assertRaises(SystemExit) as raised:
++                    sync.main()
++                self.assertNotEqual(raised.exception.code, 0)
++                provider.assert_not_called()
++                read.assert_not_called()
++                self.assertNotIn("Blocked-By single:", stderr.getvalue())
++                self.assertEqual(stdout.getvalue(), "")
++            else:
++                self.assertEqual(sync.main(), 0)
++                read.assert_called_once()
++        if not write:
++            gh.change_relationship.assert_not_called()
++            gh.commit_files.assert_not_called()
++            gh.write_blockers.assert_not_called()
++        return stdout.getvalue(), stderr.getvalue(), gh
++
++    def test_normal_output(self):
++        out, err, _ = self.invoke(["--check", "single", "7"], after=[(7, 2)])
++        self.assertEqual(out, "")
++        self.assertEqual(
++            err,
++            "Blocked-By single: 0 relationship removals, 1 additions, 3 planning files, 1 board fields.\n",
++        )
++        out, err, _ = self.invoke(["--check", "single", "7"])
++        self.assertEqual(out, "")
++        self.assertEqual(
++            err,
++            "Blocked-By single: 0 relationship removals, 0 additions, 2 planning files, 0 board fields.\n",
++        )
++
++    def test_normal_sync(self):
++        out, err, gh = self.invoke(["single", "7"], after=[(7, 2)], write=True)
++        self.assertEqual(out, "")
++        self.assertEqual(
++            err,
++            "Blocked-By single: 0 relationship removals, 1 additions, 3 planning files, 1 board fields.\n",
++        )
++        gh.change_relationship.assert_called_once_with("7", "2", add=True)
++        gh.commit_files.assert_called_once()
++        gh.write_blockers.assert_called_once_with("7", "#2")
++
++    def test_details(self):
++        cases = [
++            ([], [], "(none)", "(none)"),
++            ([], [(7, 2)], "#2 blocks #7", "(none)"),
++            ([(7, 3)], [], "(none)", "#3 blocks #7"),
++            (
++                [(7, 11), (7, 3)],
++                [(7, 10), (7, 2), (20, 7), (12, 7)],
++                "#2 blocks #7, #7 blocks #12, #7 blocks #20, #10 blocks #7",
++                "#3 blocks #7, #11 blocks #7",
++            ),
++        ]
++        for before, after, adds, removes in cases:
++            with self.subTest(before=before, after=after):
++                _, summary, _ = self.invoke(["--check", "single", "7"], before, after)
++                out, err, _ = self.invoke(
++                    ["--check", "--details", "single", "#7"], before, after
++                )
++                self.assertEqual(err, summary)
++                self.assertEqual(out, f"Add: {adds}\nRemove: {removes}\n")
++
++    def test_invalid(self):
++        for args in (
++            ["single", "7"],
++            ["--check", "single"],
++            ["--check", "single", "7", "3"],
++            ["--check", "single", "0"],
++            ["--check", "closed"],
++            ["--check", "open"],
++            ["--check", "backlog"],
++            ["--check", "add", "7", "3"],
++            ["--check", "remove", "7", "3"],
++        ):
++            with self.subTest(args=args):
++                self.invoke(["--details", *args], invalid=True)

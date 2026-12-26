@@ -1,0 +1,3 @@
+before d0c5fee9d73163a0a759c18f58bd2c1203a9841b 900001 closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496 core core.backlog.project 1 1
+{"schema": "aitm.command-result/v1", "operation_id": "closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496", "local": "completed", "publication": "verified", "pending": [], "evidence": ["projection:verified-readback"], "recovery": null}
+verified terminal audit, unchanged provider 900001 closeout-8a6dbb7406d8054a0980c347150a282dc511a09cb28111a2e549cf9c51ebb496 d0c5fee9d73163a0a759c18f58bd2c1203a9841b

@@ -1,0 +1,6 @@
+set -eu
+n=$1
+bash off "$Z/confirm.py" "$L" "$n" >"$n-first.json"
+bash off "$Z/confirm.py" "$L" "$n" >"$n-second.json"
+cmp "$n-first.json" "$n-second.json"
+cp "$n-second.json" "evidence/$n-confirmed.json"

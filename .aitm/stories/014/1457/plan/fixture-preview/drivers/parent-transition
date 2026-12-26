@@ -1,0 +1,6 @@
+set -eu
+rc=0
+bash off "$Z/parent_board.py" "$L" set-"$2" "$1" || rc=$?
+test "$rc" = 75
+bash off "$Z/parent_board.py" "$L" verify-"$2" "$1"
+bash off "$Z/parent_board.py" "$L" verify-"$2" "$1"
