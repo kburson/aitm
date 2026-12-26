@@ -81,9 +81,9 @@ def test_registry_identity():
 
         builtins = slots.WORKFLOW_BUILTINS
         ids = [slot.id for slot in builtins]
-        assert len(ids) == len(set(ids)) == 32
+        assert len(ids) == len(set(ids)) == 33
         digest = hashlib.sha256(chr(10).join(ids).encode()).hexdigest()
-        assert digest == "720ec0f66df37e921906f35a1281ad6967c3182391a04ee58b750fb02573afa3"
+        assert digest == "af2417a17f8ec841c9ced472cb416ffb04cd5e4329f9b7bdee88992606a3e9ef"
         policy = SimpleNamespace(
             config=SimpleNamespace(extensions=SimpleNamespace(enabled=()))
         )

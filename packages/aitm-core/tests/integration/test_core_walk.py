@@ -370,7 +370,10 @@ class LocalWalk(RecoveryWalk):
     def promote(self, destination, binding):
         if binding.purpose == "planning":
             self.planning_binding = binding
-        if destination == "ready-for-plan" and self.fixture.name == "parkingless":
+        states = load_toml(self.fixture.profile)["states"]
+        if destination in {"design", "ready-for-plan"} and destination not in {
+            state["id"] for state in states
+        }:
             return
         if destination == "design":
             detail = self.explain("backlog", "design")
@@ -480,14 +483,26 @@ def _verified_review(walk, author, source):
         finally:
             output.write_bytes(exact)
 
-    detail = walk.explain("dev", "review")
-    _eligible_promote(detail, walk.story, "review", author)
+    states = load_toml(walk.fixture.profile)["states"]
+    target = next(i for i, state in enumerate(states) if CANDIDATE in state["onEnter"])
+    current = walk.published()[2].domains["lifecycle"].workflow_state.state_id
+    start = next(i for i, state in enumerate(states) if state["id"] == current)
+    for step in states[start + 1 : target]:
+        walk.promote(step["id"], author)
+    source_state, review = states[target - 1 : target + 1]
+    slots = {
+        slot
+        for slot, state in (("onExit", source_state), ("onEnter", review))
+        if CANDIDATE in state[slot]
+    }
+    detail = walk.explain(source_state["id"], review["id"])
+    _eligible_promote(detail, walk.story, review["id"], author)
     assert {(row.guard, row.slot, row.status, row.code) for row in detail.guards} == {
         (CANDIDATE, slot, "pass", "exact-local-candidate-verification-current")
-        for slot in ("onExit", "onEnter")
+        for slot in slots
     }
     before = walk.published()[1]
-    walk.promote("review", author)
+    walk.promote(review["id"], author)
     entry = walk.published()[1]
     guards = [
         row["data"]
@@ -495,8 +510,7 @@ def _verified_review(walk, author, source):
         if row["type"] == "core.guard.evaluated" and row["data"]["guard"] == CANDIDATE
     ]
     assert {(row["slot"], row["ok"]) for row in guards} == {
-        ("onExit", True),
-        ("onEnter", True),
+        (slot, True) for slot in slots
     }
     assert [
         row["local_candidate_admission"]
@@ -731,13 +745,9 @@ def test_complete_cli_walk(tmp_path, policy_inputs, profile, monkeypatch):
     _isolated_git(monkeypatch)
     report = run_core_walk(FixturePolicy(profile, Path(policy_inputs[1])), tmp_path)
     assert report.profile == profile
-    route = ["backlog", "design", "refine"]
-    if profile != "parkingless":
-        route.append("ready-for-plan")
-    route.extend(("plan", "dev", "review"))
-    if profile == "housekeeping":
-        route.append(HOUSEKEEPING)
-    route.append("done")
+    workflow = load_toml(FixturePolicy(profile, Path(policy_inputs[1])).profile)
+    route = [state["id"] for state in workflow["states"]]
+    route = route[: route.index(workflow["lifecycle"]["terminal"]) + 1]
     assert report.route == tuple(zip(route, route[1:]))
     assert (
         report.planning_binding.generation + 1

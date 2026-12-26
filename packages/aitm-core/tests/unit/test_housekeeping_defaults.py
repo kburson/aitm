@@ -20,20 +20,31 @@ def test_default():
     assert check(raw).available
     from aitm_core.machine.profile import WorkflowProfile
 
-    states = (
-        "backlog",
-        "design",
-        "refine",
-        "ready-for-plan",
-        "plan",
-        "dev",
-        "review",
-        "done",
+    configured = WorkflowProfile.model_validate(raw)
+    states = {s["id"]: s for s in raw["states"]}
+    (exit_state,) = (
+        s for s in configured.states if "core.epic.children-ready" in s.on_exit
     )
-    assert [
-        (e.source, e.target) for e in WorkflowProfile.model_validate(raw).ordinary_edges
-    ] == list(zip(states, states[1:]))
-    review, terminal = raw["states"][-2:]
+    assert exit_state.child_ready_state in states
+    (refinement,) = (
+        s for s in configured.states if "core.refine.complete" in s.on_exit
+    )
+    assert "core.design.accepted-current" in refinement.on_enter
+    assert "core.refine.complete" in states[exit_state.child_ready_state]["onEnter"]
+    assert "core.plan.pickup-basis-current" in exit_state.on_exit
+    review = states[HOSTED_DELIVERY.review]
+    terminal = states[configured.lifecycle.terminal]
+    (previous,) = (
+        e.source
+        for e in configured.ordinary_edges
+        if e.target == HOSTED_DELIVERY.review
+    )
+    assert previous != HOSTED_DELIVERY.implementation
+    assert HOSTED_DELIVERY.candidate_guard in review["onEnter"]
+    assert (
+        HOSTED_DELIVERY.candidate_guard
+        not in states[HOSTED_DELIVERY.implementation]["onExit"]
+    )
     assert review["onExit"] == ["core.closeout.complete"]
     assert terminal["action"] == ["core.backlog.project"]
     assert terminal["onExit"] == []
@@ -57,7 +68,11 @@ def test_default():
 def test_composition(ids):
     raw = loads(WORKFLOW)
     raw["source"] = profile()["source"]
-    review, terminal = raw["states"][-2:]
+    states = {s["id"]: s for s in raw["states"]}
+    review, terminal = (
+        states[HOSTED_DELIVERY.review],
+        states[raw["lifecycle"]["terminal"]],
+    )
     terminal["onEnter"] = terminal["onEnter"][:1] + list(ids)
     assert check(raw).available
     b = Board()
@@ -75,7 +90,7 @@ def test_composition(ids):
     from aitm_core.housekeeping.routes import selected
     from aitm_core.machine.profile import WorkflowProfile
 
-    slots = selected(WorkflowProfile.model_validate(raw), "review", "done")
+    slots = selected(WorkflowProfile.model_validate(raw), review["id"], terminal["id"])
     assert slots == tuple(("onExit", k) for k in ids)
     exit_walk = traversal(ids, b, journal())
     exit_walk.intent = replace(

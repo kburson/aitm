@@ -506,6 +506,9 @@ def _facts(
                     edge,
                     pinned_blobs,
                     request.policy_digest,
+                    child_ready_state=profile_states[source].child_ready_state,
+                    workflow_id=request.profile.id,
+                    workflow_revision=request.profile.source.digest,
                 )
                 try:
                     if identifier in CHECKS:

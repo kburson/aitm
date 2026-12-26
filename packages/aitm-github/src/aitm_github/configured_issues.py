@@ -3,6 +3,8 @@
 from dataclasses import dataclass, replace
 from typing import Callable
 
+from aitm_core.models.plan_entry import PlanEntrySource
+
 from .backlog import Backlog
 from .configured import Route, require
 from .host import Unavailable
@@ -86,8 +88,26 @@ class IssueHost:
         def active():
             self.route.active()
             if intent.parent is not None:
+                source = intent.source
+                require(isinstance(source, PlanEntrySource))
                 require(
-                    self.route.read(("dev-parent", intent.parent, intent.source_digest))
+                    source.parent == intent.parent
+                    and source.identity == intent.source_id
+                    and source.digest == intent.source_digest
+                    and source.kind == intent.source_kind
+                )
+                # The signed reader checks the published plan and selected action.
+                require(
+                    self.route.read(
+                        (
+                            "issue-plan-entry",
+                            source.parent,
+                            source.entry_key,
+                            source.design_digest,
+                            source.plan_digest,
+                            source.entry_digest,
+                        )
+                    )
                     is True
                 )
             return True
@@ -100,7 +120,9 @@ class IssueHost:
         self.route.receipt(key, "POST", self.root, payload, [ref.number, row["id"]])
 
     def link(self, action, child, parent):
-        require(self.route.read(("dev-parent", parent.number, child.number)) is True)
+        require(
+            self.route.read(("link-plan-entry", parent.number, child.number)) is True
+        )
         host = replace(self, pair=(child, parent))
         result = Backlog(host).edge(action, child, parent, "parent", True)
         if result.status == "completed":
@@ -134,7 +156,8 @@ class IssueHost:
             expected, body, p = self._link_request()
             require(key.startswith("edge:") and path == expected and data == body)
             require(
-                self.route.read(("dev-parent", parent.number, child.number)) is True
+                self.route.read(("link-plan-entry", parent.number, child.number))
+                is True
             )
             require(not Backlog(self)._relation(child.number, p, "parent"))
             return ["unlinked", p["id"], body]

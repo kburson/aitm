@@ -460,7 +460,8 @@ def test_two_roles_never_fall_back():
     assert Board(Route(d, op, "publish", "primary"), 101, "I").join() == "item"
 
 
-def test_child_issuance_and_link():
+@pytest.mark.parametrize("revoke", [None, "issue", "link"])
+def test_child_issuance_and_link(revoke):
     d = destination()
     op = Fake(d)
     route = Route(d, op, "prepare", "bot")
@@ -480,12 +481,12 @@ def test_child_issuance_and_link():
         }
     )
     old = op.get
-    dev = False
+    allowed = set()
     parent = op.rows[0] | dict(number=478, id=478, state="open")
 
     def get(r):
-        if r[0] == "dev-parent":
-            return dev
+        if r[0] in ("issue-plan-entry", "link-plan-entry"):
+            return r in allowed
         if r[0] == "GET":
             if r[1].endswith("/478"):
                 return parent
@@ -500,11 +501,35 @@ def test_child_issuance_and_link():
     with pytest.raises(Hold):
         provider.dispatch(request, claim)
     assert not op.writes
-    dev = True
+    allowed.add(("issue-plan-entry", 478, "first", "d" * 64, "a" * 64, "b" * 64))
+    consume = op.consume
+
+    def withdraw(key, fingerprint):
+        allowed.clear()
+        return consume(key, fingerprint)
+
+    if revoke == "issue":
+        op.consume = withdraw
+        assert provider.dispatch(request, claim).status == "uncertain"
+        assert op.claims and not op.writes
+        return
     child = provider.dispatch(request, claim).issue
     assert child.number == 101
     op.rows[-1]["state"] = "open"
     action = ActionKey(operation_id="prepare", action_id="link")
+    with pytest.raises(Hold):
+        host.link(action, child, IssueRef(issuer=issuer, number=478))
+    assert len(op.writes) == 1
+    allowed.clear()
+    allowed.add(("link-plan-entry", 478, 101))
+    if revoke == "link":
+        op.consume = withdraw
+        assert (
+            host.link(action, child, IssueRef(issuer=issuer, number=478)).status
+            == "unsupported"
+        )
+        assert len(op.claims) == 2 and len(op.writes) == 1
+        return
     for _ in range(2):
         assert (
             host.link(action, child, IssueRef(issuer=issuer, number=478)).status
