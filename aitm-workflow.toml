@@ -47,7 +47,11 @@ id = "plan"
 label = "Plan"
 onEnter = ["core.plan.admission-ready"]
 action = []
-onExit = ["core.plan.pickup-basis-current"]
+childReadyState = "ready-for-plan"
+onExit = [
+  "core.epic.children-ready",
+  "core.plan.pickup-basis-current"
+]
 
 [[states]]
 id = "dev"
