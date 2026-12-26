@@ -1,0 +1,1 @@
+R2-1 Explicitly removed the candidate guard from Dev exit. Scoped registration only there. Empty Dev to Test edge and Test slots. Review entry retains candidate verification. Hosted contract unchanged.

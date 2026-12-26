@@ -81,3 +81,5 @@ Preserved driver whitespace, CSV line endings, the original review prompt and un
 ## Configurable workflow correction
 
 [Owner direction and corrected eight-state default](workflow-direction.md) · [Design supplement](../design/workflow.md) · [Direct Grok 4.7 High design review](workflow-xpr/design/reviewer-response-2.md) · [Portable validation](workflow-xpr/design/validation.txt). The earlier Dev-before-issuance order is withdrawn. The installed refusal remains historical evidence. No delivery or live authorization.
+
+[Implementation plan](workflow.md) · [Direct Grok 4.7 High plan review](workflow-xpr/plan/reviewer-response-3.md) · [Portable validation](workflow-xpr/plan/validation.txt). Accepted on the third round. Fresh installs only for the corrected eight-state template.
