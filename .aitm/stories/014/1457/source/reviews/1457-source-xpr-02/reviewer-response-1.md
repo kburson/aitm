@@ -1,0 +1,13 @@
+**ACCEPT** head `8090be0cf8f7bb553f6a2d06302cf2c13e641915` tree `dadf31b514b76a83427d48d7508784dc1ddf1c98` against base `c3288a95b1e71486e81db00209133bdb75594a8c`.
+
+Findings: none.
+
+**Guard.** `core.epic.children-ready` is registered only for `onExit`. Profile validation rejects enter, action, and edge placement, a missing or unknown checkpoint, a terminal checkpoint, and an unused `childReadyState`. Unset checkpoints stay off serialized states. Dispatch passes the source checkpoint, profile id, and profile source digest. For an epic, the parent revision must match, `pin_aggregate_scope` must accept exact current coverage, and every child must be nonterminal, on that workflow id and revision, at the configured state id, with description scope equal to the accepted entry scope and current refine evidence: nonblank size, hours greater than 0 within the leaf cap, priority P0–P3. A non-epic on that slot passes before any child read. Plan exit keeps pickup-basis after the new guard. The successor stays the configured edge target. Completion evaluation is unchanged.
+
+**Provider.** Child issuance requires a frozen `PlanEntrySource` whose parent, identity, digest, and kind match the intent, then literal `True` from `issue-plan-entry` carrying parent, entry key, design digest, plan digest, and entry digest. Link requires literal `True` from `link-plan-entry` carrying parent and child number. Route signing still covers destination, including policy and workflow, plus operation, reader, nonce, and response. Each read runs at admission and again on pre-send refresh. Revocation after claim produces no write. Issue and link permissions are independent. Claim, readback, actor, and duplicate-link recovery remain. Permission is the signed read, with no state-name allow and no writer fallback.
+
+**Recovery and defaults.** The fresh-install template alone is backlog, refine, ready-for-plan, plan, dev, test, review, done. Design acceptance stays on Refine entry. Design recovery and reopen land on backlog. Plan exit uses checkpoint `ready-for-plan`. Dev exit is `core.dev.deliverable-registered`. Test onEnter, action, and onExit are empty. Review onEnter keeps `core.dev.review-candidate-current`. Closeout and `core.hosted-delivery/v1` stay. Installed profiles and the repository workflow file are outside this diff.
+
+**Tests.** Faults cover checkpoint, revision, scope, missing and invalid estimates, absent evidence, and empty children, plus a leaf on the shared slot. Dispatch covers a renamed, reordered profile and checks the successor id. The provider test checks exact read parameters, denial with no write, and revocation of each action before send.
+
+Packet sentinel confirmed: `END-1463-8090be0cf8f7bb553f6a2d06302cf2c13e641915`.

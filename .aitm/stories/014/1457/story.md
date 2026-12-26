@@ -17,14 +17,14 @@ expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-26T05:46:13Z"
+updated: "2026-12-26T06:12:18Z"
 ---
 
 # Enable authorized real delivery
 
 ## Workflow correction · 26 December 2026
 
-**Open in Dev.** [Owner correction](plan/workflow-direction.md) · [Accepted design and plan](plan/index.md#configurable-workflow-correction) · [Disconnected planning exit](plan/workflow-results.md). The prior ordering conflict is resolved on a local candidate only. The packaged eight-state walk passed. The simulated child reached readiness and both parent exit checks passed without taking the successor. No PR, merge, live authority or later milestone credit.
+**Open in Dev.** [Owner correction](plan/workflow-direction.md) · [Accepted design and plan](plan/index.md#configurable-workflow-correction) · [Disconnected planning exit](plan/workflow-results.md). The workflow correction landed in [PR #1463](https://github.com/kburson/aitm/pull/1463) with [exact-head XPR and landing proof](source/reviews/1457-source-xpr-02/README.md). The packaged eight-state walk passed. The simulated child reached readiness and both parent exit checks passed without taking the successor. No live authority or later milestone credit.
 
 ## Earlier disconnected rehearsal · 26 December 2026
 
@@ -77,7 +77,8 @@ The earlier estimate and refusal below record the pre-approval decision. The aut
 | Grok 4.7 High workflow subject plan | 145681 | 28928 | 24209 | 15535 | 0.05307128 | unknown |
 | Grok 4.7 High workflow subject leaf design | 85795 | 8832 | 11310 | 8356 | 0.02623848 | unknown |
 | Grok 4.7 High workflow results | 328441 | 45696 | 73237 | 31534 | 0.12189884 | unknown |
-| Known XPR subtotal | 4759388 | 625408 | 720501 | 422800 | 1.45877204 | unknown |
+| Grok 4.7 High PR #1463 | 378675 | 8832 | 25688 | 35404 | 0.09119344 | unknown |
+| Known XPR subtotal | 5138063 | 634240 | 746189 | 458204 | 1.54996548 | unknown |
 
 Provider-reported XPR runs including packet retransmission. Unknowns are excluded from totals. These durations do not measure active author time. See the review records for individual rounds.
 

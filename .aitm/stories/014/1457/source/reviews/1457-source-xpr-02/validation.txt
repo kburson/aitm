@@ -1,0 +1,1 @@
+Core source record validation passed. Declared manual only. 7c9dd8ac131925263308bfe62997213c11a0e76aabf304852cfca8d5a987ca1e

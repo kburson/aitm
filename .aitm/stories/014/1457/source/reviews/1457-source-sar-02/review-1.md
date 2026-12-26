@@ -1,0 +1,9 @@
+# #1457 · Codex author self-review of PR #1463
+
+26 December 2026. [Exact patch](candidate-1.diff). Base c3288a95b1e71486e81db00209133bdb75594a8c, head 8090be0cf8f7bb553f6a2d06302cf2c13e641915, tree dadf31b514b76a83427d48d7508784dc1ddf1c98.
+
+Pass for independent review. I checked the new guard against the pinned workflow ID, revision, checkpoint, accepted plan membership, actual child scope and refinement fields. It reads the pinned child logs and returns their read expectations. A shared leaf slot passes without imposing an epic requirement. Only the new template selects this guard. The existing Refine entry still checks design acceptance. Review entry retains candidate verification. The hosted contract still has role-specific constraints and no broader compatibility is claimed.
+
+I checked separate create and link decisions against the signed Route read and the repeated checks at claim consumption. The trusted external operator supplies independent current plan and action evidence. Permission loss tests verify zero extra effects. The default walk and the separate parent exercise are documented in [the disconnected results](../../../plan/workflow-results.md). The product sources at this head are identical to those tested there.
+
+The initial head c92d727ca failed the tooling registry identity check and an unrelated usage inventory test. Only the registry identity expectation changed. With core.epic.children-ready removed from the new 33 unique entries, the ordered digest is exactly the prior 720ec0f66df37e921906f35a1281ad6967c3182391a04ee58b750fb02573afa3. This checks the exported library, independent of placement in a consumer workflow. Local tooling run 58 passed, 5 skipped. Ruff check and format and git diff --check passed. No changes to the usage package, CI, policies or test exclusions. Exact CI, independent XPR and trusted verifier remain separate gates.

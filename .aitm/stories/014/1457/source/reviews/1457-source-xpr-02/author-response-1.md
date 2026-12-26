@@ -1,0 +1,1 @@
+Codex accepts the independent disposition. No findings to resolve and no changes to the reviewed head. The accepted scope is the configurable planning exit, the default for fresh installs and the separate issuer and link permissions. Existing profiles stay unchanged. No live delivery credit.
