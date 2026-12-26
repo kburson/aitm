@@ -1,0 +1,1 @@
+F1 clarified both signed bindings and rechecks. F2 explicit non-epic pass and preserved pickup check. F3 defined precise readiness and refinement evidence. F4 distinguished independent permissions from existing refinement and transition execution.

@@ -1,0 +1,13 @@
+diff --git a/.aitm/stories/014/1457/design/workflow.md b/.aitm/stories/014/1457/design/workflow.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1457/design/workflow.md
+@@ -0,0 +1,8 @@
++# #1457 · Configured workflow correction
++
++This supersedes the Dev-before-issuance language in #1455 and #1457 for the selected disconnected rehearsal. No live approval. The prior failure report remains historical. The owner defines the workflow. Neither a state named Dev nor any fixed count, labels, order or set of checks is an engine or GitHub requirement.
++
++1. Creation and linking are separately authorized actions. Replace the GitHub adapter's three dev-parent probes with operation-specific, independently signed workflow authorization reads. Bind the current pinned destination, policy, workflow, operation, parent and exact plan-entry source for issuance, or parent and child for linkage. The reader must verify the current accepted plan, exact entry and relevant relationship from current published records and the configured action permission. Deny missing, stale or wrong evidence. Recheck before sending. Retain the current permits, claims, readback, actor and recovery protections. No implicit allow based on a state name.
++2. In the default workflow the epic may reach planning without children. During planning issue and link the accepted entries and refine each child. Before the epic leaves planning, require exact plan coverage and every child currently at the configured readiness checkpoint with matching scope and valid size, positive estimate and priority. The checkpoint is a configured identifier. No comparisons to display text or assumptions about what follows planning. Put readiness in an opt-in exit guard. Keep aggregate delivery and terminal evidence separate. Do not impose this guard on unrelated profiles or ordinary leaf stories.
++3. For this rehearsal select that guard and the existing readiness checkpoint in the consumer configuration. Use the approved Blocked-By example only. Keep child implementation behind the configured parent transition. Exercise renamed states, a different order and a profile without Dev in isolated checks. Test dispatch of configured steps, guard outcomes, action calls and denied writes. Preserve tests proving the particular consumer's selected constraints.
++4. Scope is the installed issuance/link boundary and epic planning check. The existing hosted delivery contract still has specific role bindings. Do not claim arbitrary end-to-end profile support, rewrite that contract, change the repository's delivery sequence, implement the preview or introduce dependencies. No bypass of a refusal. Stop at any unresolved boundary. Keep the ten-hour cap, disconnected evidence and independent reviews.

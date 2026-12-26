@@ -77,3 +77,7 @@ The reviewer agreed that the order is impossible on this route. The reviewer als
 From 04:10:23 through 04:26 UTC plus the prior 54 minutes and 14 seconds, about 70 minutes elapsed in the two execution windows, including waits. Counting the four new provider durations separately as well remains within the ten-hour limit. Exact active engagement unknown.
 
 Preserved driver whitespace, CSV line endings, the original review prompt and unified diff context verbatim. Git whitespace warnings in those four evidence files are expected. Verified the staged file hashes.
+
+## Configurable workflow correction
+
+[Owner direction and corrected eight-state default](workflow-direction.md) · [Design supplement](../design/workflow.md) · [Direct Grok 4.7 High design review](workflow-xpr/design/reviewer-response-2.md) · [Portable validation](workflow-xpr/design/validation.txt). The earlier Dev-before-issuance order is withdrawn. The installed refusal remains historical evidence. No delivery or live authorization.
