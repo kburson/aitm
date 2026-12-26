@@ -1,0 +1,9 @@
+diff --git a/.aitm/stories/014/1456/plan/approval-a/plan.md b/.aitm/stories/014/1456/plan/approval-a/plan.md
+--- a/.aitm/stories/014/1456/plan/approval-a/plan.md
++++ b/.aitm/stories/014/1456/plan/approval-a/plan.md
+@@ -15,3 +15,5 @@
+     {"v": 0, "story": I, "ts": "UTC", "type": "core.link.dependency-reconciled", "actor": {"kind": "agent", "harness": "codex", "on-behalf-of": "kburson"}, "data": DATA, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false, "authority": "Owner Approval A, #1456. Record #129 line 8 replacement of #135 by #300. Hosted graph confirmed."}}
+ 
+ All inherited migration, declaration, publication failure, restore and reservation tests are strictly local simulations under network denial using a bundle of that child and pinned trunk. No operation against a real store, no issue creation even in the reservation probe, no publication to a real remote from simulations. Discard simulation refs from consideration for push. Only the unconverted two-line correction and separately reviewed reporting and tracking in the original planning checkout are eligible to fast-forward.
++
++Append to .aitm/stories/001/129/events.jsonl and .aitm/stories/001/135/events.jsonl respectively. Pinned packages/aitm-core/src/aitm_core/migration/v0.py lines 78–87 maps removed_prerequisite to forward False and removed_dependent to reverse False. The legacy replacement and removed keys on line 8 have no such mapping. Provenance describes manual recording only. This contract is normative and complete. Void all other tip-selection directions wherever printed, specifically Exact execution details first paragraph and Common controls re-pinning. Never select another pair by readback. Stop on any difference.

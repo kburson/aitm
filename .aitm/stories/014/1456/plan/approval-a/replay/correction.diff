@@ -1,0 +1,12 @@
+diff --git a/.aitm/stories/001/129/events.jsonl b/.aitm/stories/001/129/events.jsonl
+index e507f05af..330c1618f 100644
+--- a/.aitm/stories/001/129/events.jsonl
++++ b/.aitm/stories/001/129/events.jsonl
+@@ -11,0 +12 @@
++{"v": 0, "story": 129, "ts": "2026-12-26T13:53:57Z", "type": "core.link.dependency-reconciled", "actor": {"kind": "agent", "harness": "codex", "on-behalf-of": "kburson"}, "data": {"removed_prerequisite": 135}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false, "authority": "Owner Approval A, #1456. Record #129 line 8 replacement of #135 by #300. Hosted graph confirmed."}}
+diff --git a/.aitm/stories/001/135/events.jsonl b/.aitm/stories/001/135/events.jsonl
+index 6f688090c..377651d0d 100644
+--- a/.aitm/stories/001/135/events.jsonl
++++ b/.aitm/stories/001/135/events.jsonl
+@@ -7,0 +8 @@
++{"v": 0, "story": 135, "ts": "2026-12-26T13:53:57Z", "type": "core.link.dependency-reconciled", "actor": {"kind": "agent", "harness": "codex", "on-behalf-of": "kburson"}, "data": {"removed_dependent": 129}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false, "authority": "Owner Approval A, #1456. Record #129 line 8 replacement of #135 by #300. Hosted graph confirmed."}}

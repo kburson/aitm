@@ -1,0 +1,30 @@
+{
+  "duration_ms": 128442,
+  "total_cost_usd": 0.035632,
+  "usage": {
+    "input_tokens": 12911,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 12427,
+    "reasoning_tokens": 11915,
+    "total_tokens": 34170,
+    "inputTokens": 12911,
+    "outputTokens": 12427,
+    "cacheReadTokens": 8832,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 11915
+  },
+  "stopReason": "cancelled",
+  "subtype": "error",
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 12911,
+      "outputTokens": 12427,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.035632
+    }
+  },
+  "is_error": true
+}

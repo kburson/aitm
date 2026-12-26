@@ -1,0 +1,10 @@
+source ./lib
+for r in A B;do
+ cd "$D/$r"
+ cli --dry-run --tip "$pin" > "../$r.preview"
+ test "$(git rev-parse planning)" = "$pin"
+done
+cmp "$D/A.preview" "$D/B.preview"
+cli --apply --expected-tip "$(git rev-parse planning^)" > ../stale.json || true
+test "$(git rev-parse planning)" = "$pin"
+test "$(git -C ../B.git rev-parse planning)" = "$pin"

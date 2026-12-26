@@ -1,0 +1,16 @@
+source ./lib
+py results.py
+py output.py A
+py output.py B
+py - <<'PY'
+from pathlib import Path
+lines=sum([p.read_text().splitlines() for p in Path().glob('key*.log')],[])
+assert sorted(lines)==sorted([str(i)+' reserved' for i in range(52)]+['unused control accepted'])
+print('52 conflicts and unused control passed')
+PY
+git init -q --bare fresh.git
+git -C fresh.git fetch -q "$D/input.bundle" 'refs/heads/*:refs/heads/*'
+git -C fresh.git fsck --full --no-dangling
+sed -e 's/restore.git/fresh.git/g' -e "s/index('A',rev)==index('B',rev)/index('restore.git',rev)/" verify_input.py > restore.py
+py restore.py
+date -u

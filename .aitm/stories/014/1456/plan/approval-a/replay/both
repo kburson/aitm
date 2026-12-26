@@ -1,0 +1,7 @@
+set -eu
+bash safe run A > run-A.log 2>&1 & a=$!
+bash safe run B > run-B.log 2>&1 & b=$!
+wait "$a"
+wait "$b"
+bash safe probes > probes.log 2>&1
+bash safe finalcheck > finalcheck.log 2>&1

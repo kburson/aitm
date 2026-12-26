@@ -1,0 +1,11 @@
+source ./lib
+cd A
+py ../config.py
+git add aitm-history-approval.json
+git commit -qm 'Synthetic historical witness on isolated copy only'
+git add aitm.user.toml
+git commit -qm 'Synthetic exact declaration on isolated copy only'
+git log -2 --format='%H %P'
+git -C ../B fetch -q "$D/A" trunk
+git -C ../B merge --ff-only FETCH_HEAD
+for r in A B; do git -C "$D/$r" push -q origin trunk;done

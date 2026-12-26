@@ -1,0 +1,14 @@
+source ./lib
+cd A
+py - <<'PY'
+from aitm_core.migration.inventory import inventory_v0
+from aitm_core.migration.v0 import map_v0
+import json,subprocess
+after=json.load(open('../links.json'))
+new={(int(n),p) for n,v in after.items() for p in v['blocked_by']}
+m=map_v0(inventory_v0(subprocess.check_output(['git','rev-parse','planning^']).decode().strip()))
+old={(x.story,x.prerequisite) for x in m.dependencies}
+assert new==old-{(129,135)} and (129,300) in new
+assert {(x.child,x.parent) for x in m.parentage}=={(int(n),v['parent']) for n,v in after.items() if v['parent']}
+print('Removed only (129,135). Retained (129,300).',len(new),'dependencies, unchanged parentage.')
+PY

@@ -1,0 +1,12 @@
+diff --git a/.aitm/stories/014/1456/plan/approval-a/plan.md b/.aitm/stories/014/1456/plan/approval-a/plan.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1456/plan/approval-a/plan.md
+@@ -0,0 +1,7 @@
++# #1456 · Approval A correction and replay
++
++Apply the previously accepted #1456 design and JIT with this scoped amendment. Trunk 01eecb693ac8006f5d1c9598ba2e68ddc662fbc7, planning 4383612a65242f0ec51a3c343d499f69041c69b1. No shared migration. Approval A explicitly permits the two removal observations, reviewed evidence and tracking closeout only.
++
++1. Confirm the hosted GraphQL parent and blocker graph and published #129 line 8. Require #135 absent and #300 present as #129 prerequisites. On a local candidate append a fresh v0 core.link.dependency-reconciled observation with removed_prerequisite 135 on #129 and removed_dependent 129 on #135. Use current UTC and manual-bootstrap owner provenance. No edits to earlier bytes, headers, hosted edges or other relationships.
++2. Before pushing, compare installed mapping for base and candidate. Require exactly that one pair removed, unchanged parents and preserved #300. Reconcile with the full current graph. Preserve previously explained closed-only historical differences. Require no new gap. Verify installed wheels against pinned trunk. Use isolated network-denied copies only, the new exact candidate as input, and the accepted two-run migration, failure, inventory, recovery, reservation and restore protocol. Verify all prior reservations by identity and any additions individually. Use only synthetic approval material in the copies.
++3. Require exact Grok 4.7 High results XPR covering the correction, replay and residual limits before publication. Recheck remote tips and relationship prior to fast-forward. Hold on drift or failed proof. Preserve original evidence and historical approvals. Subsequent evidence and closeout commits are outside this sample. Repeat on frozen inputs under separate #1458 approval. No code changes, shared declarations, activation or issuance.

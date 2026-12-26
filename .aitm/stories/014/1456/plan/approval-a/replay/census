@@ -1,0 +1,3 @@
+source ./lib
+cd A
+py ../census.py

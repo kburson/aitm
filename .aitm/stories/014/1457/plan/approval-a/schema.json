@@ -1,0 +1,150 @@
+{
+  "project": "PVT_kwHOABCEY84Bq1hZ",
+  "fields": [
+    {
+      "id": "PVTSSF_lAHOABCEY84Bq1hZzhpK0ds",
+      "name": "Status",
+      "dataType": "SINGLE_SELECT",
+      "options": [
+        {
+          "id": "f75ad846",
+          "name": "Backlog"
+        },
+        {
+          "id": "d220c89a",
+          "name": "Refine"
+        },
+        {
+          "id": "08afe404",
+          "name": "Ready for Planning"
+        },
+        {
+          "id": "658d1445",
+          "name": "Planning"
+        },
+        {
+          "id": "47fc9ee4",
+          "name": "Dev"
+        },
+        {
+          "id": "4de1ce11",
+          "name": "Test"
+        },
+        {
+          "id": "4cc61d42",
+          "name": "In review"
+        },
+        {
+          "id": "98236657",
+          "name": "Done"
+        },
+        {
+          "id": "9efe4365",
+          "name": "Discarded"
+        }
+      ]
+    },
+    {
+      "id": "PVTF_lAHOABCEY84Bq1hZzhpK0d8",
+      "name": "Linked pull requests",
+      "dataType": "LINKED_PULL_REQUESTS"
+    },
+    {
+      "id": "PVTSSF_lAHOABCEY84Bq1hZzhpK1fM",
+      "name": "Size",
+      "dataType": "SINGLE_SELECT",
+      "options": [
+        {
+          "id": "eff732af",
+          "name": "XS"
+        },
+        {
+          "id": "9592a5a3",
+          "name": "S"
+        },
+        {
+          "id": "9728cbdc",
+          "name": "M"
+        },
+        {
+          "id": "c53df028",
+          "name": "L"
+        },
+        {
+          "id": "7b141a16",
+          "name": "XL"
+        },
+        {
+          "id": "6f8e12e4",
+          "name": "Epic"
+        }
+      ]
+    },
+    {
+      "id": "PVTF_lAHOABCEY84Bq1hZzhpK1fU",
+      "name": "Estimate",
+      "dataType": "NUMBER"
+    },
+    {
+      "id": "PVTF_lAHOABCEY84Bq1hZzhpPgWw",
+      "name": "Actual",
+      "dataType": "NUMBER"
+    },
+    {
+      "id": "PVTF_lAHOABCEY84Bq1hZzhpXV-s",
+      "name": "Cost",
+      "dataType": "NUMBER"
+    },
+    {
+      "id": "PVTF_lAHOABCEY84Bq1hZzhpXtas",
+      "name": "Actual coverage",
+      "dataType": "TEXT"
+    },
+    {
+      "id": "PVTF_lAHOABCEY84Bq1hZzhp-qJA",
+      "name": "Blocked-By",
+      "dataType": "TEXT"
+    },
+    {
+      "id": "PVTSSF_lAHOABCEY84Bq1hZzhp-w0E",
+      "name": "Disposition",
+      "dataType": "SINGLE_SELECT",
+      "options": []
+    }
+  ],
+  "disposition": {
+    "id": "IFSS_kgDOAvnjuQ",
+    "fullDatabaseId": "49931193",
+    "name": "Disposition",
+    "options": [
+      {
+        "id": "IFSSO_kgDOBTX4kA",
+        "name": "BLOCKED"
+      },
+      {
+        "id": "IFSSO_kgDOBTX4kQ",
+        "name": "Delivered"
+      },
+      {
+        "id": "IFSSO_kgDOBTX4kg",
+        "name": "Discarded"
+      },
+      {
+        "id": "IFSSO_kgDOBTX4kw",
+        "name": "Duplicate"
+      },
+      {
+        "id": "IFSSO_kgDOBTX4lA",
+        "name": "Replaced"
+      },
+      {
+        "id": "IFSSO_kgDOBTX4lQ",
+        "name": "Incorporated"
+      },
+      {
+        "id": "IFSSO_kgDOBTX4lg",
+        "name": "Deferred"
+      }
+    ]
+  }
+}
