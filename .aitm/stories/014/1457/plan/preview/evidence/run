@@ -1,0 +1,7 @@
+set -eu
+for phase in "$@";do
+ rc=0; bash off "$Z/run.py" "$L" "$phase" >"$phase.out" 2>&1 || rc=$?
+ echo "$phase $rc"
+ tail -5 "$phase.out"|cut -c1-200
+ case "$phase" in create|member|set-*) test "$rc" = 75;; *) test "$rc" = 0;;esac
+done

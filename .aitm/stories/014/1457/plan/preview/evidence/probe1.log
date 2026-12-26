@@ -1,0 +1,4 @@
+before ['686db0f8bd6bda91572992bc53e7dd0f06e52740', 6, 6, 1, [('{"field": {"id": "PVTSSF_lAHOABCEY84Bq1hZzhpK0ds"}, "updatedAt": "2026-12-26T04:21:02.248853+00:00", "name": "Planning", "optionId": "658d1445"}',)]] plan 455fd4a1369b15588fa1923b36bd808eb48eddb40a7c2f0f6bc09d44fb0517ce guard GuardDecision(status='blocked', code='accepted-child-scope-empty', reason=None, reads=(), plan_generation=None, source=None, binding=None, source_commits=None, candidate_admission=None, local_candidate_admission=None, local_delivery_phase=None, deliverable=None, composed_source=None)
+active route, signed dev-parent false
+plan entry issuance admission held
+after ['686db0f8bd6bda91572992bc53e7dd0f06e52740', 6, 6, 1, [('{"field": {"id": "PVTSSF_lAHOABCEY84Bq1hZzhpK0ds"}, "updatedAt": "2026-12-26T04:21:02.248853+00:00", "name": "Planning", "optionId": "658d1445"}',)]]

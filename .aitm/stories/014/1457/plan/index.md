@@ -59,3 +59,21 @@ Provider-reported new input excludes separately counted cache reads. Output incl
 [PR #1462 review and trusted verification](../source/reviews/1457-source-xpr-01/README.md) · [Result](configured-results.md) · [Grok 4.7 High XPR](reviews/1457-results-xpr-ports/reviewer-response-1.md) · [Portable validation](reviews/1457-results-xpr-ports/validation.txt) · [Combined review costs](../story.md#agent-cost)
 
 The adapter landed on trunk. The owner has not selected a useful parent and sole leaf. Keep the full disconnected rehearsal and story open. Recheck the current graph and budget before that rehearsal. At 21:47 UTC about 54 minutes elapsed since the 20:53:13 authorization, including external waits. No exact active-time measurement. No live authority.
+
+## Blocked-By preview
+
+26 December 2026 · Owner selection resolved for disconnected rehearsal only. [Partial result](preview/results.md) · [Replay instructions](preview/evidence/README.md) · [Validated targets](preview/validation.txt) · [Checksums](preview/SHA256SUMS).
+
+| Exact subject | Direct Grok 4.7 High XPR | Disposition |
+|---|---|---|
+| [Simulated design](preview/docs/design.md) | [Round 1](preview/reviews/design/reviewer-response-1.md), [round 2](preview/reviews/design/reviewer-response-2.md) | F1 and F2 addressed, accepted |
+| [Simulated plan](preview/docs/plan.md) | [Round 1](preview/reviews/plan/reviewer-response-1.md) | Accepted |
+| [Hold report](preview/results.md) | [Round 1](preview/reviews/results/reviewer-response-1.md) | Accepted without delivery credit |
+
+Each folder includes prompt, direct response, author disposition, CLI usage, time bounds and declared-manual portable replay. Codex authored and responded. Separate direct Grok sessions, limit twenty rounds each. Raw transport remains private. [Updated cost table](../story.md#agent-cost).
+
+The reviewer agreed that the order is impossible on this route. The reviewer also flagged the message about no authored changes. [Core sync](https://github.com/kburson/aitm/blob/c3288a95b1e71486e81db00209133bdb75594a8c/packages/aitm-core/src/aitm_core/store/sync.py#L661-L666) returns COMPLETED for that message. The unmet aggregate prerequisite is independently reproduced. A later successful promotion remains unproven. No order change applied.
+
+From 04:10:23 through 04:26 UTC plus the prior 54 minutes and 14 seconds, about 70 minutes elapsed in the two execution windows, including waits. Counting the four new provider durations separately as well remains within the ten-hour limit. Exact active engagement unknown.
+
+Preserved driver whitespace, CSV line endings, the original review prompt and unified diff context verbatim. Git whitespace warnings in those four evidence files are expected. Verified the staged file hashes.

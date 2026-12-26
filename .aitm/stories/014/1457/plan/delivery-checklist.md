@@ -21,3 +21,5 @@ December 25 · Configuration replan [plan XPR](../plan/reviews/1457-plan-xpr-202
 [PR #1462 XPR](../source/reviews/1457-source-xpr-01/README.md) accepted the exact head and tree with 29 passing checks, five skipped and successful trusted readback. No live authorization or subject rehearsal credit.
 
 25 December · [Configured adapter results](configured-results.md) and [Grok 4.7 High XPR](reviews/1457-results-xpr-ports/reviewer-response-1.md) accepted as a partial result only. Landed launcher, smoke, stale refusal, candidate and landing proof retained. Open in Dev pending owner intake selection and full rehearsal.
+
+26 December · [Blocked-By preview selected and rehearsed through Planning](index.md#blocked-by-preview). Direct Grok 4.7 High accepted the exact partial record. The parent needs a child for Dev and the issuer needs parent Dev to create that child. No child send. Resolve the ordering before continuing. Keep hosted eligibility, all remaining lifecycle evidence and delivery open. No live or feature authority.

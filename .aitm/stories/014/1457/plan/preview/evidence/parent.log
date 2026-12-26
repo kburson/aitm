@@ -1,0 +1,23 @@
+('describe', 900001) completed verified 15f1adc06010ed8c61940fe3420494b3c87217ae
+('bind', 900001) completed not-applicable 15f1adc06010ed8c61940fe3420494b3c87217ae
+('promote', 900001) completed verified 512268ddc2873479bc8e734afd8a165bb3191a41
+('sync', 900001) completed verified 236d1b6786e8312113876a7d85bb5b35aa9f6319
+('review', 'import') completed verified 840dc1f1d07a07545013cb97d382c29072a8be4d
+('design', 'accept') completed verified 4d650c30c8bc4f66cc787a816f1f973fbb11e771
+('promote', 900001) completed verified dd38d23844742c6fc29ffd9676def50941757916
+persisted then process death set-refine ['offline-item-900001', 'd220c89a']
+observed refine dd38d23844742c6fc29ffd9676def50941757916 d220c89a 4
+('estimate', '--story') completed verified 8881ac3535492efc4fd1b08f4d4796bca24a4294
+('promote', 900001) completed verified ef353099aebdf1266971b0922e907d97e1e80c0e
+persisted then process death set-ready-for-plan ['offline-item-900001', '08afe404']
+observed ready-for-plan ef353099aebdf1266971b0922e907d97e1e80c0e 08afe404 5
+('promote', 900001) completed verified d7b7ae25781b8dab0d065ee0e68ae68793e79338
+persisted then process death set-plan ['offline-item-900001', '658d1445']
+observed plan d7b7ae25781b8dab0d065ee0e68ae68793e79338 658d1445 6
+('sync', 900001) completed verified 2771eed7496d277f813acea74b7712e0805605d2
+('review', 'import') completed verified 99dae214a91d77533f13c6755a6b953024a439fb
+('plan', 'accept') completed verified 686db0f8bd6bda91572992bc53e7dd0f06e52740
+parent before Dev plan [] 455fd4a1369b15588fa1923b36bd808eb48eddb40a7c2f0f6bc09d44fb0517ce
+('promote', 900001) refused not-applicable 686db0f8bd6bda91572992bc53e7dd0f06e52740
+Dev decision {"schema": "aitm.command-result/v1", "operation_id": "ad27da3b20724d20aa052d981718f9c7", "local": "refused", "publication": "not-applicable", "pending": [], "evidence": ["Completed transition prerequisite operation 0069cbf4350c498d962b75f80afea5a2.", "No selected authored changes.", "The exact accepted aggregate child scope is required."], "recovery": null}
+after plan [] 686db0f8bd6bda91572992bc53e7dd0f06e52740 686db0f8bd6bda91572992bc53e7dd0f06e52740

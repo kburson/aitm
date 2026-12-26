@@ -1,0 +1,2 @@
+7bf5343921cee698464e58c364272ff8b764f3801251d927b66c3f2f5142cfb5  aitm_core-0.1.0-py3-none-any.whl
+9a1b7f6f149e035b648ebf71996ae1e5c9bd7703ac5568462c485fffb70eef81  aitm_github-0.2.0-py3-none-any.whl

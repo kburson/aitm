@@ -1,0 +1,2 @@
+('review', 'import') integrity-error not-applicable 236d1b6786e8312113876a7d85bb5b35aa9f6319
+AssertionError: {'schema': 'aitm.command-result/v1', 'operation_id': '912a9488cb41484e872dfa6cacc79f36', 'local': 'integrity-error', 'publication': 'not-applicable', 'pending': [], 'evidence': ['submitted review evidence requires participant and submission time'], 'recovery': None}

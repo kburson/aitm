@@ -12,21 +12,25 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:06Z"
 estimate: {"agent-hours": 10, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md", "design/namespace.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md", "plan/authorization.md", "plan/namespace.md", "plan/configured-results.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md", "design/namespace.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md", "plan/authorization.md", "plan/namespace.md", "plan/configured-results.md", "plan/preview/results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T21:47:13Z"
+updated: "2026-12-26T04:26:01Z"
 ---
 
 # Enable authorized real delivery
+
+## Disconnected rehearsal · 26 December 2026
+
+The owner selected the Blocked-By preview. [The rehearsal stopped at Planning](plan/preview/results.md). The parent requires an issued child to enter Dev and the configured issuer requires the parent in Dev to create that child. Keep #1457 open. No live approval or feature budget. [Direct reviews and evidence](plan/index.md#blocked-by-preview).
 
 ## Delivery progress · 25 December 2026
 
 **Open in Dev.** [PR #1462](https://github.com/kburson/aitm/pull/1462) merged as c3288a95b after [independent source XPR](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/source/reviews/1457-source-xpr-01/README.md). The configured adapter and namespace readback are installed on disconnected copies. Two lost board replies recovered without duplicate writes. [Results and remaining checks](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/configured-results.md) · [Review index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/index.md).
 
-The next step is an owner-selected parent and sole leaf for the disconnected rehearsal. No feature spending, real issuance, production activation or live exception is included. The ten-hour cap applies to all #1457 work under the latest decision. Earlier records below remain historical.
+At that time the owner had yet to select the rehearsal subject. No feature spending, real issuance, production activation or live exception is included. The ten-hour cap applies to all #1457 work under the latest decision. Earlier records below remain historical.
 
 ## Owner decision · 25 December 2026
 
@@ -60,7 +64,10 @@ The earlier estimate and refusal below record the pre-approval decision. The aut
 | Grok 4.7 High results-child | 170476 | 8832 | 17481 | 17415 | 0.04891512 | unknown |
 | Grok 4.7 High results ports | 125558 | 8832 | 27454 | 15175 | 0.05112716 | unknown |
 | Grok 4.7 High source | 391621 | 189056 | 81462 | 29692 | 0.14810536 | unknown |
-| Known XPR subtotal | 2810468 | 365568 | 418326 | 243779 | 0.84391740 | unknown |
+| Grok 4.7 High preview design | 146914 | 28288 | 20050 | 12026 | 0.04297600 | unknown |
+| Grok 4.7 High preview plan | 104937 | 8832 | 11227 | 10551 | 0.03065984 | unknown |
+| Grok 4.7 High preview results | 160637 | 8832 | 27215 | 14037 | 0.04864312 | unknown |
+| Known XPR subtotal | 3222956 | 411520 | 476818 | 280393 | 0.96619636 | unknown |
 
 Provider-reported XPR runs including packet retransmission. Unknowns are excluded from totals. These durations do not measure active author time. See the review records for individual rounds.
 

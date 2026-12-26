@@ -1,0 +1,120 @@
+{
+  "id": "PVT_kwHOABCEY84Bq1hZ",
+  "fields": {
+    "nodes": [
+      {
+        "id": "PVTSSF_lAHOABCEY84Bq1hZzhpK0ds",
+        "name": "Status",
+        "dataType": "SINGLE_SELECT",
+        "isIssueField": false,
+        "options": [
+          {
+            "name": "Backlog",
+            "id": "f75ad846"
+          },
+          {
+            "name": "Refine",
+            "id": "d220c89a"
+          },
+          {
+            "name": "Ready for Planning",
+            "id": "08afe404"
+          },
+          {
+            "name": "Planning",
+            "id": "658d1445"
+          },
+          {
+            "name": "Dev",
+            "id": "47fc9ee4"
+          },
+          {
+            "name": "Test",
+            "id": "4de1ce11"
+          },
+          {
+            "name": "In review",
+            "id": "4cc61d42"
+          },
+          {
+            "name": "Done",
+            "id": "98236657"
+          },
+          {
+            "name": "Discarded",
+            "id": "9efe4365"
+          }
+        ]
+      },
+      {
+        "id": "PVTF_lAHOABCEY84Bq1hZzhpK0d8",
+        "name": "Linked pull requests",
+        "dataType": "LINKED_PULL_REQUESTS"
+      },
+      {
+        "id": "PVTSSF_lAHOABCEY84Bq1hZzhpK1fM",
+        "name": "Size",
+        "dataType": "SINGLE_SELECT",
+        "isIssueField": false,
+        "options": [
+          {
+            "name": "XS",
+            "id": "eff732af"
+          },
+          {
+            "name": "S",
+            "id": "9592a5a3"
+          },
+          {
+            "name": "M",
+            "id": "9728cbdc"
+          },
+          {
+            "name": "L",
+            "id": "c53df028"
+          },
+          {
+            "name": "XL",
+            "id": "7b141a16"
+          },
+          {
+            "name": "Epic",
+            "id": "6f8e12e4"
+          }
+        ]
+      },
+      {
+        "id": "PVTF_lAHOABCEY84Bq1hZzhpK1fU",
+        "name": "Estimate",
+        "dataType": "NUMBER"
+      },
+      {
+        "id": "PVTF_lAHOABCEY84Bq1hZzhpPgWw",
+        "name": "Actual",
+        "dataType": "NUMBER"
+      },
+      {
+        "id": "PVTF_lAHOABCEY84Bq1hZzhpXV-s",
+        "name": "Cost",
+        "dataType": "NUMBER"
+      },
+      {
+        "id": "PVTF_lAHOABCEY84Bq1hZzhpXtas",
+        "name": "Actual coverage",
+        "dataType": "TEXT"
+      },
+      {
+        "id": "PVTF_lAHOABCEY84Bq1hZzhp-qJA",
+        "name": "Blocked-By",
+        "dataType": "TEXT"
+      },
+      {
+        "id": "PVTSSF_lAHOABCEY84Bq1hZzhp-w0E",
+        "name": "Disposition",
+        "dataType": "SINGLE_SELECT",
+        "isIssueField": true,
+        "options": []
+      }
+    ]
+  }
+}
