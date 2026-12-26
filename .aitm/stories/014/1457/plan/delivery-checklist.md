@@ -31,3 +31,13 @@ December 25 · Configuration replan [plan XPR](../plan/reviews/1457-plan-xpr-202
 26 December · [Continuation results](remaining/results.md) and [direct Grok 4.7 High records](remaining/README.md). Both simulated subjects reached Dev. Three additional mapped Status effects recovered exactly once. No candidate capture for Review. Leave terminal checks and delivery open. About 181 elapsed minutes across five windows including waits.
 
 26 December · [Disconnected Blocked-By rehearsal](fixture-preview/results.md) and [direct Grok 4.7 High reviews](fixture-preview/README.md). Both synthetic subjects reached Done with 14 checks each, separate terminal validation and confirmed projection actions. Repeated reads matched. No live operations, product change or hosted acceptance. #1457 remains open. Through 08:15 UTC, about 260 cumulative elapsed minutes including waits. Exact active effort and billing are unknown.
+
+## Approval A · 26 December 2026
+
+Qualified the installed route on disconnected copies. Both simulated subjects completed all checks. The owner selected the Blocked-By preview for future delivery. No real subject was issued and the feature has not shipped. [Fixture results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/fixture-preview/results.md) · Linked PRs [#1462](https://github.com/kburson/aitm/pull/1462) and [#1463](https://github.com/kburson/aitm/pull/1463). Live activation remains stopped pending independent Project access and safe refinement writes.
+
+[Approval A evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/approval-a/qualification.md) · [Direct Grok 4.7 High XPR](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1457/plan/approval-a/reviews/qualification/validation.txt)
+
+Partial Actual through 2026-12-26T14:15:10Z includes about 295 elapsed minutes across measured windows, including waits and overlapping closeout time. Project Cost is the known XPR subtotal. Author usage and billed amounts are unknown.
+
+Completed. Verified Delivered and Done by GraphQL. Earlier holds here are historical. No activation authority.
