@@ -1,0 +1,20 @@
+('describe', 900001) completed verified 3e58331a9cd5f2745930bfae021867161eabd3de
+('bind', 900001) completed not-applicable 3e58331a9cd5f2745930bfae021867161eabd3de
+('promote', 900001) completed verified 4147ab3115c5e97dc383e6a01a80cc160dd5e854
+('sync', 900001) completed verified d51877f3e43f172a2c207569a72509d02352f2ba
+('review', 'import') completed verified 877c803ef58abb22b55a9cdd321447ecb69896a8
+('design', 'accept') completed verified 4bad023bfa88ccf77fd7960aaf604b89f945007f
+('promote', 900001) completed verified fd4853b6e3a7dacda59e6050dc6a6ed143597732
+persisted then process death set-refine ['offline-item-900001', 'd220c89a']
+observed refine fd4853b6e3a7dacda59e6050dc6a6ed143597732 d220c89a 4
+('estimate', '--story') completed verified 1e9f6ffa4f3e0973a00c462ef430155ac5e31d84
+('promote', 900001) completed verified ae6475970f29ba57f349d6a3da1e1518b5837e59
+persisted then process death set-ready-for-plan ['offline-item-900001', '08afe404']
+observed ready-for-plan ae6475970f29ba57f349d6a3da1e1518b5837e59 08afe404 5
+('promote', 900001) completed verified 702edfccc972d51067ec3804376018a99fcb812d
+persisted then process death set-plan ['offline-item-900001', '658d1445']
+observed plan 702edfccc972d51067ec3804376018a99fcb812d 658d1445 6
+('sync', 900001) completed verified 0414aa3dafb809a15aded369fb22fc80e549073f
+('review', 'import') completed verified 2d096d0a5afbac6b80f6c313b6d8f3e069ece0c5
+('plan', 'accept') completed verified 1767a01f50b29384e36cbf3c7e715493cdd888ea
+parent at planning plan [] 9dd4916ca890ee52c1ae6f0b18a38ed18c9860bee34f6b3998e095918d12a0db

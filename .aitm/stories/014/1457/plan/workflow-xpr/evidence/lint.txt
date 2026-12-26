@@ -1,0 +1,11 @@
+packages/aitm-core/src/aitm_core/machine/guards.py
+packages/aitm-core/src/aitm_core/machine/profile.py
+packages/aitm-core/src/aitm_core/machine/transitions.py
+packages/aitm-core/src/aitm_core/setup/defaults.py
+packages/aitm-core/tests/integration/test_core_walk.py
+packages/aitm-core/tests/unit/test_configured_readiness.py
+packages/aitm-core/tests/unit/test_housekeeping_defaults.py
+packages/aitm-github/src/aitm_github/configured_issues.py
+packages/aitm-github/tests/test_configured.py
+All checks passed!
+9 files already formatted

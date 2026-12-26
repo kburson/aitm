@@ -1,0 +1,13 @@
+issue 75
+recover 0
+{"schema":"aitm.command-result/v1","operation_id":"581016bedc134534992d8ca18ae1e0ee","local":"completed","publication":"verified","pending":["project-backlog:581016bedc134534992d8ca18ae1e0ee"],"evidence":["Code policy freshness: fresh.","Committed policy 8620726aa297177c963ebdc5da6d9f9e75466b2d (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).","Shared planning status: verified."],"recovery":null,"issue":900002}
+
+recover confirmed a8126a9b133339b0c997419771db05982ac75783 7
+initial 0
+readiness a8126a9b133339b0c997419771db05982ac75783 plan [900002] blocked child-not-ready 900002
+initial confirmed a8126a9b133339b0c997419771db05982ac75783 7
+link 75
+persisted then process death link [900002, 900001]
+linked 0
+EdgeResult(status='completed', retry_after=None)
+linked confirmed a8126a9b133339b0c997419771db05982ac75783 8

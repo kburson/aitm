@@ -1,0 +1,31 @@
+create 75
+recover 0
+{"schema":"aitm.command-result/v1","operation_id":"6dc14417506c43d7810680c93e659568","local":"completed","publication":"verified","pending":["project-backlog:6dc14417506c43d7810680c93e659568"],"evidence":["Code policy freshness: fresh.","Committed policy 8620726aa297177c963ebdc5da6d9f9e75466b2d (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).","Shared planning status: verified."],"recovery":null,"issue":900001}
+
+recover confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 1
+capture 0
+{"schema":"aitm.command-result/v1","operation_id":"6dc14417506c43d7810680c93e659568","local":"completed","publication":"verified","pending":["project-backlog:6dc14417506c43d7810680c93e659568"],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900001}
+
+capture confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 1
+member 75
+persisted then process death member offline-item-900001
+member-again 0
+member-again confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 2
+set-Backlog 75
+persisted then process death set-Backlog ['offline-item-900001', 'f75ad846']
+verify-Backlog 0
+verify-Backlog confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 3
+seal 0
+seal confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 3
+ack 0
+{"schema":"aitm.command-result/v1","operation_id":"6dc14417506c43d7810680c93e659568","local":"completed","publication":"verified","pending":[],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900001}
+
+ack confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 3
+repeat 0
+{"schema":"aitm.command-result/v1","operation_id":"6dc14417506c43d7810680c93e659568","local":"completed","publication":"verified","pending":[],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900001}
+
+repeat confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 3
+stale 0
+{"schema":"aitm.command-result/v1","operation_id":"6dc14417506c43d7810680c93e659568","local":"completed","publication":"verified","pending":["project-backlog:6dc14417506c43d7810680c93e659568"],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900001}
+
+stale confirmed 5f9db0eea4bdba67b342e2906b2bf425e0d0ebf9 3

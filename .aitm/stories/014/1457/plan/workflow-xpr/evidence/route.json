@@ -1,0 +1,34 @@
+{
+  "profile": "packaged",
+  "route": [
+    [
+      "backlog",
+      "refine"
+    ],
+    [
+      "refine",
+      "ready-for-plan"
+    ],
+    [
+      "ready-for-plan",
+      "plan"
+    ],
+    [
+      "plan",
+      "dev"
+    ],
+    [
+      "dev",
+      "test"
+    ],
+    [
+      "test",
+      "review"
+    ],
+    [
+      "review",
+      "done"
+    ]
+  ],
+  "policy_digest": "1719262fae5d95d9446a0c7b836edc5324a603160b85152c62826bb66e5b208e"
+}

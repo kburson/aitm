@@ -1,0 +1,3 @@
+set -eu
+V=$(cat "$D/latest")/venv
+env -i PATH="$V/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" HOME="$D/home" TMPDIR="$D/tmp" UV_CACHE_DIR="$HOME/.cache/uv" UV_OFFLINE=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file GIT_TERMINAL_PROMPT=0 sandbox-exec -p '(version 1)(allow default)(deny network*)' "$V/bin/python" -IB -m pytest -q "$@"

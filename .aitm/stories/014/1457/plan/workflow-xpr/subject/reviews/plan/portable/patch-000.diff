@@ -1,0 +1,11 @@
+diff --git a/.aitm/stories/9000/900001/plan/current.md b/.aitm/stories/9000/900001/plan/current.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/9000/900001/plan/current.md
+@@ -0,0 +1,6 @@
++---
++{"schema":"aitm.doc/v1","role":"plan","story":900001,"title":"Review Blocked-By changes for one issue","source":"source:8620726aa297177c963ebdc5da6d9f9e75466b2d:912c695cff46be025030f2709c26340e53cd5d58","decomposition":{"first":{"kind":"story","description":{"title":"Preview exact blocker additions and removals","scope":"Read-only opt-in details for one issue. No change to default output or writes.","actor":"Operator","want":"see exactly which prerequisites would change","so_that":"I can verify a sync before applying it"},"agent_hours":3.5,"size":"S","priority":"P1","deliverable":"Opt-in single-issue check output and tests","verification":"Focused isolated board sync tests with mutation spies","acceptance_criteria":["Show sorted additions and removals including empty sets","Preserve default output and exit behavior","Reject invalid combinations and perform zero writes"],"dependencies":[]}}}
++---
++One required entry. Use isolated failing tests with fake issue reads and spies on every planning, board and relationship write. Cover add, remove, mixed, no change, default output and invalid combinations. In tools/board_sync/local_sync.py accept --details only with --check and one issue. Render that issue's computed adding and removing sets as sorted prerequisite numbers, including an explicit empty group. Return at the existing check boundary. Do not change comparison, repair, sync, or normal output. Run the focused board sync tests and retain zero-write and default-output evidence. Complete the parent only after this child passes and its delivery is verified. No other feature work. Rehearsal only, no authority to implement the feature.
++
++Assert ascending prerequisite numbers, explicit empty markers on either or both sides, byte-for-byte default output, unchanged sync and existing exit behavior. Invalid --details use must exit unsuccessfully before any comparison output, sync or write. Require all of these checks for acceptance.

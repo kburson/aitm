@@ -1,0 +1,6 @@
+design/workflow.md 2 declared-manual 566fe5932e424170c2819395bf097e96423b57f1965e0680f274a9b000c634a9
+plan/workflow-xpr/subject/docs/design.md 2 declared-manual 5ae2b548f249b2244a969dd4e1a93f00216514946ec57d03fc3f801a59e97cd4
+plan/workflow.md 3 declared-manual 8ca8239f6c0b5d2f4ae08744123977b15e0b7481744d2b8b9f0a992d5506b2be
+plan/workflow-xpr/subject/docs/plan.md 2 declared-manual 91a7df5c5b27c74485b87d621abb412aa8e24e352752c340a4a3d248e221b719
+plan/workflow-xpr/subject/leaf/docs/design.md 1 declared-manual 4138fdcb7c23a609ab26cfc342dd26474a773dded654a59ac17c8df7521786a5
+plan/workflow-results.md 2 declared-manual 5fef1488df014fc6c1c32750a71dea8cd11eec42d807f739cc4a4c8407e8f620

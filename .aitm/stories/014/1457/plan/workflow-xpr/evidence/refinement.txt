@@ -1,0 +1,16 @@
+At base c3288a95b
+[[states]]
+id = "refine"
+label = "Refine"
+onEnter = ["core.design.accepted-current"]
+action = []
+onExit = ["core.refine.complete"]
+
+At head c92d727ca
+[[states]]
+id = "refine"
+label = "Refine"
+onEnter = ["core.design.accepted-current"]
+action = []
+onExit = ["core.refine.complete"]
+

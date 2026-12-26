@@ -1,0 +1,44 @@
+capture 0
+{"schema":"aitm.command-result/v1","operation_id":"581016bedc134534992d8ca18ae1e0ee","local":"completed","publication":"verified","pending":["project-backlog:581016bedc134534992d8ca18ae1e0ee"],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900002}
+
+capture confirmed a8126a9b133339b0c997419771db05982ac75783 8
+member 75
+persisted then process death member offline-item-900002
+member-again 0
+member-again confirmed a8126a9b133339b0c997419771db05982ac75783 9
+set-Backlog 75
+persisted then process death set-Backlog ['offline-item-900002', 'f75ad846']
+verify-Backlog 0
+verify-Backlog confirmed a8126a9b133339b0c997419771db05982ac75783 10
+seal 0
+seal confirmed a8126a9b133339b0c997419771db05982ac75783 10
+ack 0
+{"schema":"aitm.command-result/v1","operation_id":"581016bedc134534992d8ca18ae1e0ee","local":"completed","publication":"verified","pending":[],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900002}
+
+ack confirmed a8126a9b133339b0c997419771db05982ac75783 10
+repeat 0
+{"schema":"aitm.command-result/v1","operation_id":"581016bedc134534992d8ca18ae1e0ee","local":"completed","publication":"verified","pending":[],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900002}
+
+repeat confirmed a8126a9b133339b0c997419771db05982ac75783 10
+stale 0
+{"schema":"aitm.command-result/v1","operation_id":"581016bedc134534992d8ca18ae1e0ee","local":"completed","publication":"verified","pending":["project-backlog:581016bedc134534992d8ca18ae1e0ee"],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900002}
+
+stale confirmed a8126a9b133339b0c997419771db05982ac75783 10
+('bind', 900002) completed not-applicable a8126a9b133339b0c997419771db05982ac75783
+('promote', 900002) completed verified 2f3bcc3159bb550f81b4521b5076c8d0cbef6025
+('sync', 900002) completed verified c5467675aa343e5e27498f67e6e7d525890e4cb0
+('review', 'import') completed verified 92bf5188410e08d8892c04ce0f13291b3192c185
+('design', 'accept') completed verified 8eb5fd672f24afd1f8dd0c2bba9ad1a6b1beb363
+('promote', 900002) completed verified 2bc822b378882d9982761e5887a54b7c3a1eab49
+persisted then process death set-refine ['offline-item-900002', 'd220c89a']
+observed refine 2bc822b378882d9982761e5887a54b7c3a1eab49 d220c89a 11
+('estimate', '--story') completed verified 1dcc3fc2d08113a33773cf8994c94daefa77ecd7
+('promote', 900002) completed verified f584ac7648273d4957065697fc459b70c74a8b92
+persisted then process death set-ready-for-plan ['offline-item-900002', '08afe404']
+observed ready-for-plan f584ac7648273d4957065697fc459b70c74a8b92 08afe404 12
+child ready-for-plan Read-only opt-in details for one issue. No change to default output or writes. phase='refine' basis='clock' agent_hours=3.5 size='S' priority='P1' source='offline' rationale='Accepted scope of Blocked-By preview, isolated checks only' f584ac7648273d4957065697fc459b70c74a8b92
+ready 0
+readiness f584ac7648273d4957065697fc459b70c74a8b92 plan [900002] pass children-ready None
+ready confirmed f584ac7648273d4957065697fc459b70c74a8b92 12
+readiness f584ac7648273d4957065697fc459b70c74a8b92 plan [900002] pass children-ready None
+ready confirmed f584ac7648273d4957065697fc459b70c74a8b92 12

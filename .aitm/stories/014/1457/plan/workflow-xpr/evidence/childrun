@@ -1,0 +1,7 @@
+set -eu
+for phase in "$@"; do
+ rc=0; bash off "$Z/child.py" "$L" "$phase" >"child-$phase.out" 2>&1 || rc=$?
+ echo "$phase $rc"
+ tail -c 830 "child-$phase.out"
+ case "$phase" in issue|link|member|set-*) test "$rc" = 75;; *) test "$rc" = 0;;esac
+done

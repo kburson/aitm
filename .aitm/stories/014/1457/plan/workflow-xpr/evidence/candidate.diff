@@ -1,0 +1,704 @@
+diff --git a/packages/aitm-core/src/aitm_core/machine/guards.py b/packages/aitm-core/src/aitm_core/machine/guards.py
+index 3908d742b..99be39746 100644
+--- a/packages/aitm-core/src/aitm_core/machine/guards.py
++++ b/packages/aitm-core/src/aitm_core/machine/guards.py
+@@ -6,7 +6,11 @@ from typing import Literal, Protocol
+ from aitm_core.ext.api import CapabilityScope, CapabilitySlot
+ from aitm_core.machine.housekeeping import CHECKS
+ from aitm_core.machine.obligations import HOSTED_DELIVERY
+-from aitm_core.machine.profile import RECOVERY_CHECKPOINT_GUARD, WorkflowEdge
++from aitm_core.machine.profile import (
++    CHILDREN_READY,
++    RECOVERY_CHECKPOINT_GUARD,
++    WorkflowEdge,
++)
+ from aitm_core.models.attempts import SourceSnapshot
+ from aitm_core.models.config import DeliveryTarget
+ from aitm_core.models.evidence import (
+@@ -47,6 +51,7 @@ BUILTIN_GUARDS = tuple(
+     CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
+     for rule in (*CORE_GUARDS, *CHECKS)
+ ) + (
++    CapabilitySlot(id=CHILDREN_READY, version=1, kind="guard", placements=("onExit",)),
+     CapabilitySlot(
+         id=RECOVERY_CHECKPOINT_GUARD,
+         version=1,
+@@ -105,6 +110,9 @@ class GuardCall:
+     edge: WorkflowEdge
+     blobs: Blobs
+     policy_digest: str
++    child_ready_state: str | None = None
++    workflow_id: str | None = None
++    workflow_revision: str | None = None
+ 
+ 
+ class KindRequirements(Protocol):
+@@ -136,17 +144,59 @@ def _design(call: GuardCall) -> GuardDecision:
+ 
+ 
+ def _refinement(call: GuardCall, leaf_hours: float) -> GuardDecision:
+-    estimate = call.story.estimates.get("refine")
++    return _refined(call.story, leaf_hours)
++
++
++def _refined(story: LifecycleState, leaf_hours: float) -> GuardDecision:
++    estimate = story.estimates.get("refine")
+     current = (
+         estimate is not None
+         and estimate.agent_hours > 0
+         and bool(estimate.size.strip())
+         and estimate.priority in {"P0", "P1", "P2", "P3"}
+-        and (call.story.kind == "epic" or estimate.agent_hours <= leaf_hours)
++        and (story.kind == "epic" or estimate.agent_hours <= leaf_hours)
+     )
+     return GuardDecision("pass" if current else "blocked", "refinement")
+ 
+ 
++def _children_ready(call: GuardCall, leaf_hours: float) -> GuardDecision:
++    from aitm_core.aggregation import pin_aggregate_scope
++
++    if call.phase != "onExit":
++        return GuardDecision("unavailable", "child-readiness-placement")
++    if call.story.kind != "epic":
++        return GuardDecision("pass", "child-readiness-inapplicable")
++    parent = call.story.workflow_state
++    if (
++        not call.child_ready_state
++        or parent.workflow_id != call.workflow_id
++        or parent.revision != call.workflow_revision
++    ):
++        return GuardDecision("unavailable", "child-readiness-profile")
++    try:
++        pinned = pin_aggregate_scope(call)
++    except ValueError:
++        return GuardDecision("blocked", "child-readiness-invalid-evidence")
++    if isinstance(pinned, GuardDecision):
++        return pinned
++    for key, child in pinned.children.items():
++        life = child.life
++        state = life.workflow_state
++        if (
++            state.terminal
++            or state.workflow_id != call.workflow_id
++            or state.revision != call.workflow_revision
++            or state.state_id != call.child_ready_state
++            or life.description is None
++            or life.description.scope != pinned.entries[key].description.scope
++            or _refined(life, leaf_hours).status != "pass"
++        ):
++            return GuardDecision(
++                "blocked", "child-not-ready", str(life.story_id), reads=pinned.reads
++            )
++    return GuardDecision("pass", "children-ready", reads=pinned.reads)
++
++
+ def core_guard(
+     call: GuardCall,
+     *,
+@@ -162,6 +212,8 @@ def core_guard(
+         return GuardDecision("pass" if ok else "blocked", code)
+ 
+     story = call.story
++    if call.identifier == CHILDREN_READY:
++        return _children_ready(call, leaf_hours)
+     if call.identifier == RECOVERY_CHECKPOINT_GUARD:
+         return GuardDecision("unavailable", "recovery-authority-producer-unavailable")
+     match call.identifier:
+diff --git a/packages/aitm-core/src/aitm_core/machine/profile.py b/packages/aitm-core/src/aitm_core/machine/profile.py
+index a078c84e5..ebfc654ec 100644
+--- a/packages/aitm-core/src/aitm_core/machine/profile.py
++++ b/packages/aitm-core/src/aitm_core/machine/profile.py
+@@ -15,6 +15,7 @@ from aitm_core.models.events import DIGEST
+ if TYPE_CHECKING:
+     from aitm_core.machine.obligations import DeliveryContract
+ 
++CHILDREN_READY = "core.epic.children-ready"
+ RECOVERY_CHECKPOINT_GUARD = "core.recovery.terminal-checkpoint-current"
+ 
+ 
+@@ -43,6 +44,9 @@ class WorkflowState(_ProfileRecord):
+     label: Nonblank
+     on_enter: tuple[Identifier, ...] = Field(default=(), alias="onEnter")
+     action: tuple[Identifier, ...] = ()
++    child_ready_state: Name | None = Field(
++        default=None, alias="childReadyState", exclude_if=lambda value: value is None
++    )
+     on_exit: tuple[Identifier, ...] = Field(default=(), alias="onExit")
+ 
+     @model_validator(mode="after")
+@@ -160,6 +164,19 @@ class WorkflowProfile(_ProfileRecord):
+         ids = {state.id for state in self.states}
+         if len(ids) != len(self.states):
+             raise ValueError("duplicate state ID")
++        for state in self.states:
++            if CHILDREN_READY in (*state.on_enter, *state.action):
++                raise ValueError("child readiness belongs on state exit")
++            if CHILDREN_READY in state.on_exit:
++                if (
++                    state.child_ready_state not in ids
++                    or state.child_ready_state == self.lifecycle.terminal
++                ):
++                    raise ValueError(
++                        "child readiness requires a configured nonterminal checkpoint"
++                    )
++            elif state.child_ready_state is not None:
++                raise ValueError("unused child readiness checkpoint")
+         for destinations in (self.lifecycle, self.recovery):
+             for purpose, destination in destinations.model_dump().items():
+                 if destination not in ids:
+@@ -171,6 +188,8 @@ class WorkflowProfile(_ProfileRecord):
+         pairs: set[tuple[str, str]] = set()
+         ordinary = set(self._ordinary_pairs)
+         for edge in self.edges:
++            if CHILDREN_READY in (*edge.prepare, *edge.guards, edge.operation):
++                raise ValueError("child readiness belongs on state exit")
+             pair = edge.source, edge.target
+             if not ids.issuperset(pair):
+                 raise ValueError(f"edge {pair} refers to an unknown state")
+diff --git a/packages/aitm-core/src/aitm_core/machine/transitions.py b/packages/aitm-core/src/aitm_core/machine/transitions.py
+index 222703cca..b4dbace3d 100644
+--- a/packages/aitm-core/src/aitm_core/machine/transitions.py
++++ b/packages/aitm-core/src/aitm_core/machine/transitions.py
+@@ -506,6 +506,9 @@ def _facts(
+                     edge,
+                     pinned_blobs,
+                     request.policy_digest,
++                    child_ready_state=profile_states[source].child_ready_state,
++                    workflow_id=request.profile.id,
++                    workflow_revision=request.profile.source.digest,
+                 )
+                 try:
+                     if identifier in CHECKS:
+diff --git a/packages/aitm-core/src/aitm_core/setup/defaults.py b/packages/aitm-core/src/aitm_core/setup/defaults.py
+index fd90e36ff..494afb937 100644
+--- a/packages/aitm-core/src/aitm_core/setup/defaults.py
++++ b/packages/aitm-core/src/aitm_core/setup/defaults.py
+@@ -7,11 +7,11 @@ contract = "core.hosted-delivery/v1"
+ [lifecycle]
+ terminal = "done"
+ non_delivery = "done"
+-reopen_design = "design"
++reopen_design = "backlog"
+ reopen_plan = "plan"
+ 
+ [recovery]
+-design_rework = "design"
++design_rework = "backlog"
+ implementation_rework = "dev"
+ trip = "plan"
+ scope_pivot = "plan"
+@@ -23,13 +23,6 @@ onEnter = ["core.story.identity-recorded"]
+ action = []
+ onExit = ["core.story.description-complete"]
+ 
+-[[states]]
+-id = "design"
+-label = "Design"
+-onEnter = []
+-action = []
+-onExit = ["core.design.accepted-current"]
+-
+ [[states]]
+ id = "refine"
+ label = "Refine"
+@@ -49,14 +42,22 @@ id = "plan"
+ label = "Plan"
+ onEnter = ["core.plan.admission-ready"]
+ action = []
+-onExit = ["core.plan.pickup-basis-current"]
++childReadyState = "ready-for-plan"
++onExit = ["core.epic.children-ready", "core.plan.pickup-basis-current"]
+ 
+ [[states]]
+ id = "dev"
+ label = "Dev"
+ onEnter = ["core.dev.binding-ready"]
+ action = []
+-onExit = ["core.dev.review-candidate-current"]
++onExit = ["core.dev.deliverable-registered"]
++
++[[states]]
++id = "test"
++label = "Test"
++onEnter = []
++action = []
++onExit = []
+ 
+ [[states]]
+ id = "review"
+diff --git a/packages/aitm-core/tests/integration/test_core_walk.py b/packages/aitm-core/tests/integration/test_core_walk.py
+index 389a86a0e..adad3401b 100644
+--- a/packages/aitm-core/tests/integration/test_core_walk.py
++++ b/packages/aitm-core/tests/integration/test_core_walk.py
+@@ -370,7 +370,10 @@ class LocalWalk(RecoveryWalk):
+     def promote(self, destination, binding):
+         if binding.purpose == "planning":
+             self.planning_binding = binding
+-        if destination == "ready-for-plan" and self.fixture.name == "parkingless":
++        states = load_toml(self.fixture.profile)["states"]
++        if destination in {"design", "ready-for-plan"} and destination not in {
++            state["id"] for state in states
++        }:
+             return
+         if destination == "design":
+             detail = self.explain("backlog", "design")
+@@ -480,14 +483,26 @@ def _verified_review(walk, author, source):
+         finally:
+             output.write_bytes(exact)
+ 
+-    detail = walk.explain("dev", "review")
+-    _eligible_promote(detail, walk.story, "review", author)
++    states = load_toml(walk.fixture.profile)["states"]
++    target = next(i for i, state in enumerate(states) if CANDIDATE in state["onEnter"])
++    current = walk.published()[2].domains["lifecycle"].workflow_state.state_id
++    start = next(i for i, state in enumerate(states) if state["id"] == current)
++    for step in states[start + 1 : target]:
++        walk.promote(step["id"], author)
++    source_state, review = states[target - 1 : target + 1]
++    slots = {
++        slot
++        for slot, state in (("onExit", source_state), ("onEnter", review))
++        if CANDIDATE in state[slot]
++    }
++    detail = walk.explain(source_state["id"], review["id"])
++    _eligible_promote(detail, walk.story, review["id"], author)
+     assert {(row.guard, row.slot, row.status, row.code) for row in detail.guards} == {
+         (CANDIDATE, slot, "pass", "exact-local-candidate-verification-current")
+-        for slot in ("onExit", "onEnter")
++        for slot in slots
+     }
+     before = walk.published()[1]
+-    walk.promote("review", author)
++    walk.promote(review["id"], author)
+     entry = walk.published()[1]
+     guards = [
+         row["data"]
+@@ -495,8 +510,7 @@ def _verified_review(walk, author, source):
+         if row["type"] == "core.guard.evaluated" and row["data"]["guard"] == CANDIDATE
+     ]
+     assert {(row["slot"], row["ok"]) for row in guards} == {
+-        ("onExit", True),
+-        ("onEnter", True),
++        (slot, True) for slot in slots
+     }
+     assert [
+         row["local_candidate_admission"]
+@@ -731,13 +745,9 @@ def test_complete_cli_walk(tmp_path, policy_inputs, profile, monkeypatch):
+     _isolated_git(monkeypatch)
+     report = run_core_walk(FixturePolicy(profile, Path(policy_inputs[1])), tmp_path)
+     assert report.profile == profile
+-    route = ["backlog", "design", "refine"]
+-    if profile != "parkingless":
+-        route.append("ready-for-plan")
+-    route.extend(("plan", "dev", "review"))
+-    if profile == "housekeeping":
+-        route.append(HOUSEKEEPING)
+-    route.append("done")
++    workflow = load_toml(FixturePolicy(profile, Path(policy_inputs[1])).profile)
++    route = [state["id"] for state in workflow["states"]]
++    route = route[: route.index(workflow["lifecycle"]["terminal"]) + 1]
+     assert report.route == tuple(zip(route, route[1:]))
+     assert (
+         report.planning_binding.generation + 1
+diff --git a/packages/aitm-core/tests/unit/test_configured_readiness.py b/packages/aitm-core/tests/unit/test_configured_readiness.py
+new file mode 100644
+index 000000000..a01c5dd2e
+--- /dev/null
++++ b/packages/aitm-core/tests/unit/test_configured_readiness.py
+@@ -0,0 +1,196 @@
++"""Readiness is selected by the consumer and checked against current child facts."""
++
++from dataclasses import replace
++from json import loads
++
++import pytest
++
++from aitm_core.machine.guards import core_guard
++from aitm_core.machine.profile import ProfileUnavailable, load_profile
++from aitm_core.models.operations import story_event_path
++from tests.unit.test_c28_transitions import context as context
++from tests.unit.test_c62 import FIRST, OWNER, POLICY, SECOND, candidate
++from tests.unit.test_c71_split import append_events
++from tests.unit.test_c90_profile import WORKFLOW, snapshot
++
++GUARD = "core.epic.children-ready"
++
++
++@pytest.mark.parametrize("checkpoint", ["queued", "selected"])
++def test_profile_selects_checkpoint_without_dev(checkpoint):
++    raw = WORKFLOW.replace(
++        'onExit = ["core.plan.current"]',
++        f'onExit = ["{GUARD}"]\nchildReadyState = "{checkpoint}"',
++    )
++    with pytest.raises(ProfileUnavailable):
++        load_profile(snapshot(raw))
++    extra = f'[[states]]\nid = "{checkpoint}"\nlabel = "Different label"\n'
++    for index in (0, 1):
++        pos = (
++            raw.index("[[states]]")
++            if index == 0
++            else raw.index('[[states]]\nid = "review"')
++        )
++        profile = load_profile(snapshot(raw[:pos] + extra + raw[pos:]))
++        assert (
++            next(s for s in profile.states if GUARD in s.on_exit).child_ready_state
++            == checkpoint
++        )
++    with pytest.raises(ProfileUnavailable):
++        load_profile(snapshot(raw.replace("childReadyState", "unknownSetting")))
++
++
++def evaluate(call):
++    return core_guard(
++        call, leaf_hours=4, kind_requirements=None, story_exit_guards=None
++    )
++
++
++@pytest.mark.parametrize(
++    "fault",
++    [
++        "",
++        "checkpoint",
++        "revision",
++        "scope",
++        "missing",
++        "zero",
++        "oversize",
++        "absent",
++        "empty",
++    ],
++)
++def test_all_children_need_current_scope_and_refinement(fault):
++    call, _ = candidate()
++    for number, scope in (
++        (FIRST, "First deliverable"),
++        (SECOND, "Dependent deliverable"),
++    ):
++        path = story_event_path(number)
++        graduation = loads(call.blobs[path].splitlines()[0])["data"]
++        change = fault if number == SECOND else ""
++        graduation["initial_state"].update(
++            state_id="waiting" if change == "checkpoint" else "queued", label="Any"
++        )
++        if change == "revision":
++            graduation["initial_state"]["revision"] = "f" * 64
++        rows = [
++            ("core.story.graduated", graduation),
++            (
++                "core.description.set",
++                {
++                    "title": "Scope",
++                    "as": "Owner",
++                    "want": "Value",
++                    "so_that": "Benefit",
++                    "scope": "changed" if change == "scope" else scope,
++                    "content_hash": "a" * 64,
++                },
++            ),
++        ]
++        if change != "missing":
++            rows.append(
++                (
++                    "core.estimate.set",
++                    dict(
++                        phase="refine",
++                        agent_hours={"zero": 0, "oversize": 5}.get(change, 2),
++                        size="S",
++                        priority="P1",
++                    ),
++                )
++            )
++        call.blobs[path] = append_events(
++            b"", OWNER, number, "fixture", rows, policy=POLICY
++        )
++    if fault == "absent":
++        del call.blobs[story_event_path(SECOND)]
++    if fault == "empty":
++        call = replace(
++            call,
++            story=call.story.model_copy(
++                update={
++                    "relationships": call.story.relationships.model_copy(
++                        update={"children": ()}
++                    )
++                }
++            ),
++        )
++    call = replace(
++        call,
++        identifier=GUARD,
++        phase="onExit",
++        child_ready_state="queued",
++        workflow_id="project",
++        workflow_revision="c" * 64,
++    )
++    result = evaluate(call)
++    if fault:
++        assert result.status in {"blocked", "unavailable"}
++    else:
++        assert result.status == "pass", result
++        assert {story_event_path(FIRST), story_event_path(SECOND)} <= {
++            x.path for x in result.reads
++        }
++
++
++def test_shared_slot_does_not_require_children_for_leaf():
++    call, _ = candidate()
++    leaf = call.story.model_copy(update={"kind": "story"})
++    assert (
++        evaluate(
++            replace(call, story=leaf, phase="onExit", identifier=GUARD, blobs={})
++        ).status
++        == "pass"
++    )
++
++
++@pytest.mark.parametrize("checkpoint", ["queued", "triaged"])
++def test_exit_dispatch_uses_selected_checkpoint_and_transition(context, checkpoint):
++    from json import dumps
++    from types import SimpleNamespace as NS
++
++    from aitm_core.ext.registry import load_extensions
++    from aitm_core.machine.guards import GuardDecision
++    from aitm_core.machine.profile import WorkflowProfile
++    from aitm_core.machine.slots import WORKFLOW_BUILTINS
++    from aitm_core.machine.transitions import explain
++    from tests.unit.test_c91 import document
++
++    raw = document()
++    raw["states"][-2]["action"] = []
++    raw["edges"].pop(1)
++    raw = loads(dumps(raw).replace('"dev"', '"construct"'))
++    source = next(state for state in raw["states"] if state["id"] == "plan")
++    source.update(childReadyState=checkpoint, onExit=[GUARD, *source["onExit"]])
++    raw["states"].insert(0, {"id": checkpoint, "label": "An arbitrary queue"})
++    profile = WorkflowProfile.model_validate(raw)
++    registry = load_extensions(
++        NS(config=NS(extensions=NS(enabled=()))), builtins=WORKFLOW_BUILTINS
++    )
++    calls = []
++
++    def observe(call):
++        calls.append(call)
++        return (
++            evaluate(call)
++            if call.identifier == GUARD
++            else GuardDecision("blocked", "unbound")
++        )
++
++    request = replace(
++        context,
++        profile=profile,
++        registry=registry,
++        contract=replace(context.contract, implementation="construct"),
++        guard=observe,
++    )
++    result = explain(request)
++    assert result.target == "construct", result
++    (slot,) = [c for c in calls if c.identifier == GUARD]
++    assert (slot.child_ready_state, slot.workflow_id, slot.workflow_revision) == (
++        checkpoint,
++        profile.id,
++        profile.source.digest,
++    )
++    assert next(g for g in result.guards if g.guard == GUARD).ok
+diff --git a/packages/aitm-core/tests/unit/test_housekeeping_defaults.py b/packages/aitm-core/tests/unit/test_housekeeping_defaults.py
+index af9892fbd..622766633 100644
+--- a/packages/aitm-core/tests/unit/test_housekeeping_defaults.py
++++ b/packages/aitm-core/tests/unit/test_housekeeping_defaults.py
+@@ -20,20 +20,31 @@ def test_default():
+     assert check(raw).available
+     from aitm_core.machine.profile import WorkflowProfile
+ 
+-    states = (
+-        "backlog",
+-        "design",
+-        "refine",
+-        "ready-for-plan",
+-        "plan",
+-        "dev",
+-        "review",
+-        "done",
++    configured = WorkflowProfile.model_validate(raw)
++    states = {s["id"]: s for s in raw["states"]}
++    (exit_state,) = (
++        s for s in configured.states if "core.epic.children-ready" in s.on_exit
++    )
++    assert exit_state.child_ready_state in states
++    (refinement,) = (
++        s for s in configured.states if "core.refine.complete" in s.on_exit
++    )
++    assert "core.design.accepted-current" in refinement.on_enter
++    assert "core.refine.complete" in states[exit_state.child_ready_state]["onEnter"]
++    assert "core.plan.pickup-basis-current" in exit_state.on_exit
++    review = states[HOSTED_DELIVERY.review]
++    terminal = states[configured.lifecycle.terminal]
++    (previous,) = (
++        e.source
++        for e in configured.ordinary_edges
++        if e.target == HOSTED_DELIVERY.review
++    )
++    assert previous != HOSTED_DELIVERY.implementation
++    assert HOSTED_DELIVERY.candidate_guard in review["onEnter"]
++    assert (
++        HOSTED_DELIVERY.candidate_guard
++        not in states[HOSTED_DELIVERY.implementation]["onExit"]
+     )
+-    assert [
+-        (e.source, e.target) for e in WorkflowProfile.model_validate(raw).ordinary_edges
+-    ] == list(zip(states, states[1:]))
+-    review, terminal = raw["states"][-2:]
+     assert review["onExit"] == ["core.closeout.complete"]
+     assert terminal["action"] == ["core.backlog.project"]
+     assert terminal["onExit"] == []
+@@ -57,7 +68,11 @@ def test_default():
+ def test_composition(ids):
+     raw = loads(WORKFLOW)
+     raw["source"] = profile()["source"]
+-    review, terminal = raw["states"][-2:]
++    states = {s["id"]: s for s in raw["states"]}
++    review, terminal = (
++        states[HOSTED_DELIVERY.review],
++        states[raw["lifecycle"]["terminal"]],
++    )
+     terminal["onEnter"] = terminal["onEnter"][:1] + list(ids)
+     assert check(raw).available
+     b = Board()
+@@ -75,7 +90,7 @@ def test_composition(ids):
+     from aitm_core.housekeeping.routes import selected
+     from aitm_core.machine.profile import WorkflowProfile
+ 
+-    slots = selected(WorkflowProfile.model_validate(raw), "review", "done")
++    slots = selected(WorkflowProfile.model_validate(raw), review["id"], terminal["id"])
+     assert slots == tuple(("onExit", k) for k in ids)
+     exit_walk = traversal(ids, b, journal())
+     exit_walk.intent = replace(
+diff --git a/packages/aitm-github/src/aitm_github/configured_issues.py b/packages/aitm-github/src/aitm_github/configured_issues.py
+index eb2587a4a..6fe48889b 100644
+--- a/packages/aitm-github/src/aitm_github/configured_issues.py
++++ b/packages/aitm-github/src/aitm_github/configured_issues.py
+@@ -3,6 +3,8 @@
+ from dataclasses import dataclass, replace
+ from typing import Callable
+ 
++from aitm_core.models.plan_entry import PlanEntrySource
++
+ from .backlog import Backlog
+ from .configured import Route, require
+ from .host import Unavailable
+@@ -86,8 +88,26 @@ class IssueHost:
+         def active():
+             self.route.active()
+             if intent.parent is not None:
++                source = intent.source
++                require(isinstance(source, PlanEntrySource))
++                require(
++                    source.parent == intent.parent
++                    and source.identity == intent.source_id
++                    and source.digest == intent.source_digest
++                    and source.kind == intent.source_kind
++                )
++                # The signed reader checks the published plan and selected action.
+                 require(
+-                    self.route.read(("dev-parent", intent.parent, intent.source_digest))
++                    self.route.read(
++                        (
++                            "issue-plan-entry",
++                            source.parent,
++                            source.entry_key,
++                            source.design_digest,
++                            source.plan_digest,
++                            source.entry_digest,
++                        )
++                    )
+                     is True
+                 )
+             return True
+@@ -100,7 +120,9 @@ class IssueHost:
+         self.route.receipt(key, "POST", self.root, payload, [ref.number, row["id"]])
+ 
+     def link(self, action, child, parent):
+-        require(self.route.read(("dev-parent", parent.number, child.number)) is True)
++        require(
++            self.route.read(("link-plan-entry", parent.number, child.number)) is True
++        )
+         host = replace(self, pair=(child, parent))
+         result = Backlog(host).edge(action, child, parent, "parent", True)
+         if result.status == "completed":
+@@ -134,7 +156,8 @@ class IssueHost:
+             expected, body, p = self._link_request()
+             require(key.startswith("edge:") and path == expected and data == body)
+             require(
+-                self.route.read(("dev-parent", parent.number, child.number)) is True
++                self.route.read(("link-plan-entry", parent.number, child.number))
++                is True
+             )
+             require(not Backlog(self)._relation(child.number, p, "parent"))
+             return ["unlinked", p["id"], body]
+diff --git a/packages/aitm-github/tests/test_configured.py b/packages/aitm-github/tests/test_configured.py
+index bef33d991..21db1aca9 100644
+--- a/packages/aitm-github/tests/test_configured.py
++++ b/packages/aitm-github/tests/test_configured.py
+@@ -460,7 +460,8 @@ def test_two_roles_never_fall_back():
+     assert Board(Route(d, op, "publish", "primary"), 101, "I").join() == "item"
+ 
+ 
+-def test_child_issuance_and_link():
++@pytest.mark.parametrize("revoke", [None, "issue", "link"])
++def test_child_issuance_and_link(revoke):
+     d = destination()
+     op = Fake(d)
+     route = Route(d, op, "prepare", "bot")
+@@ -480,12 +481,12 @@ def test_child_issuance_and_link():
+         }
+     )
+     old = op.get
+-    dev = False
++    allowed = set()
+     parent = op.rows[0] | dict(number=478, id=478, state="open")
+ 
+     def get(r):
+-        if r[0] == "dev-parent":
+-            return dev
++        if r[0] in ("issue-plan-entry", "link-plan-entry"):
++            return r in allowed
+         if r[0] == "GET":
+             if r[1].endswith("/478"):
+                 return parent
+@@ -500,11 +501,35 @@ def test_child_issuance_and_link():
+     with pytest.raises(Hold):
+         provider.dispatch(request, claim)
+     assert not op.writes
+-    dev = True
++    allowed.add(("issue-plan-entry", 478, "first", "d" * 64, "a" * 64, "b" * 64))
++    consume = op.consume
++
++    def withdraw(key, fingerprint):
++        allowed.clear()
++        return consume(key, fingerprint)
++
++    if revoke == "issue":
++        op.consume = withdraw
++        assert provider.dispatch(request, claim).status == "uncertain"
++        assert op.claims and not op.writes
++        return
+     child = provider.dispatch(request, claim).issue
+     assert child.number == 101
+     op.rows[-1]["state"] = "open"
+     action = ActionKey(operation_id="prepare", action_id="link")
++    with pytest.raises(Hold):
++        host.link(action, child, IssueRef(issuer=issuer, number=478))
++    assert len(op.writes) == 1
++    allowed.clear()
++    allowed.add(("link-plan-entry", 478, 101))
++    if revoke == "link":
++        op.consume = withdraw
++        assert (
++            host.link(action, child, IssueRef(issuer=issuer, number=478)).status
++            == "unsupported"
++        )
++        assert len(op.claims) == 2 and len(op.writes) == 1
++        return
+     for _ in range(2):
+         assert (
+             host.link(action, child, IssueRef(issuer=issuer, number=478)).status

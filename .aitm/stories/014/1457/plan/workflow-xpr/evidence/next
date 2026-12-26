@@ -1,0 +1,7 @@
+set -eu
+grep -q '"pending":\[\]' ack.out
+grep -q '"pending":\[\]' repeat.out
+git -C "$L/fixture-planning" rev-parse records >"$L/backlog-verified"
+test "$(cat $L/backlog-verified)" = "$(jq -r .publication "$L/binding")"
+test -e reviews/design/validation.txt
+bash off "$Z/parent.py" "$L"

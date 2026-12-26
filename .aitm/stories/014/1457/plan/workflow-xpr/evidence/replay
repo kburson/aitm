@@ -1,0 +1,8 @@
+set -eu
+test -e "$L/entry.json"
+test ! -e child-issue.out
+bash childrun issue recover initial link linked capture member member-again set-Backlog verify-Backlog seal ack repeat stale
+test -e leaf/reviews/design/validation.txt
+bash off "$Z/leaf.py" "$L"
+bash childrun ready
+bash off "$Z/child.py" "$L" ready

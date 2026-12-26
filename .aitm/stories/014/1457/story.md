@@ -12,17 +12,21 @@ children: []
 blocking: [1458]
 created: "2026-12-25T19:03:06Z"
 estimate: {"agent-hours": 10, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md", "design/namespace.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md", "plan/authorization.md", "plan/namespace.md", "plan/configured-results.md", "plan/preview/results.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/configured.md", "design/delivery.md", "design/namespace.md", "design/workflow.md"], "plan": ["plan/configured.md", "plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md", "plan/authorization.md", "plan/namespace.md", "plan/configured-results.md", "plan/preview/results.md", "plan/workflow-direction.md", "plan/workflow.md", "plan/workflow-results.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-26T04:26:01Z"
+updated: "2026-12-26T05:46:13Z"
 ---
 
 # Enable authorized real delivery
 
-## Disconnected rehearsal · 26 December 2026
+## Workflow correction · 26 December 2026
+
+**Open in Dev.** [Owner correction](plan/workflow-direction.md) · [Accepted design and plan](plan/index.md#configurable-workflow-correction) · [Disconnected planning exit](plan/workflow-results.md). The prior ordering conflict is resolved on a local candidate only. The packaged eight-state walk passed. The simulated child reached readiness and both parent exit checks passed without taking the successor. No PR, merge, live authority or later milestone credit.
+
+## Earlier disconnected rehearsal · 26 December 2026
 
 The owner selected the Blocked-By preview. [The rehearsal stopped at Planning](plan/preview/results.md). The parent requires an issued child to enter Dev and the configured issuer requires the parent in Dev to create that child. Keep #1457 open. No live approval or feature budget. [Direct reviews and evidence](plan/index.md#blocked-by-preview).
 
@@ -67,7 +71,13 @@ The earlier estimate and refusal below record the pre-approval decision. The aut
 | Grok 4.7 High preview design | 146914 | 28288 | 20050 | 12026 | 0.04297600 | unknown |
 | Grok 4.7 High preview plan | 104937 | 8832 | 11227 | 10551 | 0.03065984 | unknown |
 | Grok 4.7 High preview results | 160637 | 8832 | 27215 | 14037 | 0.04864312 | unknown |
-| Known XPR subtotal | 3222956 | 411520 | 476818 | 280393 | 0.96619636 | unknown |
+| Grok 4.7 High workflow design | 346526 | 32128 | 33588 | 26747 | 0.08286548 | unknown |
+| Grok 4.7 High workflow plan | 548253 | 69888 | 84054 | 50309 | 0.17166804 | unknown |
+| Grok 4.7 High workflow subject design | 81736 | 28416 | 17285 | 9926 | 0.03683356 | unknown |
+| Grok 4.7 High workflow subject plan | 145681 | 28928 | 24209 | 15535 | 0.05307128 | unknown |
+| Grok 4.7 High workflow subject leaf design | 85795 | 8832 | 11310 | 8356 | 0.02623848 | unknown |
+| Grok 4.7 High workflow results | 328441 | 45696 | 73237 | 31534 | 0.12189884 | unknown |
+| Known XPR subtotal | 4759388 | 625408 | 720501 | 422800 | 1.45877204 | unknown |
 
 Provider-reported XPR runs including packet retransmission. Unknowns are excluded from totals. These durations do not measure active author time. See the review records for individual rounds.
 

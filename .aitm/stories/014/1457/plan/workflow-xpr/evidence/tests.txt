@@ -1,0 +1,20 @@
+== baseline.log ==
+42 passed in 0.67s
+== corebaseline.log ==
+33 passed in 0.50s
+== red-core ==
+13 failed, 31 passed in 0.84s
+== red-provider ==
+1 failed, 41 passed in 0.63s
+== green-core ==
+44 passed in 0.72s
+== provider-full ==
+38 failed, 568 passed, 121 errors in 6.11s
+== core-unit2 ==
+5341 passed in 44.72s
+== walk-red ==
+1 failed, 5 deselected in 61.58s (0:01:01)
+== walk2 ==
+1 passed, 5 deselected in 1302.93s (0:21:42)
+== provider-green ==
+729 passed in 4.01s
