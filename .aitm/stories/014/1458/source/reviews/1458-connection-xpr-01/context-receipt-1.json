@@ -1,0 +1,28 @@
+{
+  "result": "RECEIVED. Last diff file seen: `packages/aitm-github/src/aitm_github/issuance.py`.",
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 30959,
+      "outputTokens": 142,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02284324
+    }
+  },
+  "usage": {
+    "input_tokens": 30959,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 142,
+    "reasoning_tokens": 115,
+    "total_tokens": 39933,
+    "inputTokens": 30959,
+    "outputTokens": 142,
+    "cacheReadTokens": 8832,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 115
+  },
+  "duration_ms": 3112,
+  "total_cost_usd": 0.02284324
+}
