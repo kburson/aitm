@@ -1,0 +1,4 @@
+Verified 1 issue, 1 binding, 3 unique claims matching 3 simulated sends, no resend.
+Signed observation artifacts retained privately: 11
+Planning publication and unchanged final tip 65d2eb8c24a6bfae9b9c7386a3cdd72a8e8a0b4c
+Final acknowledgement verified pending []

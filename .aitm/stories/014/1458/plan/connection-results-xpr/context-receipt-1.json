@@ -1,0 +1,27 @@
+{
+  "result": "RECEIVED END-PART-ONE-1458",
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 32196,
+      "outputTokens": 280,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02396592
+    }
+  },
+  "usage": {
+    "input_tokens": 32196,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 280,
+    "reasoning_tokens": 270,
+    "total_tokens": 41308,
+    "inputTokens": 32196,
+    "outputTokens": 280,
+    "cacheReadTokens": 8832,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 270
+  },
+  "duration_ms": 4680
+}

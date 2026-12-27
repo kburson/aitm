@@ -1,0 +1,30 @@
+diff --git a/.aitm/stories/014/1458/design/connection.md b/.aitm/stories/014/1458/design/connection.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1458/design/connection.md
+@@ -0,0 +1,25 @@
++# #1458 · Connect the installed GitHub provider
++
++## Outcome and scope
++
++Enable a trusted local launcher to use the installed Python API for the first parent and its one leaf, including recovery, Project updates, manual merge observation and terminal handoff. No second workflow engine. Keep Core authoritative for publication, transitions, delivery checks and the separate terminal decision. No implicit grants. This work is bounded to 19 active agent-hours including reviews and disconnected tests. Stop before deployment. No hosted qualification, migration, changes to accounts, approval keys or operational writers. The prior activation procedure needs fresh pins and separate approval later.
++
++Use ordinary user-selected configuration. No embedded customer IDs, credentials, local paths or workflow sequence. The Blocked-By preview is a future delivery subject, never a reason to mutate dependencies. Do not change legacy pilot branches. Require the configured Close path and refuse a missing session. The earlier pilot restrictions conflict with product direction and stay unreachable here.
++
++## Trust boundary
++
++A trusted operator runs installed code outside submitted changes. The owner selects an immutable local profile, private journal and separate account and trust inputs. Treat candidate files, response data, ordinary process environment and editable Project values as untrusted. Match the active installation, actual Git remote URLs, two refs, store, policy and workflow, repository and Project identities, schema and field options before sending. Bind each invocation to signed, expiring authority for its exact actor, operation, command and inputs. Check revocation and pinned inputs again during execution. Deny missing, stale, conflicting or ambiguous evidence. Never switch accounts. The primary uses an explicitly selected GitHub CLI credential profile for account-bound HTTPS. No credential in arguments, artifacts, errors or logs. No automatic retries or redirects.
++
++Use the existing Operator contract. Verify separate owner and reader SSH signatures with user-selected, pinned public keys. Hold private material outside the writer. An isolated reader command authenticates the designated read-only bot and answers fresh nonce-bound requests. Ship the reader implementation. Allow only known read operations. Independently obtain current GitHub data. For native facts, approvals, publication, merge proof and receipt attribution, require independently supplied signed evidence bound to the exact request and fresh authoritative anchors. Never sign a value supplied by the writer. Preserve the independent verifier's responsibility for underlying review, CI, history and native proof. No generic key service. No isolated trust or current evidence means hold. Local profiles alone cannot prove separation against a compromised machine.
++
++## Effects and recovery
++
++For each write verify a distinct signed permit binding destination, actor, operation, request, prior digest, logical key, exclusivity and expiry. Compare the actual dispatch to the claim. Commit the claim once in an owner-protected persistent SQLite journal shared across invocations before sending. Recheck authority and prior through Route. Refuse unclaimed or replayed writes even on direct transport calls. Never clear uncertain claims. A lost response or crash requires independent observation, matching signed evidence of attribution and current state. Hold if unproven. A display match cannot manufacture a receipt. Retain claim and receipt evidence for recovery. Require current independently verified writer suppression for nonconditional effects. No local lock can exclude remote human edits. Only separately approved targets qualify with explicit lost-update risk acceptance and subsequent audit.
++
++Compose installed draft and plan-entry issuers with Core main, mount the separate recovery reader for resume, link the one approved edge, join and transition via configured Board. Use a scoped authorized session for hosted phases, candidate verification, observed manual merge, native facts and configured Close. Require a current matching operation, generation, lease, subject and published basis for each applicable path. Reject unsupported calls. Keep existing configured guards, all fourteen adoption checks per subject, independent publication and terminal validation. Do not bypass Core to declare success.
++
++Size and Estimate use only the approved pair, one field at a time. Require signed current native refinement, exact item, basis, open issue, expected workflow status and fresh complete independent observations. Require separate W authority even for initialization. Send only for absence under exclusive control, at most four effects. Equal without claim means unchanged, conflict means stop. A claimed equal value needs receipt verification. Hold partial or ambiguous results, never overwrite and never resend. Verify again after publication.
++
++## Proof and limits
++
++Start with isolated fakes, then test installed artifacts on synthetic authority and disconnected copies. Include wrong profiles, scope, stale reads, missing trust, competing claims, interrupted dispatch, recovery after restart, incomplete or conflicting fields and successful allowed paths. Preserve exact inputs, expected and actual results, usage and limitations. Require fresh separate direct Grok 4.7 High XPR on design, plan, results and any later exact PR head, 20 rounds per review. No implementation before design and plan acceptance. No live credit, closure, branch push or PR here. Actual key isolation, access, suppression, authoritative proof availability and remote behavior are gates for later qualification. Stop if a required property cannot be demonstrated within this scope.

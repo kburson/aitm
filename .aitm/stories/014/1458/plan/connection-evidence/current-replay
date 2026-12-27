@@ -1,0 +1,13 @@
+set -eu
+cd "$D"
+out=$1
+test ! -e "$D/$out"
+bash current-offline "$D/fixture/init.py" "$B/packages/aitm-core" "$D/$out" >"$out-init.txt" 2>&1
+for phase in issue resume join transition ack; do
+ script=board
+ case $phase in issue|resume) script=attempt;; esac
+ date -u
+ bash current-offline "$D/fixture/$script.py" "$B/packages/aitm-github/tests" "$D/$out" "$phase" > "$out-$phase.txt" 2>&1 || { tail -13 "$out-$phase.txt";exit 1; }
+ tail -2 "$out-$phase.txt"|cut -c1-200
+done
+date -u

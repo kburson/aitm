@@ -1,0 +1,3 @@
+F1–F3. The partial support excerpt was misleading. The full existing file now shows frozen Effect, Operator protocol and separate Route with active, check, independent observation and role checks. The review target is solely the design. Added explicit execution gate and external pre-signed inputs.
+F4–F5. Require retained effect preimage, permit, schedule identity and verified receipts. Definite refusal and uncertain result both stop, normal return never sufficient.
+F6–F7. Require a single actual matching dispatch, independent suppression even for nonconditional changes with no flag, canonical request digest, schedule pins, stable field keys, serialization, post-publication audit and no unmounted authority. See refinement and lifecycle sections.

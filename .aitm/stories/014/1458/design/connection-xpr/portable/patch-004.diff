@@ -1,0 +1,9 @@
+diff --git a/.aitm/stories/014/1458/design/connection.md b/.aitm/stories/014/1458/design/connection.md
+--- a/.aitm/stories/014/1458/design/connection.md
++++ b/.aitm/stories/014/1458/design/connection.md
+@@ -37,3 +37,5 @@
+ 3. Operator.exchange itself must consume that reference for every mutation, including direct calls. Deny absent reference, re-read the committed row, match the exact current schedule, operation, actor, destination, permit, key and installed request digest to the actual exchange, and recheck active authority and suppression before a single attempt. Destroy the reference even on mutation failure. Read paths allow only enumerated read operations. There is no other production send path in the connection.
+ 
+ Classify exact reads first. On the writer, only GET repos/{configured repository} with no body and POST graphql with the exact installed _SCHEMA and exactly the selected project variable are reads. They require active primary authority but never require, consume or arm a mutation reference, before or after consume. Issue-option and prior-value reads go through observe only. Any failed validation aborts the invocation and discards its reference. At the end of Route._send always disarm unused references. Only the actual validated mutation exchange spends a reference. Reject mutation permits except for the selected primary at loading, lookup, claim and exchange. Never create a bot writer Route. The bot exclusively serves independent observation.
++
++Specifically, installed configured_board.issue_options(route, f) calls snapshot(route, f.witness), which calls Route.read(("graphql", {"query": _ITEM, "variables": {"owner": owner, "repo": repo, "number": story}})). Route._read invokes Operator.observe and verifies the signature. This path never calls writer exchange. It leaves the same reference armed on successful post-consume checks.

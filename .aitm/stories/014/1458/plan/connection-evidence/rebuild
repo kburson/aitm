@@ -1,0 +1,7 @@
+set -eu
+export UV_OFFLINE=1
+mkdir -p "$D/wheel"
+sandbox-exec -p '(version 1)(allow default)(deny network*)' "$(command -v uv)" build --offline --no-sources --wheel --out-dir "$D/wheel" .
+uv venv --offline --clear --python "$Z/python" "$D/current"
+uv pip install --offline --python "$D/current/bin/python" "$W"/aitm_core*.whl "$D"/wheel/*.whl pytest
+shasum -a 256 "$D"/wheel/*.whl

@@ -1,0 +1,2 @@
+{"schema":"aitm.command-result/v1","operation_id":"a43cb2598e2f4b2ca1b376c3441c0908","local":"completed","publication":"verified","pending":[],"evidence":["Verified the retained graduation."],"recovery":null,"issue":900001}
+exit 0 unchanged True

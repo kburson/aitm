@@ -1,0 +1,3 @@
+Core operation resume
+{"schema":"aitm.command-result/v1","operation_id":"8e931536b4894692940a544dd06f5a29","local":"completed","publication":"verified","pending":["project-backlog:8e931536b4894692940a544dd06f5a29"],"evidence":["Code policy freshness: fresh.","Committed policy cb367232ca33b54d65518cd2df5206baeb890c2c (configuration 13e737877e8ef63596a7cebb06ebe659eae1f7a011f03f8bf8d0db2ea916ee1b).","Shared planning status: verified."],"recovery":null,"issue":900001}
+code 0 sends 1 tip 65d2eb8c24a6bfae9b9c7386a3cdd72a8e8a0b4c

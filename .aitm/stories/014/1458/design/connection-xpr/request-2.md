@@ -1,0 +1,566 @@
+Formal direct XPR #1458 design round 2. Grok 4.7 High independent reviewer. Codex author and responder. No tools, no delegation. Decide ACCEPT or REVISE naming exact SHA256 760f20d6fee3955ec2c9053babb874600aa47eb265f2db8f2ec8beadaae54441. List actionable findings with IDs or none. Under 300 words.
+Evaluate the exact production connection artifact against #1458 and #1465. Local design, plan and implementation approved only, 19 active hours. Preserve authority and installed semantics. No hosted activity or credentials. Review this stage, not future qualification. Use F1 etc for findings.
+TARGET START
+# #1458 · Connect the installed GitHub provider
+
+## Outcome and scope
+
+Enable a trusted local launcher to use the installed Python API for the first parent and its one leaf, including recovery, Project updates, manual merge observation and terminal handoff. No second workflow engine. Keep Core authoritative for publication, transitions, delivery checks and the separate terminal decision. No implicit grants. This work is bounded to 19 active agent-hours including reviews and disconnected tests. Stop before deployment. No hosted qualification, migration, changes to accounts, approval keys or operational writers. The prior activation procedure needs fresh pins and separate approval later.
+
+Use ordinary user-selected configuration. No embedded customer IDs, credentials, local paths or workflow sequence. The Blocked-By preview is a future delivery subject, never a reason to mutate dependencies. Do not change legacy pilot branches. Require the configured Close path and refuse a missing session. The earlier pilot restrictions conflict with product direction and stay unreachable here.
+
+## Trust boundary
+
+A trusted operator runs installed code outside submitted changes. The owner selects an immutable local profile, private journal and separate account and trust inputs. Treat candidate files, response data, ordinary process environment and editable Project values as untrusted. Match the active installation, actual Git remote URLs, two refs, store, policy and workflow, repository and Project identities, schema and field options before sending. Bind each invocation to signed, expiring authority for its exact actor, operation, command and inputs. Check revocation and pinned inputs again during execution. Deny missing, stale, conflicting or ambiguous evidence. Never switch accounts. The primary uses an explicitly selected GitHub CLI credential profile for account-bound HTTPS. No credential in arguments, artifacts, errors or logs. No automatic retries or redirects.
+
+Use the existing Operator contract. Verify separate owner and reader SSH signatures with user-selected, pinned public keys. Hold private material outside the writer. An isolated reader command authenticates the designated read-only bot and answers fresh nonce-bound requests. Ship the reader implementation. Allow only known read operations. Independently obtain current GitHub data. For native facts, approvals, publication, merge proof and receipt attribution, require independently supplied signed evidence bound to the exact request and fresh authoritative anchors. Never sign a value supplied by the writer. Preserve the independent verifier's responsibility for underlying review, CI, history and native proof. No generic key service. No isolated trust or current evidence means hold. Local profiles alone cannot prove separation against a compromised machine.
+
+## Effects and recovery
+
+For each write verify a distinct signed permit binding destination, actor, operation, request, prior digest, logical key, exclusivity and expiry. Compare the actual dispatch to the claim. Commit the claim once in an owner-protected persistent SQLite journal shared across invocations before sending. Recheck authority and prior through Route. Refuse unclaimed or replayed writes even on direct transport calls. Never clear uncertain claims. A lost response or crash requires independent observation, matching signed evidence of attribution and current state. Hold if unproven. A display match cannot manufacture a receipt. Retain claim and receipt evidence for recovery. Require current independently verified writer suppression for nonconditional effects. No local lock can exclude remote human edits. Only separately approved targets qualify with explicit lost-update risk acceptance and subsequent audit.
+
+Compose installed draft and plan-entry issuers with Core main, mount the separate recovery reader for resume, link the one approved edge, join and transition via configured Board. Use a scoped authorized session for hosted phases, candidate verification, observed manual merge, native facts and configured Close. Require a current matching operation, generation, lease, subject and published basis for each applicable path. Reject unsupported calls. Keep existing configured guards, all fourteen adoption checks per subject, independent publication and terminal validation. Do not bypass Core to declare success.
+
+Size and Estimate use only the approved pair, one field at a time. Require signed current native refinement, exact item, basis, open issue, expected workflow status and fresh complete independent observations. Require separate W authority even for initialization. Send only for absence under exclusive control, at most four effects. Equal without claim means unchanged, conflict means stop. A claimed equal value needs receipt verification. Hold partial or ambiguous results, never overwrite and never resend. Verify again after publication.
+
+## Proof and limits
+
+Start with isolated fakes, then test installed artifacts on synthetic authority and disconnected copies. Include wrong profiles, scope, stale reads, missing trust, competing claims, interrupted dispatch, recovery after restart, incomplete or conflicting fields and successful allowed paths. Preserve exact inputs, expected and actual results, usage and limitations. Require fresh separate direct Grok 4.7 High XPR on design, plan, results and any later exact PR head, 20 rounds per review. No implementation before design and plan acceptance. No live credit, closure, branch push or PR here. Actual key isolation, access, suppression, authoritative proof availability and remote behavior are gates for later qualification. Stop if a required property cannot be demonstrated within this scope.
+
+## Execution contract
+
+The trusted launcher verifies the owner signature on a canonical invocation schedule, active digest and time bounds before admission, on each active check and immediately before network mutation. Bind applicable lease, generation, subject or pre-issuance semantic identity, approval basis, publication, command and release pins there. Scope exact effect fingerprints to that schedule. Use pre-signed permits only. No writer signing or self-approval. Pin independent SSH verification keys outside the schedule. A separate verifier attests exclusions and non-API facts against current revisions. The protected reader signs independently observed values only. Check distinct roles and signature domains. Verify actual authenticated immutable account ID on the same credential used to dispatch.
+
+Use existing Route and its frozen Effect. Canonical request digest covers [method, path, body] with RFC 8785 and SHA-256. Load approved effects by fingerprint, require equality including derived stable claim key, and check independent prior via the installed action before consume and again after. Even when the Route exclusive flag is false, require fresh suppression evidence before any nonconditional change. Store the complete effect preimage, schedule identity and permit with the claim. One matching pending dispatch in memory only, consumed before exchange. Hold definite denials too. No transport result counts as completion. Keep verified reader receipts, reobserve before acceptance and audit after publication. Expired or inconsistent proof stops the run without retry. Restrict initialization keys to one per approved issue and field, independent of grant rollover, and serialize via the exclusive writer. No mounted session means no lifecycle authority.
+TARGET END
+# AITM product architecture requirements
+
+Owner direction recorded 25 December 2026 under [product #1](../story.md). Use these requirements when designing, planning, implementing and reviewing AITM. They supersede conflicting assumptions in earlier proposals and pilot procedures. They describe intended product behavior. They grant no permission to run a deployment or change a user's resources.
+
+## What ships
+
+AITM is an open-source, freely distributable toolkit for agentic software delivery. Users can install it in a repository or on their machine. No AITM-hosted service or vendor account is required. A user can run an individual tool, compose a pipeline, or configure a complete delivery workflow. Local Git use does not require a hosted provider.
+
+**Ship useful tools with no customer configuration.** A clean installation includes a foundation of reusable guards and actions and a configurable state machine. It contains no credentials, preselected accounts, repository paths, owners, URLs, repository IDs, project IDs, field IDs or special cases for the maintainers' infrastructure. Examples and test fixtures cannot become active defaults. An unconfigured installation makes no repository or board changes.
+
+## What the user supplies
+
+The user selects repository paths and remotes, planning and code branches, the backlog provider, the target project and field mappings where applicable. Keep project choices separate across repositories, including when they share one machine installation.
+
+The user supplies credentials through their own local or runtime credential mechanism. Keep secrets out of the distribution, committed project configuration, logs and review evidence. Support a user-selected primary account and a separately configured secondary bot account for GitHub. Select the intended account for each operation. If a required identity is missing, stop without silently substituting another account. Carry this model into future GitLab support through its adapter.
+
+The configured destination and the selected account's permissions both constrain each hosted operation. A credential may reach more than one project. Check the actual destination against the user's configuration before writing. Respect provider permissions, configured workflow rules and explicit operational approvals. Never grant or deny access because a repository happens to be AITM's own, or because its name matches a pilot pattern.
+
+## How workflows are built
+
+| Source | What the user can compose |
+| --- | --- |
+| Built in | The standard guards and actions supplied with AITM |
+| Third party | Installable guards and actions that implement the AITM SDK |
+| Local | Scripts defined by the user in their repository or local environment |
+
+Use consistent input, output, result and error-reporting contracts across all three sources. A guard evaluates a condition and explains its decision. An action performs a defined operation and reports its result. Keep decisions separate from writes. Users configure states, transitions, guards, actions, enforcement and parameters. Changing the workflow sequence should normally require configuration alone. Keep provider-specific behavior in adapters. Preserve operation identity and reconcile uncertain effects before retrying.
+
+## Checks for designers and reviewers
+
+- Can an unrelated team install the same build, select its own repositories, accounts and project, and use it without editing product code?
+- With no configuration, a wrong destination or a missing required account, does the tool avoid writes? Can the configured, permitted operation actually succeed?
+- Can a user combine a built-in guard, a third-party SDK action and a local script without modifying the engine?
+- Can AITM use its own toolkit through exactly the same configuration and provider interfaces as another team? Keep pilot restrictions in isolated fixtures. A successful fixture alone cannot establish real delivery.
+
+Apply the relevant checks to the work in scope. These requirements do not add a new backlog dependency, mandate implementing every extension now, or replace exact design, plan and PR reviews. Record a conflict explicitly before proposing an exception.
+
+See [workflow composition](2026-12-25-composable-sdlc.md), [SDK work](../../../012/1238/story.md) and [installed extension integration](../../../014/1438/story.md).
+- [ ] Reproduce the false positive. A fixture, a closed issue and a configured guard list cannot satisfy installed runtime acceptance. Require all 14 guard results, authoritative receipts and fresh independent reads. Prove that an incomplete close is blocked before irreversible effects and that interrupted first delivery recovers by observation without duplicate sends. Qualify one delivered cycle per native leaf and parent. Keep delivered reopen, reversal, restoration of blockers on reopen and a second cycle disabled until independently qualified. Preserve the original delivery history. A disputed close holds affected work.
+- [ ] Qualify installed epic and leaf delivery on disconnected copies and, under separate approval, in the real repository. An already approved manual merge may supply delivery evidence after independent verification of the exact PR, base, head, review, CI and landed content. Keep automated PR mutations disabled. #1176 owns their separate qualification. Freeze only after independent review, verified restore, fully classified migration inventory and specific live authorization. Enforce writer suppression, immutable inputs and expected-tip publication. Where GitHub offers no conditional update, allow one authorized writer in a bounded window to project verified native facts to explicitly enumerated and approved targets. Require separate explicit approval before applying this exception to any real target. Record the exact operation, actor, prior value, intended value and readback. Recheck immediately before sending, stop other known writers, verify independently after each effect and audit again after publication. On drift, unknown outcome or missing receipt, hold the affected operation and reconcile by observation. Never retry blindly or accept a matching display alone as delivery proof.
+- [ ] Verify real repository identity, Project 24, installed launcher, policy, history, native readbacks and recovery. Sign the evidence and reject stale baselines. Refresh #1260 plan and JIT before Dev. Split operational windows into separately approved work as needed.
+# Minimum controls for one installed delivery
+
+Investigation for [#1465](https://github.com/kburson/aitm/issues/1465). No change to the accepted design or operational authority. Evidence uses trunk `472dea82899fd2ee66372bb458ecd3c8c243555a`, planning `d601181ce03aac802e6b1f5e646f737290b09d23` and the local #1458 activation proposal. Any new tracking record changes the migration input. Refresh it at qualification.
+
+## Trust and failure boundaries
+
+The [product requirements](../../../000/1/design/product-requirements.md) let the installer control configuration, identities and workflow. The [composition model](../../../000/1/design/2026-12-25-composable-sdlc.md) separates observation, decision, effect and verification. GitHub permissions limit what an account can do. They do not tell AITM which of several accessible projects the user intended, whether a request timed out after succeeding or whether another writer changed a field.
+
+Assume the owner controls the machine and selects trusted installer and review inputs. Do not trust arbitrary candidate code with credentials, an editable Project value as proof of delivery or a successful transport return as proof of final state. Two accounts on one machine cannot protect against a compromised machine. The MVP need not solve hostile administrator isolation. Stop if the accepted independent roles cannot be established.
+
+| Failure | Minimum response | Simplification and limit |
+| --- | --- | --- |
+| Wrong repository, Project, actor or grant | Check configured IDs, refs, policy, allowed operation, expiry and effective permission. Keep the primary selected and use the separate read-only bot for observation. | Reuse user-selected account configuration. No account switching, bot writes, vendor identities, pilot list or credential store. |
+| Lost reply creates a duplicate | Persist operation, prior, request and claim before dispatch. Reconcile by a fresh independent read after restart. Hold ambiguous outcomes. | One durable journal shared by the authorized invocations suffices for a single controlled installation. No queue or fleet coordinator. |
+| Two writers overwrite a Project field | Prefer a conditional change. Otherwise use a separately approved bounded window for specified derived fields, pause known writers, compare immediately, read back and audit after publication. | A local lock cannot stop a human edit. A race can still lose data. Stop on uncertain ownership. No general Project lock or authorization from this spike. |
+| Missing Size or Estimate | Verify native values and item identity. Skip equal values and stop on conflicts. Only initialize absent values with separate approval, up to four writes for the pair. | Reuse the installed GraphQL primitive under the same checks. The rehearsal hardcoded fixture subjects and forced an interruption. No manual repair or general field editor. |
+| False delivery | Independently verify the exact landed PR, CI, native receipts, published history, all 14 configured checks and terminal validation per subject. Require current child proof before parent close. | One useful parent and one child. No second cycle, hosted throwaway pilot, automated PR system or write to dependency relationships. |
+| History loss or incompatible writers | Recheck current inventory and reservations, prove restore on copies, pause writers, publish at expected tip and verify before resuming. | Restrict the freeze to the migration window. Keep recovery and publication separate from ordinary issue edits. |
+
+## Why removing a policy sentence saves little
+
+[Original acceptance](../../1402/story.md) and the [adoption design](../../1402/design/adoption.md) require signed evidence. [The delivery plan](../../1455/plan/delivery.md) requires scoped authority and signed observations. These are requirements for this adoption, not universal defaults for all AITM users. The [installed Route](https://github.com/kburson/aitm/blob/472dea82899fd2ee66372bb458ecd3c8c243555a/packages/aitm-github/src/aitm_github/configured.py#L251-L438) verifies a fresh signed observation and an expiring signature bound to each effect. Account authentication alone cannot satisfy it. Replacing those checks with a single signed outcome requires an explicit amendment, changed code, negative tests and renewed reviews. A stub that always returns success would invalidate the evidence.
+
+The reviewed wheels matched all 320 installed Python files and trunk in the preceding feasibility check. The selected provider has no bound production session. The default launcher points to an older build. The active installation descriptor was absent in the inspected checkout. The provider supplies issue, link, Project, recovery and close operations. It delegates exchange, authority, observation and durable claims to an [operator interface](https://github.com/kburson/aitm/blob/472dea82899fd2ee66372bb458ecd3c8c243555a/packages/aitm-github/src/aitm_github/configured.py#L189-L215). No reviewed production implementation was found in the inspected sources or local examples. A private external implementation could change the estimate.
+
+## Reading the independent assessment
+
+Codex asked Grok 4.7 High directly, with tools, memory and delegation disabled. This is advisory research. Neither session accepts a design, a plan, a PR, a deployment or an evidence package. Response hashes, usage and input hashes are retained here. Raw transport records and input bundles containing unpublished drafts stay local.
+
+[First assessment](reviewer-response-1.md) · [Usage and hashes](run-1.json)
+
+The first pass correctly retained scoped authority, independent verification and recovery. Three corrections affect the critical path.
+
+1. The [configured Close path](https://github.com/kburson/aitm/blob/472dea82899fd2ee66372bb458ecd3c8c243555a/packages/aitm-github/src/aitm_github/adoption.py#L230-L242) returns before the legacy pilot restrictions. The [disposable host](https://github.com/kburson/aitm/blob/472dea82899fd2ee66372bb458ecd3c8c243555a/packages/aitm-github/src/aitm_github/host.py) raises when unbound. The legacy names conflict with the blank-slate architecture, but deleting that code is outside this delivery unless the configured path actually invokes it. Verify refusal on missing session. Do not enable the pilot.
+2. The planned parent and leaf do not exist. A pre-activation read cannot prove their Size and Estimate. Allow for the missing-value case and test on copies. Even a successful diagnostic cannot replace a production connection.
+3. Twenty rounds is a limit for each separate review. Stop at acceptance. Count direct review of each changed design, plan, PR head and results, retain CI and independent gates, and skip repeat review of unchanged artifacts. Keep the historical witness in the estimate given [the prior replay](../../1456/plan/approval-a/results.md). Re-evaluate only on the frozen inventory.
+
+[Reconciliation](reviewer-response-2.md) · [Usage and hashes](run-2.json)
+
+## Smallest implementation boundary
+
+Use one reviewed local entry point that supplies the installed Core issuers, reader and authenticated lifecycle session. Keep the production coordinator separate from submitted story code. Read the destination and field mappings from installation configuration. Use existing Git and GitHub account mechanisms and independently controlled signers if available. Reuse the supported provider calls. Prove the first create, its uncertain response and recovery on disconnected copies before wiring the rest. Do not start a signing service, multi-machine locking system or workflow redesign.
+
+The first stop is failure to demonstrate that the configured writer cannot forge reader evidence, authority is scoped and durable or competing writers can be paused for the required effects. No external connection is assumed. If owner-managed signing or writer controls are unavailable, stop before activation and return that specific gap. No implicit budget for replacement infrastructure.
+
+## Decision and remaining effort
+
+Retain the existing signatures for this delivery. They can be policy choices in other installations. A read-only GitHub login authenticates requests but does not provide independently signed AITM evidence. No saving from deleting signatures has been demonstrated. Grok estimates 3–5 extra hours to change and re-review those contracts. This is an alternative, excluded from the estimate.
+
+Grok's revised 23.1–32.5 active hours includes 0.6–1.0 for a non-Close pilot route. I exclude that change. Use configured IssueHost, Board and Close only. Carry missing-session refusal tests in the entry work. If any required send actually reaches a pilot-only path, stop and show the trace. Do not remove its safety check. I assume no outside operator is supplied, without claiming none exists anywhere.
+
+| Remaining work | Active agent-hours |
+| --- | ---: |
+| One installed entry point for issuance, linking, lifecycle, publication, merge evidence and closure, including disconnected tests | 6.0–8.0 |
+| Local account transport, trusted signed observations, permit checks, durable claims, reconciliation and writer controls with tests | 5.5–7.0 |
+| Two missing-field cases and tests, with no live field authority | 1.0–1.4 |
+| Direct Grok 4.7 High reviews of revised design, plan, one integrated PR head and results | 1.6–2.4 |
+| **Connection subtotal** | **14.1–18.8** |
+| Read-only qualification | 1.5–2.1 |
+| History, restore, migration and activation including applicable PR gates | 3.6–5.2 |
+| Real Blocked-By preview, leaf, parent and aggregate verification | 3.3–5.4 |
+| **Through #1402** | **22.5–31.5** |
+
+This uses one scoped implementation PR instead of three component PRs, allocating the four review slots to design, plan, exact head and results. It assumes reuse of the existing installed APIs, test harnesses, signer facilities and standard checks. The plan includes tests and ordinary review effort. It excludes waiting for CI, signatures or approvals, any new infrastructure, and rework after a failed gate. The low end is a clean-path estimate, not a guarantee. The previous 17-hour connection estimate lies within this range.
+
+Supporting existing source only, NOT target or proposed changes. Complete preexisting configured.py follows.
+"""Opt-in GitHub route for a single trusted operator invocation.
+
+The operator owns account resolution, signing, persistent claims and transport.
+Only a signed read from the independent account can establish an outcome.
+"""
+
+import re
+from dataclasses import asdict, dataclass, field
+from secrets import token_hex
+from time import time
+from typing import Protocol
+
+from aitm_core.providers.housekeeping import Hold
+
+from .source import digest, positive
+
+
+def require(condition):
+    if condition is not True:
+        raise Hold("configured GitHub evidence missing or mismatched")
+
+
+def text(value):
+    return type(value) is str and bool(value.strip()) and value.strip() == value
+
+
+@dataclass(frozen=True)
+class Account:
+    name: str
+    actor: int
+
+    def __post_init__(self):
+        require(text(self.name) and positive(self.actor))
+
+
+@dataclass(frozen=True)
+class Field:
+    key: str
+    id: str
+    kind: str
+    options: tuple[tuple[str, str], ...] = ()
+
+    issue_field: str | None = None
+    witness: int | None = None
+
+    def __post_init__(self):
+        if self.issue_field is not None or self.witness is not None:
+            require(
+                self.key == "disposition"
+                and text(self.issue_field)
+                and positive(self.witness)
+            )
+        require(
+            text(self.key)
+            and text(self.id)
+            and self.kind in {"SINGLE_SELECT", "TEXT", "NUMBER", "LINKED_PULL_REQUESTS"}
+        )
+        require(
+            type(self.options) is tuple
+            and all(
+                type(row) is tuple and len(row) == 2 and all(map(text, row))
+                for row in self.options
+            )
+        )
+        require(bool(self.options) == (self.kind == "SINGLE_SELECT"))
+        require(
+            len(dict(self.options))
+            == len(set(dict(self.options).values()))
+            == len(self.options)
+        )
+
+
+@dataclass(frozen=True)
+class Destination:
+    repository: str
+    repository_id: int
+    namespace: str
+    installation: str
+    remote: str
+    code_ref: str
+    planning_ref: str
+    policy: str
+    workflow: str
+    project: str
+    owner: str
+    number: int
+    fields: tuple[Field, ...]
+    primary: Account
+    bot: Account | None
+    reader: int
+
+    def __post_init__(self):
+        require(
+            all(
+                text(v)
+                for v in (
+                    self.repository,
+                    self.namespace,
+                    self.installation,
+                    self.remote,
+                    self.policy,
+                    self.workflow,
+                    self.project,
+                    self.owner,
+                    self.code_ref,
+                    self.planning_ref,
+                )
+            )
+        )
+        require(
+            bool(re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", self.repository))
+            and self.repository.split("/")[1] not in (".", "..")
+        )
+        require(
+            all(positive(v) for v in (self.repository_id, self.number, self.reader))
+        )
+        require(
+            self.code_ref != self.planning_ref
+            and all(
+                s.startswith("refs/heads/") for s in (self.code_ref, self.planning_ref)
+            )
+        )
+        require(isinstance(self.primary, Account))
+        if self.bot is not None:
+            require(
+                isinstance(self.bot, Account)
+                and self.bot.name != self.primary.name
+                and self.bot.actor != self.primary.actor
+            )
+        require(
+            type(self.fields) is tuple
+            and bool(self.fields)
+            and all(isinstance(f, Field) for f in self.fields)
+        )
+        require(
+            len({f.key for f in self.fields})
+            == len({f.id for f in self.fields})
+            == len(self.fields)
+        )
+
+    def binding(self, key):
+        for f in self.fields:
+            if f.key == key:
+                return f
+        raise Hold("missing configured field")
+
+    def matches(self, installation):
+        anchor = installation.store
+        return (
+            installation.code_repository
+            == installation.planning_repository
+            == self.repository
+            and installation.code_remote_ref == self.code_ref
+            and installation.issuer.backlog == "github"
+            and installation.issuer.backlog_repository == self.repository
+            and installation.issuer.numbering_namespace == self.namespace
+            and (
+                anchor.store_uuid,
+                anchor.planning_remote,
+                anchor.code_default_ref,
+                anchor.planning_ref,
+            )
+            == (self.installation, self.remote, self.code_ref, self.planning_ref)
+        )
+
+
+@dataclass(frozen=True)
+class Effect:
+    destination: Destination
+    actor: Account
+    operation: str
+    key: str
+    prior: str
+    request: str
+    exclusive: bool
+
+    @property
+    def fingerprint(self):
+        return digest(asdict(self))
+
+
+@dataclass(frozen=True)
+class Permit:
+    fingerprint: str
+    expires: int
+    signature: str
+
+
+class Operator(Protocol):
+    """Trusted application boundary. No credential discovery or ambient grants."""
+
+    def current(self) -> Destination: ...
+    def installation(self):
+        """Resolve the active Core installation and verify its remote URLs and policy."""
+        ...
+
+    def active(self, destination, operation, actor) -> bool: ...
+    def exchange(self, account: Account, method, path, body):
+        """Account-bound GitHub transport. No retries, redirects or credentials in errors."""
+        ...
+
+    def observe(self, destination, operation, request, nonce):
+        """Return (value, signature) from a fresh, authenticated independent read."""
+        ...
+
+    def verify(self, role: str, fingerprint: str, signature: str) -> bool: ...
+    def permit(self, effect: Effect) -> Permit:
+        """Independent signature covering the exact effect and expiry."""
+        ...
+
+    def exclusive(self, effect: Effect) -> bool: ...
+    def lookup(self, key: str) -> str | None: ...
+    def consume(self, key: str, fingerprint: str) -> bool:
+        """Durable atomic insert-if-absent, shared across all invocations."""
+        ...
+
+
+_SCHEMA = """query Configured($project:ID!){
+ viewer{databaseId}
+ node(id:$project){...on ProjectV2{id number closed viewerCanUpdate
+ owner{...on User{login} ...on Organization{login}}
+ fields(first:100){pageInfo{hasNextPage} nodes{
+ ...on ProjectV2FieldCommon{id dataType}
+ ...on ProjectV2SingleSelectField{isIssueField options{id name}}}}}}}"""
+
+
+@dataclass(frozen=True)
+class Route:
+    destination: Destination
+    operator: Operator = field(repr=False)
+    operation: str
+    role: str
+
+    def __post_init__(self):
+        require(
+            isinstance(self.destination, Destination)
+            and text(self.operation)
+            and self.role in ("primary", "bot")
+        )
+        require(self.actor is not None and self.actor.actor != self.destination.reader)
+
+    @property
+    def actor(self):
+        return getattr(self.destination, self.role)
+
+    def active(self):
+        require(self.operator.current() == self.destination)
+        require(self.destination.matches(self.operator.installation()))
+        require(self.operator.active(self.destination, self.operation, self.actor))
+
+    def read(self, request):
+        try:
+            return self._read(request)
+        except Exception:
+            raise Hold("independent observation unavailable") from None
+
+    def _read(self, request):
+        self.active()
+        d = self.destination
+        nonce = token_hex(16)
+        pin = digest([asdict(d), self.operation, d.reader, request, nonce])
+        value, signature = self.operator.observe(d, self.operation, request, nonce)
+        require(
+            text(signature)
+            and self.operator.verify("read", digest(["read", pin, value]), signature)
+            is True
+        )
+        self.active()
+        return value
+
+    def check(self):
+        try:
+            self._check()
+        except Exception:
+            raise Hold("configured destination unavailable") from None
+
+    def _check(self):
+        self.active()
+        d = self.destination
+        call = self.operator.exchange
+        repo = call(self.actor, "GET", "repos/" + d.repository, None)
+        require(
+            positive(repo["id"])
+            and repo["id"] == d.repository_id
+            and repo["full_name"] == d.repository
+            and repo["archived"] is False
+            and repo["permissions"]["push"] is True
+        )
+        result = call(
+            self.actor,
+            "POST",
+            "graphql",
+            dict(query=_SCHEMA, variables=dict(project=d.project)),
+        )
+        require(not result.get("errors"))
+        data = result["data"]
+        p = data["node"]
+        require(
+            positive(data["viewer"]["databaseId"])
+            and data["viewer"]["databaseId"] == self.actor.actor
+        )
+        require(
+            p["id"] == d.project
+            and positive(p["number"])
+            and p["number"] == d.number
+            and p["owner"]["login"] == d.owner
+            and p["closed"] is False
+            and p["viewerCanUpdate"] is True
+        )
+        require(p["fields"]["pageInfo"]["hasNextPage"] is False)
+        for key, kind in {
+            "status": "SINGLE_SELECT",
+            "disposition": "SINGLE_SELECT",
+            "size": "SINGLE_SELECT",
+            "estimate": "NUMBER",
+            "actual": "NUMBER",
+            "cost": "NUMBER",
+            "actual-coverage": "TEXT",
+            "blocked": "TEXT",
+            "linked-pr": "LINKED_PULL_REQUESTS",
+        }.items():
+            require(d.binding(key).kind == kind)
+        for f in d.fields:
+            rows = [row for row in p["fields"]["nodes"] if row["id"] == f.id]
+            require(len(rows) == 1 and rows[0]["dataType"] == f.kind)
+            if f.options:
+                options = rows[0]["options"]
+                require(rows[0]["isIssueField"] is (f.issue_field is not None))
+                if f.issue_field:
+                    from .configured_board import issue_options
+
+                    require(not options)
+                    options = issue_options(self, f)
+                require(
+                    bool(options)
+                    and len(options)
+                    == len({o["id"] for o in options})
+                    == len({o["name"] for o in options})
+                )
+                require(set(f.options) <= {(o["name"], o["id"]) for o in options})
+        self.active()
+
+    def claim_key(self, key):
+        d = self.destination
+        return digest(["configured/v1", d.repository_id, d.project, key])
+
+    def receipt(self, key, method, path, body, observed):
+        claim = self.claim_key(key)
+        fingerprint = self.operator.lookup(claim)
+        require(text(fingerprint))
+        require(
+            self.read(
+                (
+                    "receipt",
+                    claim,
+                    fingerprint,
+                    self.actor.actor,
+                    digest([method, path, body]),
+                    observed,
+                )
+            )
+            is True
+        )
+
+    def _prepare(self, key, prior, method, path, body, *, exclusive=False):
+        """One claimed dispatch. A crash or uncertain reply never clears a claim."""
+        self.check()
+        op = self.operator
+        effect = Effect(
+            self.destination,
+            self.actor,
+            self.operation,
+            self.claim_key(key),
+            digest(prior),
+            digest([method, path, body]),
+            exclusive,
+        )
+        permit = op.permit(effect)
+
+        def validate():
+            self.active()
+            require(
+                type(permit) is Permit
+                and permit.fingerprint == effect.fingerprint
+                and positive(permit.expires)
+                and text(permit.signature)
+            )
+            require(
+                op.verify(
+                    "permit",
+                    digest(["permit", permit.fingerprint, permit.expires]),
+                    permit.signature,
+                )
+            )
+            if exclusive:
+                require(op.exclusive(effect))
+            require(time() < permit.expires)
+
+        validate()
+        require(op.lookup(effect.key) is None)
+        return effect, validate
+
+    def _send(self, key, prior, method, path, body, refresh, *, exclusive=False):
+        effect, validate = self._prepare(
+            key, prior, method, path, body, exclusive=exclusive
+        )
+        op = self.operator
+        require(digest(refresh()) == effect.prior)
+        require(op.consume(effect.key, effect.fingerprint))
+        self.check()
+        require(
+            op.lookup(effect.key) == effect.fingerprint
+            and digest(refresh()) == effect.prior
+        )
+        validate()
+        require(digest([method, path, body]) == effect.request)
+        try:
+            op.exchange(self.actor, method, path, body)
+        except Exception:
+            raise TimeoutError("claimed GitHub mutation requires observation") from None
+END OF EVIDENCE 1458. Include end marker 1458 in verdict.
+F1–F3. The partial support excerpt was misleading. The full existing file now shows frozen Effect, Operator protocol and separate Route with active, check, independent observation and role checks. The review target is solely the design. Added explicit execution gate and external pre-signed inputs.
+F4–F5. Require retained effect preimage, permit, schedule identity and verified receipts. Definite refusal and uncertain result both stop, normal return never sufficient.
+F6–F7. Require a single actual matching dispatch, independent suppression even for nonconditional changes with no flag, canonical request digest, schedule pins, stable field keys, serialization, post-publication audit and no unmounted authority. See refinement and lifecycle sections.
