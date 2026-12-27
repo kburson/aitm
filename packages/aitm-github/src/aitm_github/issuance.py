@@ -82,6 +82,9 @@ class _Issuer(ABC):
             claim=claim.token, result=self._issue(reservation, claim, send=False)
         )
 
+    def payload(self, reservation, claim, send):
+        return _payload(self.namespace, self.host.scope, reservation, claim)
+
     def _issue(self, reservation, claim, *, send):
         intent = reservation.intent
         scope = self.host.scope
@@ -95,10 +98,10 @@ class _Issuer(ABC):
         ):
             return IdentityResult(reservation=reservation, status="unsupported")
 
-        key, payload = _payload(self.namespace, scope, reservation, claim)
-        marker = payload["body"]
         try:
             self.host.check()
+            key, payload = self.payload(reservation, claim, send)
+            marker = payload["body"]
             ref = backlog._find(marker)
             if send and ref is None:
 
