@@ -31,6 +31,7 @@ from aitm_core.reviews.patches import validate_patch
 from aitm_core.reviews.portable import (
     PortableManifest,
     PortableResponse,
+    ReconstructedRound,
     ReviewError,
     _parse_record,
 )
@@ -269,7 +270,10 @@ def _verify_digest(raw: bytes, expected: str) -> None:
 
 
 def _portable_bytes(
-    manifest: PortableManifest, originals: Mapping[str, bytes]
+    manifest: PortableManifest,
+    originals: Mapping[str, bytes],
+    *,
+    turns: list[ReconstructedRound] | None = None,
 ) -> tuple[bytes, str]:
     if sum(name.startswith("patch-") for name in originals) != manifest.rounds + 1:
         raise ReviewError(
@@ -287,6 +291,7 @@ def _portable_bytes(
         patch = f"patch-{index:03d}.diff"
         before = current
         current = _replay(current, artifact, originals[patch], create=False)
+        responses = []
         for role, raw in (("reviewer", before), ("author", current)):
             name = f"{role}-response-{index}.md"
             if name not in originals:
@@ -312,6 +317,11 @@ def _portable_bytes(
             ):
                 raise ValueError("portable review turn conflicts with the manifest")
             _verify_digest(raw, turn.artifact_digest)
+            responses.append(turn)
+        if turns is not None:
+            if len(responses) != 2:
+                raise ReviewError("missing review response")
+            turns.append(ReconstructedRound(*responses, before, current))
     _verify_digest(current, manifest.final_digest)
     return current, coverage
 

@@ -22,6 +22,7 @@ from aitm_core.description import description_path
 from aitm_core.documents import _parse, canonicalize
 from aitm_core.events import core_reducers, fold
 from aitm_core.machine.profile import WorkflowProfile, load_profile
+from aitm_core.migration import evidence as imported
 from aitm_core.migration.bindings import preserve_accepted_bindings
 from aitm_core.migration.inventory import inventory_v0
 from aitm_core.migration.prepare import (
@@ -276,6 +277,7 @@ def _story_files(
     opaque: tuple[MappedLegacyEvent, ...],
     aliases: tuple[MappedLegacyIssuanceAlias, ...],
     retained_paths: tuple[str, ...],
+    credit: imported.Evidence | None = None,
 ) -> dict[str, bytes]:
     if not isinstance(story.kind, ResolvedKind):
         raise ValueError("An unresolved required legacy kind blocks cutover.")
@@ -326,7 +328,13 @@ def _story_files(
     ) -> None:
         nonlocal sequence
         sequence += 1
-        if evidence is None:
+        if event_type == "core.doc.accepted":
+            actor = _IMPORTER
+            part_path, part_digest = (
+                imported.PATH,
+                _digest(context.inputs[imported.PATH]),
+            )
+        elif evidence is None:
             actor = _IMPORTER
             part_path, part_digest = header.path, header.raw_digest
         else:
@@ -401,6 +409,11 @@ def _story_files(
                 # An historical impediment is not a new workflow phase. Retain the raw event.
                 continue
             target = _state(raw_state, context.profile)
+            delivery = credit.delivery if credit and row is events[-1] else None
+            if delivery and (not target.terminal or previous.terminal):
+                raise ValueError(
+                    "delivery needs a final transition to the configured terminal"
+                )
             if target == previous:
                 continue
             if previous.terminal and target.terminal:
@@ -429,8 +442,10 @@ def _story_files(
                             }
                         ),
                         "mode": "advisory",
-                        "reason": "Imported legacy observation",
-                        "disposition": "unverified" if target.terminal else None,
+                        "reason": delivery or "Imported legacy observation",
+                        "disposition": ("delivered" if delivery else "unverified")
+                        if target.terminal
+                        else None,
                     }
                 ),
                 row,
@@ -457,6 +472,10 @@ def _story_files(
             active_kind = story.current_kind
             active_estimates.clear()
         elif row.event_type == "core.estimate.set":
+            if credit and credit.estimate:
+                append("core.estimate.set", credit.estimate, row)
+                active_estimates.add(credit.estimate.phase)
+                continue
             try:
                 estimate = Estimate.model_validate(
                     {
@@ -471,6 +490,12 @@ def _story_files(
             append("core.estimate.set", estimate, row)
             active_estimates.add(estimate.phase)
 
+    if credit and credit.documents:
+        if previous.terminal:
+            raise ValueError("cannot import planning acceptance for a terminal story")
+        for fact, _ in credit.documents:
+            retained_paths += (fact.path,)
+            append("core.doc.accepted", fact, None, timestamp=context.evidence_cutoff)
     replay = fold(bytes(stream).splitlines(keepends=True), core_reducers())
     folder = f".aitm/stories/{story.story // 100:03d}/{story.story}/"
     files = {
@@ -500,6 +525,8 @@ def _story_files(
             legacy_prose=(title, prose),
         )
     )
+    if credit:
+        files.update((fact.path, raw) for fact, raw in credit.documents)
     return files
 
 
@@ -548,7 +575,12 @@ def build_cutover(
     from aitm_core.migration.history import PATH, PREFIX, historical_overlay
     from aitm_core.relationships import validate_graph
 
+    credits = imported.reconcile(
+        declaration, build_context.inputs, headers, events, blocked_by
+    )
     deviations = set()
+    if credits:
+        deviations.add(imported.PREFIX + _digest(build_context.inputs[imported.PATH]))
     historical = None
     terminals = {}
     if any(d.startswith(PREFIX) for d in declaration.deviations):
@@ -653,6 +685,7 @@ def build_cutover(
                 declaration.migration_id,
                 opaque=tuple(opaque[story.story]),
                 aliases=tuple(aliases[story.story]),
+                credit=credits.get(story.story),
                 retained_paths=tuple(
                     retained[f".aitm/stories/{story.story // 100:03d}/{story.story}/"]
                 ),
