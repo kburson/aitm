@@ -1,12 +1,14 @@
 """Check fresh adoption histories and migration ref conditions with isolated ports."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
 from aitm_core.migration import apply as builder
 from aitm_core.models.common import LocalOutcome
 from aitm_core.models.config import LegacyRoot
+from aitm_core.store.fetch import RefreshPolicy, _code_pin, _ContinuityStore
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.refs import GitRefAdapter, RefIdentity, RefUpdate
 from aitm_core.store.validation import classify_planning_path, validate_history
@@ -35,6 +37,7 @@ def adoption(store, git_facts, monkeypatch):
         adapter_version="v0",
         allowed_deviations=("legacy-root-readme",),
     )
+    admitted = facts.refs[CODE.name]
     receipt = json.dumps(
         {
             "schema": "aitm.migration-receipt/v1",
@@ -45,7 +48,7 @@ def adoption(store, git_facts, monkeypatch):
             "deviations": ["legacy-root-readme"],
             "input_hashes": {"README.md": "b" * 64},
             "payload_tree_hash": "c" * 64,
-            "code_revision": facts.refs[CODE.name],
+            "code_revision": admitted,
             "workflow_digest": "d" * 64,
             "migration_id": "adoption-fixture",
         }
@@ -58,7 +61,7 @@ def adoption(store, git_facts, monkeypatch):
     def committed(selected_repo, selected_anchor, selected_code):
         assert selected_repo is repo
         assert selected_anchor == anchor
-        assert selected_code == facts.refs[CODE.name]
+        assert selected_code == admitted
         return commitment
 
     def validate(
@@ -72,6 +75,27 @@ def adoption(store, git_facts, monkeypatch):
     monkeypatch.setattr(builder, "configured_legacy_root", committed)
     monkeypatch.setattr(builder, "validate_cutover_snapshot", validate)
     return repo, anchor, facts, root, approved, cutover
+
+
+def test_refresh_keeps_branch_identity_and_the_admitted_revision(adoption):
+    repo, anchor, facts, _, _, cutover = adoption
+    installation = SimpleNamespace(
+        repository=repo, store=anchor, planning_repository="fixture"
+    )
+    continuity = _ContinuityStore(RefreshPolicy(installation))
+    admitted = facts.refs[CODE.name]
+    pin = _code_pin(repo, admitted)
+    advanced = facts.seed(facts.commits[admitted], {"code.txt": b"later"}, "Advance")
+    facts.refs[CODE.name] = advanced.revision
+
+    def validate():
+        return continuity.validate(cutover.revision, admitted).outcome
+
+    assert validate() == LocalOutcome.UNAVAILABLE
+    facts.refs[pin] = advanced.revision
+    assert validate() == LocalOutcome.UNAVAILABLE
+    facts.refs[pin] = admitted
+    assert validate() == LocalOutcome.COMPLETED
 
 
 def test_verified_cutover_is_followed_by_ordinary_v1_history(adoption):

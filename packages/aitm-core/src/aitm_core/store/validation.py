@@ -465,6 +465,7 @@ def _walk(
     repository: Repository,
     forward_repair_verifier: ForwardRepairVerifier | None,
     *,
+    admitted_code: str | None = None,
     accept_prefix: Callable[[_NativePrefix], None] | None = None,
     prefix: _NativePrefix | None = None,
     candidate: Snapshot | None = None,
@@ -481,7 +482,11 @@ def _walk(
             LocalOutcome.UNAVAILABLE, revision, "complete-planning-history-required"
         )
     anchor_root = repository._oid(anchor.root_commit)
-    code = repository.resolve_commit_ref(anchor.code_default_ref)
+    code = (
+        repository.resolve_commit_ref(anchor.code_default_ref)
+        if admitted_code is None
+        else repository._oid(admitted_code)
+    )
     if repository.has_common_ancestor(revision, code):
         return ValidationReport(LocalOutcome.INTEGRITY_ERROR, revision, "code-ancestry")
 
@@ -761,6 +766,7 @@ def _validate_history(
     repository: Repository,
     verifier: ForwardRepairVerifier | Literal["default"] | None,
     *,
+    admitted_code: str | None = None,
     accept_prefix: Callable[[_NativePrefix], None] | None = None,
     prefix: _NativePrefix | None = None,
     candidate: Snapshot | None = None,
@@ -775,6 +781,7 @@ def _validate_history(
             tip,
             repository,
             verifier,
+            admitted_code=admitted_code,
             accept_prefix=accept_prefix,
             prefix=prefix,
             candidate=candidate,
