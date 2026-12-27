@@ -37,7 +37,7 @@ from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import (
     ForwardRepairVerifier,
     ValidationReport,
-    validate_history,
+    _validate_history,
 )
 
 
@@ -458,18 +458,13 @@ class _ContinuityStore:
             return ValidationReport(
                 LocalOutcome.UNAVAILABLE, tip, "admitted code pin could not be verified"
             )
-        anchor = self.store.model_copy(update={"code_default_ref": pin})
-        verifier = self.policy.forward_repair_verifier
-
-        def verify(_pinned_anchor, diagnosis, candidate):
-            assert verifier is not None
-            return verifier(self.store, diagnosis, candidate)
-
-        return validate_history(
-            anchor,
+        # The pin fixes the revision. Historical approvals name the configured branch.
+        return _validate_history(
+            self.store,
             tip,
-            repository=self.repository,
-            forward_repair_verifier=verify if verifier is not None else None,
+            self.repository,
+            self.policy.forward_repair_verifier,
+            admitted_code=code,
         )
 
     def append(self, entry: _JournalEntry) -> str:
