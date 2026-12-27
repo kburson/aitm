@@ -1,5 +1,17 @@
 # #1456 delivery checklist
 
+## Retrospective PR correction · 27 December 2026
+
+The original work went directly to planning. The earlier assertion that Linked PR was inapplicable is superseded. This follow-up provides a reviewable trace of the work after closure. It does not establish prior PR approval, change the delivery date or repeat the correction.
+
+| Planning record | What it establishes |
+|---|---|
+| [Relationship correction](https://github.com/kburson/aitm/commit/4125aac478d43f79d8e3e210b7f881316c776a76) | Removed the superseded #135 prerequisite of #129 and preserved #300. |
+| [Replay and review](https://github.com/kburson/aitm/commit/b1c7394fa425630c31f2f8a7a231f48e447112d6) | Preserved the disconnected checks and the independent review of the results. |
+| [Closeout](https://github.com/kburson/aitm/commit/d601181ce03aac802e6b1f5e646f737290b09d23) | Recorded completion under Approval A and partial costs. |
+
+The original delivery covers planning history and disconnected verification only. No hosted dependency correction or activation is claimed.
+
 Manual tracking only. Live operations require separate approval.
 
 December 25 · Child delivery [design XPR](../design/reviews/1456-design-xpr-20261225-child-direct/reviewer-response-1.md) accepted by Grok 4.7 High in round 1. Core portable replay and policy passed for design declared-manual sha256:39448787cd87e99c9db3b79134d02f1026454b4115c9d8cb2d318d65e4c21997. [Index](index.md). No hosted or adoption credit.
