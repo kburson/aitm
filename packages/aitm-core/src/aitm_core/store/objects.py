@@ -686,8 +686,12 @@ class Repository:
         )
         return result.returncode == 0
 
-    def history_with_parents(self, revision: str) -> list[list[str]]:
+    def history_with_parents(
+        self, revision: str, *, after: str | None = None
+    ) -> list[list[str]]:
         """Read history and parent columns from oldest to newest."""
+        if after is not None:
+            revision = f"{self._oid(after)}..{self._oid(revision)}"
         raw = self._git("rev-list", "--reverse", "--topo-order", "--parents", revision)
         return [row.split() for row in raw.decode("ascii").splitlines()]
 

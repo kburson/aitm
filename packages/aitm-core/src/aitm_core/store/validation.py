@@ -490,6 +490,30 @@ def _walk(
     if repository.has_common_ancestor(revision, code):
         return ValidationReport(LocalOutcome.INTEGRITY_ERROR, revision, "code-ancestry")
 
+    from aitm_core.store.fetch import verified_migration_tip
+
+    base = verified_migration_tip(repository, anchor, code)
+    if (
+        base is not None
+        and repository.is_ancestor(base, revision) is True
+        and repository.has_complete_history_objects(revision)
+    ):
+        previous = repository.read_tree(base)
+        entries = _entries(repository, previous)
+        # Recheck any earlier repair with the caller's verifier.
+        if not any(path.startswith(".aitm/repairs/") for path in entries):
+            suffix = repository.history_with_parents(revision, after=base)
+            if revision == base or (suffix and suffix[-1][0] == revision):
+                return _walk_v1(
+                    anchor,
+                    revision,
+                    repository,
+                    previous,
+                    entries,
+                    suffix,
+                    forward_repair_verifier,
+                )
+
     history = repository.history_with_parents(revision)
     if (
         prefix is not None

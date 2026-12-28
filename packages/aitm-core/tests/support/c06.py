@@ -51,8 +51,11 @@ class PlanningHistory:
             "rev-list",
             ("--reverse", "--topo-order", "--parents"),
         ):
-            history = [args[3]]
-            while parent := self.parents.get(history[-1]):
+            base, _, tip = args[3].rpartition("..")
+            if base == tip:
+                return b""
+            history = [tip]
+            while (parent := self.parents.get(history[-1])) and parent != base:
                 history.append(parent)
             return "\n".join(
                 f"{commit} {self.parents.get(commit, '')}".rstrip()

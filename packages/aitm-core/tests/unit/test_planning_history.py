@@ -600,3 +600,57 @@ def test_legacy_history_checks_batched_headers(history, monkeypatch, wrong_paren
         assert report.reason == "legacy-planning-history-must-be-linear"
     else:
         assert report.reason == "legacy-planning-cutover-required"
+
+
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_verified_prefix_checks_every_successor(history, monkeypatch, corrupt):
+    repo, anchor = history
+    base = repo.create_commit(repo.root, {README: b"original"}, "base")
+    middle = repo.create_commit(
+        base, {STORE: b"broken"} if corrupt else {README: b"edit"}, "middle"
+    )
+    tip = repo.create_commit(middle, {STORE: None, README: b"final"}, "final")
+    monkeypatch.setattr(
+        "aitm_core.store.fetch.verified_migration_tip", lambda *_: base.revision
+    )
+    repo.is_ancestor = lambda *_: True
+    repo.has_complete_history_objects = lambda _: True
+    del repo.trees[repo.root.tree]  # Reading the old root would fail.
+    for candidate in (base, tip):
+        report = validate_history(anchor, candidate.revision, repository=repo)
+        if corrupt and candidate == tip:
+            assert report.outcome == LocalOutcome.INTEGRITY_ERROR
+            assert report.first_invalid == middle.revision
+            assert report.valid_prefix == base.revision
+        else:
+            assert report.outcome == LocalOutcome.COMPLETED
+            assert report.valid_prefix == candidate.revision
+
+
+def test_only_settled_same_store_and_code_can_supply_prefix(history, monkeypatch):
+    from aitm_core.store import fetch
+
+    repo, anchor = history
+    monkeypatch.setattr(fetch, "Repository", type(repo))
+    installed = SimpleNamespace(
+        store=anchor, legacy_root=object(), validated_code_ref="refs/cache"
+    )
+    frontier = SimpleNamespace(status=fetch.ContinuityStatus.VERIFIED, valid_tip="base")
+    journal = SimpleNamespace(
+        pending=None, accepted=SimpleNamespace(code="code", frontier=frontier)
+    )
+    monkeypatch.setattr(
+        "aitm_core.setup.init._active_installation", lambda _: (installed, "code")
+    )
+    monkeypatch.setattr(
+        fetch, "_ContinuityStore", lambda _: SimpleNamespace(read=lambda: journal)
+    )
+    assert fetch.verified_migration_tip(repo, anchor, "code") == "base"
+    assert fetch.verified_migration_tip(repo, anchor, "changed") is None
+    other = anchor.model_copy(update={"store_uuid": "other"})
+    assert fetch.verified_migration_tip(repo, other, "code") is None
+    journal.pending = object()
+    assert fetch.verified_migration_tip(repo, anchor, "code") is None
+    journal.pending = None
+    frontier.status = fetch.ContinuityStatus.QUARANTINED
+    assert fetch.verified_migration_tip(repo, anchor, "code") is None
