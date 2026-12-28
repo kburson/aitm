@@ -531,3 +531,37 @@ def test_cutover_reserves_approved_terminal_without_a_live_stream():
     )
     graph = read_graph(repo, snap)
     assert 2 not in graph.stories and graph.history.records[0].story == 2
+
+
+def test_hosted_history_uses_only_installed_cache_and_original_branch(monkeypatch):
+    import json
+
+    from aitm_core.migration.history import verify_approval
+    from aitm_core.store.validation import MIGRATION_RECEIPT_PATH
+
+    _, raw, pin = fixture()
+    repo, files = approved_repo(raw, pin)
+    r = json.loads(files[MIGRATION_RECEIPT_PATH])
+    cache = "refs/aitm/policy/" + "a" * 64 + "/validated"
+    installed = NS(validated_code_ref=cache, code_remote_ref="refs/heads/trunk")
+    monkeypatch.setattr(
+        "aitm_core.migration.prepare.adoption_installation", lambda _: installed
+    )
+
+    def check(ref):
+        return verify_approval(
+            repo,
+            C,
+            r["input_tip"],
+            r["declaration_hash"],
+            r["workflow_digest"],
+            r["deviations"],
+            ref,
+        )
+
+    assert check(cache) == pin
+    with pytest.raises(ValueError, match="scope mismatch"):
+        check(cache + "-other")
+    installed.code_remote_ref = "refs/heads/other"
+    with pytest.raises(ValueError, match="scope mismatch"):
+        check(cache)
