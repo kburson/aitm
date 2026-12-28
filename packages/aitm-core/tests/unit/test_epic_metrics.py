@@ -154,7 +154,7 @@ def test_close_receipt_can_pin_epic_report_without_changing_old_wire_shape():
     assert field.default is None and field.exclude_if(None)
 
 
-@pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.parametrize("enabled", [True, False, "batch"])
 def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(
     context, monkeypatch, enabled
 ):
@@ -184,10 +184,18 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(
         request.backend.snapshot(), (story_event_path(request.story),)
     )[story_event_path(request.story)]
     request = with_history(request, raw, **{metrics: prior_metrics})
+    batch = SimpleNamespace(fields=(), apply=Mock(), audit={}, published=Mock())
     if enabled:
         wf = request.profile
         states = tuple(
-            s.model_copy(update={"on_enter": (*s.on_enter, *IDS)})
+            s.model_copy(
+                update={
+                    "on_enter": (*s.on_enter, *IDS),
+                    "action": (signoff.PROJECTION.id,)
+                    if enabled == "batch"
+                    else s.action,
+                }
+            )
             if s.id == wf.lifecycle.terminal
             else s
             for s in wf.states
@@ -205,6 +213,10 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(
             j = Journal(request.backend, view.snapshot, request.owner)
             t = traversal(IDS, b, j, s, base=BASE)
             t.intent = replace(t.intent, operation=identity)
+            if enabled == "batch":
+                t.batch = batch
+                for key in ("issue-closed", "board-terminal"):
+                    b.values[Target(S.repo, 1, key)] = Observation(True, "2")
             return t
 
         monkeypatch.setattr(routes, "close_route", route)
@@ -216,7 +228,11 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(
     guard = Mock(return_value=GuardDecision("pass", "aggregate-required-scope-current"))
     monkeypatch.setattr(signoff, "evaluate_kind_guard", guard, raising=False)
     monkeypatch.setattr(signoff, "load_profile", lambda policy: request.profile)
-    monkeypatch.setattr(signoff, "load_extensions", lambda *a, **kw: request.registry)
+    registry = request.registry
+    if enabled == "batch":
+        registry = Mock()
+        registry.resolve.return_value.registration = signoff.PROJECTION
+    monkeypatch.setattr(signoff, "load_extensions", lambda *a, **kw: registry)
     captured = []
 
     def commit(installation, op, expected, ports):
@@ -322,6 +338,10 @@ def test_epic_signoff_uses_aggregate_evidence_without_an_attempt(
     assert replayed.snapshot == result.snapshot
     assert guard.call_count == 1
 
+    if enabled == "batch":
+        assert not captured[0][0].pending_actions
+        batch.apply.assert_called_once_with({})
+        batch.published.assert_not_called()  # Local commit without remote verification.
     assert len(captured) == 1
     _verify_native_aggregate(
         monkeypatch, request, repo, authority, captured[0], enabled
@@ -475,10 +495,15 @@ def _verify_native_aggregate(monkeypatch, request, repo, authority, captured, en
     assert len(record.guards) == 1
     path = _record_path(op.operation_id)
     manifest = manifest_path(request.story, op.operation_id)
-    assert all("housekeeping" not in r.path for r in op.change.read_set)
-    assert all("housekeeping" not in w.path for w in op.change.writes)
-    raw = request.backend.read(parent, (manifest,))[manifest]
-    assert bool(raw) == enabled
+    if enabled == "batch":
+        assert any(r.path == manifest and r.digest is None for r in op.change.read_set)
+        assert request.backend.read(parent, (manifest,))[manifest] is None
+        assert any(w.path == manifest for w in op.change.writes)
+    else:
+        assert all("housekeeping" not in r.path for r in op.change.read_set)
+        assert all("housekeeping" not in w.path for w in op.change.writes)
+        raw = request.backend.read(parent, (manifest,))[manifest]
+        assert bool(raw) == enabled
     terminal = next(
         e
         for e in source._events(
