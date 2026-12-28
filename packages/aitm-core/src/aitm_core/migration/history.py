@@ -117,6 +117,19 @@ def verify_approval(
     store = config.store
     legacy = store.legacy_root
     default = "refs/heads/" + store.trunk
+    # Hosted refresh validates against a private cache ref. The original
+    # declaration names its source branch, never that local cache.
+    if code_ref is not None and code_ref.startswith("refs/aitm/policy/"):
+        from aitm_core.migration.prepare import adoption_installation
+
+        installed = adoption_installation(repo)
+        if (
+            installed is None
+            or code_ref != installed.validated_code_ref
+            or installed.code_remote_ref != default
+        ):
+            raise ValueError("historical approval scope mismatch")
+        code_ref = installed.code_remote_ref
     if (
         legacy is None
         or legacy.approved_tip != tip

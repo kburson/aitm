@@ -5,7 +5,7 @@ mode = "enforce"
 
 [store]
 branch = "planning"
-trunk = "trunk"
+trunk = "origin/trunk"
 remote = "origin"
 uuid = "3b79e581-5b73-5470-a6fb-79a2bc9c3a50"
 root_commit = "ac55a16487129763a2aa0c601d8e27d217352cf9"

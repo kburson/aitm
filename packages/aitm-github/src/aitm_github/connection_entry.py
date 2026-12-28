@@ -160,7 +160,7 @@ def refine(board, action):
     return "verified"
 
 
-def run(local, schedule, signature, action, *, projection=None):
+def run(local, schedule, signature=None, action=None, *, projection=None):
     """Call from a trusted launcher with independently provisioned Local inputs."""
     action = decode(rfc8785.dumps(action))
     op = Connection(local, schedule, signature, action)

@@ -21,6 +21,7 @@ def request(i, scope=S):
         installation=NS(
             store=NS(store_uuid=scope.installation), code_repository=scope.repo
         ),
+        retro=NS(by=NS(session="me"), digest=scope.evidence),
         proof=None,
         revision=scope.revision,
         reversal=False,
@@ -46,6 +47,9 @@ def test_hosted_matrix(i):
     req = request(i)
     accepted = host().hosted_basis(req).accepted
     assert run(i, accepted).decision.status == "pass"
+    if i == 11:
+        assert host(values={}).hosted_basis(req).accepted == {"closure-session": "me"}
+        return
     for source in (
         host(replace(S, repo="other")),
         host(replace(S, revision="prior")),
@@ -80,11 +84,12 @@ def test_timing_clipped_once_with_pauses_and_ties():
         ) == (hours, "Verified")
 
 
-def test_no_mutable_source_or_unbound_signer():
-    with pytest.raises(Hold):
-        host(values={"signers": ["a"]}).hosted_basis(request(11))
-    with pytest.raises(Hold):
-        host(values={"signers": ("a", "a")}).hosted_basis(request(11))
+def test_missing_or_stale_closure_evidence():
+    for retro in (None, NS(digest="stale")):
+        req = request(11)
+        req.retro = retro
+        with pytest.raises(Hold):
+            host().hosted_basis(req)
 
 
 def test_verified_costs_and_allocation():

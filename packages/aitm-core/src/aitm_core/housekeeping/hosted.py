@@ -34,7 +34,7 @@ REQUIRED = {
     "cost": ("charges", "series"),
     "blocked": ("dependencies",),
     "retrospective": ("retrospective",),
-    "signoff": ("signers",),
+    "signoff": (),
     "child-housekeeping": ("children", "child-proofs"),
 }
 
@@ -150,15 +150,10 @@ class HostedSource:
                 if len(accepted["ledger"]) > limit:
                     take("children")
                     take("child-links")
-        if "signers" in accepted:
-            signers = accepted["signers"]
-            if (
-                not isinstance(signers, tuple)
-                or not signers
-                or any(not isinstance(s, str) or not s.strip() for s in signers)
-                or len(set(signers)) != len(signers)
-            ):
-                raise Hold("ambiguous signer set")
+        if "signoff" in names:
+            if not request.retro or request.retro.digest != scope.evidence:
+                raise Hold("missing closure evidence")
+            accepted["closure-session"] = request.retro.by.session
         return Basis(scope, MappingProxyType(accepted))
 
     def ports(self, base, projection_factory):

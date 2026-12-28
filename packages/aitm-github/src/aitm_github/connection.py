@@ -4,6 +4,7 @@ import re
 import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from secrets import token_hex
 from time import time
 
 import rfc8785
@@ -29,7 +30,7 @@ from .source import digest, positive
 @dataclass(frozen=True)
 class Local:
     destination: Destination
-    keys: Keys
+    keys: Keys | None
     primary: Credential
     reader: Path
     reader_hash: str
@@ -118,6 +119,23 @@ class LocalRoute(Route):
             and self.operation == self.operator.schedule.operation
         )
 
+    def _read(self, request):
+        op = self.operator
+        if not op.unsigned_closure:
+            return super()._read(request)
+        self.active()
+        nonce = token_hex(16)
+        packet = [digest(asdict(self.destination)), self.operation, request, nonce]
+        result = decode(
+            command(
+                [checked(op.local.reader, op.local.reader_hash)], rfc8785.dumps(packet)
+            )
+        )
+        require(isinstance(result, dict) and result["nonce"] == nonce)
+        self.active()
+        op.local.journal.retain([packet, result["value"], op.pin])
+        return result["value"]
+
     def _send(self, *args, **kw):
         op = self.operator
         require(not op.sending)
@@ -132,7 +150,7 @@ class LocalRoute(Route):
 class Connection:
     """Single-use, serialized, approved invocation of the installed Route contract."""
 
-    def __init__(self, local: Local, schedule: Schedule, signature: str, action):
+    def __init__(self, local: Local, schedule: Schedule, signature: str | None, action):
         d = local.destination
         s = schedule
         require(
@@ -156,7 +174,19 @@ class Connection:
         self._anchor = None
         self.schedule = s
         self.pin = s.pin(local)
-        require(verify(local.keys.owner, "schedule", self.pin, signature))
+        self.unsigned_closure = (
+            signature is None
+            and isinstance(action, dict)
+            and action.get("mode") in ("signoff", "audit")
+        )
+        if self.unsigned_closure:
+            require(not s.effects)
+        else:
+            require(
+                local.keys is not None
+                and text(signature)
+                and verify(local.keys.owner, "schedule", self.pin, signature)
+            )
         self.armed = None
         self.sending = False
         self.bundle = {}
