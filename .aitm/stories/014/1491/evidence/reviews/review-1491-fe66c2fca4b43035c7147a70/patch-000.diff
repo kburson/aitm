@@ -1,0 +1,13 @@
+diff --git a/.aitm/stories/014/1491/design/current.md b/.aitm/stories/014/1491/design/current.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1491/design/current.md
+@@ -0,0 +1,8 @@
++---
++{"schema":"aitm.doc/v1","role":"design","story":1491,"title":"Preview Blocked-By changes for one issue"}
++---
++An operator checking one issue needs to see exactly which prerequisites a sync would add and remove. Add --details only to --check single ISSUE. Display the selected issue's additions and removals separately in ascending numerical order. Mark an empty group explicitly. Never write during a check. Reject every other use of --details before any sync or comparison. Preserve default output, existing exit codes and sync behavior.
++
++Use the existing comparison on supported legacy inputs. For migrated AITM records the old writer is disabled. Offer a read-only comparison of the issue's recorded blocked-by list against its current GitHub prerequisites, clearly labeled as a comparison against planning. Never enable the legacy writer or invent a missing baseline.
++
++One required child covers this work. Accept only after its tests, reviewed PR, CI, merge and published AITM delivery are verified. No other dependencies or features.

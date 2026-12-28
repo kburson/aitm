@@ -1,0 +1,15 @@
+diff --git a/.aitm/stories/014/1491/design/current.md b/.aitm/stories/014/1491/design/current.md
+--- a/.aitm/stories/014/1491/design/current.md
++++ b/.aitm/stories/014/1491/design/current.md
+@@ -1,8 +1,8 @@
+ ---
+ {"schema":"aitm.doc/v1","role":"design","story":1491,"title":"Preview Blocked-By changes for one issue"}
+ ---
+-An operator checking one issue needs to see exactly which prerequisites a sync would add and remove. Add --details only to --check single ISSUE. Display the selected issue's additions and removals separately in ascending numerical order. Mark an empty group explicitly. Never write during a check. Reject every other use of --details before any sync or comparison. Preserve default output, existing exit codes and sync behavior.
++Use --check --details single ISSUE to inspect the selected issue's prerequisites without writes. On supported legacy input, report the existing sync's planned GitHub additions and removals for that issue. On aitm.story/v1 JSON frontmatter, print the exact label "GitHub compared with planning" and compare directly. Additions are recorded blocked-by numbers missing from GitHub. Removals are GitHub prerequisites missing from planning. This comparison does not predict a sync. Keep legacy writers disabled and never invent a baseline.
+ 
+-Use the existing comparison on supported legacy inputs. For migrated AITM records the old writer is disabled. Offer a read-only comparison of the issue's recorded blocked-by list against its current GitHub prerequisites, clearly labeled as a comparison against planning. Never enable the legacy writer or invent a missing baseline.
++Always print both groups as "Add: #2, #10" and "Remove: (none)" using ascending numeric order, (none) for either empty group, and no unchanged numbers or unrelated edges. Reject every other --details combination before comparison or sync with a nonzero exit. Preserve existing invocations, default output, exit behavior and sync logic. Reject malformed or incomplete input without writing.
+ 
+-One required child covers this work. Accept only after its tests, reviewed PR, CI, merge and published AITM delivery are verified. No other dependencies or features.
++One required child covers the preview, documentation and tests. Accept only after its tests, reviewed PR, CI, merge and published AITM delivery are verified. No other dependencies or features.
