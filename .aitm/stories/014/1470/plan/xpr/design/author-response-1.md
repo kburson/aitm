@@ -1,0 +1,2 @@
+F1. Added the section digest and explicit scope boundary. Copying the superseded procedure as current Scope would undo the approved scope reduction. The reviewed amendment below controls. Preserve the original bytes in place.
+F2. Added the exact new statement and scope for review, drawn from the approved amendment. These are authored description fields, not an assertion of historical text. The owner specifically requested a format and data fix. No source, approval, target, or event is fabricated. Test precise parser output.

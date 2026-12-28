@@ -1,0 +1,16 @@
+before abc71eee9a24f2b51fe72fe3641081b0b3966219e3964378a9eb3527aa4c2255 parser absent, retained copy description guard blocked
+design 21475effcca6d41e48ba380c994a716997ab654a3cc5f6cead28ab01dd7db884
+plan 786c68fe3eacf7a8bf05f0580316425e5933577ed65b59a0e3f8822781f3fe12
+candidate e561ecccb64dd85c192a80af240aef570ba55f9b3e04c4bfd3d0ccd4a1a65db9 idempotent, original bytes preserved, header and PR links intact
+mapping b0d396fca56068897e01b646185bc6f66af180a2 837 161
+description blocked refinement phase='refine' basis='effort' agent_hours=3.0 size='M' priority='P1' source=None rationale=None links parent=1455 children=() blocked_by=(1456, 1457) blocking=(1459,)
+Plan pass child-readiness-inapplicable blocked accepted-plan-source-drifted
+pre-repin control rejected selected legacy identity or state disagrees with inventory
+mapping 4adf9803568c6bac0ed5cba2a1e32e5b7cfc165d 837 161
+stale index rejected selected legacy identity or state disagrees with inventory
+description pass refinement phase='refine' basis='effort' agent_hours=3.0 size='M' priority='P1' source=None rationale=None links parent=1455 children=() blocked_by=(1456, 1457) blocking=(1459,)
+four exact values match, description digest b52ab4e404574d9ac7a7c71d3bfe22dc513b36966c5c6f8e2dd09164d3113548
+Plan pass child-readiness-inapplicable blocked accepted-plan-source-drifted
+prior copy only
+Plan pass child-readiness-inapplicable pass accepted-pickup-basis-current
+retained preparation qualified-transition-preparation-unavailable no new preparation

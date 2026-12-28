@@ -1,0 +1,1 @@
+F1 resolved. The earlier packet omitted _managed_scope. The requested coordinate is not the target incarnation parameter. See its explicit None return and the caller below. F2–F4 resolved by the copy-local authorization, shared file remote stop rule and fixed coordinates. F5 resolved with the original object readback below.

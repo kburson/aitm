@@ -26,6 +26,14 @@ Parent #1455 · Rank 30 · P1 · 3 h upper estimate
 
 [Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/plan/delivery.md)
 
+As the owner
+I want one verified migration of the existing planning history
+So that I can switch compatible tracking to that store and close only #1458 after proof.
+
+## Scope
+
+Demonstrate the remaining installed workflow and closeout on isolated copies. Resolve any missing evidence before leaving Plan. Under separate approval, verify backups and writer isolation, migrate once and compare the actual store with the predicted history, relationships and reservations. Verify compatible tracking and independent readback, then reconcile closeout records. Keep #1459 blocked until delivery is verified.
+
 ## Tracking correction · 27 December 2026
 
 **Open in Planning for recovery.** The installation has not been activated. The earlier Ready for Planning record stayed in place while three changes merged. This correction records the current work manually. No historical Plan exit, native transition or production delivery is claimed.

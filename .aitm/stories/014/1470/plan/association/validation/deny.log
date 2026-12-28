@@ -1,0 +1,4 @@
+verified shared tip c31653eedfab88172b746221888aa39e5f3abcd9 policy 8a863d251d7a366f3ecd95742e4985374421d0299386c75db97c91a2510781a8
+child parent=1455 children=() blocked_by=(1456, 1457) blocking=(1459,) b52ab4e404574d9ac7a7c71d3bfe22dc513b36966c5c6f8e2dd09164d3113548 None
+parent accepted 3cac75d6e2f9af84d918e65ea4442461faa8fd21d2d9f229c19dc4a66142af39 parent check passed 2 reads
+deny {"schema":"aitm.command-result/v1","operation_id":"offline-1470-deny","local":"refused","publication":"not-applicable","pending":[],"evidence":["Explicit target authority is required."],"recovery":null} c31653eedfab88172b746221888aa39e5f3abcd9

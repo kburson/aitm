@@ -1,0 +1,5 @@
+019a3d791897247e36876f999d601e36b48fb5c1 Synthetic migration declaration for evidence rehearsal
+780c630a2755e1ae15993597c4e717f2087c94cb Synthetic historical witness for isolated input
+85d27e75b21e2d9699ecb0638f89b1a813a40bdc Preserve configured branch identity and reconciled migration evidence (#1467)
+83d0be9d0b55556e34bd486e7a636f51a5b14475 Fixture evidence selection
+9ce59b491d0bb63a7edfa005019c8639353874ec Repair #1458 description and preserve disconnected #1470 verification and XPR

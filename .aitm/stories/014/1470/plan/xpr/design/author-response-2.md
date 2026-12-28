@@ -1,0 +1,1 @@
+F1 resolved by using the design decision wording and the three existing evidence bullets verbatim. F2 resolved with independent field extraction rules, exact input pins and explicit grammar. No delivery claim.

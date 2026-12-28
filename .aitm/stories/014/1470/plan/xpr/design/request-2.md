@@ -1,0 +1,190 @@
+Formal direct XPR #1470 design round 2. Grok 4.7 High independent reviewer. Codex author and responder. No tools, no delegation. Decide ACCEPT or REVISE naming exact SHA256 30965b418c4b125f3fdef3d41f4880d909a9b859f9bddd03f71be71ff14cd7ba. List actionable findings with IDs or none. Under 300 words.
+Formal direct XPR. Review the exact #1470 record repair target only. No live authority, extra controls or product changes. Give actionable IDs F1 etc for any gaps.
+TARGET START
+# #1470 · Restore the missing description of #1458
+
+The existing legacy story has a title, estimates, parent and dependencies but lacks the user statement and Scope section required by the installed migration parser. Its native description is therefore absent. Restore those four authored fields in the legacy story from the reconciled migration-only scope. Make the source of scope explicit with the original #1455 plan section 30. Preserve every historical line, event, PR reference, reviewed artifact, workflow state and relationship. Keep the existing legacy format expected at migration input. Do not hand-edit the installed store.
+
+Distinguish recoverable data from unavailable facts. Record the original parent section and digest, the verified prior correction of the migrated plan source on a copy and the exact reason no transferable source or delivery target can be supplied. The original graduation has no formal plan key. A rank and identical section text prove scope but do not supply that key or a delivery ref. The migrated parent lacks an accepted plan, which prevents supported target backfill. Never rewrite issuance, assign a guessed target or transplant a fixture identifier.
+
+Success means the installed parser emits a complete reproducible native description, the scoped migration evidence recognizes the corrected input with unchanged review bytes, and validation distinguishes remaining data and preparation gaps. Report any unproven criteria as open. Keep #1458 paused. No product, workflow, parent, production or hosted changes, no Story Doctor build and no resumption of #1458.
+
+The source of current meaning is the later reviewed migration-only design, Decision and boundary, together with the tracking correction. The following is a new editorial rendering for #1470, never represented as historical wording or a new approval. Insert after the existing parent links, ending immediately before the next level-two heading.
+
+As the owner of an AITM installation
+I want to migrate the existing planning history once and switch compatible tracking to the verified store
+So that I can continue tracking work without losing prior decisions, relationships or delivery evidence.
+
+## Scope
+
+Verify the migration on isolated copies first. With separate approval, migrate the planning history, independently compare the result with the expected records, and switch compatible tracking to the installed store. Close only #1458 after verifying delivery. The Blocked-By preview and #1459 remain separate.
+
+## Historical basis for the repair
+
+Record this basis in #1470 evidence only. Section 30 body SHA256 e3efb665116be2f3fd019dbc8782c53bb1da76a8e1aa26bb56d00b9b3580eba0 identifies the original, now superseded procedure. Preserve it in place. It is not the current Scope. Prove the four new fields exactly match the text above after parsing, and that Scope ends before Tracking correction. No approved plan or design bytes change.
+TARGET END
+Owner requires #1470 first, offline work only. Assess this limited design, including whether it honestly separates lack of target and preparation from description repair. No approval of closure requested.
+## Problem
+
+The legacy record for #1458 (Activate the installation) needs reconciliation with the installed AITM version. In a disconnected migration, the accepted plan lacked a current source binding. Rebinding and reviewing the unchanged plan on the copy let both Plan checks pass. The migrated story still had no delivery target. Promotion stopped with `qualified-transition-preparation-unavailable` and the story remained in Plan.
+
+## Expected result
+
+The installed workflow can read the corrected #1458 record, validate its real planning evidence and distinguish missing story data from an unavailable preparation service.
+
+## Acceptance criteria
+
+- [ ] Compare #1458 before and after migration with the current schema and authoritative planning, source and merged PR evidence. Identify each structural or data discrepancy and its source.
+- [ ] Correct only demonstrated defects in #1458. Restore required values from verified evidence, including the source binding and any applicable delivery target. Report unavailable values explicitly. Never copy fixture identifiers into production.
+- [ ] Preserve identity, parent #1455, dependencies, history, valid reviews, links to #1464, #1466 and #1467, and current state. Renew affected reviews.
+- [ ] On a disconnected copy, repeat validation and the configured Plan checks. Show the before/after diff, prove a second pass requires no further repair and record the actual preparation result. Distinguish any remaining runtime failure from a data defect.
+
+## Boundaries
+
+No general Story Doctor implementation, dispatcher, workflow bypass or production activation. A passing format check does not close #1458.
+
+def _authored_prose(header: LegacyHeader, raw: bytes) -> tuple[str, bytes]:
+    content = re.sub(rb"(?ms)^<details\b.*?</details>[ \t]*\n?", b"", _parse(raw).body)
+    heading = re.match(rb"\s*# ([^\r\n]+)\r?\n", content)
+    title = header.fields.get("title")
+    if not isinstance(title, str) or not title.strip():
+        title = heading[1].decode("utf-8") if heading else f"Story {header.story}"
+    if heading is not None:
+        content = content[heading.end() :]
+    return title, content.strip()
+
+
+def _description(
+    story: int, title: str, prose: bytes
+) -> tuple[Description, bytes] | None:
+    body = prose.decode("utf-8")
+    statement = re.search(
+        r"(?m)^As ([^\r\n]+)\s*\n+I want ([^\r\n]+)\s*\n+So that ([^\r\n]+)",
+        body,
+    )
+    scope = re.search(r"(?ms)^## Scope[ \t]*\r?\n(.+?)(?=^## |\Z)", body)
+    if statement is None or scope is None or not scope[1].strip():
+        return None
+    header = {
+        "schema": "aitm.doc/v1",
+        "role": "description",
+        "story": story,
+        "title": title,
+    }
+    authored = b"---\n" + _bytes(header) + b"---\n\n" + prose + b"\n"
+    content = Description.model_validate(
+        {
+            "title": title,
+            "as": statement[1].strip(),
+            "want": statement[2].strip(),
+            "so_that": statement[3].strip(),
+            "scope": scope[1].strip(),
+            "content_hash": canonicalize(authored, DocumentSchema()).canonical_sha256,
+        }
+    )
+    return content, authored
+
+---
+schema: "aitm.story/v0"
+id: 1458
+title: "Activate the installation"
+kind: "story"
+state: "plan"
+issue: "https://github.com/kburson/aitm/issues/1458"
+parent: 1455
+rank: 30
+priority: "P1"
+children: []
+blocking: [1459]
+created: "2026-12-25T19:03:07Z"
+estimate: {"agent-hours": 3, "size": "M"}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/migration-only.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/migration-only.md"], "attachments": []}
+expansions: []
+trips: []
+blocked-by: [1456, 1457]
+last-branch: "planning"
+updated: "2026-12-27T16:55:01Z"
+---
+
+# Activate the installation
+
+Parent #1455 · Rank 30 · P1 · 3 h upper estimate
+
+[Design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/design/delivery.md) · [Plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1455/plan/delivery.md)
+
+## Tracking correction · 27 December 2026
+
+**Open in Planning for recovery.** The installation has not been activated. The earlier Ready for Planning record stayed in place while three changes merged. This correction records the current work manually. No historical Plan exit, native transition or production delivery is claimed.
+
+| Merged change | Verified result |
+|---|---|
+| [#1464](https://github.com/kburson/aitm/pull/1464) | Configured the repository's child readiness check at Plan exit. |
+| [#1466](https://github.com/kburson/aitm/pull/1466) | Added the installed GitHub connection. |
+| [#1467](https://github.com/kburson/aitm/pull/1467) | Preserved configured branch identity and imported reconciled evidence on copies. |
+
+The disconnected installation recognized prior planning acceptance and both delivered prerequisites. It passed a preview of admission to Plan. It did not execute the transition or demonstrate full closeout.
+
+The [amended design](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1458/design/migration-only.md) and [execution plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1458/plan/migration-only.md) supersede the earlier activation procedure below. The historical schedules grant no live authority.
+
+### Evidence still required
+
+- Demonstrate the remaining installed workflow and closeout on isolated copies. Resolve any missing evidence before leaving Plan.
+- Under separate approval, verify backups and writer isolation, migrate once and compare the actual store with the predicted history, relationships and reservations.
+- Verify compatible tracking and independent readback, then reconcile closeout records. Keep #1459 blocked until delivery is verified.
+
+### Effort and Agent Cost
+original section 30 matches child verbatim 1568 e3efb665116be2f3fd019dbc8782c53bb1da76a8e1aa26bb56d00b9b3580eba0 parent plan 2d138fc543ba60aa7f4f1e8d89b82dbdcf6a66c6d816f4374bb5d7d9551f370d
+original graduation {"v": 0, "ts": "2026-12-25T19:03:07Z", "story": 1458, "type": "core.story.graduated", "actor": {"kind": "agent", "harness": "codex"}, "provenance": {"route": "manual-bootstrap", "runtime_transition": false, "implementation_clock": false, "authority": "Owner directed #1455 delivery and #1 rank normalization"}, "data": {"issue": "https://github.com/kburson/aitm/issues/1458", "parent": 1455, "kind": "story"}}
+1455 epic parent=1 children=(1456, 1457, 1458, 1459, 1460) blocked_by=() blocking=() dev documents [] target None graduation draft .aitm/stories/014/1455/story.md
+1458 story parent=1455 children=() blocked_by=(1456, 1457) blocking=(1459,) plan documents ['design', 'plan'] target None graduation draft .aitm/stories/014/1458/story.md
+1469 local mirrors match issue body and requested fields
+1470 local mirrors match issue body and requested fields
+isolated installed parent check: The exact accepted parent plan is unavailable.
+tip 2d31aa6cab644ff5ed69ee4e6d567e4aa2481ee1 state plan origin draft target None JIT False
+plan 2 c92563627bd5a757ef3828d8e508bda00e87a6aab6b42b8502f45f5994efebb2 105c465ac466a6823468c55c870f0fafac7668f82a10dfba2c39c743de76f0b3 review ('.aitm/stories/014/1458/evidence/reviews/review-1458-bb7fd6c4d7a481bf0756e6fb/review-manifest.md', '.aitm/stories/014/1458/evidence/review-identities/d49cbc768990bfdaa213b38656f805828b15635177fa2e37a35dae44896899d3.json')
+source source:869f7d99b07e86fb83fec37b485a5152b7e555bb:624a80340f81de4a62a991f332b70968a3655142 unchanged body 786c68fe3eacf7a8bf05f0580316425e5933577ed65b59a0e3f8822781f3fe12
+new events ['core.doc-review.submitted', 'core.doc-review.submitted', 'core.doc-review.submitted', 'core.doc-review.submitted', 'core.doc-review.completed', 'core.doc.accepted', 'core.session.started']
+planning planning 2 True
+impl implementation 3 True
+verified pre/post shared planning 2d31aa6cab644ff5ed69ee4e6d567e4aa2481ee1 trunk 869f7d99b07e86fb83fec37b485a5152b7e555bb
+prediction unavailable [('core.epic.children-ready', 'pass', 'child-readiness-inapplicable'), ('core.plan.pickup-basis-current', 'pass', 'accepted-pickup-basis-current'), ('core.dev.prepare-binding', 'unknown', 'transition-preparation-required'), ('core.dev.binding-ready', 'unknown', 'qualified-provider-unavailable')]
+promotion {'schema': 'aitm.command-result/v1', 'operation_id': '4de36f26378b4f06a15caee5c14d449c', 'local': 'unavailable', 'publication': 'not-applicable', 'pending': [], 'evidence': ['Completed transition prerequisite operation 6b0c0c60bc4044dea70ffe9dd32f8e7d.', 'No selected authored changes.', 'qualified-transition-preparation-unavailable'], 'recovery': None}
+code remote None planning remote origin
+installed modules match fixture trunk aitm_core 292
+installed modules match fixture trunk aitm_github 35
+changed path count 15
+only #1458 and operation records
+    parent_number = life.relationships.parent
+    if parent_number is None:
+        if target is not None:
+            raise ValueError("An unrelated managed ref cannot be a delivery target.")
+        return (), None
+
+    _, parent, parent_read = _story(store, snapshot, parent_number)
+    if parent.kind != "epic" or story_number not in parent.relationships.children:
+        raise ValueError("The current parent relationship is not reciprocal.")
+    plan = parent.accepted_documents.get("plan")
+    if plan is None or plan.policy_digest != policy:
+        raise TargetUnavailable("The exact accepted parent plan is unavailable.")
+    raw = store.read(snapshot, (plan.path,))[plan.path]
+    header, plan_read = pin_accepted_document(parent_number, plan, raw)
+    scope = AggregatePlan.model_validate_json(dumps(header.get("aggregation", {})))
+        if life.workflow_state.terminal:
+            raise ValueError("A terminal story cannot acquire a delivery target.")
+
+        own, target, managed_reads = _managed_scope(
+            installation, store, snapshot, policy, request
+        )
+        parent_reads, integration_source = pin_target_parent(
+            store, snapshot, policy, request.story, request.target, life, own, target
+# #1458 · Activate the planning store
+
+## Decision and boundary
+
+Kendrick approved a narrower activation on 27 December 2026. Deliver one verified migration of the existing planning history, switch compatible tracking to that store and close only #1458 after proof. This design and its companion plan replace the prior #1458 activation procedure for this run. They amend the #1455 activation gate and #1457 admission hold only as specified below. This records scope approval. It grants no execution authority.
+
+Keep the signed owner decision and independent readback. Separate production signing keys for a reader and a fact verifier, signed fact generation, the automated delivery journal, individual delivery permits and live refinement-write capability move to the existing #1459 readiness decision before any real subject operation. Keep those controls intact in the merged connection. No call to the delivery dispatcher for migration or closeout. No new infrastructure, keys, product changes, pilot, workflow edits, field initialization, subject creation, dependency edits or downstream release. No automatic authority for the preview. #1402 still needs a real delivery.
+
+END OF EVIDENCE 1470. Include end marker 1470 in verdict.
+F1. Added the section digest and explicit scope boundary. Copying the superseded procedure as current Scope would undo the approved scope reduction. The reviewed amendment below controls. Preserve the original bytes in place.
+F2. Added the exact new statement and scope for review, drawn from the approved amendment. These are authored description fields, not an assertion of historical text. The owner specifically requested a format and data fix. No source, approval, target, or event is fabricated. Test precise parser output.
