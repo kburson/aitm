@@ -250,7 +250,7 @@ class LocalRefusalTests(unittest.TestCase):
                 ["--check", "add", "#1", "2"],
                 ("single", 1, {"edit": (1, 2), "add": True, "check": True}),
             ),
-            (["backlog"], ("open", None, {"check": False})),
+            (["backlog"], ("open", None, {"check": False, "details": False})),
         ):
             output = io.StringIO()
             with (
@@ -283,3 +283,170 @@ class LocalRefusalTests(unittest.TestCase):
         ):
             self.assertEqual(sync.main(), 1)
         self.assertIn("Blocked-By sync failed: planning drift", error.getvalue())
+
+
+class PreviewTests(unittest.TestCase):
+    def preview(self, files, github, details=True):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+
+        out, err = io.StringIO(), io.StringIO()
+        args = [
+            "local_sync",
+            "--check",
+            *(["--details"] if details else []),
+            "single",
+            "1",
+        ]
+        with (
+            patch.object(sync.sys, "argv", args),
+            patch.dict(sync.os.environ),
+            patch.object(
+                sync.board, "read_planning_files", return_value=("base", files)
+            ),
+            patch.object(sync, "GitHub", return_value=github),
+            redirect_stdout(out),
+            redirect_stderr(err),
+        ):
+            code = sync.main()
+        github.change_relationship.assert_not_called()
+        github.commit_files.assert_not_called()
+        github.write_blockers.assert_not_called()
+        return code, out.getvalue(), err.getvalue()
+
+    def test_preview_both_formats(self):
+        import json
+
+        for planned, current, expected in (
+            ([10, 2], [], "Add: #2, #10\nRemove: (none)\n"),
+            ([], [10, 2], "Add: (none)\nRemove: #2, #10\n"),
+            ([2], [2], "Add: (none)\nRemove: (none)\n"),
+            ([10, 2, 3], [11, 3], "Add: #2, #10\nRemove: #11\n"),
+        ):
+            with self.subTest(planned=planned, current=current):
+                github = Mock(ref="refs/heads/planning")
+                github.prerequisites.return_value = set(current)
+                path = ".aitm/stories/000/1/story.md"
+                header = {
+                    "schema": "aitm.story/v1",
+                    "id": 1,
+                    "blocked-by": planned,
+                    "blocking": [77],
+                }
+                migrated = {
+                    path: "---\n" + json.dumps(header) + "\n---\n# Unrelated #84\n",
+                    ".aitm/stories/000/99/story.md": "unrelated",
+                }
+                self.assertEqual(
+                    self.preview(migrated, github),
+                    (0, "GitHub compared with planning\n" + expected, ""),
+                )
+                github.prerequisites.assert_called_once_with(1)
+                github.issues.return_value = {
+                    i: Issue(str(i), True, None) for i in (1, 2, 3, 10, 11, 20)
+                }
+                github.relationships.return_value = {(1, b) for b in current}
+                legacy = {
+                    f".aitm/stories/000/{i}/story.md": f"---\nid: {i}\nstate: backlog\nblocked-by: {planned if i == 1 else [1] if i == 20 else []}\nblocking: []\n---\n"
+                    for i in github.issues.return_value
+                }
+                legacy[sync.BASELINE] = json.dumps(
+                    {"schema": sync.SCHEMA, "edges": [[1, b] for b in current]}
+                )
+                self.assertEqual(self.preview(legacy, github)[:2], (0, expected))
+
+    def test_legacy_github_addition_is_imported_not_removed(self):
+        github = Mock(ref="refs/heads/planning")
+        github.issues.return_value = {i: Issue(str(i), True, None) for i in (1, 2)}
+        github.relationships.return_value = {(1, 2)}
+        files = {
+            f".aitm/stories/000/{i}/story.md": f"---\nid: {i}\nstate: backlog\nblocked-by: []\nblocking: []\n---\n"
+            for i in (1, 2)
+        }
+        files[sync.BASELINE] = '{"schema":"aitm.dependency-baseline/v1","edges":[]}'
+        self.assertEqual(
+            self.preview(files, github, False),
+            (
+                0,
+                "",
+                "Blocked-By single: 0 relationship removals, 0 additions, 4 planning files, 1 board fields.\n",
+            ),
+        )
+        self.assertEqual(
+            self.preview(files, github)[:2], (0, "Add: (none)\nRemove: (none)\n")
+        )
+
+    def test_invalid_details_combinations_stop_before_reads(self):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+
+        for args in (
+            "single 1",
+            "--check open",
+            "--check single",
+            "--check single 1 2",
+            "--check add 1 2",
+        ):
+            out = io.StringIO()
+            with (
+                self.subTest(args=args),
+                patch.object(
+                    sync.sys, "argv", ["local_sync", "--details", *args.split()]
+                ),
+                patch.object(sync, "GitHub") as client,
+                redirect_stdout(out),
+                redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit) as caught,
+            ):
+                sync.main()
+            self.assertEqual(caught.exception.code, 2)
+            client.assert_not_called()
+            self.assertEqual(out.getvalue(), "")
+
+    def test_malformed_or_missing_records_have_no_comparison(self):
+        github = Mock(ref="refs/heads/planning")
+        for text in ("", "missing header", "---\n{}"):
+            self.assertEqual(
+                self.preview({".aitm/stories/000/1/story.md": text}, github)[:2],
+                (1, ""),
+            )
+        github.prerequisites.assert_not_called()
+        for raw in (
+            '{"id":2,"schema":"aitm.story/v1","blocked-by":[]}',
+            '{"id":1,"schema":"aitm.story/v1"}',
+            '{"id":1,"schema":"aitm.story/v1","blocked-by":[true]}',
+            "{",
+        ):
+            github = Mock(ref="refs/heads/planning")
+            self.assertEqual(
+                self.preview(
+                    {".aitm/stories/000/1/story.md": f"---\n{raw}\n---\n"}, github
+                )[:2],
+                (1, ""),
+            )
+            github.prerequisites.assert_not_called()
+        self.assertEqual(self.preview({}, Mock(ref="refs/heads/planning"))[:2], (1, ""))
+
+    def test_migrated_reads_only_selected_issue_and_refuses_incomplete_data(self):
+        github = sync.GitHub()
+        blocker = {"number": 10, "repository": {"nameWithOwner": github.repository}}
+        page = {
+            "nodes": [blocker],
+            "pageInfo": {"hasNextPage": False, "endCursor": None},
+            "totalCount": 1,
+        }
+        issue = {"id": "I1", "number": 1, "blockedBy": page}
+        with patch.object(
+            github, "_read_graphql", return_value={"repository": {"issue": issue}}
+        ) as query:
+            self.assertEqual(github.prerequisites(1), {10})
+            self.assertEqual(query.call_args.args[1]["number"], 1)
+            blocker["repository"]["nameWithOwner"] = "other/repo"
+            with self.assertRaises(ValueError):
+                github.prerequisites(1)
+            page["totalCount"] = 2
+            with self.assertRaises(RuntimeError):
+                github.prerequisites(1)
+            query.return_value = {"repository": {"issue": None}}
+            with self.assertRaises(ValueError):
+                github.prerequisites(1)

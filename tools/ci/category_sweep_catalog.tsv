@@ -2395,6 +2395,11 @@ tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_cli_parses_ed
 tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_cli_returns_failure_when_sync_is_refused	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_existing_declarations_reject_duplicate_keys_and_invalid_indexes	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_single_scope_and_unknown_blockers_fail_before_writes	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::PreviewTests::test_invalid_details_combinations_stop_before_reads	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::PreviewTests::test_legacy_github_addition_is_imported_not_removed	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::PreviewTests::test_malformed_or_missing_records_have_no_comparison	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::PreviewTests::test_migrated_reads_only_selected_issue_and_refuses_incomplete_data	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::PreviewTests::test_preview_both_formats	fast-unit	yes	yes
 tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_reads_exact_fetched_planning_and_regular_blobs	fast-unit	yes	yes
 tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_selected_nonregular_mode_refuses_before_blob_read	fast-unit	yes	yes
 tools/ci/tests/test_adoption_launcher.py::test_import_origin	fast-unit	yes	yes
