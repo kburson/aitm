@@ -18,6 +18,7 @@ class Close:
     native: object = field(repr=False)
     previous: str
     terminal: str
+    batch: object | None = None
 
     def __post_init__(self):
         d = self.board.route.destination
@@ -60,7 +61,10 @@ class Close:
     def resolve(self, request):
         require(self.route.destination.matches(request.installation))
         self.route.check()
-        self.board.state(self.scope.item)
+        if self.batch is None:
+            self.board.state(self.scope.item)
+        else:
+            self.batch.refresh()
         return self.native.resolve(request)
 
     def read(self, request, name):
@@ -115,14 +119,18 @@ class Close:
             "linked-pr",
         }:
             return self.native.observe(scope, target)
-        ob = self.board.observe(scope.item, name)
+        ob = (
+            self.batch.observe(name)
+            if self.batch is not None
+            else self.board.observe(scope.item, name)
+        )
         if name == "estimate":
             native = self.native.observe(scope, target)
             require(
                 native.complete and text(native.version) and native.value[0] == ob.value
             )
             return Observation(native.value, digest([native.version, ob.version]))
-        if self.claimed(name):
+        if self.batch is None and self.claimed(name):
             body = self.board.mutation(scope.item, name, ob.value)
             self.route.receipt(
                 self.key(name), "POST", "graphql", body, [scope.item, name, ob.value]

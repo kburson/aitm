@@ -2,17 +2,20 @@
 
 import json
 from dataclasses import asdict, dataclass, replace
+from datetime import UTC, datetime
 from hashlib import sha256
 
 from aitm_core.machine.guards import GuardCall, GuardDecision
 from aitm_core.machine.housekeeping import CHECKS, READBACK
 from aitm_core.models.events import validate_envelope
-from aitm_core.models.operations import story_event_path
+from aitm_core.models.operations import BlobWrite, story_event_path
 from aitm_core.providers.housekeeping import Hold
 from aitm_core.providers.local import LocalProjection
 
 from .basis import Basis, local_basis
+from .model import Facts
 from .operations import Intent, digest, encode, reconcile, root
+from .rules import evaluate, fields, targets
 
 BLOCKED = "core.closeout.update-blocked"
 
@@ -170,6 +173,51 @@ class Traversal:
         self.results = []
         self.refresh = None
         self.terminal_required = False
+        self.batch = None
+        self.manifest = None
+        self.planned = {}
+
+    def _plan(self, call, updated):
+        """Check the entire proposed signoff before changing any project value."""
+        i = self.intent
+        names = fields(call.identifier, i.accepted, updated)
+        observations = {}
+        for target in targets(i.scope, i.accepted, names):
+            current = self.ports.housekeeping.observe(i.scope, target)
+            observations[target] = self.planned.get(target, current)
+        result = evaluate(call, Facts(i.scope, i.accepted, observations, updated))
+        for delta in result.proposals:
+            if (
+                delta.target.story != i.scope.story
+                or delta.target.field not in self.batch.fields
+            ):
+                raise Hold("unsupported signoff change")
+            observations[delta.target] = replace(delta.prior, value=delta.desired)
+        if result.proposals:
+            result = evaluate(call, Facts(i.scope, i.accepted, observations, updated))
+        if result.decision.status == "pass":
+            for delta in result.comparisons:
+                if (
+                    delta.target.field == CHECKS[call.identifier].target
+                    and delta.target.field in self.batch.fields
+                ):
+                    self.planned[delta.target] = observations[delta.target]
+            self.results.append(result)
+        return result.decision
+
+    def _apply_batch(self):
+        i = self.intent
+        self.batch.apply({t.field: ob.value for t, ob in self.planned.items()})
+        # Re-evaluate every slot from real readback, never seal a projection.
+        observations = {
+            delta.target: self.ports.housekeeping.observe(i.scope, delta.target)
+            for row in self.results
+            for delta in row.comparisons
+        }
+        report = reconcile(replace(i, retained=observations), self.ports, preview=True)
+        if not report.ok:
+            raise Hold(report.results[-1].decision.reason or "signoff readback failed")
+        self.results = list(report.results)
 
     def step(self, identifier, phase, *, projection=None):
         index = len(self.results)
@@ -181,6 +229,8 @@ class Traversal:
             for c in self.intent.calls[:index]
             if CHECKS[c.identifier].target
         )
+        if self.batch is not None:
+            return self._plan(call, updated)
         report = reconcile(
             replace(
                 projection or self.intent, calls=(call,), updated=updated, offset=index
@@ -194,6 +244,7 @@ class Traversal:
 
     def run(self):
         self.results.clear()
+        self.planned.clear()
         for call in self.intent.calls:
             decision = self.step(call.identifier, call.phase)
             if decision.status != "pass":
@@ -206,6 +257,8 @@ class Traversal:
             raise Hold("source evidence changed before commitment")
         if len(self.results) != len(i.calls):
             raise Hold("incomplete housekeeping traversal")
+        if self.batch is not None:
+            self._apply_batch()
         for result in self.results:
             for comparison in result.comparisons:
                 if (
@@ -238,6 +291,14 @@ class Traversal:
             results=[asdict(r) for r in self.results],
         )
         path = manifest_path(i.scope.story, i.operation)
+        if self.batch is not None:
+            record.update(
+                changes=self.batch.audit,
+                actor=i.journal.owner.actor.model_dump(mode="json"),
+                at=datetime.now(UTC).isoformat(),
+            )
+            self.manifest = BlobWrite(path=path, content=encode(record))
+            return digest(record)
         old = i.journal.read(path)
         if not old:
             i.journal.put(i.scope, path, record)
@@ -345,14 +406,13 @@ def start(request, journal, ports, registry, restricted=False):
 
 
 def retained(repo, snapshot, receipt):
-    """Verify both the original close parent and current immutable evidence."""
+    """Verify both the original close commit and current immutable evidence."""
     from aitm_core.store.git_backend import _record_path
 
     if receipt.housekeeping is None:
         return None
     origin = repo.record_origin(snapshot, _record_path(receipt.operation))
-    parent = repo.read_tree(repo.parent(origin))
-    for current in (parent, snapshot):
+    for current in (origin, snapshot):
         record = verify_manifest(
             lambda p: repo.read_blobs(current.tree, (p,))[p],
             receipt.story,
@@ -466,6 +526,8 @@ def close_route(
     route = start(
         replace(request, approval=approval), journal, ports, registry, recovery
     )
+    if route and route.terminal_required and not recovery:
+        route.batch = getattr(ports.housekeeping, "signoff_batch", None)
     return route
 
 

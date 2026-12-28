@@ -119,10 +119,18 @@ def _closeout(
         return False
     close_path = _close_path(receipt.story, operation.operation_id)
     writes = {item.path: item.content for item in operation.change.writes}
-    if writes.get(close_path) != receipt.content or writes.keys() - {
-        close_path,
-        receipt.retro,
-    }:
+    from aitm_core.housekeeping.routes import manifest_path
+
+    allowed = {close_path, receipt.retro}
+    audit = manifest_path(receipt.story, receipt.operation)
+    if audit in writes:
+        if (
+            not writes[audit]
+            or sha256(writes[audit]).hexdigest() != receipt.housekeeping
+        ):
+            return False
+        allowed.add(audit)
+    if writes.get(close_path) != receipt.content or writes.keys() - allowed:
         return False
     if receipt.retro in writes:
         content = writes[receipt.retro]

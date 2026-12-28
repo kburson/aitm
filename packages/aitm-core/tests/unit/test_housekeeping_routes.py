@@ -535,3 +535,45 @@ def test_each_failed_guard_prevents_terminal_seal(index):
     with pytest.raises(Hold, match="incomplete housekeeping traversal"):
         route.seal()
     assert not any(action == "write" for action, _ in board.calls)
+
+
+@pytest.mark.parametrize("fault", ["missing", "stale", "ignored", None])
+def test_signoff_batch_checks_children_before_writes_and_verifies_results(fault):
+    b, j = Board(), journal()
+    start = j.snapshot
+    actual = Target(S.repo, 1, "actual")
+    b.values = {Target(S.repo, 1, k): Observation(v, "1") for k, v in OBS.items()}
+    b.values[actual] = Observation(None, "0")
+    if fault in ("missing", "stale"):
+        child = () if fault == "missing" else ((2, "old", S.policy, True, ("size",)),)
+        b.values[Target(S.repo, 1, "child-housekeeping")] = Observation(child, "1")
+
+    writes = []
+
+    def apply(targets):
+        writes.append(targets)
+        if fault != "ignored":
+            b.values[actual] = Observation(targets["actual"], "2")
+
+    t = traversal(IDS, b, j, replace(S, kind="epic"))
+    t.batch = NS(
+        fields=("actual",),
+        apply=apply,
+        audit={"actual": {"before": None, "after": 1.5}},
+    )
+    decision = t.run()
+    if fault in ("missing", "stale"):
+        assert decision.status == "blocked" and not writes
+        return
+    assert decision.status == "pass" and not writes
+    if fault:
+        with pytest.raises(Hold):
+            t.seal()
+    else:
+        pin = t.seal()
+        assert len(writes) == 1
+        record = verify_manifest(
+            lambda _: t.manifest.content, 1, "op", pin, S.workflow, S.policy
+        )
+        assert len(record["results"]) == 14 and record["changes"] == t.batch.audit
+    assert j.snapshot == start

@@ -152,6 +152,8 @@ class Connection:
             or (s.parent is not None and positive(s.leaf) and s.leaf != s.parent)
         )
         self.local = local
+        self.signoff = isinstance(action, dict) and action.get("mode") == "signoff"
+        self._anchor = None
         self.schedule = s
         self.pin = s.pin(local)
         require(verify(local.keys.owner, "schedule", self.pin, signature))
@@ -196,7 +198,12 @@ class Connection:
 
     def installation(self):
         self._live()
-        return self.local.resolve()[0]
+        if not self.signoff:
+            return self.local.resolve()[0]
+        # One invocation has a single installation and a single publication.
+        if self._anchor is None:
+            self._anchor = self.local.resolve()[0]
+        return self._anchor
 
     def active(self, destination, operation, actor):
         self._live()

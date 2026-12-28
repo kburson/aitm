@@ -21,6 +21,7 @@ from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.operations import story_event_path
 from aitm_core.services import ServicePorts
+from aitm_core.setup.journal import state_directory
 from aitm_core.signoff import CloseReceipt, _close_path
 from aitm_core.store.workspace import Workspace
 from aitm_core.verification.capture import CaptureManifest, manifest_applicable
@@ -38,6 +39,7 @@ from . import _session, pickup
 from .configured import require, text
 from .configured_board import Board
 from .configured_close import Close
+from .signoff_batch import SignoffBatch
 from .source import digest, positive
 
 
@@ -85,7 +87,8 @@ class Native:
         )
         validate_slots(request.slots, self.session.action["slots"])
         self.request = request
-        self.accepted = self.facts()["accepted"]
+        self.snapshot = self.facts()
+        self.accepted = self.snapshot["accepted"]
         return s
 
     def read(self, request, name):
@@ -104,10 +107,7 @@ class Native:
         )
 
     def authenticate(self, receipt):
-        return (
-            self.read(self.request, receipt.field) == receipt
-            and self.facts()["accepted"] == self.accepted
-        )
+        return self.read(self.request, receipt.field) == receipt
 
     def observe(self, scope, target):
         require(
@@ -117,7 +117,7 @@ class Native:
         )
         if target.field == "signoff":
             return self.request.approval()
-        value = immutable(self.facts()["observed"][target.field])
+        value = immutable(self.snapshot["observed"][target.field])
         return Observation(value, digest([asdict(scope), target.field, value]))
 
     def drift_decisions(self, scope):
@@ -186,12 +186,32 @@ class Session:
                 scope.story == self.story
                 and scope.kind == ("epic" if self.story == s.parent else "story")
             )
+            board = Board(self.route, self.story, action["issue"])
+            batch = None
+            if self.mode == "signoff" and getattr(op, "signoff", False):
+                require(not s.effects)
+                pending = (
+                    state_directory(self.repo)
+                    / "signoff"
+                    / (digest(s.operation) + ".json")
+                )
+
+                def send(method, path, body):
+                    self.require_mounted()
+                    op.local.primary.request(
+                        self.route.actor, method, path, body, gate=self.require_mounted
+                    )
+
+                batch = SignoffBatch(
+                    board, scope, action["previous"], action["terminal"], pending, send
+                )
             self.close = Close(
-                Board(self.route, self.story, action["issue"]),
+                board,
                 scope,
                 Native(self, scope),
                 action["previous"],
                 action["terminal"],
+                batch,
             )
         else:
             require(
@@ -214,6 +234,8 @@ class Session:
 
     def authenticated(self):
         self.route.active()
+        if self.close is not None and self.close.batch is not None:
+            return True
         return self.matches(*self.route.operator.local.resolve())
 
     def matches(self, installation, policy):

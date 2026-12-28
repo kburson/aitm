@@ -131,9 +131,12 @@ class Board:
         return item
 
     def observe(self, item, key):
+        return self.value(item, key, self.state(item)[2])
+
+    def value(self, item, key, rows):
         d = self.route.destination
         f = d.binding(key)
-        row = self.state(item)[2].get(f.id)
+        row = rows.get(f.id)
         version = digest([item, f.id, row])
         if row is None:
             return Observation(() if key in ("blocked", "linked-pr") else None, version)
