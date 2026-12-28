@@ -573,3 +573,30 @@ def test_failed_batch_preserves_single_read_error_order(
             later.revision,
             "git cat-file failed: unreadable later commit",
         )
+
+
+@pytest.mark.parametrize("wrong_parent", [False, True])
+def test_legacy_history_checks_batched_headers(history, monkeypatch, wrong_parent):
+    repo, anchor = history
+    first = repo.create_commit(repo.root, {}, "first")
+    tip = repo.create_commit(first, {}, "approved")
+    legacy = SimpleNamespace(root_commit=anchor.root_commit, approved_tip=tip.revision)
+    monkeypatch.setattr(repo, "read_commit_message", lambda _: "legacy")
+    monkeypatch.setattr(
+        "aitm_core.migration.apply.configured_legacy_root", lambda *_: legacy
+    )
+    groups = []
+
+    def read_group(revisions):
+        groups.append(revisions)
+        parent = anchor.root_commit if wrong_parent else first.revision
+        return ((first, (anchor.root_commit,)), (tip, (parent,)))
+
+    monkeypatch.setattr(repo, "read_history_commits", read_group, raising=False)
+    report = validate_history(anchor, tip.revision, repository=repo)
+    assert groups == [(first.revision, tip.revision)]
+    if wrong_parent:
+        assert report.first_invalid == tip.revision
+        assert report.reason == "legacy-planning-history-must-be-linear"
+    else:
+        assert report.reason == "legacy-planning-cutover-required"

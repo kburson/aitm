@@ -588,14 +588,23 @@ def _walk_legacy(
             revision,
             "legacy-planning-root-or-tip-mismatch",
         )
-    for previous, (commit, *parents) in zip(approved, approved[1:], strict=False):
-        if not _exact_parent(repository, commit, parents, previous[0]):
+    previous = anchor.root_commit
+    for (commit, *parents), observed in _history_observations(
+        repository, approved[1:], batch_size=512
+    ):
+        raw = (
+            observed[1]
+            if observed is not None
+            else repository.commit_header_parents(commit)
+        )
+        if parents != [previous] or raw != (previous,):
             return ValidationReport(
                 LocalOutcome.INTEGRITY_ERROR,
                 revision,
                 "legacy-planning-history-must-be-linear",
                 first_invalid=commit,
             )
+        previous = commit
     for observed, expected in zip(history, approved, strict=False):
         if observed != expected:
             return ValidationReport(
@@ -638,13 +647,13 @@ def _walk_legacy(
 
 
 def _history_observations(
-    repository: Repository, history: list[list[str]]
+    repository: Repository, history: list[list[str]], *, batch_size: int = 16
 ) -> Iterator[tuple[list[str], tuple[Snapshot, tuple[str, ...]] | None]]:
     read_group = getattr(repository, "read_history_commits", None)
     if read_group is None:
         yield from ((row, None) for row in history)
         return
-    for group in batched(history, 16):
+    for group in batched(history, batch_size):
         observations = read_group(tuple(row[0] for row in group))
         if observations is None:
             yield from ((row, None) for row in group)
