@@ -22,7 +22,7 @@ Remove: #11
 
 An empty group shows `(none)`. The comparison leaves GitHub and planning unchanged. Legacy sync writers remain disabled on this migrated repository.
 
-On a legacy backlog, the same command reports the selected issue’s prerequisite changes from the existing sync calculation. The usual summary stays on stderr. The `--details` flag requires `--check single ISSUE`.
+On a legacy backlog, the same command reports the selected issue’s prerequisite changes from the existing sync calculation. The summary on stderr also counts changes to issues that depend on the selected issue. The lists on stdout cover only its own prerequisites. The `--details` flag requires `--check single ISSUE`.
 
 ## Sync a change from GitHub
 
