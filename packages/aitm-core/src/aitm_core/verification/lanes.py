@@ -35,16 +35,22 @@ class LaneAdapter(Protocol):
     def command(self, resources: LaunchResources) -> ProcessLaunch: ...
 
 
+_WORKSPACE_FLAGS = ("--locked", "--all-packages")
+
+
 def managed_command_args(command: str) -> tuple[str, ...]:
-    args = shlex.split(command)
-    if len(args) < 3 or args[:2] != ["uv", "run"] or args[2].startswith("-"):
+    args = tuple(shlex.split(command))
+    start = 4 if args[2:4] == _WORKSPACE_FLAGS else 2
+    if len(args) <= start or args[:2] != ("uv", "run") or args[start].startswith("-"):
         raise ValueError(
             "Use one managed verification command in the form uv run COMMAND."
         )
-    return tuple(args[2:])
+    return args[2:]
 
 
 def capture_command(command: str, installer: Path) -> tuple[str, ...]:
+    args = managed_command_args(command)
+    split = 2 if args[:2] == _WORKSPACE_FLAGS else 0
     return (
         os.fspath(installer),
         "--no-config",
@@ -52,8 +58,9 @@ def capture_command(command: str, installer: Path) -> tuple[str, ...]:
         "--no-sync",
         "--offline",
         "--no-python-downloads",
+        *args[:split],
         "--",
-        *managed_command_args(command),
+        *args[split:],
     )
 
 

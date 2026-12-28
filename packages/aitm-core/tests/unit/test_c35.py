@@ -287,3 +287,29 @@ def test_contained_lane_import_refuses_absent_module_but_propagates_missing_depe
     with pytest.raises(ModuleNotFoundError, match="^$") as error:
         select_lane("contained", "linux")
     assert error.value.name == "dependency"
+
+
+def test_locked_workspace_options_stay_before_the_command_boundary():
+    installer = Path("/trusted/bin/uv")
+    args = capture_command(
+        "uv run --locked --all-packages python -m pytest packages/aitm-core/tests/unit",
+        installer,
+    )
+    assert args[3:] == (
+        "--no-sync",
+        "--offline",
+        "--no-python-downloads",
+        "--locked",
+        "--all-packages",
+        "--",
+        "python",
+        "-m",
+        "pytest",
+        "packages/aitm-core/tests/unit",
+    )
+
+
+@pytest.mark.parametrize("suffix", ["", " --online python", " --env-file .env python"])
+def test_locked_workspace_requires_a_command_without_more_uv_flags(suffix):
+    with pytest.raises(ValueError, match="verification command"):
+        capture_command("uv run --locked --all-packages" + suffix, Path("/trusted/uv"))
