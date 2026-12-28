@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 1458
 title: "Activate the installation"
 kind: "story"
-state: "plan"
+state: "discarded"
 issue: "https://github.com/kburson/aitm/issues/1458"
 parent: 1455
 rank: 30
 priority: "P1"
 children: []
-blocking: [1459]
+blocking: []
 created: "2026-12-25T19:03:07Z"
 estimate: {"agent-hours": 3, "size": "M"}
 files: {"draft": null, "events": "events.jsonl", "design": ["design/migration-only.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/migration-only.md"], "attachments": []}
@@ -17,10 +17,14 @@ expansions: []
 trips: []
 blocked-by: [1456, 1457]
 last-branch: "planning"
-updated: "2026-12-27T16:55:01Z"
+updated: "2026-12-28T08:40:19Z"
 ---
 
 # Activate the installation
+
+**28 December 2026** · Retired as Replaced. [Migration and activation](../1455/plan/migration.md) moved to #1455 without delivery credit.
+
+Earlier scope follows.
 
 Parent #1455 · Rank 30 · P1 · 3 h upper estimate
 

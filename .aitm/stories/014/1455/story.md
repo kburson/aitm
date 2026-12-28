@@ -12,15 +12,19 @@ children: [1456, 1457, 1458, 1459, 1460]
 blocking: []
 created: "2026-12-25T18:46:59Z"
 estimate: {"agent-hours": 24, "size": "Epic"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/migration.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
 expansions: []
 trips: []
 blocked-by: []
 last-branch: "planning"
-updated: "2026-12-25T20:54:08Z"
+updated: "2026-12-28T08:40:19Z"
 ---
 
 # [Epic] Deliver one real parent and story through installed AITM
+
+**28 December 2026** · [Migration and activation](plan/migration.md) now belong to #1455. #1458 is retired. Activation is pending.
+
+Earlier scope follows.
 
 ## Owner decision · 25 December 2026
 
