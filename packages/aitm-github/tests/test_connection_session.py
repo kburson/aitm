@@ -99,7 +99,17 @@ def test_signoff_and_unmounted_refusal(monkeypatch):
             native.resolve(request)
         request.slots = tuple(("onEnter", key) for key in CHECKS)
         assert native.resolve(request) == s
-        assert native.authenticate(native.read(request, "ledger"))
+        receipt = native.read(request, "ledger")
+        assert native.authenticate(receipt)
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                native,
+                "facts",
+                lambda: dict(accepted={"ledger": [2]}, observed={"ledger": [2]}),
+            )
+            assert not native.authenticate(receipt)
+            target = NS(authority=s.repo, story=s.story, field="ledger")
+            assert native.observe(s, target).value == (2,)
         op.ready = False
         with pytest.raises(Hold):
             host.finish(s, "signoff")
@@ -209,3 +219,30 @@ def test_only_verified_terminal_values_complete_projection(tmp_path):
     assert host.finish(s, host.operation)
     batch.published()
     assert not batch.pending.exists()
+
+
+def test_batch_refuses_changed_policy_before_send(monkeypatch, tmp_path):
+    session, _, op = fixture(monkeypatch)
+    op.signoff = True
+    op.schedule.effects = ()
+    op.schedule.operation = op.route.operation
+    monkeypatch.setattr(
+        "aitm_github.connection_session.state_directory", lambda repo: tmp_path
+    )
+    mounted = Session(op, session.action)
+    with authorized_session(mounted):
+        assert mounted.close.batch is not None
+        assert mounted.authenticated()
+        op.local.resolve = lambda: (
+            session.anchor,
+            NS(**(vars(session.policy) | {"revision": "changed"})),
+        )
+
+        def request(*args, gate):
+            gate()
+            pytest.fail("sent after policy changed")
+
+        op.local.primary = NS(request=request)
+        with pytest.raises(Hold):
+            mounted.close.batch.send("POST", "graphql", {})
+        assert len(op.writes) == 2

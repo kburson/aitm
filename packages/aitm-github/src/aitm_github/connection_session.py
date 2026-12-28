@@ -107,7 +107,10 @@ class Native:
         )
 
     def authenticate(self, receipt):
-        return self.read(self.request, receipt.field) == receipt
+        return self.read(self.request, receipt.field) == receipt and (
+            self.session.close.batch is not None
+            or self.facts()["accepted"] == self.accepted
+        )
 
     def observe(self, scope, target):
         require(
@@ -117,7 +120,8 @@ class Native:
         )
         if target.field == "signoff":
             return self.request.approval()
-        value = immutable(self.snapshot["observed"][target.field])
+        facts = self.snapshot if self.session.close.batch is not None else self.facts()
+        value = immutable(facts["observed"][target.field])
         return Observation(value, digest([asdict(scope), target.field, value]))
 
     def drift_decisions(self, scope):
@@ -196,10 +200,14 @@ class Session:
                     / (digest(s.operation) + ".json")
                 )
 
+                def before_write():
+                    self.require_mounted()
+                    require(self.matches(*op.local.resolve()))
+
                 def send(method, path, body):
                     self.require_mounted()
                     op.local.primary.request(
-                        self.route.actor, method, path, body, gate=self.require_mounted
+                        self.route.actor, method, path, body, gate=before_write
                     )
 
                 batch = SignoffBatch(
@@ -234,6 +242,7 @@ class Session:
 
     def authenticated(self):
         self.route.active()
+        # Batch reads share the invocation snapshot. Each send checks live policy.
         if self.close is not None and self.close.batch is not None:
             return True
         return self.matches(*self.route.operator.local.resolve())

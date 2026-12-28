@@ -556,6 +556,13 @@ def test_signoff_batch_checks_children_before_writes_and_verifies_results(fault)
             b.values[actual] = Observation(targets["actual"], "2")
 
     t = traversal(IDS, b, j, replace(S, kind="epic"))
+
+    def finish(scope, operation):
+        t.batch.audit.update(issue={"after": "COMPLETED"}, status={"after": "Done"})
+        return True
+
+    b.finish = finish
+    t.terminal_required = True
     t.batch = NS(
         fields=("actual",),
         apply=apply,
@@ -576,4 +583,6 @@ def test_signoff_batch_checks_children_before_writes_and_verifies_results(fault)
             lambda _: t.manifest.content, 1, "op", pin, S.workflow, S.policy
         )
         assert len(record["results"]) == 14 and record["changes"] == t.batch.audit
+        assert set(record["changes"]) == {"actual", "issue", "status"}
+        assert record["actor"] and record["at"]
     assert j.snapshot == start
