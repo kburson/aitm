@@ -103,6 +103,7 @@ def test_both_profiles():
     assert legacy["approved_tip"] == record["tip"]
     assert legacy["adapter_version"] == record["adapter"]
     assert record["pin"] in legacy["allowed_deviations"]
+    assert user["store"].pop("trunk") == "origin/" + default["store"].pop("trunk")
     assert user == default
     assert select_config(Repo(configs), "tree").path == USER
     del configs[USER]
