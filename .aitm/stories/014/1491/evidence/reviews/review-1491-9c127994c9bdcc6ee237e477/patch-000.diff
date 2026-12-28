@@ -1,0 +1,11 @@
+diff --git a/.aitm/stories/014/1491/plan/current.md b/.aitm/stories/014/1491/plan/current.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1491/plan/current.md
+@@ -0,0 +1,6 @@
++---
++{"schema":"aitm.doc/v1","role":"plan","story":1491,"title":"Preview Blocked-By changes for one issue","source":"source:12cf57bb565bd573c6e51d67f74eff629b31f51d:b2079cd057075e5190eff5c9dcf6aa51c5da7b42","decomposition":{"first":{"kind":"story","description":{"title":"Preview exact blocker additions and removals","scope":"Read-only opt-in details for one issue. No change to default output or writes.","actor":"Operator","want":"see exactly which prerequisites would change","so_that":"I can verify a sync before applying it"},"agent_hours":3.5,"size":"S","priority":"P1","deliverable":"Opt-in single-issue check output and tests","verification":"Focused isolated board sync tests with mutation spies","acceptance_criteria":["Show sorted additions and removals including empty sets","Preserve default output and exit behavior","Reject invalid combinations and perform zero writes"],"dependencies":[]}}}
++---
++Write failing tests for mixed changes, only additions, only removals, no differences, sorting, unrelated edges, invalid combinations and unchanged default behavior. Exercise the migrated format with live-shaped records. Verify zero writes with mutation spies. In tools/board_sync/local_sync.py restrict --details to --check single ISSUE. For existing inputs display the requested issue's prerequisite numbers from adding and removing at the existing check boundary. For migrated records compare only that issue's blocked-by list with its GitHub prerequisites and label the direction explicitly. Refuse missing or invalid inputs. Preserve ordinary output, exit codes and sync behavior. Document the command and run the board sync suite and a live read-only check.
++
++One required child covers this work. Accept only after its tests, reviewed PR, CI, merge and published AITM delivery are verified. No other dependencies or features.
