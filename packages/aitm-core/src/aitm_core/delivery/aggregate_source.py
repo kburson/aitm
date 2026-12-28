@@ -290,14 +290,15 @@ def verify_aggregate_close_request(
         for row in rows
         if row.type == "core.outcome.recorded"
     )
+    manifest = None
     endpoint = datetime.fromisoformat(source.terminal.ts)
     if close.housekeeping:
         from datetime import UTC
 
         from aitm_core.housekeeping.routes import retained
 
-        record = retained(repo, after, close)
-        endpoint = datetime.fromtimestamp(record["scope"]["cutoff"] / 1000, UTC)
+        manifest = retained(repo, after, close)
+        endpoint = datetime.fromtimestamp(manifest["scope"]["cutoff"] / 1000, UTC)
     _, metric_reads = build_report(
         SimpleNamespace(
             story=close.story,
@@ -338,6 +339,13 @@ def verify_aggregate_close_request(
             *metric_reads,
         )
     )
+    if manifest is not None and "changes" in manifest:
+        from aitm_core.housekeeping.routes import manifest_path
+
+        path = manifest_path(close.story, close.operation)
+        raw = repo.read_blobs(after.tree, (path,))[path]
+        writes.insert(1, BlobWrite(path=path, content=raw))
+        reads = (*reads, ReadExpectation(path=path, digest=None))
     change = RelatedWriteSet(
         read_set=reads,
         writes=tuple(writes),

@@ -39,7 +39,7 @@ from aitm_core.models.attempts import (
     ClockChanged,
     Positive,
 )
-from aitm_core.models.common import CommandResult, LocalOutcome
+from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.events import DIGEST, validate_envelope
 from aitm_core.models.evidence import (
     ActionScope,
@@ -1229,6 +1229,14 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
             registration = registry.resolve(identifier, placement="action").registration
             if registration is None:
                 raise SignoffRefused(f"Terminal action is unavailable: {identifier}.")
+            if registration == PROJECTION and traversal and traversal.batch is not None:
+                # The project has already been updated. Record the actual readback
+                # in this signoff instead of queuing a second projection audit.
+                from aitm_core.housekeeping.audit import audit
+
+                if not audit(traversal.intent.scope, traversal.ports).ok:
+                    raise ReviewUnavailable("Terminal project readback failed.")
+                continue
             if (
                 isinstance(registration, CapabilitySlot)
                 and registration.execution == "queued"
@@ -1331,6 +1339,9 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
             recovery_work.plan.read,
         )
     writes = (BlobWrite(path=close_path, content=receipt.content),)
+    if traversal and traversal.manifest is not None:
+        writes = (*writes, traversal.manifest)
+        reads = (*reads, ReadExpectation(path=traversal.manifest.path, digest=None))
     if prior[retro.path] is None:
         writes = (*writes, BlobWrite(path=retro.path, content=retro.content))
     if (
@@ -1429,6 +1440,13 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
         view.snapshot,
         ports=replace(view.authority.ports, write_authorization=authorize),
     )
+    if (
+        traversal
+        and traversal.batch is not None
+        and result.command.publication == PublicationOutcome.VERIFIED
+        and result.command.local == LocalOutcome.COMPLETED
+    ):
+        traversal.batch.published()
     if recovery:
         if result.reason is not None and result.command.local != LocalOutcome.COMPLETED:
             result = replace(

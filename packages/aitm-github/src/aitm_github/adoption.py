@@ -262,8 +262,16 @@ class Terminal:
     def apply(self, scope, delta, key):
         self.prepare_send(scope, delta)(key)
 
+    @property
+    def signoff_batch(self):
+        return self.host.batch if type(self.host) is Close else None
+
     def finish(self, scope, operation):
         self.require(scope, operation)
+        if self.signoff_batch is not None:
+            if self.signoff_batch.status != self.host.terminal:
+                self.host._ready()
+            return self.signoff_batch.finish()
 
         def state():
             values = []
