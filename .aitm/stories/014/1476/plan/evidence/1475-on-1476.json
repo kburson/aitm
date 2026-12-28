@@ -1,0 +1,304 @@
+{
+  "code": "45988237207312103cb34ba4346477a2fdf33c8d",
+  "installed_files": 328,
+  "offline": true,
+  "events": [
+    {
+      "name": "first-promotion",
+      "started": "Mon Dec 28 06:14:31 UTC 2026",
+      "ended": "Mon Dec 28 06:15:14 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "37f0699585934ec79f2e916adfb1fdcc",
+        "local": "unavailable",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "Completed transition prerequisite operation 1c53380facbd4552806e99dc5e98f637.",
+          "No selected authored changes.",
+          "Core service is unavailable: configured GitHub evidence missing or mismatched"
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "promote",
+      "started": "Mon Dec 28 06:15:19 UTC 2026",
+      "ended": "Mon Dec 28 06:16:49 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "e9223e9dcb5c4305903efe291cac9de6",
+        "local": "completed",
+        "publication": "verified",
+        "pending": [],
+        "evidence": [
+          "Completed transition prerequisite operation 45caa87e9651463f8b582e31bf54b44b.",
+          "No selected authored changes.",
+          "Code policy freshness: fresh.",
+          "Committed policy 8620726aa297177c963ebdc5da6d9f9e75466b2d (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).",
+          "Shared planning status: verified."
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "deliver",
+      "started": "Mon Dec 28 06:18:44 UTC 2026",
+      "ended": "Mon Dec 28 06:19:47 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "2cf3af4de17445e8a13fe4d6f0ee4490",
+        "local": "completed",
+        "publication": "verified",
+        "pending": [],
+        "evidence": [
+          "Code policy freshness: fresh.",
+          "Committed policy 32751a9d4d6db5f38fb834483756424103f9ed3b (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).",
+          "Shared planning status: verified.",
+          "Verified delivery f5a62244490a64497c5f7c2619799a1c04c922e53e08c4645daac5a1ca3f8a49."
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "leaf",
+      "started": "Mon Dec 28 06:20:11 UTC 2026",
+      "ended": "Mon Dec 28 06:21:08 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "closeout-fb755fb888ede4050312101108325fa90ffac940b8fa2963819ba610fa6d8ea4",
+        "local": "completed",
+        "publication": "verified",
+        "pending": [],
+        "evidence": [
+          "Code policy freshness: fresh.",
+          "Committed policy 32751a9d4d6db5f38fb834483756424103f9ed3b (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).",
+          "Shared planning status: verified."
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "missing",
+      "started": "Mon Dec 28 06:22:12 UTC 2026",
+      "ended": "Mon Dec 28 06:22:34 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "3294df59ec944357a8056312d15eea9d",
+        "local": "refused",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "core.closeout.verify-child-housekeeping onEnter child-housekeeping expected accepted evidence, observed child (900001,)/900002 missing or cyclic. repair: reconcile child-housekeeping and retry"
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "stale",
+      "started": "Mon Dec 28 06:22:34 UTC 2026",
+      "ended": "Mon Dec 28 06:22:56 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "a5f0ab7a0bd14e5f9036fef61cb19974",
+        "local": "refused",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "core.closeout.verify-child-housekeeping onEnter child-housekeeping expected accepted evidence, observed child (900001,)/900002 stale terminal proof. repair: reconcile child-housekeeping and retry"
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "parent",
+      "started": "Mon Dec 28 06:22:56 UTC 2026",
+      "ended": "Mon Dec 28 06:23:55 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "closeout-d2e9e0b714a5c9eda544ea1777dd67a73df84ff7c180ece8c82717f010b0ef6c",
+        "local": "completed",
+        "publication": "verified",
+        "pending": [],
+        "evidence": [
+          "Code policy freshness: fresh.",
+          "Committed policy 32751a9d4d6db5f38fb834483756424103f9ed3b (configuration 796c185edae3abc6d71de5fe73b16d5ed32879789e9017a7f9b0a49d75e99a36).",
+          "Shared planning status: verified."
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "repeat-900002",
+      "started": "Mon Dec 28 06:24:02 UTC 2026",
+      "ended": "Mon Dec 28 06:24:23 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "closeout-fb755fb888ede4050312101108325fa90ffac940b8fa2963819ba610fa6d8ea4",
+        "local": "completed",
+        "publication": "verified",
+        "pending": [],
+        "evidence": [
+          "Retained exact sign-off for delivered."
+        ],
+        "recovery": null
+      }
+    },
+    {
+      "name": "repeat-900001",
+      "started": "Mon Dec 28 06:24:23 UTC 2026",
+      "ended": "Mon Dec 28 06:24:43 UTC 2026",
+      "result": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "closeout-d2e9e0b714a5c9eda544ea1777dd67a73df84ff7c180ece8c82717f010b0ef6c",
+        "local": "completed",
+        "publication": "verified",
+        "pending": [],
+        "evidence": [
+          "Retained exact sign-off for delivered."
+        ],
+        "recovery": null
+      }
+    }
+  ],
+  "interruption": [
+    "interrupted 137",
+    "[\"offline-item-900002\", \"actual\", 0.1617]",
+    "[\"offline-item-900002\", \"actual-coverage\", \"Verified\"]",
+    "900001|OPEN",
+    "900002|OPEN"
+  ],
+  "audits": [
+    {
+      "subject": 900002,
+      "commit": "41fdc2302344d5bab06570a802b8bfac2ebb99c3",
+      "previous": "9f45624284c3e99ae593873fcb70ea1f4cb63b6e",
+      "manifest": "9c611b7789bd2019c41ecea1f047d96cfee17131e905ac120a819ddf0f88b6c8",
+      "checks": [
+        "core.closeout.verify-merged-revision",
+        "core.closeout.update-linked-pr",
+        "core.closeout.verify-size",
+        "core.closeout.verify-estimate",
+        "core.closeout.update-actual",
+        "core.closeout.update-actual-coverage",
+        "core.closeout.update-disposition",
+        "core.closeout.verify-agent-cost",
+        "core.closeout.update-cost",
+        "core.closeout.update-blocked",
+        "core.closeout.verify-retrospective",
+        "core.closeout.verify-signoff",
+        "core.closeout.verify-child-housekeeping",
+        "core.closeout.verify-readback"
+      ],
+      "operation": "closeout-fb755fb888ede4050312101108325fa90ffac940b8fa2963819ba610fa6d8ea4",
+      "actor": {
+        "harness": "aitm-cli",
+        "kind": "tool",
+        "on_behalf_of": null,
+        "session": "Codex-1457"
+      },
+      "at": "2026-12-28T06:20:37.907007+00:00",
+      "changes": {
+        "actual": {
+          "after": 0.1617,
+          "before": null,
+          "result": "updated"
+        },
+        "actual-coverage": {
+          "after": "Verified",
+          "before": null,
+          "result": "updated"
+        },
+        "cost": {
+          "after": 0.2070498,
+          "before": null,
+          "result": "updated"
+        },
+        "disposition": {
+          "after": "IFSSO_kgDOBTX4kQ",
+          "before": null,
+          "result": "updated"
+        },
+        "issue": {
+          "after": "COMPLETED",
+          "before": "OPEN",
+          "result": "updated"
+        },
+        "status": {
+          "after": "98236657",
+          "before": "4cc61d42",
+          "result": "updated"
+        }
+      }
+    },
+    {
+      "subject": 900001,
+      "commit": "afed32a22bf48bc588c7656f8cf11eb3f64cb11b",
+      "previous": "5fc75319517e6c7c967ac36cab8387e26cb4c89b",
+      "manifest": "73be2ce6174a7e387bbbbd60dcde32284880c2399275fa2f34658d87cb4dccec",
+      "checks": [
+        "core.closeout.verify-merged-revision",
+        "core.closeout.update-linked-pr",
+        "core.closeout.verify-size",
+        "core.closeout.verify-estimate",
+        "core.closeout.update-actual",
+        "core.closeout.update-actual-coverage",
+        "core.closeout.update-disposition",
+        "core.closeout.verify-agent-cost",
+        "core.closeout.update-cost",
+        "core.closeout.update-blocked",
+        "core.closeout.verify-retrospective",
+        "core.closeout.verify-signoff",
+        "core.closeout.verify-child-housekeeping",
+        "core.closeout.verify-readback"
+      ],
+      "operation": "closeout-d2e9e0b714a5c9eda544ea1777dd67a73df84ff7c180ece8c82717f010b0ef6c",
+      "actor": {
+        "harness": "aitm-cli",
+        "kind": "tool",
+        "on_behalf_of": null,
+        "session": "Codex-1457"
+      },
+      "at": "2026-12-28T06:23:24.304328+00:00",
+      "changes": {
+        "actual": {
+          "after": 47.256,
+          "before": null,
+          "result": "updated"
+        },
+        "actual-coverage": {
+          "after": "Verified",
+          "before": null,
+          "result": "updated"
+        },
+        "cost": {
+          "after": 0.2318392,
+          "before": null,
+          "result": "updated"
+        },
+        "disposition": {
+          "after": "IFSSO_kgDOBTX4kQ",
+          "before": null,
+          "result": "updated"
+        },
+        "issue": {
+          "after": "COMPLETED",
+          "before": "OPEN",
+          "result": "updated"
+        },
+        "status": {
+          "after": "98236657",
+          "before": "4cc61d42",
+          "result": "updated"
+        }
+      }
+    }
+  ],
+  "final_checks": [
+    "900002 done delivered 14 ordered checks passed, CLOSED, Done, 6 provider writes verified, 0 pending, 1 commit 41fdc2302344d5bab06570a802b8bfac2ebb99c3",
+    "operation closeout-fb755fb888ede4050312101108325fa90ffac940b8fa2963819ba610fa6d8ea4 audit 9c611b7789bd2019c41ecea1f047d96cfee17131e905ac120a819ddf0f88b6c8",
+    "900001 done delivered 14 ordered checks passed, CLOSED, Done, 6 provider writes verified, 0 pending, 1 commit afed32a22bf48bc588c7656f8cf11eb3f64cb11b",
+    "operation closeout-d2e9e0b714a5c9eda544ea1777dd67a73df84ff7c180ece8c82717f010b0ef6c audit 73be2ce6174a7e387bbbbd60dcde32284880c2399275fa2f34658d87cb4dccec",
+    "verified file remote afed32a22bf48bc588c7656f8cf11eb3f64cb11b"
+  ]
+}
