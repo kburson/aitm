@@ -19,3 +19,7 @@ Kendrick authorized backup, migration, verification, switching tracking and remo
 - For closure and audit, omit the schedule signature and signing keys. Record the acting session, retrospective and verified changes. The disconnected child and parent each passed 14 checks, made six changes and produced one audit commit. Recovery after two writes and repeat execution produced no duplicates. Missing and stale evidence stopped the parent without writes.
 
 #1455 stays in Dev. The live Blocked-By preview #1459 and parent #1460 remain outstanding.
+
+## Incremental validation
+
+[PR #1490](https://github.com/kburson/aitm/pull/1490) was merged and installed for [#1489](https://github.com/kburson/aitm/issues/1489). AITM verified the existing planning history under the new code. Subsequent updates check each new commit from that verified point. The timing and readback evidence belong to #1489.
