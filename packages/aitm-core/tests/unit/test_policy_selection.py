@@ -93,9 +93,17 @@ def test_both_profiles():
     root = Path(__file__).resolve().parents[4]
     configs = {name: (root / name).read_bytes() for name in (DEFAULT, USER)}
     assert configs[DEFAULT] != configs[USER]
-    assert tomllib.loads(configs[DEFAULT].decode()) == tomllib.loads(
-        configs[USER].decode()
-    )
+    import json
+
+    default = tomllib.loads(configs[DEFAULT].decode())
+    user = tomllib.loads(configs[USER].decode())
+    record = json.loads((root / "aitm-history-approval.json").read_bytes())
+    legacy = user["store"].pop("legacy_root")
+    assert legacy["root_commit"] == default["store"]["root_commit"] == record["root"]
+    assert legacy["approved_tip"] == record["tip"]
+    assert legacy["adapter_version"] == record["adapter"]
+    assert record["pin"] in legacy["allowed_deviations"]
+    assert user == default
     assert select_config(Repo(configs), "tree").path == USER
     del configs[USER]
     assert select_config(Repo(configs), "tree").path == DEFAULT

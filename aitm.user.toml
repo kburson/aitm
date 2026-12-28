@@ -53,3 +53,9 @@ enabled = false
 
 [workflow]
 file = "aitm-workflow.toml"
+
+[store.legacy_root]
+root_commit = "ac55a16487129763a2aa0c601d8e27d217352cf9"
+approved_tip = "92c1f59324d08a97674b23a0baaecf64558a80e2"
+adapter_version = "aitm-v0/v1"
+allowed_deviations = ["legacy-actor-unavailable", "legacy-bucket-alias", "opaque-optional-legacy-events", "read-only-da08f68910089d4f5dfe71789c336acdb6823861779b336248e2519aa0686994"]
