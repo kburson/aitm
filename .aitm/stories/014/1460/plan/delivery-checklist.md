@@ -34,3 +34,20 @@ END-1455
 
 
 Author note. The parent revision identifies the aggregate and retrospective. The verified merge is 42838e19. Generation 2 is the child binding generation. Recovery reused the same closeout operation.
+
+## Housekeeping and retrospective · 28 December 2026
+
+The parent #1491 closed after its only child #1493. Verify the child audit before parent signoff. The joint results review is allocated here once. The parent and child feature clocks overlap.
+
+Project 24 confirmed Done and Delivered. Size M, estimate 3 h, partial actual 0.1484 h. Known review cost USD 0.03643644. Billing and total author usage are unavailable. Exclude partial data from training. All recorded prerequisites are closed. No active blockers.
+
+Verified PR links include [#1494](https://github.com/kburson/aitm/pull/1494).
+
+## Agent Cost
+
+| Participant | Duration ms | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Grok 4.7 High · Joint results | 118529 | 8832 | 15573 | 11934 | 0.03643644 | unknown |
+| Codex | unknown | unknown | unknown | unknown | unknown | unknown |
+
+Receipt SHA-256 `e96436f18bad17f9950e073615fb078d995b6b49db949f6f9e94f6990a0fc20b`. The imported tracker snapshot predates delivery. Native signoff belongs to #1491.
