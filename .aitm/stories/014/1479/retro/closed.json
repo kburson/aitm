@@ -1,0 +1,51 @@
+{
+  "number": 1479,
+  "state": "CLOSED",
+  "closedAt": "2026-12-28T15:30:14Z",
+  "issueFieldValues": {
+    "nodes": [
+      {
+        "name": "Delivered"
+      }
+    ]
+  },
+  "projectItems": {
+    "nodes": [
+      {
+        "project": {
+          "number": 24
+        },
+        "fieldValues": {
+          "nodes": [
+            {},
+            {},
+            {
+              "text": "[Spike] Trace the first Review promotion refusal",
+              "field": {
+                "name": "Title"
+              }
+            },
+            {
+              "name": "Done",
+              "field": {
+                "name": "Status"
+              }
+            },
+            {
+              "number": 0.14,
+              "field": {
+                "name": "Actual"
+              }
+            },
+            {
+              "text": "Partial",
+              "field": {
+                "name": "Actual coverage"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "number": 1482,
+  "state": "CLOSED",
+  "closedAt": "2026-12-28T15:32:44Z",
+  "issueFieldValues": {
+    "nodes": [
+      {
+        "name": "Delivered"
+      }
+    ]
+  },
+  "projectItems": {
+    "nodes": [
+      {
+        "project": {
+          "number": 24
+        },
+        "fieldValues": {
+          "nodes": [
+            {},
+            {},
+            {},
+            {
+              "text": "Use the current binding after sync during Review promotion",
+              "field": {
+                "name": "Title"
+              }
+            },
+            {
+              "name": "Done",
+              "field": {
+                "name": "Status"
+              }
+            },
+            {
+              "number": 0.48,
+              "field": {
+                "name": "Actual"
+              }
+            },
+            {
+              "text": "Partial",
+              "field": {
+                "name": "Actual coverage"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
