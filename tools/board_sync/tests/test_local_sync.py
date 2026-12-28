@@ -404,7 +404,15 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(out.getvalue(), "")
 
     def test_malformed_or_missing_records_have_no_comparison(self):
+        github = Mock(ref="refs/heads/planning")
+        for text in ("", "missing header", "---\n{}"):
+            self.assertEqual(
+                self.preview({".aitm/stories/000/1/story.md": text}, github)[:2],
+                (1, ""),
+            )
+        github.prerequisites.assert_not_called()
         for raw in (
+            '{"id":2,"schema":"aitm.story/v1","blocked-by":[]}',
             '{"id":1,"schema":"aitm.story/v1"}',
             '{"id":1,"schema":"aitm.story/v1","blocked-by":[true]}',
             "{",
