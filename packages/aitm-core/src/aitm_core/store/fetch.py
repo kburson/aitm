@@ -12,7 +12,12 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict
 
 from aitm_core.config import PolicyUnavailable, resolve_policy
-from aitm_core.models.common import LocalOutcome, RefObservation, RefreshResult
+from aitm_core.models.common import (
+    LocalOutcome,
+    RefObservation,
+    RefreshResult,
+    StoreAnchor,
+)
 from aitm_core.store.continuity import (
     ContinuityAnchor,
     ContinuityStatus,
@@ -258,6 +263,37 @@ def _admit_code(installation: Installation, cached: _Code, fetched: _Fetched) ->
             target, revision, cached.observation.observed_commit
         )
     return _Code(candidate, Freshness.FRESH)
+
+
+def verified_migration_tip(
+    repository: Repository, anchor: StoreAnchor, code: str
+) -> str | None:
+    """Reuse only the installed store's settled verification under this code pin."""
+    from aitm_core.setup.init import _active_installation
+
+    if type(repository) is not Repository:
+        return None
+    try:
+        installation, _ = _active_installation(repository)
+        if installation.legacy_root is None:
+            return None
+        store = installation.store
+        if anchor != store and anchor != store.model_copy(
+            update={"code_default_ref": installation.validated_code_ref}
+        ):
+            return None
+        journal = _ContinuityStore(RefreshPolicy(installation)).read()
+    except (GitCommandError, OSError, ValueError):
+        return None
+    entry = journal.accepted
+    if (
+        journal.pending is None
+        and entry is not None
+        and entry.code == code
+        and entry.frontier.status is ContinuityStatus.VERIFIED
+    ):
+        return entry.frontier.valid_tip
+    return None
 
 
 def require_migration_frontier(
@@ -605,6 +641,7 @@ class _ContinuityStore:
         recovery_ref = self._recovery(observation) if frontier.fences_shared else None
         if (
             cached is not None
+            and (self.installation.legacy_root is None or cached.code == revision)
             and frontier == cached.frontier
             and after == writer.observed_commit
             and recovery_ref == cached.recovery_ref
