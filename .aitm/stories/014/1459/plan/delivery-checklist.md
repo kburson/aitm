@@ -36,3 +36,20 @@ Partial subject billing and operator-connected delivery are inside the scored ou
 
 END-1455
 
+
+## Housekeeping and retrospective · 28 December 2026
+
+The test-command repair in #1492 enabled the verified delivery of #1493 through #1494. Check the installed command and required commit prefix before starting CI. The original 1.3249 h omitted the 177.806 s review of #1492. Adding that review to the unrounded time gives 1.3743 h. Feature and document review costs stay on the live subjects.
+
+Project 24 confirmed Done and Delivered. Size M, estimate 4 h, partial actual 1.3743 h. Known review cost USD 0.03979564. Billing and total author usage are unavailable. Exclude partial data from training. All recorded prerequisites are closed. No active blockers.
+
+Verified PR links include [#1492](https://github.com/kburson/aitm/pull/1492), [#1494](https://github.com/kburson/aitm/pull/1494).
+
+## Agent Cost
+
+| Participant | Duration ms | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Grok 4.7 High · PR #1492 | 177806 | 8832 | 12626 | 14563 | 0.03979564 | unknown |
+| Codex | unknown | unknown | unknown | unknown | unknown | unknown |
+
+Receipt SHA-256 `9d2dfcf177dd24ace24bea5a5a25e8c72a8b6f769b344d21de2a4398cc9ac6a7`. The imported tracker snapshot predates delivery. Native signoff belongs to #1493.
