@@ -561,7 +561,7 @@ def test_ordered_comparisons_and_finish(kind):
         charges=charges,
         dependencies=((101, (), (), ()),),
         retrospective=retro,
-        signers=("signer",),
+        **{"closure-session": "agent"},
         children=kids,
         readback=(
             "linked-pr",
@@ -578,7 +578,7 @@ def test_ordered_comparisons_and_finish(kind):
         merged=((*ledger[0], True),),
         estimate=estimate,
         retrospective=retro,
-        signoff=(("signer", "approved", 101, s.cycle, s.revision),),
+        signoff=("agent", 101, s.cycle, s.revision, s.evidence),
     )
     native["agent-cost"] = table
     native["child-housekeeping"] = tuple(

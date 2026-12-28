@@ -49,9 +49,9 @@ class Witness:
     destination: Destination
     operation: str
     account: Credential
-    keys: Keys
+    keys: Keys | None
     facts: Path
-    signing_key: Path
+    signing_key: Path | None
 
     def _fact(self, request, get):
         d = self.destination
@@ -62,14 +62,17 @@ class Witness:
         start, end = record["start"], record["end"]
         refs = record["refs"]
         require(type(start) is int and type(end) is int and start <= time() < end)
-        require(
-            verify(
-                self.keys.verifier,
-                "fact",
-                digest([key, start, end, refs, value]),
-                record["signature"],
+        if self.keys is None:
+            require(record["request"] == request)
+        else:
+            require(
+                verify(
+                    self.keys.verifier,
+                    "fact",
+                    digest([key, start, end, refs, value]),
+                    record["signature"],
+                )
             )
-        )
         for ref in (d.code_ref, d.planning_ref):
             require(ref.startswith("refs/heads/"))
             row = get("git/ref/" + quote(ref.removeprefix("refs/"), safe="/"))
@@ -181,6 +184,9 @@ class Witness:
             value = self.account.request(d.bot, "POST", "graphql", request[1])
         else:
             value = self._fact(request, get)
+        if self.keys is None:
+            require(self.signing_key is None)
+            return {"nonce": nonce, "value": value}
         pin = digest([asdict(d), operation, d.reader, request, nonce])
         signature = sign_read(self.signing_key, digest(["read", pin, value]))
         return [value, signature]

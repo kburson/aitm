@@ -483,9 +483,19 @@ def test_verifier_facts_and_nonce(tmp_path):
         assert verify(k.reader, "read", digest(["read", pin, value]), sig) == (
             char == "1"
         )
+    unsigned = replace(w, keys=None, signing_key=None)
+    del record["signature"]
+    record["request"] = request
+    path = tmp_path / (key + ".json")
+    path.write_text(json.dumps(record))
+    assert unsigned.answer(packet) == {"nonce": packet[-1], "value": True}
+    path.write_text(json.dumps(record | {"request": ["other"]}))
+    with pytest.raises(Hold):
+        unsigned.answer(packet)
+    path.write_text(json.dumps(record))
     refs[d.code_ref] = "f" * 40
     with pytest.raises(Hold):
-        w.answer(packet)
+        unsigned.answer(packet)
 
 
 def test_runtime_token_bound_without_changing_preapproved_body(rig):
@@ -680,3 +690,42 @@ def test_wrong_remote_or_multiple_urls(monkeypatch, rig):
         )
         with pytest.raises(Hold):
             local.resolve()
+
+
+@pytest.mark.parametrize("mode", ["signoff", "audit"])
+def test_closure_without_keys_retains_observation(rig, monkeypatch, mode):
+    local = replace(rig.local, keys=None)
+    action = {"mode": mode, "story": 101}
+    s = replace(rig.s, action=digest(action), effects=())
+    local.active_file.write_text(s.pin(local))
+    op = Connection(local, s, None, action)
+
+    def read(argv, raw):
+        packet = json.loads(raw)
+        return json.dumps({"nonce": packet[-1], "value": "before"}).encode()
+
+    monkeypatch.setattr("aitm_github.connection.command", read)
+    assert op.route.read(("native",)) == "before"
+    with local.journal.opened() as db:
+        packet, value, pin = json.loads(
+            db.execute("select * from evidence").fetchone()[0]
+        )
+        assert packet[1:3] == [s.operation, ["native"]]
+        assert value == "before" and pin == s.pin(local)
+    monkeypatch.setattr(
+        "aitm_github.connection.command", lambda *args: b'{"nonce":"old","value":true}'
+    )
+    with pytest.raises(Hold):
+        op.route.read(("native",))
+
+
+@pytest.mark.parametrize("mode", ["issue", "transition", "signoff"])
+def test_unsigned_cannot_authorize_other_operations_or_permits(rig, mode):
+    action = {"mode": mode}
+    schedule = replace(
+        rig.s, action=digest(action), effects=rig.s.effects if mode == "signoff" else ()
+    )
+    rig.local.active_file.write_text(schedule.pin(rig.local))
+    with pytest.raises(Hold):
+        Connection(rig.local, schedule, None, action)
+    assert not rig.host.writes

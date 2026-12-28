@@ -516,10 +516,10 @@ def close_route(
             or _identity(view, retro) != identity
             or (retro.story, retro.by.session) != (authority.story, authority.session)
         ):
-            raise Hold("unbound signing request")
+            raise Hold("unbound closure evidence")
         s = route.intent.scope
         return Observation(
-            ((authority.session, "approved", authority.story, s.cycle, s.revision),),
+            (authority.session, authority.story, s.cycle, s.revision, s.evidence),
             identity,
         )
 

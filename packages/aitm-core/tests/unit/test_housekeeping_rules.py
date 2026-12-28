@@ -28,7 +28,7 @@ S = Scope(
 )
 PR = ("repo", 42, "main", "revision")
 ROW = ("me", "1", 123, 456, 789, "price-v1", 5400000)
-APPROVAL = ("me", "approved", 1, "cycle", "revision")
+CLOSURE = ("me", 1, "cycle", "revision", S.evidence)
 RETRO = ("2026-12-17", "cycle", "delivered", "proof", "none", "lesson")
 BASE = {
     "ledger": (PR,),
@@ -48,8 +48,8 @@ BASE = {
     "dependencies": ((1, (2, 3), (3,), (4,)),),
     "blocked": (3, 4),
     "retrospective": RETRO,
-    "signers": ("me",),
-    "signoff": (APPROVAL,),
+    "closure-session": "me",
+    "signoff": CLOSURE,
     "children": (2,),
     "child-proofs": ((2, "cycle", "a" * 64, ("size",), ()),),
     "readback": ("size",),
@@ -113,7 +113,7 @@ def test_each_rule(i, field):
         (7, {"agent-cost": (ROW, ROW)}),
         (8, {"charges": BASE["charges"] * 2}),
         (10, {"retrospective": RETRO[:-1] + ("",)}),
-        (11, {"signers": ("other",)}),
+        (11, {"closure-session": ""}),
         (12, {"child-proofs": ()}),
     ],
 )

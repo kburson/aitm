@@ -483,9 +483,13 @@ def test_outgoing_approval_uses_authenticated_closed_cycle(context):
     j = NS(read=lambda path: retro if path == previous.retro else None)
     basis, obs = local_basis(request, j)
     assert basis.accepted["retrospective"][2] == "unverified"
-    assert basis.accepted["signers"] == ("original",)
+    assert basis.accepted["closure-session"] == "original"
     assert obs[Target(S.repo, life.story_id, "signoff")].value == (
-        ("original", "approved", life.story_id, "1", "prior-tree"),
+        "original",
+        life.story_id,
+        "1",
+        "prior-tree",
+        basis.scope.evidence,
     )
     with pytest.raises(Hold, match="prior retrospective"):
         local_basis(request, NS(read=lambda p: None))

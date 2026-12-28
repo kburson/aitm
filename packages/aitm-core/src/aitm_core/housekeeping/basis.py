@@ -252,9 +252,9 @@ def local_basis(request, journal):
             confidence=receipt.confidence,
             advisory_unverified=receipt.disposition == "unverified",
         )
-        # The original receipt and signer were authenticated by the terminal checkpoint.
+        # The original receipt and author were authenticated by the terminal checkpoint.
         approval = Observation(
-            ((signer, "approved", story, cycle, revision),), receipt.operation
+            (signer, story, cycle, revision, scope.evidence), receipt.operation
         )
     if retro:
         if "verify-retrospective" in selected:
@@ -270,7 +270,7 @@ def local_basis(request, journal):
                 )
 
             observed[Target(scope.repo, story, "retrospective")] = current_retro
-        accepted["signers"] = (signer,)
+        accepted["closure-session"] = signer
         if approval:
             observed[Target(scope.repo, story, "signoff")] = approval
         # Offline installations may explicitly attest no priced usage is available.

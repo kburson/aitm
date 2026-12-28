@@ -125,11 +125,10 @@ def _expected(facts, target, actual, reason):
         ):
             raise ValueError("dated outcome, evidence, gaps and lessons required")
     elif name == "signoff":
-        if not b["signers"]:
-            raise ValueError("required signer set missing")
-        return tuple(
-            (actor, "approved", s.story, s.cycle, s.revision) for actor in b["signers"]
-        )
+        session = b["closure-session"]
+        if not isinstance(session, str) or not session.strip():
+            raise ValueError("missing closure session")
+        return (session, s.story, s.cycle, s.revision, s.evidence)
     elif name == "child-housekeeping":
         graph.children(s, b["children"], b["child-proofs"], actual)
         return actual
