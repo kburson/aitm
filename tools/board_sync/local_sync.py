@@ -16,6 +16,32 @@ Edge = tuple[int, int]
 
 
 class GitHub(board.GitHub):
+    def prerequisites(self, number: int) -> set[int]:
+        owner, name = self.repository.split("/")
+        data = self._read_graphql(
+            """query($owner:String!, $name:String!, $number:Int!) {
+              repository(owner:$owner, name:$name) {
+                issue(number:$number) {
+                  id number blockedBy(first:100) {
+                    totalCount pageInfo { endCursor hasNextPage }
+                    nodes { number repository { nameWithOwner } }
+                  }
+                }
+              }
+            }""",
+            {"owner": owner, "name": name, "number": number},
+        )
+        issue = data["repository"]["issue"]
+        if not issue or issue["number"] != number:
+            raise ValueError(f"GitHub did not return issue #{number}")
+        rows = self.reads.dependency_rows(issue["id"], issue["blockedBy"])
+        if any(
+            row["repository"]["nameWithOwner"].lower() != self.repository.lower()
+            for row in rows
+        ):
+            raise ValueError(f"#{number} has cross-repository prerequisites")
+        return blocker_numbers([row["number"] for row in rows], number)
+
     def relationships(self, issues: dict[int, board.Issue]) -> set[Edge]:
         nodes = self.reads.relationship_rows()
         if issues.keys() - {node["number"] for node in nodes}:
@@ -200,6 +226,39 @@ class ProjectionDrift(RuntimeError):
     """An overlapping publication changed the planning head during board writes."""
 
 
+def blocker_numbers(values: object, issue: int) -> set[int]:
+    if (
+        not isinstance(values, list)
+        or any(type(n) is not int or n <= 0 or n == issue for n in values)
+        or len(set(values)) != len(values)
+    ):
+        raise ValueError(f"Invalid prerequisites for #{issue}")
+    return set(values)
+
+
+def show_details(adding: set[int], removing: set[int]) -> None:
+    for label, numbers in (("Add", adding), ("Remove", removing)):
+        result = ", ".join(f"#{n}" for n in sorted(numbers)) or "(none)"
+        print(f"{label}: {result}")
+
+
+def migrated_blockers(text: str, issue: int) -> set[int] | None:
+    lines = text.splitlines()
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        raise ValueError(f"Missing frontmatter for #{issue}")
+    raw = "\n".join(lines[1 : lines.index("---", 1)]).strip()
+    if not raw.startswith("{"):
+        return None
+    record = json.loads(raw)
+    if (
+        record["schema"] != "aitm.story/v1"
+        or type(record["id"]) is not int
+        or record["id"] != issue
+    ):
+        raise ValueError(f"Invalid story identity for #{issue}")
+    return blocker_numbers(record["blocked-by"], issue)
+
+
 def run_once(
     github: GitHub,
     remote: str,
@@ -209,9 +268,21 @@ def run_once(
     edit: Edge | None = None,
     add: bool = False,
     check: bool = False,
+    details: bool = False,
 ) -> dict[int, tuple[int, ...]]:
     head, files = board.read_planning_files(remote, github.ref, (BASELINE,))
     paths = board.story_paths(files)
+    if details:
+        if not check or mode != "single" or issue is None or edit is not None:
+            raise ValueError("Details require a single-issue check")
+        if issue not in paths:
+            raise ValueError(f"#{issue} is outside the planning backlog")
+        recorded = migrated_blockers(files[paths[issue]], issue)
+        if recorded is not None:
+            current = github.prerequisites(issue)
+            print("GitHub compared with planning")
+            show_details(recorded - current, current - recorded)
+            return {}
     stories = {
         number: board.read_story(files[path], number) for number, path in paths.items()
     }
@@ -270,6 +341,11 @@ def run_once(
         file=sys.stderr,
     )
     if check:
+        if details:
+            show_details(
+                {b for n, b in adding if n == issue},
+                {b for n, b in removing if n == issue},
+            )
         return desired
     if github.branch_head() != head:
         raise RuntimeError(
@@ -313,10 +389,22 @@ def run(
     edit: Edge | None = None,
     add: bool = False,
     check: bool = False,
+    details: bool = False,
 ) -> dict[int, tuple[int, ...]]:
     try:
-        return run_once(github, remote, mode, issue, edit=edit, add=add, check=check)
+        return run_once(
+            github,
+            remote,
+            mode,
+            issue,
+            edit=edit,
+            add=add,
+            check=check,
+            details=details,
+        )
     except ProjectionDrift:
+        if details:
+            raise
         # The relationship and planning edit already landed. Refresh the current
         # projection without reissuing the original intent over a newer edit.
         print(
@@ -351,6 +439,11 @@ def main() -> int:
     parser.add_argument(
         "--check", action="store_true", help="Calculate changes without writing"
     )
+    parser.add_argument(
+        "--details",
+        action="store_true",
+        help="Show prerequisite changes for --check single ISSUE",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     single = commands.add_parser(
         "single", help="Sync all relationships touching one issue"
@@ -368,6 +461,8 @@ def main() -> int:
         edit.add_argument("issue", type=issue_number)
         edit.add_argument("blocker", type=issue_number)
     args = parser.parse_args()
+    if args.details and (not args.check or args.command != "single"):
+        parser.error("--details requires --check single ISSUE")
     os.environ["GH_PROMPT_DISABLED"] = "1"
     try:
         github = GitHub(
@@ -391,6 +486,7 @@ def main() -> int:
                 mode,
                 getattr(args, "issue", None),
                 check=args.check,
+                details=args.details,
             )
             if args.command == "backlog":
                 print(board.projection_text(result), end="")

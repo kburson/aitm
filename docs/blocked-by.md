@@ -4,6 +4,26 @@ Use the local sync after editing GitHub Relationships, to change a dependency fr
 
 Run the commands from the root of an up-to-date AITM source checkout. Have Git, an authenticated GitHub CLI, and Python 3.13 available. The commands use your Git access to fetch the planning branch and your GitHub CLI authentication to update relationships, commit to planning, and set issue fields. Use `gh auth status` to check which GitHub account is active.
 
+## Preview one issue without writing
+
+From the repository root, run this command with the issue number you want to check.
+
+```sh
+python3 -m tools.board_sync.local_sync --check --details single 1460
+```
+
+For migrated AITM records, the command compares the selected issue’s recorded blockers with its current GitHub prerequisites. For example, if planning lists #2 and #10 and GitHub lists #10 and #11, the output is
+
+```text
+GitHub compared with planning
+Add: #2
+Remove: #11
+```
+
+An empty group shows `(none)`. The comparison leaves GitHub and planning unchanged. Legacy sync writers remain disabled on this migrated repository.
+
+On a legacy backlog, the same command reports the selected issue’s prerequisite changes from the existing sync calculation. The usual summary stays on stderr. The `--details` flag requires `--check single ISSUE`.
+
 ## Sync a change from GitHub
 
 After editing an issue's Relationships panel, pass its number to `single`. For example, use these commands after editing #61. The first command previews the changes. The second applies them.
