@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 469
-title: "Extend pinned effort pricing to the Claude models used for reviews"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/469"
-parent: null
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-26T15:04:26Z"
-updated: "2026-12-08T02:34:43.098258+00:00"
-last-branch: "trunk"
-estimate: {"agent-hours": null, "size": null}
-priority: "P2"
-origin: ".aitm/stories/001/100/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-12-07-claude-review-pricing.md"], "plan": ["plan/2026-12-07-claude-review-pricing-plan.md"], "attachments": ["attachments/qualification/469-independent-document-review.md", "attachments/qualification/469-controlled-claude-qualification.md", "attachments/qualification/469-controlled-publication.json", "attachments/qualification/469-independent-source-review.md", "attachments/qualification/469-trusted-ci.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/qualification/469-controlled-claude-qualification.md",
+    "attachments/qualification/469-controlled-publication.json",
+    "attachments/qualification/469-independent-document-review.md",
+    "attachments/qualification/469-independent-source-review.md",
+    "attachments/qualification/469-trusted-ci.json",
+    "design/2026-12-07-claude-review-pricing.md",
+    "plan/2026-12-07-claude-review-pricing-plan.md",
+    "plan/project-entry.json",
+    "retro/2026-12-07-delivery-sign-off.md"
+  ],
+  "id": 469,
+  "issue": "https://github.com/kburson/aitm/issues/469",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Extend pinned effort pricing to the Claude models used for reviews",
+  "trips": []
+}
 ---
 
 # Extend pinned effort pricing to the Claude models used for reviews
+
+[Issue](https://github.com/kburson/aitm/issues/469)
 
 ## Outcome
 
@@ -58,3 +68,63 @@ New input includes cache creation when reported. CLI-reported Grok amounts and C
 | Independent source review, exact final candidate | Claude Sonnet 5.5 | 52,413 | 39,203 | 5,087 | Unknown | Unknown |
 
 [Document acceptance](attachments/qualification/469-independent-document-review.md) · [Controlled review evidence](attachments/qualification/469-controlled-claude-qualification.md) · [Source review](attachments/qualification/469-independent-source-review.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

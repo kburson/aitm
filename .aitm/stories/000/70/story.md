@@ -1,30 +1,56 @@
 ---
-schema: "aitm.story/v0"
-id: 70
-title: "[Core C53] Release workflow, tutorials and candidate handoff"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1163"
-issue: "https://github.com/kburson/aitm/issues/70"
-parent: 491
-children: []
-blocking: [71, 72]
-blocked-by: [5, 69]
-created: "2026-11-09T08:04:27Z"
-updated: "2026-12-12T22:58:30Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c53-release-workflow-tutorials-and-candidate-handoff"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C53", "parent": 491}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":491,"design_sources":[2],"scope_entry":"C53","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    5,
+    69
+  ],
+  "blocking": [
+    71,
+    72
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "design/2026-12-12-70-core-release-design.md",
+    "draft.md",
+    "plan/2026-12-10-70-release-handoff-prep.md",
+    "plan/2026-12-12-70-core-release-plan.md",
+    "plan/pr-1163-exact-ordinary-ci.json",
+    "plan/pr-1163-first-candidate.json",
+    "plan/pr-1163-repaired-candidate.json",
+    "plan/reviews/2026-12-12-70-exact-source-review.md",
+    "plan/reviews/2026-12-12-70-initial-review.md",
+    "plan/reviews/2026-12-12-70-initial-source-review.md",
+    "plan/reviews/2026-12-12-70-revised-review.md",
+    "retro/2026-12-12-70-core-release-candidate.json",
+    "retro/2026-12-12-70-core-release-closeout.md",
+    "retro/2026-12-12-70-observed-agent-usage.json"
+  ],
+  "id": 70,
+  "issue": "https://github.com/kburson/aitm/issues/70",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 491,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C53] Release workflow, tutorials and candidate handoff",
+  "trips": []
+}
 ---
 
 # [Core C53] Release workflow, tutorials and candidate handoff
+
+[Issue](https://github.com/kburson/aitm/issues/70)
 
 ## Accepted workflow reconciliation
 
@@ -119,3 +145,105 @@ Test resumed on the repaired PR head. The [verified candidate receipt](plan/pr-1
 The corrected PR passed [independent exact source review](plan/reviews/2026-12-12-70-exact-source-review.md) and [trusted ordinary CI verification](plan/pr-1163-exact-ordinary-ci.json). Hosted installed-wheel qualification is required before merge.
 
 [Exact release candidate and delivery closeout](retro/2026-12-12-70-core-release-closeout.md). The Project 24 Actual remains blank pending complete verified delivery timing.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

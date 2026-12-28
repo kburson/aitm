@@ -1,27 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 127
-title: "[M17] Privacy and scale integration"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/127"
-parent: 100
-children: []
-blocking: [128]
-blocked-by: [126]
-created: "2026-11-10T13:58:15Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M17", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "c3c59d673c65d1ecaccc52edcbea8b72af7b54111d49e04f7d97dc0ae23fbade"}
+{
+  "blocked-by": [
+    126
+  ],
+  "blocking": [
+    128
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 127,
+  "issue": "https://github.com/kburson/aitm/issues/127",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M17] Privacy and scale integration",
+  "trips": []
+}
 ---
 
 # [M17] Privacy and scale integration
+
+[Issue](https://github.com/kburson/aitm/issues/127)
 
 [GitHub issue #127](https://github.com/kburson/aitm/issues/127) · [Parent #100](../100/story.md) · [Accepted plan leaf M17](../100/plan/multi-project-usage-monitor-implementation-plan.md#m17-cross-project-privacy-saturation-and-scale-proof)
 
@@ -45,3 +48,63 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 **Not delivered.** The narrow privacy, replay and concurrent-writer proof carries forward in #457. The parked-project and global scale workload is retired.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

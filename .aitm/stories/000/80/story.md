@@ -1,29 +1,115 @@
 ---
-schema: "aitm.story/v0"
-id: 80
-title: "[Core C79] Test and Review exit composites with atomic signoff"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/80"
-parent: 484
-children: []
-blocking: [61, 62, 65, 66, 81, 82, 238, 239, 510]
-blocked-by: [42, 45, 46, 49, 63, 79, 497, 503, 506, 507]
-created: "2026-11-09T13:42:11Z"
-updated: "2026-12-08T06:02:19Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c79-test-and-review-exit-composites-with-atomic-signoff"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C79", "parent": 484}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-30-planning-admission.md", "plan/2026-11-30-dev-admission.md"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":484,"design_sources":[2],"scope_entry":"C79","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    42,
+    45,
+    46,
+    49,
+    63,
+    79,
+    497,
+    503,
+    506,
+    507
+  ],
+  "blocking": [
+    61,
+    62,
+    65,
+    66,
+    81,
+    82,
+    238,
+    239,
+    510,
+    1090,
+    1091
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "../2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/c79-native-engagement-1-80.json",
+    "attachments/timing/c79-native-engagement-2-80.json",
+    "attachments/timing/c79-native-engagement-recovery-80.json",
+    "draft.md",
+    "plan/2026-11-30-dev-admission.json",
+    "plan/2026-11-30-dev-admission.md",
+    "plan/2026-11-30-planning-admission.json",
+    "plan/2026-11-30-planning-admission.md",
+    "plan/2026-11-30-pr-630-after-readiness-gates.json",
+    "plan/2026-11-30-pr-630-before-readiness-gates.json",
+    "plan/2026-11-30-pr-630-hosted.json",
+    "plan/2026-11-30-pr-630-initial-native-recovery-dev.json",
+    "plan/2026-11-30-pr-630-initial-return-to-draft.json",
+    "plan/2026-11-30-pr-630-initial-source-sar.json",
+    "plan/2026-11-30-pr-630-initial-source-sar.md",
+    "plan/2026-11-30-pr-630-integration-alerts.json",
+    "plan/2026-11-30-pr-630-native-review.json",
+    "plan/2026-11-30-pr-630-packet-identity.json",
+    "plan/2026-11-30-pr-630-readiness.json",
+    "plan/2026-11-30-pr-630-recovery-after-readiness-gates.json",
+    "plan/2026-11-30-pr-630-recovery-before-readiness-gates.json",
+    "plan/2026-11-30-pr-630-recovery-countercheck.json",
+    "plan/2026-11-30-pr-630-recovery-hold-state-timeline.json",
+    "plan/2026-11-30-pr-630-recovery-hosted.json",
+    "plan/2026-11-30-pr-630-recovery-integration-alerts.json",
+    "plan/2026-11-30-pr-630-recovery-native-readback.json",
+    "plan/2026-11-30-pr-630-recovery-native-review-hold.json",
+    "plan/2026-11-30-pr-630-recovery-native-review.json",
+    "plan/2026-11-30-pr-630-recovery-packet-identity.json",
+    "plan/2026-11-30-pr-630-recovery-readiness.json",
+    "plan/2026-11-30-pr-630-recovery-return-to-draft.json",
+    "plan/2026-11-30-pr-630-recovery-review-admission.md",
+    "plan/2026-11-30-pr-630-recovery-review-gate.md",
+    "plan/2026-11-30-pr-630-recovery-source-sar.json",
+    "plan/2026-11-30-pr-630-recovery-source-sar.md",
+    "plan/2026-11-30-pr-630-recovery-verifier-before-readiness.json",
+    "plan/2026-11-30-pr-630-review-admission.md",
+    "plan/2026-11-30-pr-630-verifier-before-readiness.json",
+    "plan/2026-12-07-pr-630-additional-hold-readback.json",
+    "plan/2026-12-07-pr-630-additional-review-disposition.md",
+    "plan/2026-12-07-pr-630-additional-selector-countercheck.json",
+    "plan/2026-12-07-pr-630-additional-source-sar.json",
+    "plan/2026-12-07-pr-630-additional-source-sar.md",
+    "plan/2026-12-07-pr-630-additional-verifier-fresh.json",
+    "plan/2026-12-07-pr-630-current-base-repair.md",
+    "plan/2026-12-08-pr-630-current-base-close-after.json",
+    "plan/2026-12-08-pr-630-current-base-delivery.json",
+    "plan/2026-12-08-pr-630-current-base-disposition.md",
+    "plan/2026-12-08-pr-630-current-base-github-landing.json",
+    "plan/2026-12-08-pr-630-current-base-native-readiness.json",
+    "plan/2026-12-08-pr-630-current-base-prerequisites.json",
+    "plan/2026-12-08-pr-630-current-base-source-sar.json",
+    "plan/2026-12-08-pr-630-current-base-source-sar.md",
+    "plan/2026-12-08-pr-630-current-base-verifier-premerge.json",
+    "retro/2026-11-30-80-agent-cost.md",
+    "retro/2026-12-08-80-agent-cost.md"
+  ],
+  "id": 80,
+  "issue": "https://github.com/kburson/aitm/issues/80",
+  "kind": "story",
+  "last-worktree": "0eb41cf7875f116387a5ceddb8444c0b2d01cb2bbe798520f2cabb10fdf34b4b",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 484,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C79] Test and Review exit composites with atomic signoff",
+  "trips": []
+}
 ---
 
 # [Core C79] Test and Review exit composites with atomic signoff
+
+[Issue](https://github.com/kburson/aitm/issues/80)
 
 ## Accepted workflow reconciliation
 
@@ -105,3 +191,145 @@ New dependent leaves [C85 / #238](../../002/238/story.md), [C86 / #239](../../00
 ## EP15 delivery
 
 [Linked PR #630](https://github.com/kburson/aitm/pull/630) · [Delivery receipt](plan/2026-12-08-pr-630-current-base-delivery.json) · [Agent Cost](retro/2026-12-08-80-agent-cost.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "../2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

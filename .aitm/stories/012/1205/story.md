@@ -1,27 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 1205
-title: "[Metrics 06] Attribute shared review, integration and validation once"
-kind: "story"
-state: "done"
-linked-pr: "https://github.com/kburson/aitm/pull/1221"
-issue: "https://github.com/kburson/aitm/issues/1205"
-parent: 1199
-children: []
-blocking: [1207]
-blocked-by: [1201, 1203]
-created: "2026-12-16T03:03:45Z"
-updated: "2026-12-16T18:41:08.493Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "S", "scope": "preliminary implementation effort"}
-priority: "P2"
-origin: ".aitm/stories/011/1199/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1201,
+    1203
+  ],
+  "blocking": [
+    1207
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "plan/reviews/claude-bd2182ffc2de.json",
+    "plan/reviews/claude-bd2182ffc2de.md",
+    "retro/delivery.md",
+    "retro/signoff.md"
+  ],
+  "id": 1205,
+  "issue": "https://github.com/kburson/aitm/issues/1205",
+  "kind": "story",
+  "origin": ".aitm/stories/011/1199/story.md",
+  "parent": 1199,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Metrics 06] Attribute shared review, integration and validation once",
+  "trips": []
+}
 ---
 
 # [Metrics 06] Attribute shared review, integration and validation once
+
+[Issue](https://github.com/kburson/aitm/issues/1205)
 
 [GitHub issue #1205](https://github.com/kburson/aitm/issues/1205) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Done
 
@@ -48,3 +58,87 @@ Parent #1199 · Done · P2 · S · Preliminary estimate of 3.5 implementation ag
 Provide direct, descendant and inclusive reconciliation with a duplicate rejection trace.
 
 At pickup, review the scope, estimate, execution strategy and file ownership. Start with isolated unit tests and controlled clocks or provider fakes. Use integration tests only at external API boundaries. Retain sanitized evidence and document any missing coverage.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

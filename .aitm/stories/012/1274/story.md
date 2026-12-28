@@ -1,27 +1,40 @@
 ---
-schema: "aitm.story/v0"
-id: 1274
-title: "[Epic] M05 · Deliver a local epic and story with Git alone"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1274"
-parent: 1
-rank: 500
-children: [1275, 1276, 1277, 1278, 1279, 1280, 1281]
-blocking: [1282, 1288, 1293]
-created: "2026-12-19T06:43:08Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 28, "size": "Epic", "scope": "sum of children"}
-priority: "P2"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1267]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1267
+  ],
+  "blocking": [
+    1282,
+    1288,
+    1293
+  ],
+  "children": [
+    1275,
+    1276,
+    1277,
+    1278,
+    1279,
+    1280,
+    1281
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1274,
+  "issue": "https://github.com/kburson/aitm/issues/1274",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M05 · Deliver a local epic and story with Git alone",
+  "trips": []
+}
 ---
 
 # [Epic] M05 · Deliver a local epic and story with Git alone
+
+[Issue](https://github.com/kburson/aitm/issues/1274)
 
 Parent #1 · P2 · Rank 370 · Epic · 28 agent-hours
 
@@ -56,3 +69,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1279](https://github.com/kburson/aitm/issues/1279) · M05.5 · Verify local integration against the literal target
 - [#1280](https://github.com/kburson/aitm/issues/1280) · M05.6 · Close and read back a fully local delivery
 - [#1281](https://github.com/kburson/aitm/issues/1281) · M05.7 · Verify shared planning protection before writes
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,27 +1,63 @@
 ---
-schema: "aitm.story/v0"
-id: 1445
-title: "[Defect] Import the ten blocked legacy story updates without losing evidence"
-kind: "defect"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1445"
-parent: null
-rank: 100
-priority: "P0"
-children: []
-blocking: [1402]
-blocked-by: []
-created: "2026-12-25T03:12:39Z"
-updated: "2026-12-25T04:44:21Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M"}
-origin: "https://github.com/kburson/aitm/issues/1402"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/updates.md"], "plan": ["plan/updates.md", "plan/direct-review.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    1402
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/reviews/1445-design-xpr-01/author-response-1.md",
+    "design/reviews/1445-design-xpr-01/portable/author-response-1.md",
+    "design/reviews/1445-design-xpr-01/portable/patch-000.diff",
+    "design/reviews/1445-design-xpr-01/portable/patch-001.diff",
+    "design/reviews/1445-design-xpr-01/portable/review-manifest.md",
+    "design/reviews/1445-design-xpr-01/portable/reviewer-response-1.md",
+    "design/reviews/1445-design-xpr-01/preflight-time.txt",
+    "design/reviews/1445-design-xpr-01/preflight.md",
+    "design/reviews/1445-design-xpr-01/request-1.md",
+    "design/reviews/1445-design-xpr-01/reviewer-response-1.md",
+    "design/reviews/1445-design-xpr-01/run-1.json",
+    "design/reviews/1445-design-xpr-01/start-1.txt",
+    "design/reviews/1445-design-xpr-01/validation.txt",
+    "design/updates.md",
+    "plan/admission.json",
+    "plan/baseline.txt",
+    "plan/delivery-checklist.md",
+    "plan/direct-review.md",
+    "plan/evidence/red.txt",
+    "plan/evidence/replay.txt",
+    "plan/reviews/1445-plan-xpr-01/author-response-1.md",
+    "plan/reviews/1445-plan-xpr-01/portable/author-response-1.md",
+    "plan/reviews/1445-plan-xpr-01/portable/patch-000.diff",
+    "plan/reviews/1445-plan-xpr-01/portable/patch-001.diff",
+    "plan/reviews/1445-plan-xpr-01/portable/review-manifest.md",
+    "plan/reviews/1445-plan-xpr-01/portable/reviewer-response-1.md",
+    "plan/reviews/1445-plan-xpr-01/request-1.md",
+    "plan/reviews/1445-plan-xpr-01/reviewer-response-1.md",
+    "plan/reviews/1445-plan-xpr-01/run-1.json",
+    "plan/reviews/1445-plan-xpr-01/start-1.txt",
+    "plan/reviews/1445-plan-xpr-01/validation.txt",
+    "plan/updates.md",
+    "retro/close.md",
+    "retro/cost.md"
+  ],
+  "id": 1445,
+  "issue": "https://github.com/kburson/aitm/issues/1445",
+  "kind": "defect",
+  "origin": ".aitm/stories/014/1445/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Defect] Import the ten blocked legacy story updates without losing evidence",
+  "trips": []
+}
 ---
 
 # [Defect] Import the ten blocked legacy story updates without losing evidence
+
+[Issue](https://github.com/kburson/aitm/issues/1445)
 
 Blocks #1402 · P0 · Rank 100 · M · Estimate 3 agent-hours
 
@@ -54,3 +90,87 @@ Advisory consultations do not satisfy these gates. Owner authorized #1445 delive
 [Recovery milestones](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/plan/2026-12-25-recovery.md)
 
 Linked PR [#1450](https://github.com/kburson/aitm/pull/1450) · [Sign-off](retro/close.md) · [Agent Cost](retro/cost.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

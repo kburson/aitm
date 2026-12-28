@@ -1,30 +1,86 @@
 ---
-schema: "aitm.story/v0"
-id: 52
-title: "[Core C45] Spike deliverable binding and validation walk"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1093"
-issue: "https://github.com/kburson/aitm/issues/52"
-parent: 487
-children: []
-blocking: [57, 65, 1089]
-blocked-by: [21, 30, 38, 42, 45, 46, 49, 1082, 1083, 1084, 1085]
-created: "2026-11-09T08:03:07Z"
-updated: "2026-12-09T08:13:03Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c45-spike-deliverable-binding-and-validation-walk"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c45-prerequisite-assessment.md", "plan/2026-12-08-c45-installed-probe.txt", "plan/2026-12-08-c45-deliverable.md", "plan/2026-12-08-c45-deliverable-jit.json", "plan/reviews/2026-12-08-c45-deliverable-jit.md", "plan/2026-12-08-pr-1093-candidate.json", "plan/reviews/2026-12-09-pr-1093-ci-round-1.json", "plan/reviews/2026-12-09-pr-1093-ci-disposition.md", "plan/2026-12-08-pr-1093-replacement-candidate.json", "plan/2026-12-08-pr-1093-replacement-local.json", "plan/reviews/2026-12-09-pr-1093-replacement-native.md", "plan/reviews/2026-12-09-pr-1093-replacement-native.json", "plan/reviews/2026-12-09-pr-1093-replacement-ci-attempt-1.json", "plan/2026-12-08-pr-1093-hosted.json", "plan/2026-12-08-pr-1093-verifier-review.json", "plan/reviews/2026-12-08-pr-1093-source-round-1.md", "plan/reviews/2026-12-08-pr-1093-source-round-1-receipt.json", "plan/reviews/2026-12-09-pr-1093-source-replacement-native.md", "plan/reviews/2026-12-09-pr-1093-source-replacement-native.json", "plan/reviews/2026-12-08-pr-1093-round-1-disposition.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C45", "parent": 487}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":487,"design_sources":[2],"scope_entry":"C45","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    21,
+    30,
+    38,
+    42,
+    45,
+    46,
+    49,
+    1082,
+    1083,
+    1084,
+    1085
+  ],
+  "blocking": [
+    57,
+    65,
+    1089
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-model-recovery-20261209-52.json",
+    "draft.md",
+    "plan/2026-12-08-c45-deliverable-jit.json",
+    "plan/2026-12-08-c45-deliverable.md",
+    "plan/2026-12-08-c45-installed-probe.txt",
+    "plan/2026-12-08-c45-prerequisite-assessment.md",
+    "plan/2026-12-08-pr-1093-candidate.json",
+    "plan/2026-12-08-pr-1093-hosted.json",
+    "plan/2026-12-08-pr-1093-native-final.json",
+    "plan/2026-12-08-pr-1093-replacement-candidate.json",
+    "plan/2026-12-08-pr-1093-replacement-local.json",
+    "plan/2026-12-08-pr-1093-source.md",
+    "plan/2026-12-08-pr-1093-verifier-premerge.json",
+    "plan/2026-12-08-pr-1093-verifier-review.json",
+    "plan/reviews/2026-12-08-c45-deliverable-jit-round-1.md",
+    "plan/reviews/2026-12-08-c45-deliverable-jit.md",
+    "plan/reviews/2026-12-08-pr-1093-round-1-disposition.md",
+    "plan/reviews/2026-12-08-pr-1093-source-round-1-receipt.json",
+    "plan/reviews/2026-12-08-pr-1093-source-round-1.md",
+    "plan/reviews/2026-12-09-pr-1093-ci-disposition.md",
+    "plan/reviews/2026-12-09-pr-1093-ci-round-1.json",
+    "plan/reviews/2026-12-09-pr-1093-local-verification.md",
+    "plan/reviews/2026-12-09-pr-1093-native.json",
+    "plan/reviews/2026-12-09-pr-1093-replacement-ci-attempt-1.json",
+    "plan/reviews/2026-12-09-pr-1093-replacement-native.json",
+    "plan/reviews/2026-12-09-pr-1093-replacement-native.md",
+    "plan/reviews/2026-12-09-pr-1093-source-replacement-native.json",
+    "plan/reviews/2026-12-09-pr-1093-source-replacement-native.md",
+    "retro/2026-12-08-52-agent-cost.md",
+    "retro/2026-12-08-52-delivery.md",
+    "retro/2026-12-08-52-grok-usage.json",
+    "retro/2026-12-08-52-implementer-retrospective.md",
+    "retro/2026-12-08-52-landing.json",
+    "retro/2026-12-08-52-native-completion.json"
+  ],
+  "id": 52,
+  "issue": "https://github.com/kburson/aitm/issues/52",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 487,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C45] Spike deliverable binding and validation walk",
+  "trips": []
+}
 ---
 
 # [Core C45] Spike deliverable binding and validation walk
+
+[Issue](https://github.com/kburson/aitm/issues/52)
 
 ## Accepted workflow reconciliation
 
@@ -113,3 +169,129 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Local lifecycle prerequisites
 
 The delivered Spike slice precedes the local pickup repair because both use the installed lifecycle assembly. [Approved scope and verified graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

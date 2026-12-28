@@ -1,30 +1,71 @@
 ---
-schema: "aitm.story/v0"
-id: 36
-title: "[Core C27] Attempts, JIT coverage and estimates"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/36"
-parent: 478
-children: []
-blocking: [37, 40, 51, 57, 59, 65, 75, 76, 229, 501]
-blocked-by: [21, 28, 35]
-created: "2026-11-09T08:01:58Z"
-updated: "2026-11-28T06:50:23.425544+00:00"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c27-attempts-jit-coverage-and-estimates"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-28-pickup.md", "plan/2026-11-28-pr-580-verification.md", "plan/2026-11-28-pr-580-source-sar.md", "plan/2026-11-28-pr-580-first-review.md", "plan/2026-11-28-pr-580-second-review.md", "plan/2026-11-28-pr-580-first-hosted.json", "plan/2026-11-28-pr-580-first-review.json", "plan/2026-11-28-pr-580-second-hosted.json", "plan/2026-11-28-pr-580-second-review.json", "plan/2026-11-28-pr-580-hosted.json", "plan/2026-11-28-pr-580-verifier.json", "plan/2026-11-28-pr-580-premerge-verifier.json", "plan/2026-11-28-pr-580-source-sar.json", "plan/2026-11-28-pr-580-branch-gates.json", "plan/2026-11-28-pr-580-delivery.json", "plan/2026-11-28-pr-580-native-link.json", "plan/2026-11-28-pr-580-readiness.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C27", "parent": 478}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":478,"design_sources":[2],"scope_entry":"C27","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-linked-pr: "https://github.com/kburson/aitm/pull/580"
+{
+  "blocked-by": [
+    21,
+    28,
+    35
+  ],
+  "blocking": [
+    37,
+    40,
+    51,
+    57,
+    59,
+    65,
+    75,
+    76,
+    229,
+    501
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-36.json",
+    "draft.md",
+    "plan/2026-11-28-pickup.md",
+    "plan/2026-11-28-pr-580-branch-gates.json",
+    "plan/2026-11-28-pr-580-delivery.json",
+    "plan/2026-11-28-pr-580-first-hosted.json",
+    "plan/2026-11-28-pr-580-first-review.json",
+    "plan/2026-11-28-pr-580-first-review.md",
+    "plan/2026-11-28-pr-580-hosted.json",
+    "plan/2026-11-28-pr-580-native-link.json",
+    "plan/2026-11-28-pr-580-premerge-verifier.json",
+    "plan/2026-11-28-pr-580-readiness.json",
+    "plan/2026-11-28-pr-580-second-hosted.json",
+    "plan/2026-11-28-pr-580-second-review.json",
+    "plan/2026-11-28-pr-580-second-review.md",
+    "plan/2026-11-28-pr-580-source-sar.json",
+    "plan/2026-11-28-pr-580-source-sar.md",
+    "plan/2026-11-28-pr-580-verification.md",
+    "plan/2026-11-28-pr-580-verifier.json",
+    "retro/2026-11-28-delivery.md"
+  ],
+  "id": 36,
+  "issue": "https://github.com/kburson/aitm/issues/36",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 478,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C27] Attempts, JIT coverage and estimates",
+  "trips": []
+}
 ---
 
 # [Core C27] Attempts, JIT coverage and estimates
+
+[Issue](https://github.com/kburson/aitm/issues/36)
 
 ## Accepted workflow reconciliation
 
@@ -110,3 +151,89 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Scoped manual pickup and verified delivery
 
 [Scoped JIT](plan/2026-11-28-pickup.md) · [Coordinator sign-off and Agent Cost](retro/2026-11-28-delivery.md) · [Native Linked PR #580](https://github.com/kburson/aitm/pull/580).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

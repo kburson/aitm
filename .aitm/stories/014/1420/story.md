@@ -1,27 +1,55 @@
 ---
-schema: "aitm.story/v0"
-id: 1420
-title: "Verify installed native leaf closeout with fake GitHub transports"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1420"
-parent: 1402
-rank: 10
-priority: "P1"
-children: []
-blocking: [1421]
-blocked-by: []
-created: "2026-12-23T05:07:09Z"
-updated: "2026-12-23T18:40:03Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
-origin: ".aitm/stories/014/1402/plan/split.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/assessment.md", "plan/binding-1424.json", "plan/checks-1423.json", "plan/checks-1424.json", "plan/child-pickup.md", "plan/child-reviews.md", "plan/dedicated.md", "plan/delivery-checklist.md", "plan/installed-1423.md", "plan/installed-1424.md", "plan/landed-1424.json", "plan/landed-1424.md", "plan/leaf.md", "plan/pickup-extent.md", "plan/pickup-options.md", "plan/repair-review.md", "plan/reviews/evidence-13.md", "plan/reviews/source-1423.md", "plan/reviews/source-1424.md", "plan/verified-1423.json", "plan/verified-1424.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    1421
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/1402-delivery-native-engagement-20261223-1420.json",
+    "plan/assessment.md",
+    "plan/binding-1424.json",
+    "plan/checks-1423.json",
+    "plan/checks-1424.json",
+    "plan/child-pickup.md",
+    "plan/child-reviews.md",
+    "plan/dedicated.md",
+    "plan/delivery-checklist.md",
+    "plan/installed-1423.md",
+    "plan/installed-1424.md",
+    "plan/landed-1424.json",
+    "plan/landed-1424.md",
+    "plan/leaf.md",
+    "plan/pickup-extent.md",
+    "plan/pickup-options.md",
+    "plan/repair-review.md",
+    "plan/reviews/evidence-13.md",
+    "plan/reviews/source-1423.md",
+    "plan/reviews/source-1424.md",
+    "plan/verified-1423.json",
+    "plan/verified-1424.json",
+    "retro/close.md",
+    "retro/closure.md",
+    "retro/observer.md",
+    "retro/pickup.md"
+  ],
+  "id": 1420,
+  "issue": "https://github.com/kburson/aitm/issues/1420",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1402/plan/split.md",
+  "parent": 1402,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Verify installed native leaf closeout with fake GitHub transports",
+  "trips": []
+}
 ---
 
 # Verify installed native leaf closeout with fake GitHub transports
+
+[Issue](https://github.com/kburson/aitm/issues/1420)
 
 Parent #1402 · P1 · Rank 10 · M · 4 agent-hours preliminary
 
@@ -65,3 +93,167 @@ Partial Actual. Engaged time, Codex usage and billed cost unknown. The joint fir
 | Known subtotal | 51200 | 529060 | 136747 | 0.64742868 | Unknown |
 
 **Partial Actual** · 1.4957 executor agent-hours. [Engagement and cost correction](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/retro/aggregate.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

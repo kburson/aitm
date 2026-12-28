@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 1228
-title: "[#264 D1] Admit one pinned planning snapshot"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1228"
-parent: 264
-children: []
-blocking: [1229]
-created: "2026-12-17T15:19:51Z"
-updated: "2026-12-17T16:31:38.256Z"
-estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
-priority: "P3"
-origin: ".aitm/stories/002/264/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [
+    1229
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "plan/reviews/claude-405acce2a968.json",
+    "plan/reviews/claude-405acce2a968.md",
+    "plan/reviews/claude-bc3337c938cb.json",
+    "plan/reviews/claude-bc3337c938cb.md",
+    "retro/delivery.md",
+    "retro/worker.md"
+  ],
+  "id": 1228,
+  "issue": "https://github.com/kburson/aitm/issues/1228",
+  "kind": "story",
+  "origin": ".aitm/stories/002/264/story.md",
+  "parent": 264,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#264 D1] Admit one pinned planning snapshot",
+  "trips": []
+}
 ---
 
 # [#264 D1] Admit one pinned planning snapshot
+
+[Issue](https://github.com/kburson/aitm/issues/1228)
 
 Parent #264 · Sequential · P3 · 3.75 estimated implementation agent-hours.
 
@@ -86,3 +96,103 @@ Claude CLI reported USD 0.2400838 for review-bc3337c938cb . Billing remains unve
 **Actual 1.1436 h** · Partial · Status reconstruction · delivery review only.
 
 Calculation `round(4117 seconds / 3600, 4) = 1.1436 h`. Project 24 Planning at 2026-12-17T15:22:58Z through GitHub closure at 2026-12-17T16:31:35Z. Includes CI, review, pauses and time awaiting closure. Individual owner-only waits could not be isolated. Use only for delivery review. Continuous enrollment and a separate acknowledged endpoint are required for verified delivery. Exclude from estimator training. The separate corrective and follow-up receipts do not cover the full original attempt.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

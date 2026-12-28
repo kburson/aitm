@@ -1,27 +1,47 @@
 ---
-schema: "aitm.story/v0"
-id: 117
-title: "[M07] Native scope and handoff"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/117"
-parent: 100
-children: []
-blocking: [118, 182, 329]
-blocked-by: [116]
-created: "2026-11-10T13:57:58Z"
-updated: "2026-11-10T21:17:44+00:00"
-last-branch: "codex/aitm-117-native-scope"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-10-117-native-scope-plan.md", "plan/2026-11-10-117-m07-split.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M07", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "f2e8d780402afd62b409a1259957ecb178afd4f29c33aa9725c21256d69b009d"}
+{
+  "blocked-by": [
+    116
+  ],
+  "blocking": [
+    118,
+    182,
+    329
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-10-117-combined-pickup-held.md",
+    "plan/2026-11-10-117-combined-pickup-review.md",
+    "plan/2026-11-10-117-m07-split-receipt.json",
+    "plan/2026-11-10-117-m07-split.md",
+    "plan/2026-11-10-117-native-scope-pickup-review.md",
+    "plan/2026-11-10-117-native-scope-plan.md",
+    "plan/delivery-checklist.md",
+    "plan/hosted-ci-receipt.json",
+    "plan/post-ci-source-review.md",
+    "plan/source-review-attempt-1.md",
+    "plan/terminal-retry-hosted-ci-receipt.json",
+    "retro/2026-11-10-117-carrier-implementer-retrospective.md",
+    "retro/2026-11-10-117-coordinator-retrospective.md",
+    "retro/2026-11-10-117-test-implementer-retrospective.md"
+  ],
+  "id": 117,
+  "issue": "https://github.com/kburson/aitm/issues/117",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M07] Native scope and handoff",
+  "trips": []
+}
 ---
 
 # [M07] Native scope and handoff
+
+[Issue](https://github.com/kburson/aitm/issues/117)
 
 [GitHub issue #117](https://github.com/kburson/aitm/issues/117) · [Parent #100](../100/story.md) · [Accepted plan leaf M07](../100/plan/multi-project-usage-monitor-implementation-plan.md#m07-authenticated-scope-handoff-and-proof-holds)
 
@@ -43,3 +63,95 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 
 - [ ] Write `test_foreign_ordinary_marker_conflicts_then_prospective_handoff_routes`, `test_handoff_A_to_B_to_C_with_retained_A`, `test_competing_receipts_conflict_in_both_native_delivery_orders` and `test_expired_hold_releases_no_usage`. Return the bounded affected observation lineage and scope span. M09 and M13 test the post-ACK published transition. Persist hold expiry on a UTC basis and verify expiry across restart. Test the legacy scope and relationship command path with exact receipt shapes and idempotent queue IDs. Test a development owner lacking destination worktree proof.
 - [ ] Run red. Implement evidence-backed routing and hold dispositions. Run green with `test_scopes.py`. Commit M07.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

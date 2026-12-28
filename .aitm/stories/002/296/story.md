@@ -1,27 +1,31 @@
 ---
-schema: "aitm.story/v0"
-id: 296
-title: "[M09-Folded] Qualify atomic Claude Agent replacement delivery"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/296"
-parent: 297
-children: []
-blocking: []
-blocked-by: [119, 204]
-created: "2026-11-14T13:12:02Z"
-updated: "2026-11-26T14:48:38.047Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "story": 100, "key": "M09-Folded", "path": ".aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md", "publication": "54f2a7f93668d1a5c744be8a8a654a51b073e2cc", "raw-sha256": "75d073bda40f545f53f0dac6429dca571875592b864f72a37d17509698d0fd3c"}
+{
+  "blocked-by": [
+    119,
+    204
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/project-entry.json"
+  ],
+  "id": 296,
+  "issue": "https://github.com/kburson/aitm/issues/296",
+  "kind": "story",
+  "origin": ".aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md",
+  "parent": 297,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M09-Folded] Qualify atomic Claude Agent replacement delivery",
+  "trips": []
+}
 ---
 
 # [M09-Folded] Qualify atomic Claude Agent replacement delivery
+
+[Issue](https://github.com/kburson/aitm/issues/296)
 
 [GitHub #296](https://github.com/kburson/aitm/issues/296) · [Independently accepted amendment](https://github.com/kburson/aitm/blob/54f2a7f93668d1a5c744be8a8a654a51b073e2cc/.aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md).
 
@@ -44,3 +48,63 @@ A future end-to-end support claim separately requires the established recovery f
 **Not delivered.** The legacy monitor's guarded replacement and project-write acknowledgement contract was superseded by session-owned receipts. Protected publication, readback and no-duplicate replay carry forward in [#467](https://github.com/kburson/aitm/issues/467).
 
 GitHub records the closure as Not planned. Project 24 records the terminal state as Done.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

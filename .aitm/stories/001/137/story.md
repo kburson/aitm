@@ -1,27 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 137
-title: "[M05-LG] Linux Grok Build native carrier and adapter bridge"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/137"
-parent: 100
-children: []
-blocking: [129]
-blocked-by: [115]
-created: "2026-11-10T16:40:10Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-split", "story": 100, "key": "M05-LG", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "source-leaf": 115, "jit-sha256": "b9b2205d7a06cb3184eaa9ced958989a59a5e57535930b4d69e16c3b92183f07"}
+{
+  "blocked-by": [
+    115
+  ],
+  "blocking": [
+    129
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-linux-refine-1-137-registration.json",
+    "attachments/timing/full-auto-linux-refine-1-137.json",
+    "plan/2026-11-11-137-linux-grok-refine.md",
+    "plan/2026-11-15-137-linux-grok-authenticated-refine.md",
+    "plan/2026-11-15-137-linux-grok-refine-r2.md",
+    "plan/authenticated-refine-r1-receipt.json",
+    "plan/authenticated-refine-r1.md",
+    "plan/authenticated-refine-r2-receipt.json",
+    "plan/authenticated-refine-r2.md",
+    "plan/grok-confirmation-evidence.json",
+    "plan/grok-native-arm64-evidence.json",
+    "plan/project-refine-current-readback.json"
+  ],
+  "id": 137,
+  "issue": "https://github.com/kburson/aitm/issues/137",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M05-LG] Linux Grok Build native carrier and adapter bridge",
+  "trips": []
+}
 ---
 
 # [M05-LG] Linux Grok Build native carrier and adapter bridge
+
+[Issue](https://github.com/kburson/aitm/issues/137)
 
 [Parent Epic #100](https://github.com/kburson/aitm/issues/100) · [Mac Grok adapter #115](https://github.com/kburson/aitm/issues/115) · [Linux qualification #129](https://github.com/kburson/aitm/issues/129)
 
@@ -50,3 +66,71 @@ The recovery held on executable extraction provenance, explicit structured linea
 **Not delivered.** Linux Grok exact-turn and resume qualification belongs in #457 if that route is advertised. The old monitor carrier bridge is retired.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

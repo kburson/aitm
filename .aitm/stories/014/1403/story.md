@@ -1,26 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 1403
-title: "[Spike] Can retained graduation and authenticated board reads reconstruct exact pending work?"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1403"
-parent: null
-children: []
-blocking: []
-created: "2026-12-22T14:29:18Z"
-updated: "2026-12-22T14:50:31Z"
-estimate: {"hours": 2, "basis": "clock", "size": "S"}
-priority: "P1"
-origin: "#1400"
-files: {"events": "events.jsonl", "plan": ["plan/findings.md"]}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/findings.md",
+    "plan/reviews/findings.md",
+    "retro/close.md"
+  ],
+  "id": 1403,
+  "issue": "https://github.com/kburson/aitm/issues/1403",
+  "kind": "spike",
+  "origin": ".aitm/stories/014/1403/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Can retained graduation and authenticated board reads reconstruct exact pending work?",
+  "trips": []
+}
 ---
 
 # [Spike] Can retained graduation and authenticated board reads reconstruct exact pending work?
+
+[Issue](https://github.com/kburson/aitm/issues/1403)
 
 Independent research for #1400 · P1 · S · Two-hour ceiling · Investigation 1 of 4
 
@@ -36,3 +40,71 @@ Replay the #1344 failure with a fresh process model. Compare retained operation 
 Read-only observations, offline disposable probes and synthetic inputs only. No product changes, new hosted resources, credential changes, operational writes, release or cutover. No expansion of the manual delivery exception. Replan after all four investigations.
 
 Delivery status · Done · [Research signoff and Agent Cost](https://github.com/kburson/aitm/blob/7896c2a739fbbd08bf5427d1ea30be2ee1216bd0/.aitm/stories/014/1403/retro/close.md). Administrative research only. No product delivery credit.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,30 +1,64 @@
 ---
-schema: "aitm.story/v0"
-id: 51
-title: "[Core C44] Estimate lineage, usage and learning outcomes"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1081"
-issue: "https://github.com/kburson/aitm/issues/51"
-parent: 487
-children: []
-blocking: [65, 66, 230, 520, 523]
-blocked-by: [15, 28, 36, 49]
-created: "2026-11-09T08:03:03Z"
-updated: "2026-12-09T03:34:59Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c44-estimate-lineage-usage-and-learning-outcomes"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c44.md", "plan/2026-12-08-c44-jit.json", "plan/reviews/2026-12-08-c44-jit-round-2.md", "plan/2026-12-08-c44-candidate.json", "plan/2026-12-08-pr-1081-hosted.json", "plan/2026-12-08-pr-1081-verifier-review.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C44", "parent": 487}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":487,"design_sources":[2],"scope_entry":"C44","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    15,
+    28,
+    36,
+    49
+  ],
+  "blocking": [
+    65,
+    66,
+    230,
+    520,
+    523
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 2.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-model-recovery-20261209-51.json",
+    "draft.md",
+    "plan/2026-12-08-c44-candidate.json",
+    "plan/2026-12-08-c44-jit.json",
+    "plan/2026-12-08-c44.md",
+    "plan/2026-12-08-pr-1081-hosted.json",
+    "plan/2026-12-08-pr-1081-native-final.json",
+    "plan/2026-12-08-pr-1081-source.md",
+    "plan/2026-12-08-pr-1081-verifier-premerge.json",
+    "plan/2026-12-08-pr-1081-verifier-review.json",
+    "plan/reviews/2026-12-08-c44-jit-round-1.md",
+    "plan/reviews/2026-12-08-c44-jit-round-2.md",
+    "retro/2026-12-08-51-agent-cost.md",
+    "retro/2026-12-08-51-delivery.md",
+    "retro/2026-12-08-51-grok-usage.json",
+    "retro/2026-12-08-51-landing.json",
+    "retro/2026-12-08-51-native-completion.json"
+  ],
+  "id": 51,
+  "issue": "https://github.com/kburson/aitm/issues/51",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 487,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C44] Estimate lineage, usage and learning outcomes",
+  "trips": []
+}
 ---
 
 # [Core C44] Estimate lineage, usage and learning outcomes
+
+[Issue](https://github.com/kburson/aitm/issues/51)
 
 ## Accepted workflow reconciliation
 
@@ -105,3 +139,113 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #487 with scope entry **C44**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 2.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,26 +1,41 @@
 ---
-schema: "aitm.story/v0"
-id: 285
-title: "[#133] Audit existing tests for behavioral value and execution cost"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/285"
-parent: 133
-children: []
-blocking: [287, 288, 290]
-blocked-by: [267]
-created: "2026-11-14T13:09:48Z"
-updated: "2026-11-15T02:13:27Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-14-285-behavior-audit-checkpoint.md", "plan/audit-inventory.json", "plan/audit_inventory.py", "plan/start-audit.sh", "plan/2026-11-14-285-behavior-audit.md", "plan/audit-families.tsv", "plan/reviews/2026-11-14-285-behavior-audit-review.md", "plan/collection-inputs/product-collection.log", "plan/collection-inputs/helper-collection.log", "plan/collection-inputs/all-helper-collection.log", "plan/collection-inputs/hosted-python.log", "plan/delivery.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    267
+  ],
+  "blocking": [
+    287,
+    288,
+    290
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-285.json",
+    "plan/2026-11-14-285-behavior-audit-checkpoint.md",
+    "plan/2026-11-14-285-behavior-audit.md",
+    "plan/audit-families.tsv",
+    "plan/audit-inventory.json",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/reviews/2026-11-14-285-behavior-audit-review.md"
+  ],
+  "id": 285,
+  "issue": "https://github.com/kburson/aitm/issues/285",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Audit existing tests for behavioral value and execution cost",
+  "trips": []
+}
 ---
 
 # [#133] Audit existing tests for behavioral value and execution cost
+
+[Issue](https://github.com/kburson/aitm/issues/285)
 
 Parent #133. Rank 100.
 
@@ -39,3 +54,71 @@ Inventory the pinned collected tests by family, timing, behavior and protective 
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

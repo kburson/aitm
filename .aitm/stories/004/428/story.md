@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 428
-title: "[Spike] Retrieve cost later for an explicitly named session"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/428"
-parent: 426
-children: []
-blocking: [429, 432]
-blocked-by: [427]
-created: "2026-11-24T15:08:22Z"
-updated: "2026-11-24T15:41:43Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/retrospective-results.md", "attachments/retrospective-receipt.json", "attachments/independent-evidence-review.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    427
+  ],
+  "blocking": [
+    429,
+    432
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/independent-evidence-review.md",
+    "attachments/retrospective-receipt.json",
+    "attachments/retrospective-results.md",
+    "retro/sign-off.md"
+  ],
+  "id": 428,
+  "issue": "https://github.com/kburson/aitm/issues/428",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/428/story.md",
+  "parent": 426,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Retrieve cost later for an explicitly named session",
+  "trips": []
+}
 ---
 
 # [Spike] Retrieve cost later for an explicitly named session
+
+[Issue](https://github.com/kburson/aitm/issues/428)
 
 [GitHub issue #428](https://github.com/kburson/aitm/issues/428)
 
@@ -41,3 +51,71 @@ Deliver replayable evidence and a matrix of what survives, how long it was obser
 ## Results
 
 [Findings](attachments/retrospective-results.md) · [Sanitized receipt](attachments/retrospective-receipt.json) · [Independent evidence review](attachments/independent-evidence-review.md). · [Sign-off](retro/sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

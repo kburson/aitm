@@ -1,27 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 112
-title: "[M02] Atomic filesystem operations"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/112"
-parent: 100
-children: []
-blocking: [113]
-blocked-by: [111]
-created: "2026-11-10T13:57:49Z"
-updated: "2026-11-10T14:56:43+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": 2.5, "size": "S"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/jit.md", "plan/jit-review.md", "plan/delivery-checklist.md"], "attachments": ["attachments/ext4-publication-proof.md"]}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M02", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "1cb81c44265b11f433754cac28acfa72c278fcb0fa278333cca962926e164056"}
+{
+  "blocked-by": [
+    111
+  ],
+  "blocking": [
+    113
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/ext4-publication-proof.md",
+    "plan/delivery-checklist.md",
+    "plan/jit-review.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "retro/2026-11-10-atomic-filesystem-operations.md"
+  ],
+  "id": 112,
+  "issue": "https://github.com/kburson/aitm/issues/112",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M02] Atomic filesystem operations",
+  "trips": []
+}
 ---
 
 # [M02] Atomic filesystem operations
+
+[Issue](https://github.com/kburson/aitm/issues/112)
 
 [GitHub issue #112](https://github.com/kburson/aitm/issues/112) · [Parent #100](../100/story.md) · [Accepted plan leaf M02](../100/plan/multi-project-usage-monitor-implementation-plan.md#m02-atomic-publication-and-restore-operations)
 
@@ -43,3 +53,79 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 [Reviewed design, estimate, plan and exact pickup](plan/jit.md) · [Independent review](plan/jit-review.md) · [Delivery checklist](plan/delivery-checklist.md).
 
 [Delivered verification and signed retrospective](plan/delivery-checklist.md#delivery-and-sign-off).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

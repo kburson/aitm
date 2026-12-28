@@ -1,26 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 363
-title: "[Spike] Identify the run a failure flag should watch"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/363"
-parent: 362
-children: []
-blocking: [365]
-blocked-by: []
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-22T00:26:32Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-21-363-delivery-plan.md", "plan/2026-11-21-363-scheduled-run-contract.md"], "attachments": ["attachments/2026-11-21-363-actions-evidence.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    365
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-21-363-actions-evidence.json",
+    "plan/2026-11-21-363-delivery-plan.md",
+    "plan/2026-11-21-363-scheduled-run-contract.md",
+    "retro/2026-11-21-363-sign-off.md"
+  ],
+  "id": 363,
+  "issue": "https://github.com/kburson/aitm/issues/363",
+  "kind": "spike",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": 362,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Identify the run a failure flag should watch",
+  "trips": []
+}
 ---
 
 # [Spike] Identify the run a failure flag should watch
+
+[Issue](https://github.com/kburson/aitm/issues/363)
 
 [GitHub issue #363](https://github.com/kburson/aitm/issues/363) · [Parent #362](../362/story.md) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -39,3 +46,87 @@ Confirm that the flag watches the production scheduled Category full sweep from 
 [Research receipt](plan/2026-11-21-363-scheduled-run-contract.md) and [evidence](attachments/2026-11-21-363-actions-evidence.json).
 
 [Delivery sign-off](retro/2026-11-21-363-sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,27 +1,45 @@
 ---
-schema: "aitm.story/v0"
-id: 1382
-kind: "story"
-issue: "https://github.com/kburson/aitm/issues/1382"
-created: "2026-12-21T07:20:52Z"
-last-branch: "planning"
-priority: "P2"
-origin: ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/checkpoint.md", "plan/provider.md", "plan/release.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-title: "Publish the approved real Viewer snapshot"
-state: "done"
-parent: 1171
-rank: 52
-children: []
-blocked-by: [258, 524]
-updated: "2026-12-21T08:54:45Z"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
-blocking: [1383]
+{
+  "blocked-by": [
+    258,
+    524
+  ],
+  "blocking": [
+    1383
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/checkpoint.md",
+    "plan/delivery-checklist.md",
+    "plan/provider-ci.md",
+    "plan/provider.md",
+    "plan/release-ci.md",
+    "plan/release.md",
+    "plan/reviews/proposal.md",
+    "plan/reviews/provider-code.md",
+    "plan/reviews/provider.md",
+    "plan/reviews/release-code.md",
+    "plan/reviews/release.md",
+    "retro/provider.md",
+    "retro/release.md"
+  ],
+  "id": 1382,
+  "issue": "https://github.com/kburson/aitm/issues/1382",
+  "kind": "story",
+  "origin": ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md",
+  "parent": 1171,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Publish the approved real Viewer snapshot",
+  "trips": []
+}
 ---
 
 # Publish the approved real Viewer snapshot
+
+[Issue](https://github.com/kburson/aitm/issues/1382)
 
 Parent #1171 · Rank 52 within parent · 4 estimated agent-hours · P2
 
@@ -77,3 +95,127 @@ Partial coverage. Grok receipts report uncached input separately, and total toke
 | Grok 4.7 · Release plan 5 | 1152 | 20395 | 6507 | 0.02733872 | Unknown |
 | Grok 4.7 · Release SAR/XPR | 9728 | 25022 | 17798 | 0.05497664 | Unknown |
 | Known review subtotal | 68096 | 270582 | 94975 | 0.38932108 | Unknown |
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

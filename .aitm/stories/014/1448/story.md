@@ -1,27 +1,80 @@
 ---
-schema: "aitm.story/v0"
-id: 1448
-title: "[Defect] Verify Backlog acknowledgement through a separate Project reader"
-kind: "defect"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1448"
-parent: null
-rank: 130
-priority: "P0"
-children: []
-blocking: [1402]
-blocked-by: []
-created: "2026-12-25T03:12:50Z"
-updated: "2026-12-25T07:57:52Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M"}
-origin: "https://github.com/kburson/aitm/issues/1402"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/reader.md"], "plan": ["plan/reader.md", "plan/direct-review.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    1402
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/reader.md",
+    "design/reviews/1448-design-xpr-01/author-response-1.md",
+    "design/reviews/1448-design-xpr-01/author-response-2.md",
+    "design/reviews/1448-design-xpr-01/portable/author-response-1.md",
+    "design/reviews/1448-design-xpr-01/portable/author-response-2.md",
+    "design/reviews/1448-design-xpr-01/portable/patch-000.diff",
+    "design/reviews/1448-design-xpr-01/portable/patch-001.diff",
+    "design/reviews/1448-design-xpr-01/portable/patch-002.diff",
+    "design/reviews/1448-design-xpr-01/portable/review-manifest.md",
+    "design/reviews/1448-design-xpr-01/portable/reviewer-response-1.md",
+    "design/reviews/1448-design-xpr-01/portable/reviewer-response-2.md",
+    "design/reviews/1448-design-xpr-01/request-1.md",
+    "design/reviews/1448-design-xpr-01/request-2.md",
+    "design/reviews/1448-design-xpr-01/reviewer-response-1.md",
+    "design/reviews/1448-design-xpr-01/reviewer-response-2.md",
+    "design/reviews/1448-design-xpr-01/run-1.json",
+    "design/reviews/1448-design-xpr-01/run-2.json",
+    "design/reviews/1448-design-xpr-01/start-1.txt",
+    "design/reviews/1448-design-xpr-01/start-2.txt",
+    "design/reviews/1448-design-xpr-01/validation.txt",
+    "plan/admission.json",
+    "plan/baseline.txt",
+    "plan/delivery-checklist.md",
+    "plan/direct-review.md",
+    "plan/evidence/packages.txt",
+    "plan/evidence/results.json",
+    "plan/evidence/wheels.txt",
+    "plan/reader.md",
+    "plan/readmission.json",
+    "plan/replay.md",
+    "plan/reviews/1448-plan-xpr-01/author-response-1.md",
+    "plan/reviews/1448-plan-xpr-01/author-response-2.md",
+    "plan/reviews/1448-plan-xpr-01/portable/author-response-1.md",
+    "plan/reviews/1448-plan-xpr-01/portable/author-response-2.md",
+    "plan/reviews/1448-plan-xpr-01/portable/patch-000.diff",
+    "plan/reviews/1448-plan-xpr-01/portable/patch-001.diff",
+    "plan/reviews/1448-plan-xpr-01/portable/patch-002.diff",
+    "plan/reviews/1448-plan-xpr-01/portable/review-manifest.md",
+    "plan/reviews/1448-plan-xpr-01/portable/reviewer-response-1.md",
+    "plan/reviews/1448-plan-xpr-01/portable/reviewer-response-2.md",
+    "plan/reviews/1448-plan-xpr-01/request-1.md",
+    "plan/reviews/1448-plan-xpr-01/request-2.md",
+    "plan/reviews/1448-plan-xpr-01/reviewer-response-1.md",
+    "plan/reviews/1448-plan-xpr-01/reviewer-response-2.md",
+    "plan/reviews/1448-plan-xpr-01/run-1.json",
+    "plan/reviews/1448-plan-xpr-01/run-2.json",
+    "plan/reviews/1448-plan-xpr-01/start-1.txt",
+    "plan/reviews/1448-plan-xpr-01/start-2.txt",
+    "plan/reviews/1448-plan-xpr-01/validation.txt",
+    "retro/close.md",
+    "retro/cost.md"
+  ],
+  "id": 1448,
+  "issue": "https://github.com/kburson/aitm/issues/1448",
+  "kind": "defect",
+  "origin": ".aitm/stories/014/1448/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Defect] Verify Backlog acknowledgement through a separate Project reader",
+  "trips": []
+}
 ---
 
 # [Defect] Verify Backlog acknowledgement through a separate Project reader
+
+[Issue](https://github.com/kburson/aitm/issues/1448)
 
 Blocks #1402 · P0 · Rank 130 · M · Estimate 3 agent-hours
 
@@ -70,3 +123,87 @@ Linked PR [#1453](https://github.com/kburson/aitm/pull/1453) merged as 015952247
 | Known subtotal | 1000351 | 77184 | 114208 | 86008 | 0.26623904 | Unknown |
 
 Partial coverage. Provider-reported Grok usage separates input and cache reads. Reasoning is included in output. Durations are CLI reports and may overlap. No independent billing or complete Codex attribution.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

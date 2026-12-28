@@ -1,26 +1,52 @@
 ---
-schema: "aitm.story/v0"
-id: 370
-title: "Select affected tests with one Python program"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/370"
-parent: null
-children: [371, 383, 385, 393, 398, 402, 403]
-blocking: []
-blocked-by: []
-created: "2026-11-18T13:52:04Z"
-updated: "2026-11-20T13:57:00Z"
-last-branch: "trunk"
-estimate: {"agent-hours": null, "size": "Feature"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-18-370-linux-suite-then-tia-probe.md", "plan/2026-11-19-370-hosted-integration-decision.md", "plan/2026-11-19-370-hosted-shadow-findings.md", "plan/2026-11-19-370-hosted-shadow-evidence.json", "plan/2026-11-19-370-suite-level-selection.md", "plan/2026-11-19-370-grok-suite-shadow-findings.md", "plan/2026-11-19-370-grok-suite-shadow-evidence.json", "plan/2026-11-19-370-bounded-production-shadow-findings.md", "plan/2026-11-19-370-bounded-production-shadow-evidence.json", "plan/2026-11-19-370-suite-hosted-integration-decision.md", "plan/2026-11-19-370-refinement-and-engagement-backfill.md", "plan/2026-11-19-370-import-chain-list.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    371,
+    383,
+    385,
+    393,
+    398,
+    402,
+    403
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-18-370-linux-suite-then-tia-probe.md",
+    "plan/2026-11-19-370-bounded-production-shadow-evidence.json",
+    "plan/2026-11-19-370-bounded-production-shadow-findings.md",
+    "plan/2026-11-19-370-grok-suite-shadow-evidence.json",
+    "plan/2026-11-19-370-grok-suite-shadow-findings.md",
+    "plan/2026-11-19-370-hosted-integration-decision.md",
+    "plan/2026-11-19-370-hosted-shadow-evidence.json",
+    "plan/2026-11-19-370-hosted-shadow-findings.md",
+    "plan/2026-11-19-370-import-chain-list.md",
+    "plan/2026-11-19-370-refinement-and-engagement-backfill.md",
+    "plan/2026-11-19-370-suite-hosted-integration-decision.md",
+    "plan/2026-11-19-370-suite-level-selection.md",
+    "plan/2026-11-20-370-import-chain-review-requalification.json",
+    "plan/2026-11-20-370-import-chain-review-requalification.md",
+    "plan/2026-11-20-370-import-chain-shadow-evidence.json",
+    "plan/2026-11-20-370-import-chain-shadow-findings.md",
+    "retro/2026-11-20-370-close.md"
+  ],
+  "id": 370,
+  "issue": "https://github.com/kburson/aitm/issues/370",
+  "kind": "epic",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Select affected tests with one Python program",
+  "trips": []
+}
 ---
 
 # Select affected tests with one Python program
+
+[Issue](https://github.com/kburson/aitm/issues/370)
 
 [GitHub issue #370](https://github.com/kburson/aitm/issues/370) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -117,3 +143,63 @@ The plan requires acceptance of the advisory receipt before #370 closes. The own
 ## Closed
 
 The owner accepted the advisory receipt on 2026-11-20 and closed this epic. The import-chain selector stays advisory. Promotion into the required gate remains a separate decision. [Sign-off](retro/2026-11-20-370-close.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

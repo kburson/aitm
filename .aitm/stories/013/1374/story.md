@@ -1,27 +1,26 @@
 ---
-schema: "aitm.story/v0"
-id: 1374
-title: "[Viewer] D6b · Connect accessible dependency maps to story details"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1374"
-parent: 1240
-rank: 343
-children: []
-blocking: []
-created: "2026-12-21T03:28:51Z"
-updated: "2026-12-21T03:58:38Z"
-estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
-priority: "P3"
-origin: ".aitm/stories/012/1240/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1374,
+  "issue": "https://github.com/kburson/aitm/issues/1374",
+  "kind": "story",
+  "origin": ".aitm/stories/012/1240/story.md",
+  "parent": 1240,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Viewer] D6b · Connect accessible dependency maps to story details",
+  "trips": []
+}
 ---
 
 # [Viewer] D6b · Connect accessible dependency maps to story details
+
+[Issue](https://github.com/kburson/aitm/issues/1374)
 
 Part of #1240. Private local only.
 
@@ -38,3 +37,71 @@ Delivered by [PR #1376](https://github.com/kburson/aitm/pull/1376) at 655bf31208
 | Codex and review | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 Shared review usage is recorded once on #1240. No per-story token allocation is available.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

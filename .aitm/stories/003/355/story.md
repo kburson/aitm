@@ -1,26 +1,50 @@
 ---
-schema: "aitm.story/v0"
-id: 355
-title: "Run the affected tests before commit"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/355"
-parent: 351
-children: []
-blocking: []
-blocked-by: [353, 354]
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-19T12:43:36Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 3, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-16-355-pre-commit-execution-plan.md", "plan/reviews/2026-11-16-355-plan-sar.md", "plan/reviews/plan/2026-11-17-2026-11-16-355-pre-commit-execution-plan-review-c67668584e194f580a3052e8f2cef4de/review-c67668584e194f580a3052e8f2cef4de-review-manifest.md", "plan/2026-11-16-355-execution-qualification.md"], "attachments": ["attachments/2026-11-16-355-execution-qualification.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    353,
+    354
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-16-355-execution-qualification.json",
+    "attachments/2026-11-18-355-candidate-advisory-run.json",
+    "attachments/2026-11-18-355-final-candidate-advisory-run.json",
+    "attachments/2026-11-18-355-replacement-advisory-run.json",
+    "plan/2026-11-16-355-execution-qualification.md",
+    "plan/2026-11-16-355-pre-commit-execution-plan.md",
+    "plan/2026-11-18-355-advisory-delivery.md",
+    "plan/2026-11-18-355-attempt-1-verifier-hold.json",
+    "plan/2026-11-18-355-attempt-4-verifier-hold.json",
+    "plan/2026-11-18-355-attempt-5-verifier-hold.json",
+    "plan/2026-11-18-355-final-capacity-hold.json",
+    "plan/2026-11-19-355-trusted-pr-369.json",
+    "plan/reviews/2026-11-16-355-plan-sar.md",
+    "plan/reviews/2026-11-18-355-source-review.md",
+    "plan/reviews/2026-11-19-355-requalified-source-review.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-355-pre-commit-execution-plan-review-c67668584e194f580a3052e8f2cef4de/review-c67668584e194f580a3052e8f2cef4de-author-response-1.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-355-pre-commit-execution-plan-review-c67668584e194f580a3052e8f2cef4de/review-c67668584e194f580a3052e8f2cef4de-review-manifest.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-355-pre-commit-execution-plan-review-c67668584e194f580a3052e8f2cef4de/review-c67668584e194f580a3052e8f2cef4de-reviewer-response-1.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-355-pre-commit-execution-plan-review-c67668584e194f580a3052e8f2cef4de/review-c67668584e194f580a3052e8f2cef4de-reviewer-response-2.md",
+    "retro/2026-11-19-355-delivery.md"
+  ],
+  "id": 355,
+  "issue": "https://github.com/kburson/aitm/issues/355",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": 351,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Run the affected tests before commit",
+  "trips": []
+}
 ---
 
 # Run the affected tests before commit
+
+[Issue](https://github.com/kburson/aitm/issues/355)
 
 [GitHub issue #355](https://github.com/kburson/aitm/issues/355) · [Parent #351](../351/story.md) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -65,3 +89,103 @@ The platform-agnostic selector is [#371](../371/story.md) under [#370](../370/st
 The [independent source review](plan/reviews/2026-11-18-355-source-review.md) passed for PR #369 head `2bd902dbd982188e00e0f21a5b5c3565699c332d` and tree `594971b04a905027b72cac36425dd34c5b16e63e`. The exact advisory proof passed all 30 assigned tests. The first hosted attempt had a base/candidate runner-image mismatch. The next two attempts exhausted hosted macOS arm64 runner capacity with zero Python steps. The [trusted verifier](plan/2026-11-18-355-final-capacity-hold.json) holds the exact candidate. #355 stays in Test until the unchanged workflow can produce and authenticate a successful same-head attempt. #351 remains open. [Latest hosted attempt](https://github.com/kburson/aitm/actions/runs/44308912626/attempts/3).
 
 The owner-requested [retry](https://github.com/kburson/aitm/actions/runs/44308912626/attempts/4) acquired both macOS runners. Candidate Python passed and trusted base Python reached its eight-minute execution limit. The [verifier returned HOLD](plan/2026-11-18-355-attempt-4-verifier-hold.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

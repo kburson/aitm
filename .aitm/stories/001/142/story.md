@@ -1,27 +1,60 @@
 ---
-schema: "aitm.story/v0"
-id: 142
-title: "[#133 T05] Select and explain test impact"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/142"
-parent: 133
-children: []
-blocking: [143, 151, 163, 288]
-blocked-by: [139, 141]
-created: "2026-11-10T16:51:07Z"
-updated: "2026-11-14T13:12:59Z"
-last-branch: "codex/aitm-wave40-142"
-estimate: {"agent-hours": 4.0, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-11-12-142-select-test-impact-design.md", "design/reviews/sar-2026-11-12-wave40-design/review-manifest.md"], "plan": ["plan/2026-11-12-142-refinement.md", "plan/2026-11-12-142-select-test-impact.md", "plan/2026-11-12-142-jit.md", "plan/reviews/sar-2026-11-12-wave40-jit/review-manifest.md", "plan/142-local-validation-4e752acaf311.md", "plan/delivery-checklist.md", "plan/142-focused-nodeids.txt", "plan/owner-disposition-4e752acaf311.json", "plan/verifier-pass-4e752acaf311.json", "plan/review-entry-signature-4e752acaf311.json", "plan/reviews/142-formal-sar-r1.md", "plan/premerge-verifier-4e752acaf311.json", "plan/premerge-rules-4e752acaf311.json", "plan/verified-delivery-4e752acaf311.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T05", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "d27a66d5f7cd624d32983cd6a733b14cfba0d53f4adf85b566bdb34d06ade416"}
+{
+  "blocked-by": [
+    139,
+    141
+  ],
+  "blocking": [
+    143,
+    151,
+    163,
+    288
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-142.json",
+    "design/2026-11-12-142-select-test-impact-design.md",
+    "design/reviews/sar-2026-11-12-wave40-design/142-design-author-response-r3.md",
+    "design/reviews/sar-2026-11-12-wave40-design/142-design-review-r1.md",
+    "design/reviews/sar-2026-11-12-wave40-design/142-design-review-r2.md",
+    "design/reviews/sar-2026-11-12-wave40-design/142-design-review-r3.md",
+    "design/reviews/sar-2026-11-12-wave40-design/design-revision.diff",
+    "design/reviews/sar-2026-11-12-wave40-design/review-manifest.md",
+    "plan/142-focused-nodeids.txt",
+    "plan/142-local-validation-4e752acaf311.md",
+    "plan/2026-11-12-142-jit.md",
+    "plan/2026-11-12-142-refinement.md",
+    "plan/2026-11-12-142-select-test-impact.md",
+    "plan/closure-receipt.json",
+    "plan/delivery-checklist.md",
+    "plan/owner-disposition-4e752acaf311.json",
+    "plan/premerge-rules-4e752acaf311.json",
+    "plan/premerge-verifier-4e752acaf311.json",
+    "plan/review-entry-signature-4e752acaf311.json",
+    "plan/reviews/142-formal-sar-r1.md",
+    "plan/reviews/sar-2026-11-12-wave40-jit/142-plan-jit-review-r1.md",
+    "plan/reviews/sar-2026-11-12-wave40-jit/review-manifest.md",
+    "plan/verified-delivery-4e752acaf311.json",
+    "plan/verifier-pass-4e752acaf311.json",
+    "retro/2026-11-12-142-implementer-retrospective.md"
+  ],
+  "id": 142,
+  "issue": "https://github.com/kburson/aitm/issues/142",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T05] Select and explain test impact",
+  "trips": []
+}
 ---
 
 # [#133 T05] Select and explain test impact
+
+[Issue](https://github.com/kburson/aitm/issues/142)
 
 [GitHub issue #142](https://github.com/kburson/aitm/issues/142) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L231)
 
@@ -96,3 +129,103 @@ The Wave 40 coordinator applied the owner’s standing delegation to the exact c
 ### Closure
 
 [Closure receipt](plan/closure-receipt.json) records the issue Closed as completed, Project Done and the remaining native dependency links.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

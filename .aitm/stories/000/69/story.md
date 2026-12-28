@@ -1,30 +1,83 @@
 ---
-schema: "aitm.story/v0"
-id: 69
-title: "[Core C59] Cross-platform wheel and CI qualification"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1155"
-issue: "https://github.com/kburson/aitm/issues/69"
-parent: 491
-children: []
-blocking: [70]
-blocked-by: [43, 44, 56, 59, 60, 61, 62, 64, 65, 66, 67, 68, 82, 1158]
-created: "2026-11-09T08:04:23Z"
-updated: "2026-12-12T21:27:22Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c59-cross-platform-wheel-and-ci-qualification"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C59", "parent": 491}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":491,"design_sources":[2],"scope_entry":"C59","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    43,
+    44,
+    56,
+    59,
+    60,
+    61,
+    62,
+    64,
+    65,
+    66,
+    67,
+    68,
+    82,
+    1158
+  ],
+  "blocking": [
+    70
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "draft.md",
+    "plan/2026-12-10-69-wheel-qualification.md",
+    "plan/2026-12-10-c59-preparatory-wheel.json",
+    "plan/2026-12-10-c59-qualification-prep.md",
+    "plan/2026-12-12-69-corrected-exact-candidate-qualification.json",
+    "plan/2026-12-12-69-corrected-reference-qualification.json",
+    "plan/2026-12-12-69-exact-candidate-qualification.json",
+    "plan/2026-12-12-69-rebuilt-candidate.json",
+    "plan/2026-12-12-69-rebuilt-reference-timing.json",
+    "plan/2026-12-12-69-reference-and-linux-qualification.json",
+    "plan/pr-1155-a99-reference-wheel.json",
+    "plan/pr-1155-d997-finalization-candidate.json",
+    "plan/pr-1155-d997-hosted-pass.json",
+    "plan/pr-1155-e62-candidate.json",
+    "plan/pr-1155-e62-first-gate-failures.json",
+    "plan/pr-1155-e62-hosted-observation.json",
+    "plan/pr-1155-e62-normal-guarded-timing-miss.json",
+    "plan/pr-1155-e62-reference-environment-diagnostic.json",
+    "plan/pr-1155-e62-transition-attribution.json",
+    "plan/pr-1155-e62-warm-guarded-diagnostic.json",
+    "plan/pr-1155-e62-wheel-equivalence.json",
+    "plan/pr-1155-first-candidate.json",
+    "plan/pr-1155-measured-core-shard-sizing.json",
+    "plan/pr-1155-repaired-candidate.json",
+    "plan/reviews/2026-12-10-69-exact-jit.md",
+    "plan/reviews/2026-12-10-69-reference-disposition.md",
+    "plan/reviews/2026-12-12-69-exact-source-review-bf2aaefa.md",
+    "plan/reviews/2026-12-12-69-exact-source-review.md",
+    "retro/2026-12-12-69-candidate-wheel-closeout.md",
+    "retro/2026-12-12-69-candidate-wheel-qualification.json"
+  ],
+  "id": 69,
+  "issue": "https://github.com/kburson/aitm/issues/69",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 491,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C59] Cross-platform wheel and CI qualification",
+  "trips": []
+}
 ---
 
 # [Core C59] Cross-platform wheel and CI qualification
+
+[Issue](https://github.com/kburson/aitm/issues/69)
 
 ## Accepted workflow reconciliation
 
@@ -131,3 +184,105 @@ Test resumed on the exact hosted finalization repair. The reference hold awaits 
 The current source candidate is held for the [#1158 laptop timing remediation](../../011/1158/story.md). Retain exact hosted evidence on the superseded source and rerun all candidate qualification on the landed remediation source.
 
 [Exact candidate wheel qualification and delivery](retro/2026-12-12-69-candidate-wheel-closeout.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

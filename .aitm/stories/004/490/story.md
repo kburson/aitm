@@ -1,31 +1,61 @@
 ---
-schema: "aitm.story/v0"
-id: 490
-title: "[Epic] Core — Installed hosted delivery composition"
-kind: "epic"
-state: done
-issue: "https://github.com/kburson/aitm/issues/490"
-linked-pr: "https://github.com/kburson/aitm/pull/1133"
-parent: 1
-children: [240, 242, 1136, 513, 514]
-blocking: []
-blocked-by: [15, 66, 81, 508, 512]
-created: "2026-11-27T04:48:56Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 15.5, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP21"}
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-10-delivery.md","plan/2026-12-10-upstream.json","plan/2026-12-10-integration-reservation.json","plan/pr-1133-reservation-verifier.json","plan/pr-1133-reservation-core.json","plan/pr-1133-reservation-coverage.json","plan/2026-12-10-phase-prerequisite.md","plan/reviews/2026-12-10-phase-prerequisite-plan-review.md","plan/2026-12-10-phase-prerequisite-native.json","plan/pr-1133-final-composition.json","plan/pr-1133-final-verifier.json","plan/pr-1133-final-core.json","plan/pr-1133-final-coverage.json","plan/reviews/pr-1133-final-source-acceptance.md","plan/reviews/pr-1133-final-source-acceptance.json","plan/pr-1133-final-reviewed-verifier.json"],"attachments":["attachments/timing/ep21-clock.json"]}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP21","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-rank: 220
+{
+  "blocked-by": [
+    15,
+    66,
+    81,
+    508,
+    512
+  ],
+  "blocking": [],
+  "children": [
+    240,
+    242,
+    513,
+    514,
+    1136
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/ep21-clock.json",
+    "draft.md",
+    "plan/2026-12-10-delivery.md",
+    "plan/2026-12-10-integration-reservation.json",
+    "plan/2026-12-10-phase-prerequisite-native.json",
+    "plan/2026-12-10-phase-prerequisite.md",
+    "plan/2026-12-10-upstream.json",
+    "plan/pr-1133-final-composition.json",
+    "plan/pr-1133-final-core.json",
+    "plan/pr-1133-final-coverage.json",
+    "plan/pr-1133-final-reviewed-verifier.json",
+    "plan/pr-1133-final-verifier.json",
+    "plan/pr-1133-reservation-core.json",
+    "plan/pr-1133-reservation-coverage.json",
+    "plan/pr-1133-reservation-verifier.json",
+    "plan/reviews/2026-12-10-phase-prerequisite-plan-review.md",
+    "plan/reviews/pr-1133-final-source-acceptance.json",
+    "plan/reviews/pr-1133-final-source-acceptance.md",
+    "retro/ep21-closed-readback.json",
+    "retro/ep21-verified-delivery.json",
+    "retro/ep21-verified-delivery.md"
+  ],
+  "id": 490,
+  "issue": "https://github.com/kburson/aitm/issues/490",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/490/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Installed hosted delivery composition",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Installed hosted delivery composition
+
+[Issue](https://github.com/kburson/aitm/issues/490)
 
 **GitHub issue:** [#490](https://github.com/kburson/aitm/issues/490)
 
@@ -79,3 +109,103 @@ The installed workflow proof runs configured pickup and rework through exact hos
 | Shared integration and coordination | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 The table records observed usage. Verified billed amounts are unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

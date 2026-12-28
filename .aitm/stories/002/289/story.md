@@ -1,26 +1,77 @@
 ---
-schema: "aitm.story/v0"
-id: 289
-title: "[#133] Qualify scheduled full-suite validation on trunk in shadow"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/289"
-parent: 133
-children: []
-blocking: [290, 291]
-blocked-by: [277, 279]
-created: "2026-11-14T13:09:50Z"
-updated: "2026-11-15T11:44:38Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-14-289-scheduled-full-shadow-plan.md", "plan/local-validation.md", "plan/local-test.log", "plan/reviews/plan-review.md", "plan/local-native-diagnostics.md", "plan/local-full-setup-trace.log", "plan/exact-local-full-setup-trace.log", "plan/reviews/source-assessment.md", "plan/trusted-verifier.json", "plan/hosted-signature.json", "plan/tree-disposition.json", "plan/reviews/formal-review.md", "plan/delivery.json", "plan/premerge-verifier.json", "plan/premerge-rules.json", "plan/active-shadow-workflow.json", "plan/dispatch-diagnostic.md", "plan/dispatch-red.json", "plan/2026-11-14-289-shadow-toolchain-repair-plan.md", "plan/first-shadow-deployment/delivery.json", "plan/first-shadow-deployment/trusted-verifier.json", "plan/first-shadow-deployment/premerge-verifier.json", "plan/first-shadow-deployment/hosted-signature.json", "plan/first-shadow-deployment/tree-disposition.json", "plan/first-shadow-deployment/reviews/formal-review.md", "plan/reviews/toolchain-source-assessment.md", "plan/toolchain-local-tests.log", "plan/dispatch-green.json", "plan/scheduled-gap-pending.json", "plan/scheduled-gap.json", "plan/scheduled-gap-provider.json", "plan/reviews/schedule-gap-review.md", "plan/reviews/independent-schedule-gap.json", "plan/reviews/independent-schedule-gap-provider.json", "plan/2026-11-15-289-scheduled-qualification-amendment.md", "plan/schedule-delay-diagnosis.md", "plan/scheduled-historical.json", "plan/scheduled-historical-provider.json", "plan/scheduled-historical-runtime.log", "plan/verify-late-schedule.py", "plan/schedule-late-review.md", "plan/independent-late/independent-late-provider-run.json", "plan/independent-late/independent-late-provider-job.json", "plan/independent-late/independent-late-attempt.json", "plan/independent-late/independent-late.zip", "plan/independent-late/independent-late-runtime.log", "plan/independent-late/independent-late-inventory.json", "plan/independent-late/github-status-projection.json", "plan/independent-late/independent-late-reader.json", "plan/independent-late/independent-late-rejection.json", "plan/independent-late/independent-late-fixtures.log", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    277,
+    279
+  ],
+  "blocking": [
+    290,
+    291
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-289.json",
+    "plan/2026-11-14-289-scheduled-full-shadow-plan.md",
+    "plan/2026-11-14-289-shadow-toolchain-repair-plan.md",
+    "plan/2026-11-15-289-scheduled-qualification-amendment.md",
+    "plan/active-shadow-workflow.json",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/dispatch-diagnostic.md",
+    "plan/dispatch-green.json",
+    "plan/dispatch-red.json",
+    "plan/first-shadow-deployment/delivery.json",
+    "plan/first-shadow-deployment/hosted-signature.json",
+    "plan/first-shadow-deployment/premerge-verifier.json",
+    "plan/first-shadow-deployment/reviews/formal-review.md",
+    "plan/first-shadow-deployment/tree-disposition.json",
+    "plan/first-shadow-deployment/trusted-verifier.json",
+    "plan/hosted-signature.json",
+    "plan/independent-late/github-status-projection.json",
+    "plan/independent-late/independent-late-attempt.json",
+    "plan/independent-late/independent-late-inventory.json",
+    "plan/independent-late/independent-late-provider-job.json",
+    "plan/independent-late/independent-late-provider-run.json",
+    "plan/independent-late/independent-late-reader.json",
+    "plan/independent-late/independent-late-rejection.json",
+    "plan/local-native-diagnostics.md",
+    "plan/local-validation.md",
+    "plan/premerge-rules.json",
+    "plan/premerge-verifier.json",
+    "plan/reviews/formal-review.md",
+    "plan/reviews/independent-schedule-gap-provider.json",
+    "plan/reviews/independent-schedule-gap.json",
+    "plan/reviews/plan-review.md",
+    "plan/reviews/schedule-gap-review.md",
+    "plan/reviews/source-assessment.md",
+    "plan/reviews/toolchain-source-assessment.md",
+    "plan/schedule-delay-diagnosis.md",
+    "plan/schedule-late-review.md",
+    "plan/scheduled-gap-pending.json",
+    "plan/scheduled-gap-provider.json",
+    "plan/scheduled-gap.json",
+    "plan/scheduled-historical-provider.json",
+    "plan/scheduled-historical.json",
+    "plan/tree-disposition.json",
+    "plan/trusted-verifier.json"
+  ],
+  "id": 289,
+  "issue": "https://github.com/kburson/aitm/issues/289",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Qualify scheduled full-suite validation on trunk in shadow",
+  "trips": []
+}
 ---
 
 # [#133] Qualify scheduled full-suite validation on trunk in shadow
+
+[Issue](https://github.com/kburson/aitm/issues/289)
 
 Parent #133. Rank 110.
 
@@ -87,3 +138,95 @@ GitHub's genuine scheduled run passed the complete suite on exact protected trun
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

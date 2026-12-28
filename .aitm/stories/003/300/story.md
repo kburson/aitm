@@ -1,27 +1,89 @@
 ---
-schema: "aitm.story/v0"
-id: 300
-title: "Refuse unqualified sources and retain sanitized coverage evidence"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/300"
-parent: 100
-children: []
-blocking: [119, 129]
-blocked-by: [210, 303]
-created: "2026-11-15T02:18:55Z"
-updated: "2026-11-15T02:19:53Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.2, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/2026-11-14-100-qualified-cost-acceptance-r2.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "story": 100, "key": "M08b6-Release-Exclusion", "publication": "47228b4bdace19f25627814cd50b1664342bcca8", "raw-sha256": "bc236b8c4f15527d7535d5d3c4301411125233be1bdb501409eb90126d55ca44"}
+{
+  "blocked-by": [
+    210,
+    303
+  ],
+  "blocking": [
+    119,
+    129,
+    310
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/coverage-close-actual.json",
+    "attachments/timing/coverage-retest-actual.json",
+    "attachments/timing/full-auto-qualified-coverage-close-1-300.json",
+    "attachments/timing/full-auto-qualified-coverage-develop-1-300.json",
+    "attachments/timing/full-auto-qualified-coverage-refine-2-300.json",
+    "attachments/timing/full-auto-qualified-coverage-rework-1-300.json",
+    "attachments/timing/full-auto-qualified-policy-refine-1-300.json",
+    "plan/2026-11-14-300-grok-metadata-jit-amendment.md",
+    "plan/2026-11-14-300-qualified-journal-coverage-jit-r2.md",
+    "plan/2026-11-14-300-qualified-journal-coverage-jit.md",
+    "plan/2026-11-14-300-qualified-journal-coverage-refine-r2.md",
+    "plan/2026-11-14-300-qualified-policy-split.md",
+    "plan/2026-11-14-300-source-qualification-refine.md",
+    "plan/control-results.txt",
+    "plan/coverage-develop-native.json",
+    "plan/coverage-hosted-policy-replay-confirmation.json",
+    "plan/coverage-hosted-policy-replay-r2.json",
+    "plan/coverage-hosted-policy-replay.json",
+    "plan/coverage-independent-source-confirmation-receipt.json",
+    "plan/coverage-independent-source-confirmation.md",
+    "plan/coverage-independent-source-r1-receipt.json",
+    "plan/coverage-independent-source-r1.md",
+    "plan/coverage-independent-source-r2-receipt.json",
+    "plan/coverage-independent-source-r2.md",
+    "plan/coverage-local-canonical-control.json",
+    "plan/coverage-local-retest.json",
+    "plan/coverage-local-verification.json",
+    "plan/coverage-native-close.json",
+    "plan/coverage-signed-hosted-receipt-confirmation.json",
+    "plan/coverage-signed-hosted-receipt-r2.json",
+    "plan/coverage-signed-hosted-receipt.json",
+    "plan/coverage-test-actual.json",
+    "plan/coverage-verified-delivery.json",
+    "plan/project-coverage-jit.json",
+    "plan/project-coverage-planning.json",
+    "plan/project-coverage-retest-actual.json",
+    "plan/project-coverage-test.json",
+    "plan/project-entry.json",
+    "plan/project-refine.json",
+    "plan/project-review-confirmation.json",
+    "plan/project-review-r2.json",
+    "plan/project-review.json",
+    "plan/qualified-coverage-independent-jit-r1.md",
+    "plan/qualified-coverage-independent-jit-r2.md",
+    "plan/qualified-coverage-independent-refine-r2.md",
+    "plan/qualified-coverage-jit-r1-receipt.json",
+    "plan/qualified-coverage-jit-r2-receipt.json",
+    "plan/qualified-coverage-refine-r2-actual.json",
+    "plan/qualified-coverage-refine-r2-receipt.json",
+    "plan/qualified-policy-split-review-receipt.json",
+    "plan/qualified-policy-split-review.md",
+    "plan/qualified-source-independent-refine-r1.md",
+    "plan/refine-review-status.json",
+    "plan/replacement-refine-actual.json",
+    "plan/reviews/archived-review-token-counts.json"
+  ],
+  "id": 300,
+  "issue": "https://github.com/kburson/aitm/issues/300",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/2026-11-14-100-qualified-cost-acceptance-r2.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Refuse unqualified sources and retain sanitized coverage evidence",
+  "trips": []
+}
 ---
 
 # Refuse unqualified sources and retain sanitized coverage evidence
+
+[Issue](https://github.com/kburson/aitm/issues/300)
 
 ## M08b6-Release-Exclusion
 
@@ -92,3 +154,119 @@ Passed for the exact signed candidate. Delivery still requires current trunk and
 ## Close
 
 Signed and independently reviewed PR #308 was verified on trunk. GitHub issue state is Closed Completed, Project is Done, and #304 is the next eligible release child by Rank. [Delivery](plan/coverage-verified-delivery.json) · [Native Close](plan/coverage-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

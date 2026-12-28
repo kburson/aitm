@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 432
-title: "[Spike] Self-report per-turn agent usage and retain a story cost log"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/432"
-parent: 426
-children: []
-blocking: [429]
-blocked-by: [428]
-created: "2026-11-24T18:31:30Z"
-updated: "2026-11-24T18:47:25Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/2026-11-24-codex-self-query-pilot.json", "attachments/self-report-results.md", "attachments/self-report-receipt.json", "attachments/independent-evidence-review.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    428
+  ],
+  "blocking": [
+    429
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-24-codex-self-query-pilot.json",
+    "attachments/independent-evidence-review.md",
+    "attachments/self-report-receipt.json",
+    "attachments/self-report-results.md",
+    "retro/sign-off.md"
+  ],
+  "id": 432,
+  "issue": "https://github.com/kburson/aitm/issues/432",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/432/story.md",
+  "parent": 426,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Self-report per-turn agent usage and retain a story cost log",
+  "trips": []
+}
 ---
 
 # [Spike] Self-report per-turn agent usage and retain a story cost log
+
+[Issue](https://github.com/kburson/aitm/issues/432)
 
 [GitHub issue #432](https://github.com/kburson/aitm/issues/432)
 
@@ -53,3 +63,71 @@ The active Codex Desktop agent invoked a local tool against its own exact sessio
 ## Results
 
 [Findings](attachments/self-report-results.md) · [Sanitized receipt](attachments/self-report-receipt.json) · [Independent evidence review](attachments/independent-evidence-review.md) · [Sign-off](retro/sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

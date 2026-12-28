@@ -1,29 +1,69 @@
 ---
-schema: "aitm.story/v0"
-id: 42
-title: "[Core C35] Captured-export test execution and receipts"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/42"
-parent: 481
-children: []
-blocking: [43, 44, 45, 50, 52, 57, 61, 65, 79, 80, 505, 608]
-blocked-by: [20, 31, 40, 41]
-created: "2026-11-09T08:02:23Z"
-updated: "2026-11-27T06:32:11.294Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c35-captured-export-test-execution-and-receipts"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C35", "parent": 481}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":481,"design_sources":[2],"scope_entry":"C35","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    20,
+    31,
+    40,
+    41
+  ],
+  "blocking": [
+    43,
+    44,
+    45,
+    50,
+    52,
+    57,
+    61,
+    65,
+    79,
+    80,
+    505,
+    608,
+    1090
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-42.json",
+    "draft.md",
+    "plan/2026-11-28-42-captured-execution.md",
+    "plan/2026-11-28-pr-601-branch-gates.json",
+    "plan/2026-11-28-pr-601-delivery.json",
+    "plan/2026-11-28-pr-601-first-source-sar.json",
+    "plan/2026-11-28-pr-601-first-source-sar.md",
+    "plan/2026-11-28-pr-601-hosted.json",
+    "plan/2026-11-28-pr-601-premerge-verifier.json",
+    "plan/2026-11-28-pr-601-review-response.md",
+    "plan/2026-11-28-pr-601-source-sar.json",
+    "plan/2026-11-28-pr-601-source-sar.md",
+    "plan/2026-11-28-pr-601-verifier-before-readiness.json",
+    "retro/2026-11-28-42-delivery.md"
+  ],
+  "id": 42,
+  "issue": "https://github.com/kburson/aitm/issues/42",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 481,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C35] Captured-export test execution and receipts",
+  "trips": []
+}
 ---
 
 # [Core C35] Captured-export test execution and receipts
+
+[Issue](https://github.com/kburson/aitm/issues/42)
 
 ## Accepted workflow reconciliation
 
@@ -108,3 +148,89 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Delivery
 
 [Native Linked PR #601](https://github.com/kburson/aitm/pull/601) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-42-delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,26 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 434
-title: "[Spike] Qualify the Codex headless AIPR review-lock path"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/434"
-parent: 426
-children: []
-blocking: []
-blocked-by: [431]
-created: "2026-11-24T20:29:15Z"
-updated: "2026-11-25T00:26:04Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/codex-review-lock-results.md", "attachments/codex-review-lock-receipt.json", "attachments/independent-evidence-review.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    431
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/codex-review-lock-receipt.json",
+    "attachments/codex-review-lock-results.md",
+    "attachments/independent-evidence-review.md",
+    "retro/sign-off.md"
+  ],
+  "id": 434,
+  "issue": "https://github.com/kburson/aitm/issues/434",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/434/story.md",
+  "parent": 426,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Qualify the Codex headless AIPR review-lock path",
+  "trips": []
+}
 ---
 
 # [Spike] Qualify the Codex headless AIPR review-lock path
+
+[Issue](https://github.com/kburson/aitm/issues/434)
 
 [GitHub issue #434](https://github.com/kburson/aitm/issues/434)
 
@@ -42,3 +49,71 @@ Deliver a sanitized provider/host matrix and evidence-backed recommendation for 
 ## Results
 
 [Research findings](attachments/codex-review-lock-results.md) · [Sanitized receipt](attachments/codex-review-lock-receipt.json) · [Independent evidence review](attachments/independent-evidence-review.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

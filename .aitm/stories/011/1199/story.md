@@ -1,27 +1,62 @@
 ---
-schema: "aitm.story/v0"
-id: 1199
-title: "[Epic] Reliable delivery metrics and agent accounting"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1199"
-parent: 1
-rank: 310
-children: [1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 1211]
-blocking: [523, 1384]
-blocked-by: []
-created: "2026-12-16T03:02:21Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-estimate: {"agent-hours": 43.5, "size": "Epic", "scope": "sum of preliminary child implementation estimates"}
-priority: "P2"
-origin: "https://github.com/kburson/aitm/issues/522"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/metrics.md"], "plan": ["plan/implementation.md", "plan/acceptance.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    523,
+    1384
+  ],
+  "children": [
+    1200,
+    1201,
+    1202,
+    1203,
+    1204,
+    1205,
+    1206,
+    1207,
+    1208,
+    1209,
+    1210,
+    1211
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/metrics.md",
+    "design/reviews/grok-4.7-round-1.json",
+    "design/reviews/grok-4.7-round-1.md",
+    "plan/acceptance.md",
+    "plan/activity.json",
+    "plan/activity.md",
+    "plan/delivery-checklist.md",
+    "plan/housekeeping.md",
+    "plan/implementation.md",
+    "plan/reconciliation.md",
+    "plan/reviews/grok-4.7-round-1.json",
+    "plan/reviews/grok-4.7-round-1.md",
+    "plan/reviews/grok-4.7-round-2.json",
+    "plan/reviews/grok-4.7-round-2.md",
+    "plan/reviews/grok-4.7-round-3.json",
+    "plan/reviews/grok-4.7-round-3.md",
+    "plan/reviews/grok-4.7-round-4.json",
+    "plan/reviews/grok-4.7-round-4.md",
+    "retro/delivery.md"
+  ],
+  "id": 1199,
+  "issue": "https://github.com/kburson/aitm/issues/1199",
+  "kind": "epic",
+  "origin": ".aitm/stories/011/1199/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Reliable delivery metrics and agent accounting",
+  "trips": []
+}
 ---
 
 # [Epic] Reliable delivery metrics and agent accounting
+
+[Issue](https://github.com/kburson/aitm/issues/1199)
 
 [GitHub issue #1199](https://github.com/kburson/aitm/issues/1199) · [Parent #1](https://github.com/kburson/aitm/issues/1) · Done
 
@@ -81,3 +116,79 @@ Use isolated unit tests with injected clocks, fakes and synthetic provider recei
 ## Live qualification PASS · 2026-12-17
 
 [Three signed runs, raw timing formulas, token totals and controls](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1210/plan/live.md). The private receipt inbox, board adapter and local viewer reconciled. Historical and incomplete runs remain excluded. Billing and whole-epic Actual remain unverified. No production activation, deployment or training approval. All twelve children are Done. #523 retains its separate prerequisites, baseline and training sufficiency gates. The #522 corpus still contributes zero eligible examples.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

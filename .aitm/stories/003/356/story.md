@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 356
-title: "Shard tests by execution category"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/356"
-parent: null
-children: [357, 358, 359, 360, 361, 411]
-blocking: []
-blocked-by: []
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-21T23:40:44Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": "Feature"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-20-356-delivery-plan.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    357,
+    358,
+    359,
+    360,
+    361,
+    411
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-20-356-delivery-plan.md",
+    "retro/2026-11-21-356-sign-off.md"
+  ],
+  "id": 356,
+  "issue": "https://github.com/kburson/aitm/issues/356",
+  "kind": "epic",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Shard tests by execution category",
+  "trips": []
+}
 ---
 
 # Shard tests by execution category
+
+[Issue](https://github.com/kburson/aitm/issues/356)
 
 [GitHub issue #356](https://github.com/kburson/aitm/issues/356) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -63,3 +73,103 @@ The delivery sequence follows the accepted evidence from one child to the next. 
 ## Requested runner label
 
 [#411](../../004/411/story.md) accepts any observed build of the runner label the workflow requested. The gate does not pin that label to Ubuntu 24.04. [#360](../360/story.md) stays blocked by #411 until that receipt is accepted. The ordinary path map and the pinned #355 command stay unchanged.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

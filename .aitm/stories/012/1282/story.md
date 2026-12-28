@@ -1,27 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 1282
-title: "[Epic] M06 · Convert legacy layouts without losing history"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1282"
-parent: 1
-rank: 510
-children: [1283, 1284, 1285, 1286, 1287]
-blocking: [1338]
-created: "2026-12-19T06:43:44Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 20, "size": "Epic", "scope": "sum of children"}
-priority: "P2"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1274]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1274
+  ],
+  "blocking": [
+    1338
+  ],
+  "children": [
+    1283,
+    1284,
+    1285,
+    1286,
+    1287
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1282,
+  "issue": "https://github.com/kburson/aitm/issues/1282",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M06 · Convert legacy layouts without losing history",
+  "trips": []
+}
 ---
 
 # [Epic] M06 · Convert legacy layouts without losing history
+
+[Issue](https://github.com/kburson/aitm/issues/1282)
 
 Parent #1 · P2 · Rank 380 · Epic · 20 agent-hours
 
@@ -52,3 +61,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1285](https://github.com/kburson/aitm/issues/1285) · M06.3 · Prepare approved conversion and restore manifests
 - [#1286](https://github.com/kburson/aitm/issues/1286) · M06.4 · Publish fenced layout conversion
 - [#1287](https://github.com/kburson/aitm/issues/1287) · M06.5 · Certify all readers before releasing the fence
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

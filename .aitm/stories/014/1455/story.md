@@ -1,26 +1,82 @@
 ---
-schema: "aitm.story/v0"
-id: 1455
-title: "[Epic] Deliver one real parent and story through installed AITM"
-kind: "epic"
-state: "dev"
-issue: "https://github.com/kburson/aitm/issues/1455"
-parent: 1
-rank: 460
-priority: "P1"
-children: [1456, 1457, 1458, 1459, 1460]
-blocking: []
-created: "2026-12-25T18:46:59Z"
-estimate: {"agent-hours": 24, "size": "Epic"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/migration.md", "plan/delivery-checklist.md", "plan/delivery.md"], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
-updated: "2026-12-28T08:40:19Z"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    1456,
+    1457,
+    1458,
+    1459,
+    1460
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/delivery.md",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/author-response-1.md",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/end-1.txt",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/portable/author-response-1.md",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/portable/patch-000.diff",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/portable/patch-001.diff",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/portable/review-manifest.md",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/portable/reviewer-response-1.md",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/request-1.md",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/reviewer-response-1.md",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/run-1.json",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/start-1.txt",
+    "design/reviews/1455-design-xpr-20261225T1847Z-direct/validation.txt",
+    "plan/delivery-checklist.md",
+    "plan/delivery.md",
+    "plan/disconnected-results.md",
+    "plan/index.md",
+    "plan/migration.md",
+    "plan/ranks.csv",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/author-response-1.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/author-response-2.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/author-response-3.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/end-1.txt",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/end-2.txt",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/end-3.txt",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/author-response-1.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/author-response-2.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/author-response-3.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/patch-000.diff",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/patch-001.diff",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/patch-002.diff",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/patch-003.diff",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/review-manifest.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/reviewer-response-1.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/reviewer-response-2.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/portable/reviewer-response-3.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/request-1.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/request-2.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/request-3.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/reviewer-response-1.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/reviewer-response-2.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/reviewer-response-3.md",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/run-1.json",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/run-2.json",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/run-3.json",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/start-1.txt",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/start-2.txt",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/start-3.txt",
+    "plan/reviews/1455-plan-xpr-20261225T1847Z-direct/validation.txt"
+  ],
+  "id": 1455,
+  "issue": "https://github.com/kburson/aitm/issues/1455",
+  "kind": "epic",
+  "origin": ".aitm/stories/014/1455/story.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "dev",
+  "title": "[Epic] Deliver one real parent and story through installed AITM",
+  "trips": []
+}
 ---
 
 # [Epic] Deliver one real parent and story through installed AITM
+
+[Issue](https://github.com/kburson/aitm/issues/1455)
 
 **28 December 2026** · [Migration and activation](plan/migration.md) now belong to #1455. #1458 is retired. Activation is pending.
 
@@ -264,4 +320,87 @@ Everything else must justify its necessity against that sentence.
 I recommend reviewing these five proposed children with Grok 4.7 High, specifically challenging whether each is necessary, achievable and sufficient before creating any of them.
 
 **Nothing has been created, modified or authorized in this review.**
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
 

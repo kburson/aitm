@@ -1,27 +1,35 @@
 ---
-schema: "aitm.story/v0"
-id: 1288
-title: "[Epic] M07 · Keep permanent story IDs across providers"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1288"
-parent: 1
-rank: 520
-children: [1289, 1290, 1291, 1292]
-blocking: [1299]
-created: "2026-12-19T06:44:12Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 16, "size": "Epic", "scope": "sum of children"}
-priority: "P2"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1274]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1274
+  ],
+  "blocking": [
+    1299
+  ],
+  "children": [
+    1289,
+    1290,
+    1291,
+    1292
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1288,
+  "issue": "https://github.com/kburson/aitm/issues/1288",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M07 · Keep permanent story IDs across providers",
+  "trips": []
+}
 ---
 
 # [Epic] M07 · Keep permanent story IDs across providers
+
+[Issue](https://github.com/kburson/aitm/issues/1288)
 
 Parent #1 · P2 · Rank 390 · Epic · 16 agent-hours
 
@@ -50,3 +58,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1290](https://github.com/kburson/aitm/issues/1290) · M07.2 · Allocate permanent IDs at the authoritative tip
 - [#1291](https://github.com/kburson/aitm/issues/1291) · M07.3 · Maintain scoped external identity history
 - [#1292](https://github.com/kburson/aitm/issues/1292) · M07.4 · Resolve relationships and metrics by internal ID
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

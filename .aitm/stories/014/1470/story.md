@@ -1,26 +1,142 @@
 ---
-schema: "aitm.story/v0"
-id: 1470
-title: "[Defect] Repair #1458 story format and recover missing delivery data"
-kind: "defect"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1470"
-parent: null
-rank: null
-priority: "P0"
-children: []
-blocking: []
-created: "2026-12-27T21:43:28Z"
-estimate: {"agent-hours": null, "size": null}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/design.md", "design/association-design.md"], "plan": ["plan/plan.md", "plan/results.md", "plan/direct-review.md", "plan/association-plan.md", "plan/association-results.md", "plan/association/direct-review.md"], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
-updated: "2026-12-28T02:08:59Z"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/association-design.md",
+    "design/design.md",
+    "plan/association-plan.md",
+    "plan/association-results.md",
+    "plan/association/direct-review.md",
+    "plan/association/mapping.json",
+    "plan/association/parent/association.md",
+    "plan/association/procedure.md",
+    "plan/association/xpr/association/author-response-1.md",
+    "plan/association/xpr/association/end-1.txt",
+    "plan/association/xpr/association/portable/author-response-1.md",
+    "plan/association/xpr/association/portable/patch-000.diff",
+    "plan/association/xpr/association/portable/patch-001.diff",
+    "plan/association/xpr/association/portable/review-manifest.md",
+    "plan/association/xpr/association/portable/reviewer-response-1.md",
+    "plan/association/xpr/association/request-1.md",
+    "plan/association/xpr/association/reviewer-response-1.md",
+    "plan/association/xpr/association/run-1.json",
+    "plan/association/xpr/association/start-1.txt",
+    "plan/association/xpr/design/author-response-1.md",
+    "plan/association/xpr/design/author-response-2.md",
+    "plan/association/xpr/design/end-1.txt",
+    "plan/association/xpr/design/end-2.txt",
+    "plan/association/xpr/design/portable/author-response-1.md",
+    "plan/association/xpr/design/portable/author-response-2.md",
+    "plan/association/xpr/design/portable/patch-000.diff",
+    "plan/association/xpr/design/portable/patch-001.diff",
+    "plan/association/xpr/design/portable/patch-002.diff",
+    "plan/association/xpr/design/portable/review-manifest.md",
+    "plan/association/xpr/design/portable/reviewer-response-1.md",
+    "plan/association/xpr/design/portable/reviewer-response-2.md",
+    "plan/association/xpr/design/request-1.md",
+    "plan/association/xpr/design/request-2.md",
+    "plan/association/xpr/design/reviewer-response-1.md",
+    "plan/association/xpr/design/reviewer-response-2.md",
+    "plan/association/xpr/design/run-1.json",
+    "plan/association/xpr/design/run-2.json",
+    "plan/association/xpr/design/start-1.txt",
+    "plan/association/xpr/design/start-2.txt",
+    "plan/association/xpr/design/target-1.md",
+    "plan/association/xpr/plan/author-response-1.md",
+    "plan/association/xpr/plan/author-response-2.md",
+    "plan/association/xpr/plan/end-1.txt",
+    "plan/association/xpr/plan/end-2.txt",
+    "plan/association/xpr/plan/portable/author-response-1.md",
+    "plan/association/xpr/plan/portable/author-response-2.md",
+    "plan/association/xpr/plan/portable/patch-000.diff",
+    "plan/association/xpr/plan/portable/patch-001.diff",
+    "plan/association/xpr/plan/portable/patch-002.diff",
+    "plan/association/xpr/plan/portable/review-manifest.md",
+    "plan/association/xpr/plan/portable/reviewer-response-1.md",
+    "plan/association/xpr/plan/portable/reviewer-response-2.md",
+    "plan/association/xpr/plan/request-1.md",
+    "plan/association/xpr/plan/request-2.md",
+    "plan/association/xpr/plan/reviewer-response-1.md",
+    "plan/association/xpr/plan/reviewer-response-2.md",
+    "plan/association/xpr/plan/run-1.json",
+    "plan/association/xpr/plan/run-2.json",
+    "plan/association/xpr/plan/start-1.txt",
+    "plan/association/xpr/plan/start-2.txt",
+    "plan/association/xpr/plan/target-1.md",
+    "plan/association/xpr/results/author-response-1.md",
+    "plan/association/xpr/results/end-1.txt",
+    "plan/association/xpr/results/portable/author-response-1.md",
+    "plan/association/xpr/results/portable/patch-000.diff",
+    "plan/association/xpr/results/portable/patch-001.diff",
+    "plan/association/xpr/results/portable/review-manifest.md",
+    "plan/association/xpr/results/portable/reviewer-response-1.md",
+    "plan/association/xpr/results/request-1.md",
+    "plan/association/xpr/results/reviewer-response-1.md",
+    "plan/association/xpr/results/run-1.json",
+    "plan/association/xpr/results/start-1.txt",
+    "plan/direct-review.md",
+    "plan/plan.md",
+    "plan/results.md",
+    "plan/xpr/design/author-response-1.md",
+    "plan/xpr/design/author-response-2.md",
+    "plan/xpr/design/author-response-3.md",
+    "plan/xpr/design/end-1.txt",
+    "plan/xpr/design/end-2.txt",
+    "plan/xpr/design/end-3.txt",
+    "plan/xpr/design/request-1.md",
+    "plan/xpr/design/request-2.md",
+    "plan/xpr/design/request-3.md",
+    "plan/xpr/design/reviewer-response-1.md",
+    "plan/xpr/design/reviewer-response-2.md",
+    "plan/xpr/design/reviewer-response-3.md",
+    "plan/xpr/design/run-1.json",
+    "plan/xpr/design/run-2.json",
+    "plan/xpr/design/run-3.json",
+    "plan/xpr/design/start-1.txt",
+    "plan/xpr/design/start-2.txt",
+    "plan/xpr/design/start-3.txt",
+    "plan/xpr/design/target-1.md",
+    "plan/xpr/design/target-2.md",
+    "plan/xpr/plan/author-response-1.md",
+    "plan/xpr/plan/author-response-2.md",
+    "plan/xpr/plan/end-1.txt",
+    "plan/xpr/plan/end-2.txt",
+    "plan/xpr/plan/request-1.md",
+    "plan/xpr/plan/request-2.md",
+    "plan/xpr/plan/reviewer-response-1.md",
+    "plan/xpr/plan/reviewer-response-2.md",
+    "plan/xpr/plan/run-1.json",
+    "plan/xpr/plan/run-2.json",
+    "plan/xpr/plan/start-1.txt",
+    "plan/xpr/plan/start-2.txt",
+    "plan/xpr/plan/target-1.md",
+    "plan/xpr/repair.diff",
+    "plan/xpr/results/author-response-1.md",
+    "plan/xpr/results/end-1.txt",
+    "plan/xpr/results/request-1.md",
+    "plan/xpr/results/reviewer-response-1.md",
+    "plan/xpr/results/run-1.json",
+    "plan/xpr/results/start-1.txt"
+  ],
+  "id": 1470,
+  "issue": "https://github.com/kburson/aitm/issues/1470",
+  "kind": "defect",
+  "origin": ".aitm/stories/014/1470/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Defect] Repair #1458 story format and recover missing delivery data",
+  "trips": []
+}
 ---
 
 # [Defect] Repair #1458 story format and recover missing delivery data
+
+[Issue](https://github.com/kburson/aitm/issues/1470)
 
 ## Problem
 
@@ -67,3 +183,63 @@ Closed by owner direction for the planning correction and disconnected verificat
 | Grok 4.7 High, 12 calls | 188032 | 242655 | 174792 | 0.55354652 | unknown |
 
 Planning-only delivery. No product PR was created.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

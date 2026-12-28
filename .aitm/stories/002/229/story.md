@@ -1,29 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 229
-title: "[Core] Qualify native story and epic Actual"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1165"
-issue: "https://github.com/kburson/aitm/issues/229"
-parent: 2
-children: []
-blocking: [523]
-blocked-by: [23, 28, 34, 36, 72]
-created: "2026-11-11T14:37:28Z"
-updated: "2026-12-14T03:53:52Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.75, "size": "S", "scope": "post-release qualification"}
-priority: "P1"
-origin: ".aitm/stories/001/181/plan/2026-11-11-181-slice-c-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-scope-transfer: {"story": 181, "key": "C03", "publication": "20ae85e8e38fd3417e1ec0acd6e4e9f99b5cb22b", "path": ".aitm/stories/001/181/plan/2026-11-11-181-slice-c-implementation-plan.md"}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":2,"design_sources":[2],"scope_entry":"#229","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json","slice_c_entry":"C03"}
+{
+  "blocked-by": [
+    23,
+    28,
+    34,
+    36,
+    72
+  ],
+  "blocking": [
+    523
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/2026-12-13-private-qualification.md"
+  ],
+  "id": 229,
+  "issue": "https://github.com/kburson/aitm/issues/229",
+  "kind": "story",
+  "origin": ".aitm/stories/001/181/plan/2026-11-11-181-slice-c-implementation-plan.md",
+  "parent": 2,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core] Qualify native story and epic Actual",
+  "trips": []
+}
 ---
 
 # [Core] Qualify native story and epic Actual
+
+[Issue](https://github.com/kburson/aitm/issues/229)
 
 [GitHub issue #229](https://github.com/kburson/aitm/issues/229) · [Owner epic #2](https://github.com/kburson/aitm/issues/2)
 
@@ -57,3 +64,103 @@ Planning. [Private qualification results, outstanding acceptance checks and #247
 ## Private qualification complete
 
 [Sign-off, scope and Agent Cost](retro/2026-12-13-private-qualification.md) · [Linked PR #1165](https://github.com/kburson/aitm/pull/1165). This decision supersedes earlier scheduling holds for this issue. Public distribution remains deferred.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

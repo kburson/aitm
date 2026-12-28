@@ -1,27 +1,82 @@
 ---
-schema: "aitm.story/v0"
-id: 138
-title: "[#133 T01] Pin the serial baseline"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/138"
-parent: 133
-children: []
-blocking: [139]
-blocked-by: []
-created: "2026-11-10T16:50:57Z"
-updated: "2026-11-10T21:09:51Z"
-last-branch: "codex/aitm-138-serial-baseline"
-estimate: {"agent-hours": 2.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/pin-serial-baseline-design.md"], "plan": ["plan/2026-11-10-138-pin-serial-baseline.md", "plan/2026-11-10-138-jit.md", "plan/reviews/spr-2026-11-10-jit/review-manifest.md", "plan/delivery-checklist.md"], "attachments": ["attachments/serial-baseline.md"]}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T01", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "116458afe27d4ab862a97146e04d72bbf6be8f13dc63b491adb1569f3aa8361e"}
+{
+  "blocked-by": [],
+  "blocking": [
+    139
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/serial-baseline.md",
+    "attachments/timing/133-native-progress-20261116-138.json",
+    "design/pin-serial-baseline-design.md",
+    "design/reviews/sar-2026-11-10-leaf-design/author-response-1.md",
+    "design/reviews/sar-2026-11-10-leaf-design/patch-000.diff",
+    "design/reviews/sar-2026-11-10-leaf-design/patch-001.diff",
+    "design/reviews/sar-2026-11-10-leaf-design/review-manifest.md",
+    "design/reviews/sar-2026-11-10-leaf-design/reviewer-response-1.md",
+    "design/reviews/spr-2026-11-10-leaf-design/author-response-1.md",
+    "design/reviews/spr-2026-11-10-leaf-design/patch-000.diff",
+    "design/reviews/spr-2026-11-10-leaf-design/patch-001.diff",
+    "design/reviews/spr-2026-11-10-leaf-design/review-manifest.md",
+    "design/reviews/spr-2026-11-10-leaf-design/reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/author-response-1.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/author-response-2.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/native/spec/2026-11-10-pin-serial-baseline-design-review-207875068d6dee69f700fcbc2b3b4131/review-207875068d6dee69f700fcbc2b3b4131-author-response-1.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/native/spec/2026-11-10-pin-serial-baseline-design-review-207875068d6dee69f700fcbc2b3b4131/review-207875068d6dee69f700fcbc2b3b4131-review-manifest.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/native/spec/2026-11-10-pin-serial-baseline-design-review-207875068d6dee69f700fcbc2b3b4131/review-207875068d6dee69f700fcbc2b3b4131-reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/native/spec/2026-11-10-pin-serial-baseline-design-review-207875068d6dee69f700fcbc2b3b4131/review-207875068d6dee69f700fcbc2b3b4131-reviewer-response-2.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/patch-000.diff",
+    "design/reviews/xpr-2026-11-10-leaf-design/patch-001.diff",
+    "design/reviews/xpr-2026-11-10-leaf-design/patch-002.diff",
+    "design/reviews/xpr-2026-11-10-leaf-design/read-audit-round-1.json",
+    "design/reviews/xpr-2026-11-10-leaf-design/read-audit-round-2.json",
+    "design/reviews/xpr-2026-11-10-leaf-design/retrieval-audit.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/review-instructions.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/review-manifest.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-10-leaf-design/reviewer-response-2.md",
+    "plan/2026-11-10-138-jit.md",
+    "plan/2026-11-10-138-pin-serial-baseline.md",
+    "plan/closure-receipt.json",
+    "plan/delivery-checklist.md",
+    "plan/delivery-receipt.json",
+    "plan/hosted-test-28db19ee8415.json",
+    "plan/owner-disposition-28db19ee8415.json",
+    "plan/premerge-verified.json",
+    "plan/reviews/spr-2026-11-10-jit/author-response-1.md",
+    "plan/reviews/spr-2026-11-10-jit/author-response-2.md",
+    "plan/reviews/spr-2026-11-10-jit/jit-patch-000.diff",
+    "plan/reviews/spr-2026-11-10-jit/jit-patch-001.diff",
+    "plan/reviews/spr-2026-11-10-jit/jit-patch-002.diff",
+    "plan/reviews/spr-2026-11-10-jit/plan-patch-000.diff",
+    "plan/reviews/spr-2026-11-10-jit/plan-patch-001.diff",
+    "plan/reviews/spr-2026-11-10-jit/plan-patch-002.diff",
+    "plan/reviews/spr-2026-11-10-jit/review-manifest.md",
+    "plan/reviews/spr-2026-11-10-jit/reviewer-response-1.md",
+    "plan/reviews/spr-2026-11-10-jit/reviewer-response-2.md",
+    "plan/source-review-attempt-1.md",
+    "plan/source-review-attempt-2.md",
+    "plan/verifier-hold-28db19ee8415.json",
+    "plan/verifier-pass-28db19ee8415.json",
+    "retro/2026-11-10-138-implementer-retrospective.md"
+  ],
+  "id": 138,
+  "issue": "https://github.com/kburson/aitm/issues/138",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T01] Pin the serial baseline",
+  "trips": []
+}
 ---
 
 # [#133 T01] Pin the serial baseline
+
+[Issue](https://github.com/kburson/aitm/issues/138)
 
 [GitHub issue #138](https://github.com/kburson/aitm/issues/138) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L172)
 
@@ -91,3 +146,103 @@ Authorized implementation on `codex/aitm-138-serial-baseline` from trunk `d769b3
 ## Delivery and closure
 
 [Delivery proof](plan/delivery-receipt.json) · [Original implementer sign-off](retro/2026-11-10-138-implementer-retrospective.md) · [Closure readback](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,27 +1,31 @@
 ---
-schema: "aitm.story/v0"
-id: 128
-title: "[M18] Native macOS qualification"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/128"
-parent: 100
-children: []
-blocking: [129]
-blocked-by: [127, 304]
-created: "2026-11-10T13:58:16Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M18", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "55abe2713c8afd7be798361def16c6c27bdafdc41e155fbd7ca932569f8cbcb7"}
+{
+  "blocked-by": [
+    127,
+    304
+  ],
+  "blocking": [
+    129
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 128,
+  "issue": "https://github.com/kburson/aitm/issues/128",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M18] Native macOS qualification",
+  "trips": []
+}
 ---
 
 # [M18] Native macOS qualification
+
+[Issue](https://github.com/kburson/aitm/issues/128)
 
 [GitHub issue #128](https://github.com/kburson/aitm/issues/128) · [Parent #100](../100/story.md) · [Accepted plan leaf M18](../100/plan/multi-project-usage-monitor-implementation-plan.md#m18-controlled-macos-qualification)
 
@@ -51,3 +55,63 @@ Require the exact-build sanitized negative Claude refusal and isolation evidence
 **Not delivered.** Advertised macOS session-route qualification carries forward in #457. The integrated background monitor qualification is retired.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

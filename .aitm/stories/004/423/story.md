@@ -1,26 +1,40 @@
 ---
-schema: "aitm.story/v0"
-id: 423
-title: "[Spike] Validate TIA selection against full-suite runs"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/423"
-parent: null
-children: []
-blocking: [516]
-blocked-by: [422]
-created: "2026-11-23T00:30:38Z"
-updated: "2026-11-27T05:03:04.452Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "L"}
-priority: "P2"
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/refinement.md", "plan/experiment.md", "plan/reviews/grok-round-1.md", "plan/reviews/grok-round-2.md", "plan/reviews/grok-results.md"], "attachments": ["attachments/results.md", "attachments/comparison.json", "attachments/results.sha256"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    422
+  ],
+  "blocking": [
+    516
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/comparison.json",
+    "attachments/results.md",
+    "attachments/trunk-rules-baseline.json",
+    "plan/experiment.md",
+    "plan/refinement.md",
+    "plan/reviews/grok-results.md",
+    "plan/reviews/grok-round-1.md",
+    "plan/reviews/grok-round-2.md",
+    "retro/sign-off.md"
+  ],
+  "id": 423,
+  "issue": "https://github.com/kburson/aitm/issues/423",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/423/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Validate TIA selection against full-suite runs",
+  "trips": []
+}
 ---
 
 # [Spike] Validate TIA selection against full-suite runs
+
+[Issue](https://github.com/kburson/aitm/issues/423)
 
 [GitHub issue #423](https://github.com/kburson/aitm/issues/423)
 
@@ -44,3 +58,119 @@ Experiment workspace: [draft PR #425](https://github.com/kburson/aitm/pull/425).
 ## Outcome
 
 [Results and receipts](attachments/results.md) · [Grok plan review](plan/reviews/grok-round-2.md) · [Grok results review](plan/reviews/grok-results.md) · [Sign-off](retro/sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

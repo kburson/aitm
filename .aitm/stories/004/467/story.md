@@ -1,26 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 467
-title: "Qualify live session-owned Claude Code parent and child accounting"
-kind: "story"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/467"
-parent: null
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-26T14:46:43Z"
-updated: "2026-11-26T14:48:38.047Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: "P2"
-origin: ".aitm/stories/002/297/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/effort/session/2d410453b03f9a13c355245ffcffcf4799c7fee540e2806082aca26a6f5abfca-r1.json",
+    "attachments/effort/session/c673bf0a3e42237570e2a0aa3c7884ed232fbb86c72fd4481781e3d52a698e0d-r1.json",
+    "plan/project-entry.json"
+  ],
+  "id": 467,
+  "issue": "https://github.com/kburson/aitm/issues/467",
+  "kind": "story",
+  "origin": ".aitm/stories/002/297/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "Qualify live session-owned Claude Code parent and child accounting",
+  "trips": []
+}
 ---
 
 # Qualify live session-owned Claude Code parent and child accounting
+
+[Issue](https://github.com/kburson/aitm/issues/467)
 
 ## Outcome
 
@@ -36,3 +40,55 @@ Qualify one live Claude Code foreground Agent parent/child pair through the ship
 This story covers the session-owned foreground Agent route. Legacy monitor writer admission, journal replacement and project-write ACK are outside scope. #466 separately covers ordinary Claude CLI turns on Linux.
 
 [Retired epic #297](https://github.com/kburson/aitm/issues/297) · [Native closure #271](https://github.com/kburson/aitm/issues/271) · [#204 membership proof](https://github.com/kburson/aitm/blob/planning/.aitm/stories/001/204/plan/2026-11-12-204-folded-membership-refine-pass.md) · [#433 live trial](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/433/attachments/epic-trail-results.md) · [#457 session-owned delivery](https://github.com/kburson/aitm/issues/457) · [#461 closeout proof](https://github.com/kburson/aitm/issues/461)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

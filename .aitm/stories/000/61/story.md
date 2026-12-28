@@ -1,30 +1,66 @@
 ---
-schema: "aitm.story/v0"
-id: 61
-title: "[Core C65] Execution fences and clock-rebuild qualification"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1127"
-issue: "https://github.com/kburson/aitm/issues/61"
-parent: 488
-children: []
-blocking: [68, 69]
-blocked-by: [39, 40, 41, 42, 45, 49, 57, 58, 79, 80]
-created: "2026-11-09T08:03:45Z"
-updated: "2026-12-10T02:55:40Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c65-execution-fences-and-clock-rebuild-qualification"
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-jit-acceptance.json","plan/2026-12-09-jit.md","plan/2026-12-09-pr-1127-base-refresh.md","plan/2026-12-09-pr-1127-core-final.json","plan/2026-12-09-pr-1127-core-refreshed.json","plan/2026-12-09-pr-1127-reviewed-verifier.json","plan/reviews/2026-12-09-jit.md","plan/reviews/2026-12-09-pr-1127-source-final.json","plan/reviews/2026-12-09-pr-1127-source-final.md","plan/reviews/2026-12-09-pr-1127-source-original-base.json","plan/reviews/2026-12-09-pr-1127-source-original-base.md"],"attachments":["attachments/timing/2026-12-09-61-active-clock.json"]}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C65", "parent": 488}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":488,"design_sources":[2],"scope_entry":"C65","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    39,
+    40,
+    41,
+    42,
+    45,
+    49,
+    57,
+    58,
+    79,
+    80
+  ],
+  "blocking": [
+    68,
+    69,
+    1146
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/2026-12-09-61-active-clock.json",
+    "draft.md",
+    "plan/2026-12-09-jit-acceptance.json",
+    "plan/2026-12-09-jit.md",
+    "plan/2026-12-09-pr-1127-base-refresh.md",
+    "plan/2026-12-09-pr-1127-core-final.json",
+    "plan/2026-12-09-pr-1127-core-refreshed.json",
+    "plan/2026-12-09-pr-1127-reviewed-verifier.json",
+    "plan/reviews/2026-12-09-jit.md",
+    "plan/reviews/2026-12-09-pr-1127-source-final.json",
+    "plan/reviews/2026-12-09-pr-1127-source-final.md",
+    "plan/reviews/2026-12-09-pr-1127-source-original-base.json",
+    "plan/reviews/2026-12-09-pr-1127-source-original-base.md",
+    "retro/2026-12-09-61-delivery.json",
+    "retro/2026-12-09-61-delivery.md"
+  ],
+  "id": 61,
+  "issue": "https://github.com/kburson/aitm/issues/61",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 488,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C65] Execution fences and clock-rebuild qualification",
+  "trips": []
+}
 ---
 
 # [Core C65] Execution fences and clock-rebuild qualification
+
+[Issue](https://github.com/kburson/aitm/issues/61)
 
 ## Accepted workflow reconciliation
 
@@ -119,3 +155,97 @@ Recorded 3108.720 active agent seconds (0.863533 agent-hours) from completed age
 | Codex implementer | 17,541,888 | 309,809 | 30,657 | Unknown |
 | Grok independent review | 2,190,080 | 393,480 | 42,198 | Unknown |
 | Shared coordination | Unknown | Unknown | Unknown | Unknown |
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

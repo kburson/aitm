@@ -1,27 +1,52 @@
 ---
-schema: "aitm.story/v0"
-id: 1441
-title: "[Cleanup 2/3] Audit callers, authorization and duplication across AITM"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1441"
-parent: 1
-rank: 360
-priority: null
-children: []
-blocking: [1442]
-created: "2026-12-24T16:14:26Z"
-updated: "2026-12-25T18:49:52Z"
-blocked-by: [1440]
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M", "scope": "seven-package inventory, permission probes and offline replay"}
-origin: "https://github.com/kburson/aitm/issues/1441"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/audit.md"], "plan": ["plan/audit-plan.md"], "attachments": ["attachments/timing/1441-cleanup-20261224-1441.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1440
+  ],
+  "blocking": [
+    1442
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/1441-cleanup-20261224-1441.json",
+    "design/audit.md",
+    "plan/audit-plan.md",
+    "plan/audit/README.md",
+    "plan/audit/authority-checks.txt",
+    "plan/audit/authority.md",
+    "plan/audit/callers.csv",
+    "plan/audit/candidates.md",
+    "plan/audit/dispositions.csv",
+    "plan/audit/duplicates.csv",
+    "plan/audit/fixture-inputs.txt",
+    "plan/audit/fixture-results.txt",
+    "plan/audit/imports.txt",
+    "plan/audit/inventory.csv",
+    "plan/audit/observations.csv",
+    "plan/audit/overlap.md",
+    "plan/audit/versions.txt",
+    "plan/audit/wheels.txt",
+    "plan/delivery-checklist.md",
+    "retro/close.md",
+    "retro/cost.md"
+  ],
+  "id": 1441,
+  "issue": "https://github.com/kburson/aitm/issues/1441",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1441/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Cleanup 2/3] Audit callers, authorization and duplication across AITM",
+  "trips": []
+}
 ---
 
 # [Cleanup 2/3] Audit callers, authorization and duplication across AITM
+
+[Issue](https://github.com/kburson/aitm/issues/1441)
 
 Parent #1 · Phase 2 of 3 · Blocked by #1440
 
@@ -65,3 +90,119 @@ Partial — 1040895 ms executor through 2026-12-24T17:26:16.000Z. Excludes long 
 | Independent Codex review | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 Single executor turn sampled from 2026-12-24T16:40:48.000Z to cutoff using native usage records. Partial allocation by timestamp. Excludes tool waits longer than five seconds from engagement, earlier coordination, later reconciliation and unrelated work windows. Review durations are separate from Actual. New input includes cache creation. Claude amounts are CLI reports only. No complete cost series or verified bill. Leave Project Cost blank.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

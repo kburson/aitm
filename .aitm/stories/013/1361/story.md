@@ -1,27 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 1361
-title: "Local 5 · Recheck evidence against current authorities at use"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1361"
-parent: 1356
-rank: 50
-children: []
-blocking: [1362]
-created: "2026-12-20T00:33:35Z"
-updated: "2026-12-21T01:03:13Z"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
-priority: "P2"
-origin: ".aitm/stories/013/1356/plan/implementation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1360]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1360
+  ],
+  "blocking": [
+    1362
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/agent-cost.md",
+    "retro/checks.json",
+    "retro/qualification.md",
+    "retro/trunk-jobs.json",
+    "retro/verified.json"
+  ],
+  "id": 1361,
+  "issue": "https://github.com/kburson/aitm/issues/1361",
+  "kind": "story",
+  "origin": ".aitm/stories/013/1356/plan/implementation.md",
+  "parent": 1356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Local 5 · Recheck evidence against current authorities at use",
+  "trips": []
+}
 ---
 
 # Local 5 · Recheck evidence against current authorities at use
+
+[Issue](https://github.com/kburson/aitm/issues/1361)
 
 Expose the local checks in Core and make the consumer refresh inputs before reporting evidence as current.
 
@@ -51,3 +60,79 @@ Delivered through [PR #1368](https://github.com/kburson/aitm/pull/1368) at 0a55b
 | Grok 4.7 · b83931e9a XPR adjudication | 8,832 | 19,138 | 3,644 | 0.02194904 | Unknown |
 
 Codex usage cannot be attributed separately. No inferred total.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

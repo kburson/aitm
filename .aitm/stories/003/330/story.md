@@ -1,27 +1,69 @@
 ---
-schema: "aitm.story/v0"
-id: 330
-title: "[M11d] Deliver verified Grok usage through the guarded journal"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/330"
-parent: 100
-children: []
-blocking: [121]
-blocked-by: [119, 329]
-created: "2026-11-15T19:50:53Z"
-updated: "2026-11-15T19:51:14Z"
-last-branch: "codex/aitm-330-guarded-grok-journal"
-estimate: {"agent-hours": 3.75, "size": "M", "scope": "provisional"}
-priority: null
-origin: ".aitm/stories/001/121/plan/2026-11-15-121-grok-guarded-delivery-amendment.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "source-story": 121, "key": "M11d", "publication": "121f47b5588dcd351de191cd07a24da0c4cb5e0b", "raw-sha256": "9ff468c70ce7c9ddec99858bbaaa4eb35761754fe282109b09a03bd8eb731732"}
+{
+  "blocked-by": [
+    119,
+    329
+  ],
+  "blocking": [
+    121
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-grok-journal-develop-1-330.json",
+    "attachments/timing/full-auto-grok-journal-jit-1-330.json",
+    "attachments/timing/full-auto-grok-journal-refine-1-330.json",
+    "attachments/timing/full-auto-grok-journal-source-recovery-1-330.json",
+    "plan/2026-11-15-330-guarded-grok-journal-jit-r2.md",
+    "plan/2026-11-15-330-guarded-grok-journal-jit.md",
+    "plan/2026-11-15-330-guarded-grok-journal-refine.md",
+    "plan/grok-journal-independent-jit-r1-receipt.json",
+    "plan/grok-journal-independent-jit-r1.md",
+    "plan/grok-journal-independent-jit-r2-receipt.json",
+    "plan/grok-journal-independent-jit-r2.md",
+    "plan/grok-journal-independent-refine-receipt.json",
+    "plan/grok-journal-independent-refine.md",
+    "plan/grok-journal-independent-source-r2-receipt.json",
+    "plan/grok-journal-independent-source-r2.md",
+    "plan/grok-journal-independent-source-receipt.json",
+    "plan/grok-journal-independent-source.md",
+    "plan/grok-journal-inherited-controls.json",
+    "plan/grok-journal-legacy-claim-golden.json",
+    "plan/grok-journal-local-test.json",
+    "plan/grok-journal-native-close.json",
+    "plan/grok-journal-project-develop.json",
+    "plan/grok-journal-project-planning.json",
+    "plan/grok-journal-project-refine-passed.json",
+    "plan/grok-journal-project-refine.json",
+    "plan/grok-journal-project-review.json",
+    "plan/grok-journal-project-test.json",
+    "plan/grok-journal-signed-hosted-test.json",
+    "plan/grok-journal-source-r2-inherited-controls.json",
+    "plan/grok-journal-source-r2-local-test.json",
+    "plan/grok-journal-source-r2-project-review.json",
+    "plan/grok-journal-source-r2-project-test.json",
+    "plan/grok-journal-source-r2-signed-hosted-test.json",
+    "plan/grok-journal-verified-delivery.json",
+    "plan/jit-r2-conditional-pending-claim-source.txt",
+    "plan/jit-r2-literal-blobs.txt",
+    "plan/reviews/archived-review-token-counts.json"
+  ],
+  "id": 330,
+  "issue": "https://github.com/kburson/aitm/issues/330",
+  "kind": "story",
+  "origin": ".aitm/stories/001/121/plan/2026-11-15-121-grok-guarded-delivery-amendment.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M11d] Deliver verified Grok usage through the guarded journal",
+  "trips": []
+}
 ---
 
 # [M11d] Deliver verified Grok usage through the guarded journal
+
+[Issue](https://github.com/kburson/aitm/issues/330)
 
 [Native issue #330](https://github.com/kburson/aitm/issues/330) · [Epic #100](../../001/100/story.md) · [Accepted M11 amendment](../../001/121/plan/2026-11-15-121-grok-guarded-delivery-amendment.md)
 
@@ -58,3 +100,87 @@ The test-only candidate passed 1,473 locked local tests and adds the five regres
 ## Verified Close
 
 [PR #333](https://github.com/kburson/aitm/pull/333) delivered the exact reviewed tree on trunk at 8be6d460dd7df8c4a1708e3b21fb71ab7be0fb73. The native issue is Closed and Project 24 is Done. [Delivery proof](plan/grok-journal-verified-delivery.json) · [Native Close proof](plan/grok-journal-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

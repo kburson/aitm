@@ -1,27 +1,38 @@
 ---
-schema: "aitm.story/v0"
-id: 1442
-title: "[Cleanup 3/3] Implement and verify approved AITM cleanup changes"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1442"
-parent: 1
-rank: 370
-priority: null
-children: []
-blocking: []
-created: "2026-12-24T16:14:27Z"
-updated: "2026-12-25T18:49:52Z"
-blocked-by: [1441]
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M", "scope": "C1 implementation, three offline matrices, independent reviews and reversal"}
-origin: "https://github.com/kburson/aitm/issues/1442"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/c1.md"], "plan": ["plan/changes.md", "plan/delivery-checklist.md", "plan/c1-evidence.md"], "attachments": ["attachments/timing/1442-cleanup-20261224-1442.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1441
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/1442-cleanup-20261224-1442.json",
+    "design/c1.md",
+    "plan/c1-evidence.md",
+    "plan/changes.md",
+    "plan/delivery-checklist.md",
+    "plan/delta.csv",
+    "plan/references.csv",
+    "retro/close.md",
+    "retro/cost.md"
+  ],
+  "id": 1442,
+  "issue": "https://github.com/kburson/aitm/issues/1442",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1442/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Cleanup 3/3] Implement and verify approved AITM cleanup changes",
+  "trips": []
+}
 ---
 
 # [Cleanup 3/3] Implement and verify approved AITM cleanup changes
+
+[Issue](https://github.com/kburson/aitm/issues/1442)
 
 Parent #1 · Phase 3 of 3 · #1441 completed
 
@@ -47,3 +58,103 @@ As the owner, I want smaller, clearer implementations without losing working com
 
 - [x] Every implemented change maps to a signed-off candidate, exact diff, before/after evidence, independent reviews, green required checks, merged revision and tested recovery path. No new live authority, package breakage outside approved retirements or weakening of recovery.
 - [x] Reconcile all candidates as delivered, rejected or deferred with reasons. Refresh affected documentation and inventory. If none qualifies, present an evidence-only outcome for owner disposition. Leave implementation blocked until that decision and never claim a code change was delivered.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

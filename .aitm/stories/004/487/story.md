@@ -1,31 +1,102 @@
 ---
-schema: "aitm.story/v0"
-id: 487
-title: "[Epic] Core — Installed local lifecycle and evidence"
-kind: "epic"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1080"
-issue: "https://github.com/kburson/aitm/issues/487"
-parent: 1
-children: [51, 52, 57, 65, 66, 67, 1082, 1083, 1084, 1085, 1089, 1090, 1091, 1097, 1098, 1099, 1100, 1101, 1102, 1103, 1104, 1114, 1113, 1121]
-blocking: []
-blocked-by: [15, 23, 27, 31, 35, 48, 56, 58, 81, 500, 502, 504, 505]
-created: "2026-11-27T04:48:54Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 43.9, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP18"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-delivery-plan.md", "plan/2026-12-08-reservation.json", "plan/2026-12-08-upstream.json", "plan/2026-12-08-native-admission.json", "plan/2026-12-08-local-lifecycle-prerequisites.md", "plan/2026-12-08-local-lifecycle-prerequisites.json", "plan/2026-12-09-recovery-prerequisites.md", "plan/2026-12-09-recovery-prerequisites.json", "plan/2026-12-09-cli-compatibility-prerequisites.md", "plan/2026-12-09-cli-compatibility-prerequisites.json", "plan/2026-12-08-pr-1080-composition.json", "plan/2026-12-08-pr-1080-local.json", "plan/2026-12-08-pr-1080-verifier-review.json", "plan/2026-12-08-pr-1080-hosted.json"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP18","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-rank: 190
+{
+  "blocked-by": [
+    15,
+    23,
+    27,
+    31,
+    35,
+    48,
+    56,
+    58,
+    81,
+    500,
+    502,
+    504,
+    505
+  ],
+  "blocking": [],
+  "children": [
+    51,
+    52,
+    57,
+    65,
+    66,
+    67,
+    1082,
+    1083,
+    1084,
+    1085,
+    1089,
+    1090,
+    1091,
+    1097,
+    1098,
+    1099,
+    1100,
+    1101,
+    1102,
+    1103,
+    1104,
+    1113,
+    1114,
+    1121
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "draft.md",
+    "plan/2026-12-08-c49-installed-local-assessment.md",
+    "plan/2026-12-08-delivery-plan.md",
+    "plan/2026-12-08-local-lifecycle-prerequisites.json",
+    "plan/2026-12-08-local-lifecycle-prerequisites.md",
+    "plan/2026-12-08-native-admission.json",
+    "plan/2026-12-08-pr-1080-composition.json",
+    "plan/2026-12-08-pr-1080-hosted.json",
+    "plan/2026-12-08-pr-1080-local.json",
+    "plan/2026-12-08-pr-1080-native-final.json",
+    "plan/2026-12-08-pr-1080-packet-coverage.json",
+    "plan/2026-12-08-pr-1080-source.md",
+    "plan/2026-12-08-pr-1080-verifier-premerge.json",
+    "plan/2026-12-08-pr-1080-verifier-review.json",
+    "plan/2026-12-08-reservation.json",
+    "plan/2026-12-08-spike-prerequisites.json",
+    "plan/2026-12-08-spike-prerequisites.md",
+    "plan/2026-12-08-upstream.json",
+    "plan/2026-12-09-aggregate-review-prerequisites.json",
+    "plan/2026-12-09-aggregate-review-prerequisites.md",
+    "plan/2026-12-09-cli-compatibility-prerequisites.json",
+    "plan/2026-12-09-cli-compatibility-prerequisites.md",
+    "plan/2026-12-09-pr-1080-patch-application.json",
+    "plan/2026-12-09-pr-1080-source-adjudication-transport.json",
+    "plan/2026-12-09-pr-1080-source-adjudication.md",
+    "plan/2026-12-09-pr-1080-source-dispositions.md",
+    "plan/2026-12-09-pr-1080-synthesis-transport.json",
+    "plan/2026-12-09-recovery-prerequisites.json",
+    "plan/2026-12-09-recovery-prerequisites.md",
+    "plan/2026-12-09-sizing-reconciliation.md",
+    "retro/2026-12-08-487-agent-cost.md",
+    "retro/2026-12-08-487-delivery.md",
+    "retro/2026-12-08-487-grok-usage.json",
+    "retro/2026-12-08-487-landing.json",
+    "retro/2026-12-08-487-native-completion.json"
+  ],
+  "id": 487,
+  "issue": "https://github.com/kburson/aitm/issues/487",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/487/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Installed local lifecycle and evidence",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Installed local lifecycle and evidence
+
+[Issue](https://github.com/kburson/aitm/issues/487)
 
 **GitHub issue:** [#487](https://github.com/kburson/aitm/issues/487)
 
@@ -82,4 +153,95 @@ The owner kept all eight recovery stories. Their hours are now part of this epic
 The original six leaves stay at 19 h. These eight add 24.9 h. The current epic estimate is **43.9 h**. Spike prerequisites #1082–#1085 and local prerequisites #1089–#1091 have no separate hour line in this update. JIT on #1098–#1104 replaces the 3 h figure when an accepted plan will not fit in four hours. #1097 remains 3.9 h from its accepted plan. None of these figures is measured actual time.
 
 [Scope and delivery order](plan/2026-12-09-recovery-prerequisites.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
 

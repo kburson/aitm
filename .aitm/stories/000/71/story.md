@@ -1,30 +1,62 @@
 ---
-schema: "aitm.story/v0"
-id: 71
-title: "[Core C69] Read-only release checker and dual-platform workflow"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1164"
-issue: "https://github.com/kburson/aitm/issues/71"
-parent: 491
-children: []
-blocking: [72]
-blocked-by: [70, 1158]
-created: "2026-11-09T08:04:31Z"
-updated: "2026-12-13T01:39:49.390Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c69-read-only-release-checker-and-dual-platform-workflow"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C69", "parent": 491}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":491,"design_sources":[2],"scope_entry":"C69","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    70,
+    1158
+  ],
+  "blocking": [
+    72
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "design/2026-12-12-71-core-release-checker-design.md",
+    "draft.md",
+    "plan/2026-12-12-71-core-release-checker-plan.md",
+    "plan/2026-12-12-71-exact-trunk-candidate.json",
+    "plan/2026-12-12-71-leaf-candidate.json",
+    "plan/2026-12-12-71-leaf-landing.json",
+    "plan/2026-12-12-71-leaf-repaired-candidate.json",
+    "plan/2026-12-12-71-leaf-trusted-ci.json",
+    "plan/2026-12-12-71-native-admission.json",
+    "plan/2026-12-12-71-repaired-trusted-ci.json",
+    "plan/2026-12-12-71-trunk-composition-preview.json",
+    "plan/2026-12-12-71-trunk-trusted-ci.json",
+    "plan/2026-12-12-71-verified-intake.json",
+    "plan/reviews/2026-12-12-71-exact-leaf-source-review.md",
+    "plan/reviews/2026-12-12-71-exact-trunk-source-review.md",
+    "plan/reviews/2026-12-12-71-initial-leaf-source-review.md",
+    "plan/reviews/2026-12-12-71-initial-review.md",
+    "plan/reviews/2026-12-12-71-revised-review.md",
+    "retro/2026-12-12-71-composed-delivery.json",
+    "retro/2026-12-12-71-composed-delivery.md",
+    "retro/2026-12-12-71-observed-agent-usage.json"
+  ],
+  "id": 71,
+  "issue": "https://github.com/kburson/aitm/issues/71",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 491,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C69] Read-only release checker and dual-platform workflow",
+  "trips": []
+}
 ---
 
 # [Core C69] Read-only release checker and dual-platform workflow
+
+[Issue](https://github.com/kburson/aitm/issues/71)
 
 ## Accepted workflow reconciliation
 
@@ -131,3 +163,105 @@ The replacement leaf passed [independent exact source re-grade](plan/reviews/202
 The composed candidate passed [independent exact-source review](plan/reviews/2026-12-12-71-exact-trunk-source-review.md), [trusted ordinary CI](plan/2026-12-12-71-trunk-trusted-ci.json), and the [protected integration and coverage gate](https://github.com/kburson/aitm/actions/runs/49048197609). The exact installed-wheel matrix remains the final CI gate for #1140.
 
 [Exact composed trunk delivery and #72 handoff](retro/2026-12-12-71-composed-delivery.md). The original leaf PR and final trunk PR are both recorded.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

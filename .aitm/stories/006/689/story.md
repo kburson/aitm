@@ -1,22 +1,39 @@
 ---
-schema: "aitm.story/v0"
-id: 689
-title: "[External adapters R11] Bind installed client callbacks to explicit qualification"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/689"
-parent: 642
-children: []
-blocking: [695, 696, 757, 812]
-blocked-by: [685, 686, 687]
-created: "2026-12-02T14:37:11Z"
-updated: "2026-12-03T06:43:51Z"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    685,
+    686,
+    687
+  ],
+  "blocking": [
+    695,
+    696,
+    757,
+    812
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 689,
+  "issue": "https://github.com/kburson/aitm/issues/689",
+  "kind": "story",
+  "origin": ".aitm/stories/006/689/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters R11] Bind installed client callbacks to explicit qualification",
+  "trips": []
+}
 ---
 
-# Bind installed client callbacks to explicit qualification
+# [External adapters R11] Bind installed client callbacks to explicit qualification
+
+[Issue](https://github.com/kburson/aitm/issues/689)
 
 [Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/689)
 
@@ -46,3 +63,71 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Independent source review](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T06:43:23Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,27 +1,53 @@
 ---
-schema: "aitm.story/v0"
-id: 118
-title: "[M08] Service journal and claim order"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/118"
-parent: 100
-children: []
-blocking: [119, 199]
-blocked-by: [117, 182, 194]
-created: "2026-11-10T13:58:00Z"
-updated: "2026-11-10T23:32:59+00:00"
-last-branch: "codex/aitm-118-routing-journal"
-estimate: {"agent-hours": 3.75, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-10-118-routing-journal-plan.md", "plan/2026-11-10-118-m08b-revision-disposition-split.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M08", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "2b43bde5c32a6a64be8230b656f2a37ca972b453a1df7bac6767701cb2198d9f"}
+{
+  "blocked-by": [
+    117,
+    182,
+    194
+  ],
+  "blocking": [
+    119,
+    199
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-10-118-m08b-revision-disposition-split.md",
+    "plan/2026-11-10-118-m08b-split-held-r1.md",
+    "plan/2026-11-10-118-m08b-split-held-r2.md",
+    "plan/2026-11-10-118-m08b-split-receipt.json",
+    "plan/2026-11-10-118-pickup-review-r1.md",
+    "plan/2026-11-10-118-pickup-review-r2.md",
+    "plan/2026-11-10-118-pickup-review-r3.md",
+    "plan/2026-11-10-118-routing-journal-held-r1.md",
+    "plan/2026-11-10-118-routing-journal-pickup-r2.md",
+    "plan/2026-11-10-118-routing-journal-plan.md",
+    "plan/2026-11-10-118-target-refresh-review.md",
+    "plan/2026-11-10-118-target-refresh.md",
+    "plan/delivery-checklist.md",
+    "plan/hosted-ci-receipt.json",
+    "plan/hosted-verifier-initial-read-hold.json",
+    "plan/post-ci-source-review.md",
+    "retro/2026-11-10-118-journal-native-implementer-retrospective.md",
+    "retro/2026-11-10-118-journal-store-implementer-retrospective.md",
+    "retro/2026-11-10-118-routing-journal-implementer-retrospective.md"
+  ],
+  "id": 118,
+  "issue": "https://github.com/kburson/aitm/issues/118",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M08] Service journal and claim order",
+  "trips": []
+}
 ---
 
 # [M08] Service journal and claim order
+
+[Issue](https://github.com/kburson/aitm/issues/118)
 
 [GitHub issue #118](https://github.com/kburson/aitm/issues/118) · [Parent #100](../100/story.md) · [Accepted plan leaf M08](../100/plan/multi-project-usage-monitor-implementation-plan.md#m08-single-owner-journal-and-verified-revision-order)
 
@@ -41,3 +67,79 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 - [ ] Run red. Implement private keyed journal and lease. Run green with `test_ledger.py`. Commit M08.
 
 The [accepted split](plan/2026-11-10-118-m08b-revision-disposition-split.md) retains #118 for transactional first claims and replay. [M08b #199](../199/story.md) owns verified causal order and dispositions. Both gate #119. [Split receipt](plan/2026-11-10-118-m08b-split-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

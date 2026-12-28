@@ -1,26 +1,38 @@
 ---
-schema: "aitm.story/v0"
-id: 359
-title: "Run a local full sweep as category shards"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/359"
-parent: 356
-children: []
-blocking: [360]
-blocked-by: [357, 358]
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-20T16:36:27Z"
-last-branch: "codex/359-local-category-sweep"
-estimate: {"agent-hours": null, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-20-359-delivery-plan.md", "plan/2026-11-20-359-delivery.json", "plan/reviews/2026-11-20-359-grok-pr-review.md"], "attachments": ["attachments/2026-11-20-359-local-parity.json", "attachments/2026-11-20-359-trusted-verifier.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    357,
+    358
+  ],
+  "blocking": [
+    360
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-20-359-local-parity.json",
+    "attachments/2026-11-20-359-trusted-verifier.json",
+    "plan/2026-11-20-359-delivery-plan.md",
+    "plan/2026-11-20-359-delivery.json",
+    "plan/reviews/2026-11-20-359-grok-pr-review.md",
+    "retro/2026-11-20-359-sign-off.md"
+  ],
+  "id": 359,
+  "issue": "https://github.com/kburson/aitm/issues/359",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": 356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Run a local full sweep as category shards",
+  "trips": []
+}
 ---
 
 # Run a local full sweep as category shards
+
+[Issue](https://github.com/kburson/aitm/issues/359)
 
 [GitHub issue #359](https://github.com/kburson/aitm/issues/359) · [Parent #356](../356/story.md) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -45,3 +57,79 @@ Stay blocked until #357 and #358 are accepted.
 [Local sweep candidate](https://github.com/kburson/aitm/pull/408).
 
 [Verified delivery](plan/2026-11-20-359-delivery.json) · [Grok review](plan/reviews/2026-11-20-359-grok-pr-review.md) · [Sign-off](retro/2026-11-20-359-sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

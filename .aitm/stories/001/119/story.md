@@ -1,27 +1,92 @@
 ---
-schema: "aitm.story/v0"
-id: 119
-title: "[M09] Project writes and ACK"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/119"
-parent: 100
-children: []
-blocking: [120, 122, 296, 330]
-blocked-by: [118, 199, 201, 202, 203, 209, 210, 300, 303, 310]
-created: "2026-11-10T13:58:01Z"
-updated: "2026-11-11T02:41:48+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M09", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "27ac74e3d46391ecd3bfcff3b19d46fb12f75e04be809c35aedeb4842ba299a6"}
+{
+  "blocked-by": [
+    118,
+    199,
+    201,
+    202,
+    203,
+    209,
+    210,
+    300,
+    303,
+    310
+  ],
+  "blocking": [
+    120,
+    122,
+    296,
+    330
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-delivery-source-recovery-1-119.json",
+    "attachments/timing/full-auto-destination-develop-1-119.json",
+    "attachments/timing/full-auto-m09-measured-119.json",
+    "plan/2026-11-13-119-qualified-sources-reacceptance-r2.md",
+    "plan/2026-11-13-119-qualified-sources-reacceptance-r3.md",
+    "plan/2026-11-13-119-qualified-sources-reacceptance.md",
+    "plan/2026-11-15-119-destination-delivery-jit.md",
+    "plan/2026-11-15-119-destination-only-post-split-refine.md",
+    "plan/2026-11-15-119-destination-writes-refine.md",
+    "plan/2026-11-15-119-destination-writes-split.md",
+    "plan/delivery-independent-source-r1-receipt.json",
+    "plan/delivery-independent-source-r1.md",
+    "plan/delivery-independent-source-r2-receipt.json",
+    "plan/delivery-independent-source-r2.md",
+    "plan/delivery-local-test-pre-319.json",
+    "plan/delivery-local-test.json",
+    "plan/delivery-measured-actual.json",
+    "plan/delivery-narrow-develop-actual-board.json",
+    "plan/delivery-native-close.json",
+    "plan/delivery-recovery-local-test.json",
+    "plan/delivery-signed-hosted-r1.json",
+    "plan/delivery-signed-hosted-r2.json",
+    "plan/delivery-source-recovery-actual.json",
+    "plan/delivery-source-recovery-tests.json",
+    "plan/delivery-verified-delivery.json",
+    "plan/destination-delivery-independent-jit-receipt.json",
+    "plan/destination-delivery-independent-jit.md",
+    "plan/destination-only-independent-refine-receipt.json",
+    "plan/destination-only-independent-refine.md",
+    "plan/destination-only-project-planning.json",
+    "plan/destination-writes-independent-refine-receipt.json",
+    "plan/destination-writes-independent-refine.md",
+    "plan/destination-writes-independent-split-receipt.json",
+    "plan/destination-writes-independent-split.md",
+    "plan/jit-accepted-conditions.md",
+    "plan/jit-baseline-skipped-revision.txt",
+    "plan/jit-baseline-version-audit.txt",
+    "plan/narrow-develop-board.json",
+    "plan/project-delivery-review-r1.json",
+    "plan/project-delivery-review-r2.json",
+    "plan/project-delivery-source-recovery-actual.json",
+    "plan/project-delivery-test.json",
+    "plan/project-m09-partial-actual.json",
+    "plan/qualified-source-graph-readback.json",
+    "plan/qualified-source-review-r1.md",
+    "plan/qualified-source-review-r2.md",
+    "plan/qualified-source-review-r3.md",
+    "plan/qualified-source-review-status.json",
+    "plan/reviews/archived-review-token-counts.json"
+  ],
+  "id": 119,
+  "issue": "https://github.com/kburson/aitm/issues/119",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M09] Project writes and ACK",
+  "trips": []
+}
 ---
 
 # [M09] Project writes and ACK
+
+[Issue](https://github.com/kburson/aitm/issues/119)
 
 [GitHub issue #119](https://github.com/kburson/aitm/issues/119) · [Parent #100](../100/story.md) · [Accepted plan leaf M09](../100/plan/multi-project-usage-monitor-implementation-plan.md#m09-guarded-destination-writes-and-ack)
 
@@ -89,3 +154,103 @@ The test-only correction passed exact locked and signed hosted Test. Independent
 ## Close
 
 PR #318 merged to trunk after signed hosted Test and independent source review. Native state is Closed Completed and the Project is Done. [Delivery](plan/delivery-verified-delivery.json) · [Native Close](plan/delivery-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

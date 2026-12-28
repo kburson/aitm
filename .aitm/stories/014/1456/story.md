@@ -1,26 +1,134 @@
 ---
-schema: "aitm.story/v0"
-id: 1456
-title: "Make existing planning history usable"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1456"
-parent: 1455
-rank: 10
-priority: "P1"
-children: []
-blocking: [1458]
-created: "2026-12-25T19:03:05Z"
-estimate: {"agent-hours": 4, "size": "M"}
-files: {"draft": null, "events": "events.jsonl", "design": ["design/delivery.md"], "plan": ["plan/index.md", "plan/delivery-checklist.md", "plan/delivery.md", "plan/results.md", "plan/approval-a/plan.md", "plan/approval-a/results.md"], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
-updated: "2026-12-26T14:15:40Z"
+{
+  "blocked-by": [],
+  "blocking": [
+    1458
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/delivery.md",
+    "design/reviews/1456-design-xpr-20261225-child-direct/author-response-1.md",
+    "design/reviews/1456-design-xpr-20261225-child-direct/end-1.txt",
+    "design/reviews/1456-design-xpr-20261225-child-direct/portable/author-response-1.md",
+    "design/reviews/1456-design-xpr-20261225-child-direct/portable/patch-000.diff",
+    "design/reviews/1456-design-xpr-20261225-child-direct/portable/patch-001.diff",
+    "design/reviews/1456-design-xpr-20261225-child-direct/portable/review-manifest.md",
+    "design/reviews/1456-design-xpr-20261225-child-direct/portable/reviewer-response-1.md",
+    "design/reviews/1456-design-xpr-20261225-child-direct/request-1.md",
+    "design/reviews/1456-design-xpr-20261225-child-direct/reviewer-response-1.md",
+    "design/reviews/1456-design-xpr-20261225-child-direct/run-1.json",
+    "design/reviews/1456-design-xpr-20261225-child-direct/start-1.txt",
+    "design/reviews/1456-design-xpr-20261225-child-direct/validation.txt",
+    "plan/alternative/README.md",
+    "plan/approval-a/cancelled/end-1.txt",
+    "plan/approval-a/cancelled/request-1.md",
+    "plan/approval-a/cancelled/run.json",
+    "plan/approval-a/cancelled/start-1.txt",
+    "plan/approval-a/plan.md",
+    "plan/approval-a/replay/README.md",
+    "plan/approval-a/replay/correction.diff",
+    "plan/approval-a/replay/edges.csv",
+    "plan/approval-a/replay/missing.json",
+    "plan/approval-a/replay/stale.json",
+    "plan/approval-a/results.md",
+    "plan/approval-a/reviews/plan/author-response-1.md",
+    "plan/approval-a/reviews/plan/author-response-2.md",
+    "plan/approval-a/reviews/plan/author-response-3.md",
+    "plan/approval-a/reviews/plan/end-1.txt",
+    "plan/approval-a/reviews/plan/end-2.txt",
+    "plan/approval-a/reviews/plan/end-3.txt",
+    "plan/approval-a/reviews/plan/portable/author-response-1.md",
+    "plan/approval-a/reviews/plan/portable/author-response-2.md",
+    "plan/approval-a/reviews/plan/portable/author-response-3.md",
+    "plan/approval-a/reviews/plan/portable/patch-000.diff",
+    "plan/approval-a/reviews/plan/portable/patch-001.diff",
+    "plan/approval-a/reviews/plan/portable/patch-002.diff",
+    "plan/approval-a/reviews/plan/portable/patch-003.diff",
+    "plan/approval-a/reviews/plan/portable/review-manifest.md",
+    "plan/approval-a/reviews/plan/portable/reviewer-response-1.md",
+    "plan/approval-a/reviews/plan/portable/reviewer-response-2.md",
+    "plan/approval-a/reviews/plan/portable/reviewer-response-3.md",
+    "plan/approval-a/reviews/plan/request-1.md",
+    "plan/approval-a/reviews/plan/request-2.md",
+    "plan/approval-a/reviews/plan/request-3.md",
+    "plan/approval-a/reviews/plan/reviewer-response-1.md",
+    "plan/approval-a/reviews/plan/reviewer-response-2.md",
+    "plan/approval-a/reviews/plan/reviewer-response-3.md",
+    "plan/approval-a/reviews/plan/run-1.json",
+    "plan/approval-a/reviews/plan/run-2.json",
+    "plan/approval-a/reviews/plan/run-3.json",
+    "plan/approval-a/reviews/plan/start-1.txt",
+    "plan/approval-a/reviews/plan/start-2.txt",
+    "plan/approval-a/reviews/plan/start-3.txt",
+    "plan/approval-a/reviews/plan/validation.txt",
+    "plan/approval-a/reviews/results/author-response-1.md",
+    "plan/approval-a/reviews/results/end-1.txt",
+    "plan/approval-a/reviews/results/portable/author-response-1.md",
+    "plan/approval-a/reviews/results/portable/patch-000.diff",
+    "plan/approval-a/reviews/results/portable/patch-001.diff",
+    "plan/approval-a/reviews/results/portable/review-manifest.md",
+    "plan/approval-a/reviews/results/portable/reviewer-response-1.md",
+    "plan/approval-a/reviews/results/request-1.md",
+    "plan/approval-a/reviews/results/reviewer-response-1.md",
+    "plan/approval-a/reviews/results/run-1.json",
+    "plan/approval-a/reviews/results/start-1.txt",
+    "plan/approval-a/reviews/results/validation.txt",
+    "plan/delivery-checklist.md",
+    "plan/delivery.md",
+    "plan/index.md",
+    "plan/rehearsal/README.md",
+    "plan/rehearsal/a-attempts.txt",
+    "plan/rehearsal/a.txt",
+    "plan/rehearsal/b-attempts.txt",
+    "plan/rehearsal/b.txt",
+    "plan/rehearsal/edges.csv",
+    "plan/rehearsal/initial.txt",
+    "plan/rehearsal/missing.json",
+    "plan/rehearsal/private-digests.txt",
+    "plan/rehearsal/stale.json",
+    "plan/results.md",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/author-response-1.md",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/end-1.txt",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/portable/author-response-1.md",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/portable/patch-000.diff",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/portable/patch-001.diff",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/portable/review-manifest.md",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/portable/reviewer-response-1.md",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/request-1.md",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/reviewer-response-1.md",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/run-1.json",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/start-1.txt",
+    "plan/reviews/1456-plan-xpr-20261225-child-direct/validation.txt",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/author-response-1.md",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/end-1.txt",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/portable/author-response-1.md",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/portable/patch-000.diff",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/portable/patch-001.diff",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/portable/review-manifest.md",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/portable/reviewer-response-1.md",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/request-1.md",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/reviewer-response-1.md",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/run-1.json",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/start-1.txt",
+    "plan/reviews/1456-results-xpr-20261225-child-direct/validation.txt"
+  ],
+  "id": 1456,
+  "issue": "https://github.com/kburson/aitm/issues/1456",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1456/story.md",
+  "parent": 1455,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Make existing planning history usable",
+  "trips": []
+}
 ---
 
 # Make existing planning history usable
+
+[Issue](https://github.com/kburson/aitm/issues/1456)
 
 ## Retrospective PR correction · 27 December 2026
 
@@ -72,3 +180,103 @@ Parent #1455 · Rank 10 · P1 · 4 h upper estimate
 Prepare against the exact planning tip using the selected configuration. Inspect the proposal and commit only the required declaration and validated historical bindings on the copy's code branch. Preserve identity across trials. Permit only individually explained deviations. Predict again under committed authority. Apply on copies using the expected tip. Compare the predicted tree or documented deterministic content with both outputs. Verify the installed store, complete legacy ancestry, all story identities, history, parent and dependency edges, preserved attachments and effective issuance fences. Interrupt at publication, restart in a fresh process and independently reconcile before retry. Demonstrate a single result and byte-equivalent restoration of original files and refs in a fresh directory. Deliver the candidate manifest, replay instructions, recovery decision table and reviewed result. Any loss, unresolved required cutover item or unprotected reservation fails.
 
 Apply the common controls in the accepted plan. No authority for live activation or subject operations. A hold leaves this story open.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

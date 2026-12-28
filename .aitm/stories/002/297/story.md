@@ -1,27 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 297
-title: "Qualified Claude foreground Agent accounting"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/297"
-parent: null
-children: [204, 270, 296]
-blocking: []
-blocked-by: []
-created: "2026-11-15T00:08:43Z"
-updated: "2026-11-26T14:48:38.047Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": "Feature"}
-priority: null
-origin: ".aitm/stories/001/100/plan/2026-11-14-100-qualified-monitor-completion-proposal.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-sibling-release-scope", "story": 100, "key": "E100-CLAUDE-FOLDED", "publication": "d752e212895e3dd879d2653defa38bba157de329"}
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    204,
+    270,
+    296
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/project-entry.json"
+  ],
+  "id": 297,
+  "issue": "https://github.com/kburson/aitm/issues/297",
+  "kind": "epic",
+  "origin": ".aitm/stories/001/100/plan/2026-11-14-100-qualified-monitor-completion-proposal.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Qualified Claude foreground Agent accounting",
+  "trips": []
+}
 ---
 
 # Qualified Claude foreground Agent accounting
+
+[Issue](https://github.com/kburson/aitm/issues/297)
 
 ## E100-CLAUDE-FOLDED
 
@@ -38,3 +43,63 @@ Epic #2, C01 and production cutover are excluded.
 **Not delivered.** The legacy Claude foreground Agent monitor epic was superseded by session-owned accounting. Its open legacy work in #204, #270, #272, #273 and #296 was not delivered. #271 remains completed for the native closure proof. The remaining live Claude parent and child attribution, accounting and publication proof carries forward in [#467](https://github.com/kburson/aitm/issues/467).
 
 GitHub records the closure as Not planned. Project 24 records the terminal state as Done.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

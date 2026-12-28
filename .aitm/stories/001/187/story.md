@@ -1,27 +1,50 @@
 ---
-schema: "aitm.story/v0"
-id: 187
-title: "[#181 A02] Resolve timing attribution and the legacy seed"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/187"
-parent: 181
-children: []
-blocking: [188]
-blocked-by: [186]
-created: "2026-11-10T21:02:15Z"
-updated: "2026-11-11T02:43:20Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 3.75, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["plan/jit.md"], "plan": ["plan/jit.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 181, "key": "A02", "path": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md", "publication": "fd5b22ff0c33c582dd9a0926435d071f09ac6156", "raw-sha256": "147cbee5740f725c9c65df9c09034912220d179475dc1c707e0844316a6c1c80", "section-sha256": "451ef49534a5b97aba0fd2923b597cb190c96d664fdbad78a7cf418923c41927"}
+{
+  "blocked-by": [
+    186
+  ],
+  "blocking": [
+    188
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-e326ae24af6dccecdde2a46e-187.json",
+    "plan/delivery-checklist.md",
+    "plan/hosted-verification-r3.json",
+    "plan/jit-review.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "plan/reviews/jit-review-v1.md",
+    "plan/reviews/jit-review-v2.md",
+    "plan/reviews/jit-v1.md",
+    "plan/reviews/jit-v2.md",
+    "retro/2026-11-10-timing-attribution.md"
+  ],
+  "id": 187,
+  "issue": "https://github.com/kburson/aitm/issues/187",
+  "kind": "story",
+  "origin": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md",
+  "parent": 181,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#181 A02] Resolve timing attribution and the legacy seed",
+  "trips": []
+}
 ---
 
 # [#181 A02] Resolve timing attribution and the legacy seed
+
+[Issue](https://github.com/kburson/aitm/issues/187)
 
 [GitHub issue #187](https://github.com/kburson/aitm/issues/187) · [Parent #181](../181/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/fd5b22ff0c33c582dd9a0926435d071f09ac6156/.aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md#L64)
 
@@ -44,3 +67,113 @@ Required predecessors #186. The proposed estimate is 3.75 implementation agent-h
 [Source PR #208](https://github.com/kburson/aitm/pull/208) · [Signed hosted verification](plan/hosted-verification-r3.json) · [Independent review](plan/post-ci-source-review.md) · [Implementer sign-off](retro/2026-11-10-timing-attribution.md).
 
 Verified on trunk at `e4701f2e89d34f93f13d717199254b66aa3f0457`. GitHub is Closed as Completed and the AITM-PY item is Done. #188's A02 prerequisite is delivered.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "refine": {
+    "agent_hours": 3.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

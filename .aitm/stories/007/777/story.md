@@ -1,22 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 777
-title: "[External adapters H02 follow-up] Route CI repair evidence through typed REST"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/777"
-parent: 642
-children: []
-blocking: [695, 795, 819]
-blocked-by: [762, 668]
-created: "2026-12-03T07:08:41Z"
-updated: "2026-12-03T08:46:35Z"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    668,
+    762
+  ],
+  "blocking": [
+    695,
+    795,
+    819
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 777,
+  "issue": "https://github.com/kburson/aitm/issues/777",
+  "kind": "story",
+  "origin": ".aitm/stories/007/777/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters H02 follow-up] Route CI repair evidence through typed REST",
+  "trips": []
+}
 ---
 
-# Route CI repair evidence through typed REST
+# [External adapters H02 follow-up] Route CI repair evidence through typed REST
+
+[Issue](https://github.com/kburson/aitm/issues/777)
 
 [Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/777)
 
@@ -39,3 +54,71 @@ Replace legacy endpoint strings used to authenticate a nominated repair with the
 [Independent source review](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:51:46Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,27 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 1239
-title: "[Core] Supply the private dependency-map export required by the local viewer"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1239"
-parent: 1
-rank: 340
-children: []
-blocking: [1240]
-created: "2026-12-17T22:35:09Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 3.75, "size": "M", "scope": "preliminary implementation"}
-priority: "P3"
-origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [
+    1240
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/agent-cost.md",
+    "retro/checks.json",
+    "retro/qualification.md",
+    "retro/trunk-jobs.json",
+    "retro/verified.json"
+  ],
+  "id": 1239,
+  "issue": "https://github.com/kburson/aitm/issues/1239",
+  "kind": "story",
+  "origin": ".aitm/stories/002/264/plan/viewer-pickup.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core] Supply the private dependency-map export required by the local viewer",
+  "trips": []
+}
 ---
 
 # [Core] Supply the private dependency-map export required by the local viewer
+
+[Issue](https://github.com/kburson/aitm/issues/1239)
 
 Follow-up to #264 · Parent #1 · P3 · Rank 330 · M · Preliminary 3.75 implementation agent-hours. #72 and #250 are delivered. Refine with the Core export owner before coding.
 
@@ -46,3 +53,71 @@ Delivered by [PR #1371](https://github.com/kburson/aitm/pull/1371) at e7423ac871
 | Grok 4.7 · SAR and XPR | 8,832 | 20,789 | 15,052 | 0.04634404 | Unknown |
 
 Reported review usage only. Unattributed usage and billed totals remain unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

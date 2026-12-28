@@ -1,27 +1,64 @@
 ---
-schema: "aitm.story/v0"
-id: 295
-title: "[M08b6] Contain unqualified Claude Agent overlap at the routing journal"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/295"
-parent: 301
-children: []
-blocking: []
-blocked-by: [210, 298]
-created: "2026-11-14T13:11:34Z"
-updated: "2026-11-26T14:43:42.024Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "story": 100, "key": "M08b6", "path": ".aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md", "publication": "54f2a7f93668d1a5c744be8a8a654a51b073e2cc", "raw-sha256": "75d073bda40f545f53f0dac6429dca571875592b864f72a37d17509698d0fd3c"}
+{
+  "blocked-by": [
+    210,
+    298
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-qualified-overlap-1-295.json",
+    "attachments/timing/full-auto-quota-carrier-1-295.json",
+    "attachments/timing/full-auto-quota-joined-1-295.json",
+    "design/2026-11-14-295-claude-evidence-design-r2.md",
+    "design/2026-11-14-295-claude-evidence-design.md",
+    "design/claude-carrier-activation.md",
+    "design/claude-evidence-design-independent-r1.md",
+    "design/claude-evidence-design-independent-r2.md",
+    "plan/2026-11-14-295-claude-cursor-carrier-proposal.md",
+    "plan/2026-11-14-295-claude-joined-evidence.md",
+    "plan/2026-11-14-295-claude-overlap-refine.md",
+    "plan/2026-11-14-295-claude-quota-qualification.md",
+    "plan/claude-overlap-preflight.json",
+    "plan/claude-overlap-refine-r1.md",
+    "plan/claude-quota-channel-readback.json",
+    "plan/claude-quota-controls.txt",
+    "plan/claude-quota-joined-controls.txt",
+    "plan/claude-quota-joined-manifest.json",
+    "plan/claude-quota-pipe-join.json",
+    "plan/claude-quota-prior-inventory.json",
+    "plan/claude-quota-prior-readback-correction.json",
+    "plan/claude-quota-qualification.json",
+    "plan/claude-quota-reopen.json",
+    "plan/claude-quota-three-channel-join.json",
+    "plan/claude-quota-three-channel-monitor-readback.json",
+    "plan/project-entry.json",
+    "plan/project-refine-actual.json",
+    "plan/project-refine.json",
+    "plan/quota-joined-actual.json",
+    "plan/quota-qualification-actual.json",
+    "plan/refine-actual.json",
+    "plan/refine-r1-as-submitted.md",
+    "plan/refine-review-status.json",
+    "plan/retained-native-prefixes.json"
+  ],
+  "id": 295,
+  "issue": "https://github.com/kburson/aitm/issues/295",
+  "kind": "story",
+  "origin": ".aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md",
+  "parent": 301,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M08b6] Contain unqualified Claude Agent overlap at the routing journal",
+  "trips": []
+}
 ---
 
 # [M08b6] Contain unqualified Claude Agent overlap at the routing journal
+
+[Issue](https://github.com/kburson/aitm/issues/295)
 
 [GitHub #295](https://github.com/kburson/aitm/issues/295) · [Independently accepted amendment](https://github.com/kburson/aitm/blob/54f2a7f93668d1a5c744be8a8a654a51b073e2cc/.aitm/stories/001/119/plan/2026-11-13-119-qualified-sources-reacceptance-r3.md).
 
@@ -76,3 +113,71 @@ This work stays open under [#301](https://github.com/kburson/aitm/issues/301). T
 **Not delivered.** The legacy routing journal's overlap hold and expiry contract was not delivered. The accepted session-owned workflow supersedes that monitor path. Folded foreground Claude Agent accounting remains separately tracked in [#297](https://github.com/kburson/aitm/issues/297).
 
 GitHub records the closure as Not planned. Project 24 records the terminal state as Done. [Session-owned scope decision](https://github.com/kburson/aitm/blob/planning/.aitm/stories/001/100/plan/2026-11-25-100-session-owned-scope-disposition.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

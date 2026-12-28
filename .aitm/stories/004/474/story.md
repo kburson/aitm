@@ -1,30 +1,44 @@
 ---
-schema: "aitm.story/v0"
-id: 474
-title: "[Epic] Core — Store readback and publication recovery"
-kind: "epic"
-state: done
-issue: "https://github.com/kburson/aitm/issues/474"
-parent: 1
-children: [16, 17, 18, 23]
-blocking: []
-blocked-by: [8, 13, 15]
-created: "2026-11-27T04:48:42Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 14.5, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP05"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP05","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-rank: 60
+{
+  "blocked-by": [
+    8,
+    13,
+    15
+  ],
+  "blocking": [],
+  "children": [
+    16,
+    17,
+    18,
+    23
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-474.json",
+    "draft.md",
+    "plan/2026-11-27-pickup.md",
+    "plan/2026-11-27-pr-555-composition.json",
+    "plan/2026-11-27-pr-555-source-sar.md",
+    "plan/2026-11-27-pr-555-verifier.json",
+    "retro/2026-11-27-delivery.md"
+  ],
+  "id": 474,
+  "issue": "https://github.com/kburson/aitm/issues/474",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/474/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Store readback and publication recovery",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Store readback and publication recovery
+
+[Issue](https://github.com/kburson/aitm/issues/474)
 
 **GitHub issue:** [#474](https://github.com/kburson/aitm/issues/474)
 
@@ -56,3 +70,103 @@ Estimate: **14.5 implementation agent-hours**, including verification and review
 ## Delivered on November 27, 2026
 
 Linked PR [#555](https://github.com/kburson/aitm/pull/555). Exact reviewed trunk landing `2f5a1f7bf5d33b54cc24dd376d9ee1f377568699`. [Delivery sign-off and Agent Cost](retro/2026-11-27-delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,26 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 455
-title: "[Spike] Investigate session-owned agent activity and cost reporting"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/455"
-parent: null
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-25T15:05:37Z"
-updated: "2026-11-25T15:21:25.060Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/455-findings.md", "attachments/100-child-assessment.md", "attachments/455-pilot-receipt.json", "attachments/455-publisher-receipt.json", "attachments/independent-evidence-review.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/100-child-assessment.md",
+    "attachments/455-findings.md",
+    "attachments/455-pilot-receipt.json",
+    "attachments/455-publisher-receipt.json",
+    "attachments/independent-evidence-review.md",
+    "retro/2026-11-25-spike-sign-off.md"
+  ],
+  "id": 455,
+  "issue": "https://github.com/kburson/aitm/issues/455",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/455/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Investigate session-owned agent activity and cost reporting",
+  "trips": []
+}
 ---
 
 # [Spike] Investigate session-owned agent activity and cost reporting
+
+[Issue](https://github.com/kburson/aitm/issues/455)
 
 [GitHub #455](https://github.com/kburson/aitm/issues/455)
 
@@ -49,3 +56,79 @@ Publish a reuse matrix, a small end-to-end feasibility receipt, and a recommenda
 [Independent evidence review](attachments/independent-evidence-review.md) passed. [Research sign-off](retro/2026-11-25-spike-sign-off.md).
 
 GitHub closed #455 as completed. Project 24 shows Done. The recommendations are recorded for a separate decision on the ten remaining #100 contracts and Core dependencies.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

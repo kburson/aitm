@@ -1,27 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 1387
-kind: "story"
-issue: "https://github.com/kburson/aitm/issues/1387"
-created: "2026-12-21T07:20:57Z"
-last-branch: "planning"
-priority: "P2"
-origin: ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-title: "Bind provider evidence to a verified bill"
-state: "backlog"
-parent: 1380
-rank: 62
-children: []
-blocked-by: [230, 1331, 1384]
-updated: "2026-12-21T07:22:12Z"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
-blocking: [259]
+{
+  "blocked-by": [
+    230,
+    1331,
+    1384
+  ],
+  "blocking": [
+    259
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1387,
+  "issue": "https://github.com/kburson/aitm/issues/1387",
+  "kind": "story",
+  "origin": ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md",
+  "parent": 1380,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "Bind provider evidence to a verified bill",
+  "trips": []
+}
 ---
 
 # Bind provider evidence to a verified bill
+
+[Issue](https://github.com/kburson/aitm/issues/1387)
 
 Parent #1380 · Rank 62 within parent · 4 estimated agent-hours · P2
 
@@ -36,3 +41,55 @@ Direct prerequisites — #230, #1331, #1384. Parent admission also applies.
 No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
 [Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

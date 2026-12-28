@@ -1,27 +1,45 @@
 ---
-schema: "aitm.story/v0"
-id: 1237
-title: "[Core] Add 14 independent housekeeping guards to the library and default Done state"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1237"
-parent: 1
-rank: 320
-children: []
-blocking: []
-created: "2026-12-17T20:03:43Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
-priority: "P1"
-origin: ".aitm/stories/011/1199/plan/housekeeping.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/housekeeping.md"], "plan": ["plan/implementation.md"], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/housekeeping.md",
+    "design/reviews/grok-d1.md",
+    "design/reviews/resolution.md",
+    "plan/implementation.md",
+    "plan/reviews/grok-both1.md",
+    "plan/reviews/grok-both2.md",
+    "plan/reviews/grok-both3.md",
+    "plan/reviews/grok-both4.md",
+    "plan/reviews/grok-code-1.md",
+    "plan/reviews/grok-code-2.md",
+    "plan/reviews/grok-code-3.md",
+    "plan/reviews/grok-code-4.md",
+    "plan/reviews/implementation.md",
+    "retro/agent-cost.md",
+    "retro/delivery.md",
+    "retro/post-merge.json",
+    "retro/pr-checks.json",
+    "retro/verified-pr.json"
+  ],
+  "id": 1237,
+  "issue": "https://github.com/kburson/aitm/issues/1237",
+  "kind": "story",
+  "origin": ".aitm/stories/011/1199/plan/housekeeping.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core] Add 14 independent housekeeping guards to the library and default Done state",
+  "trips": []
+}
 ---
 
 # [Core] Add 14 independent housekeeping guards to the library and default Done state
+
+[Issue](https://github.com/kburson/aitm/issues/1237)
 
 ## Outcome
 
@@ -82,3 +100,87 @@ Backlog story-body updates are future extensions. This story adds no automatic b
 ## Closeout
 
 [PR #1242](https://github.com/kburson/aitm/pull/1242) · [Independent review](plan/reviews/implementation.md) · [Delivery retrospective](retro/delivery.md) · [Agent Cost](retro/agent-cost.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

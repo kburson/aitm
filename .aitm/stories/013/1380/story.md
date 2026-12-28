@@ -1,27 +1,42 @@
 ---
-schema: "aitm.story/v0"
-id: 1380
-kind: "epic"
-issue: "https://github.com/kburson/aitm/issues/1380"
-created: "2026-12-21T07:20:43Z"
-last-branch: "planning"
-priority: "P2"
-origin: ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery.md"], "attachments": []}
-expansions: []
-trips: []
-title: "[Epic] Production metrics publication and Viewer parity"
-state: "ready-for-plan"
-parent: 1
-rank: 600
-children: [1384, 1385, 1386, 257, 1387, 259]
-blocked-by: [1171, 1313, 1331]
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 22.5, "size": "Epic", "scope": "sum of children"}
-blocking: [1381, 1388]
+{
+  "blocked-by": [
+    1171,
+    1313,
+    1331
+  ],
+  "blocking": [
+    1381,
+    1388
+  ],
+  "children": [
+    257,
+    259,
+    1384,
+    1385,
+    1386,
+    1387
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery.md"
+  ],
+  "id": 1380,
+  "issue": "https://github.com/kburson/aitm/issues/1380",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "ready-for-plan",
+  "title": "[Epic] Production metrics publication and Viewer parity",
+  "trips": []
+}
 ---
 
 # [Epic] Production metrics publication and Viewer parity
+
+[Issue](https://github.com/kburson/aitm/issues/1380)
 
 Parent #1 · Rank 465 within parent · 22.5 estimated agent-hours · P2
 
@@ -48,3 +63,71 @@ No activation or release grant. Recheck scope, authorization, estimate, validati
 
 
 [Independent review and issue bindings](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/reviews/2026-12-21-viewer-delivery.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

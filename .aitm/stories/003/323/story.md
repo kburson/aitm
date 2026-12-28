@@ -1,26 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 323
-title: "[#133] Qualify explicit recovery after a missed full-suite slot"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/323"
-parent: 133
-children: []
-blocking: [337]
-blocked-by: [294]
-created: "2026-11-15T17:24:59Z"
-updated: "2026-11-15T23:37:38Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/002/294/plan/2026-11-15-294-cutover-and-rollback-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/start.json", "plan/2026-11-15-323-missed-slot-recovery-plan.md", "plan/2026-11-15-323-missed-slot-recovery-results.md", "plan/qualification-summary.json", "plan/rehearsal-evidence.zip", "plan/reproduction.md", "plan/recipe/acknowledge.py", "plan/recipe/capture.py", "plan/recipe/collect-reference.sh", "plan/recipe/dispatch.py", "plan/recipe/evidence_io.py", "plan/recipe/prepare-packet.py", "plan/recipe/probe-green-hold.sh", "plan/recipe/probe-hold.sh", "plan/recipe/production.py", "plan/recipe/profiles.py", "plan/recipe/repin-lab.sh", "plan/recipe/replay-native.py", "plan/recipe/replay_controls.py", "plan/recipe/setup-lab.sh", "plan/recipe/verify_recovery.py", "plan/recipe/wait-terminal.sh", "plan/recipe/source/operator-recovery.yml", "plan/recipe/source/operator_recovery.py", "plan/recipe/source/run-recovery.sh", "plan/SHA256SUMS", "plan/test-board.json", "plan/in-review-board.json", "plan/missed-slot-recovery-review.md", "plan/delivery.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    294
+  ],
+  "blocking": [
+    337
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-323.json",
+    "plan/2026-11-15-323-missed-slot-recovery-plan.md",
+    "plan/2026-11-15-323-missed-slot-recovery-results.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/in-review-board.json",
+    "plan/missed-slot-recovery-review.md",
+    "plan/qualification-summary.json",
+    "plan/recipe/source/operator-recovery.yml",
+    "plan/reproduction.md",
+    "plan/start.json",
+    "plan/test-board.json"
+  ],
+  "id": 323,
+  "issue": "https://github.com/kburson/aitm/issues/323",
+  "kind": "story",
+  "origin": ".aitm/stories/002/294/plan/2026-11-15-294-cutover-and-rollback-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Qualify explicit recovery after a missed full-suite slot",
+  "trips": []
+}
 ---
 
 # [#133] Qualify explicit recovery after a missed full-suite slot
+
+[Issue](https://github.com/kburson/aitm/issues/323)
 
 Parent #133. Required predecessor #294, delivered. Rank 150, 4 implementation agent-hours, M, P2.
 
@@ -51,3 +68,79 @@ The [signed independent review](plan/missed-slot-recovery-review.md) accepts the
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

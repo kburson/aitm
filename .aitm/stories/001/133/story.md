@@ -1,26 +1,194 @@
 ---
-schema: "aitm.story/v0"
-id: 133
-title: "Test impact analysis, CI sharding, and Stop the Line"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/133"
-parent: null
-children: [138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 267, 277, 278, 279, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 323, 337, 338, 339, 340, 341, 344]
-blocking: []
-blocked-by: []
-created: "2026-11-10T15:32:13Z"
-updated: "2026-11-19T13:57:57Z"
-last-branch: "planning"
-estimate: {"agent-hours": 146.5, "size": "XL"}
-priority: "P2"
-origin: ".aitm/drafts/2026-11/20261110-0915-test-impact-analysis/draft.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": ["design/test-impact-analysis-design.md", "design/2026-11-11-133-merge-only-stop-the-line-design.md", "design/2026-11-11-133-test-execution-and-advisory-selection-design.md"], "plan": ["plan/test-impact-analysis-implementation-plan.md", "plan/2026-11-11-133-merge-only-stop-the-line.md", "plan/2026-11-11-133-test-execution-and-advisory-selection.md", "plan/2026-11-12-133-advisory-and-qualification-replan.md", "plan/reviews/2026-11-12-133-advisory-and-qualification-replan-review.md", "plan/2026-11-12-133-advisory-and-qualification-readback.json", "plan/2026-11-12-133-rank-order.md", "plan/2026-11-12-133-ci-warning-manual-recovery-replan.md", "plan/reviews/2026-11-12-133-ci-warning-manual-recovery-replan-review.md", "plan/2026-11-12-133-ci-warning-manual-recovery-readback.json", "plan/2026-11-14-133-behavior-driven-validation-plan.md", "plan/reviews/2026-11-14-133-behavior-driven-validation-plan-review.md", "plan/2026-11-14-133-behavior-validation-readback.json", "plan/2026-11-16-133-pr-feedback-replacement.md", "plan/2026-11-16-133-decomposition.md", "plan/2026-11-16-133-reduced-scope-acceptance.md", "retro/2026-11-16-133-delivery.md", "plan/closure-receipt.json"], "attachments": ["attachments/2026-11-11-merge-fence-design-evidence.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    267,
+    277,
+    278,
+    279,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    323,
+    337,
+    338,
+    339,
+    340,
+    341,
+    344
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-11-merge-fence-design-evidence.md",
+    "attachments/2026-11-16-133-child-actual.md",
+    "design/2026-11-11-133-merge-only-stop-the-line-design.md",
+    "design/2026-11-11-133-test-execution-and-advisory-selection-design.md",
+    "design/independent-deployment-enhancement.md",
+    "design/reviews/README.md",
+    "design/reviews/sar-2026-11-10-tia-design/author-response-1.md",
+    "design/reviews/sar-2026-11-10-tia-design/author-response-2.md",
+    "design/reviews/sar-2026-11-10-tia-design/patch-000.diff",
+    "design/reviews/sar-2026-11-10-tia-design/patch-001.diff",
+    "design/reviews/sar-2026-11-10-tia-design/patch-002.diff",
+    "design/reviews/sar-2026-11-10-tia-design/review-manifest.md",
+    "design/reviews/sar-2026-11-10-tia-design/reviewer-response-1.md",
+    "design/reviews/sar-2026-11-10-tia-design/reviewer-response-2.md",
+    "design/reviews/spr-2026-11-10-tia-design/author-response-1.md",
+    "design/reviews/spr-2026-11-10-tia-design/author-response-2.md",
+    "design/reviews/spr-2026-11-10-tia-design/patch-000.diff",
+    "design/reviews/spr-2026-11-10-tia-design/patch-001.diff",
+    "design/reviews/spr-2026-11-10-tia-design/patch-002.diff",
+    "design/reviews/spr-2026-11-10-tia-design/review-manifest.md",
+    "design/reviews/spr-2026-11-10-tia-design/reviewer-response-1.md",
+    "design/reviews/spr-2026-11-10-tia-design/reviewer-response-2.md",
+    "design/reviews/xpr-2026-11-10-tia-design/author-response-1.md",
+    "design/reviews/xpr-2026-11-10-tia-design/author-response-2.md",
+    "design/reviews/xpr-2026-11-10-tia-design/native/spec/2026-11-10-test-impact-analysis-design-review-d895f6d52c2abd3dcb7ec33bd40b2bee/review-d895f6d52c2abd3dcb7ec33bd40b2bee-author-response-1.md",
+    "design/reviews/xpr-2026-11-10-tia-design/native/spec/2026-11-10-test-impact-analysis-design-review-d895f6d52c2abd3dcb7ec33bd40b2bee/review-d895f6d52c2abd3dcb7ec33bd40b2bee-review-manifest.md",
+    "design/reviews/xpr-2026-11-10-tia-design/native/spec/2026-11-10-test-impact-analysis-design-review-d895f6d52c2abd3dcb7ec33bd40b2bee/review-d895f6d52c2abd3dcb7ec33bd40b2bee-reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-10-tia-design/native/spec/2026-11-10-test-impact-analysis-design-review-d895f6d52c2abd3dcb7ec33bd40b2bee/review-d895f6d52c2abd3dcb7ec33bd40b2bee-reviewer-response-2.md",
+    "design/reviews/xpr-2026-11-10-tia-design/patch-000.diff",
+    "design/reviews/xpr-2026-11-10-tia-design/patch-001.diff",
+    "design/reviews/xpr-2026-11-10-tia-design/patch-002.diff",
+    "design/reviews/xpr-2026-11-10-tia-design/read-audit-round-1.json",
+    "design/reviews/xpr-2026-11-10-tia-design/read-audit-round-2.json",
+    "design/reviews/xpr-2026-11-10-tia-design/retrieval-audit.md",
+    "design/reviews/xpr-2026-11-10-tia-design/review-instructions.md",
+    "design/reviews/xpr-2026-11-10-tia-design/review-manifest.md",
+    "design/reviews/xpr-2026-11-10-tia-design/reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-10-tia-design/reviewer-response-2.md",
+    "design/test-impact-analysis-design.md",
+    "draft.md",
+    "plan/2026-11-11-133-merge-only-stop-the-line.md",
+    "plan/2026-11-11-133-test-execution-and-advisory-selection.md",
+    "plan/2026-11-12-133-advisory-and-qualification-readback.json",
+    "plan/2026-11-12-133-advisory-and-qualification-replan.md",
+    "plan/2026-11-12-133-ci-warning-manual-recovery-readback.json",
+    "plan/2026-11-12-133-ci-warning-manual-recovery-replan.md",
+    "plan/2026-11-12-133-rank-order.md",
+    "plan/2026-11-14-133-behavior-driven-validation-plan.md",
+    "plan/2026-11-14-133-behavior-validation-readback.json",
+    "plan/2026-11-16-133-decomposition.md",
+    "plan/2026-11-16-133-pr-feedback-replacement.md",
+    "plan/2026-11-16-133-reduced-scope-acceptance.md",
+    "plan/closure-receipt.json",
+    "plan/independent-deployment-enhancement.md",
+    "plan/leaf-issue-receipt.json",
+    "plan/leaf-stories.md",
+    "plan/reviews/2026-11-11-133-158-merge-only-builder-check.md",
+    "plan/reviews/2026-11-12-133-advisory-and-qualification-replan-review.md",
+    "plan/reviews/2026-11-12-133-ci-warning-manual-recovery-replan-review.md",
+    "plan/reviews/2026-11-14-133-behavior-driven-validation-plan-review.md",
+    "plan/reviews/README.md",
+    "plan/reviews/sar-2026-11-10-tia-plan/author-response-1.md",
+    "plan/reviews/sar-2026-11-10-tia-plan/author-response-2.md",
+    "plan/reviews/sar-2026-11-10-tia-plan/patch-000.diff",
+    "plan/reviews/sar-2026-11-10-tia-plan/patch-001.diff",
+    "plan/reviews/sar-2026-11-10-tia-plan/patch-002.diff",
+    "plan/reviews/sar-2026-11-10-tia-plan/review-manifest.md",
+    "plan/reviews/sar-2026-11-10-tia-plan/reviewer-response-1.md",
+    "plan/reviews/sar-2026-11-10-tia-plan/reviewer-response-2.md",
+    "plan/reviews/spr-2026-11-10-tia-plan/author-response-1.md",
+    "plan/reviews/spr-2026-11-10-tia-plan/author-response-2.md",
+    "plan/reviews/spr-2026-11-10-tia-plan/author-response-3.md",
+    "plan/reviews/spr-2026-11-10-tia-plan/patch-000.diff",
+    "plan/reviews/spr-2026-11-10-tia-plan/patch-001.diff",
+    "plan/reviews/spr-2026-11-10-tia-plan/patch-002.diff",
+    "plan/reviews/spr-2026-11-10-tia-plan/patch-003.diff",
+    "plan/reviews/spr-2026-11-10-tia-plan/review-manifest.md",
+    "plan/reviews/spr-2026-11-10-tia-plan/reviewer-response-1.md",
+    "plan/reviews/spr-2026-11-10-tia-plan/reviewer-response-2.md",
+    "plan/reviews/spr-2026-11-10-tia-plan/reviewer-response-3.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/author-response-1.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/author-response-2.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/author-response-3.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/native/plan/2026-11-10-test-impact-analysis-implementation-plan-review-baca25051170651fc4512589bc73be80/review-baca25051170651fc4512589bc73be80-author-response-1.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/native/plan/2026-11-10-test-impact-analysis-implementation-plan-review-baca25051170651fc4512589bc73be80/review-baca25051170651fc4512589bc73be80-author-response-2.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/native/plan/2026-11-10-test-impact-analysis-implementation-plan-review-baca25051170651fc4512589bc73be80/review-baca25051170651fc4512589bc73be80-review-manifest.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/native/plan/2026-11-10-test-impact-analysis-implementation-plan-review-baca25051170651fc4512589bc73be80/review-baca25051170651fc4512589bc73be80-reviewer-response-1.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/native/plan/2026-11-10-test-impact-analysis-implementation-plan-review-baca25051170651fc4512589bc73be80/review-baca25051170651fc4512589bc73be80-reviewer-response-2.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/native/plan/2026-11-10-test-impact-analysis-implementation-plan-review-baca25051170651fc4512589bc73be80/review-baca25051170651fc4512589bc73be80-reviewer-response-3.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/patch-000.diff",
+    "plan/reviews/xpr-2026-11-10-tia-plan/patch-001.diff",
+    "plan/reviews/xpr-2026-11-10-tia-plan/patch-002.diff",
+    "plan/reviews/xpr-2026-11-10-tia-plan/patch-003.diff",
+    "plan/reviews/xpr-2026-11-10-tia-plan/read-audit-round-1.json",
+    "plan/reviews/xpr-2026-11-10-tia-plan/read-audit-round-2.json",
+    "plan/reviews/xpr-2026-11-10-tia-plan/read-audit-round-3.json",
+    "plan/reviews/xpr-2026-11-10-tia-plan/retrieval-audit.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/review-instructions.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/review-manifest.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/reviewer-response-1.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/reviewer-response-2.md",
+    "plan/reviews/xpr-2026-11-10-tia-plan/reviewer-response-3.md",
+    "plan/test-impact-analysis-implementation-plan.md",
+    "retro/2026-11-16-133-delivery.md"
+  ],
+  "id": 133,
+  "issue": "https://github.com/kburson/aitm/issues/133",
+  "kind": "epic",
+  "origin": ".aitm/stories/001/133/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Test impact analysis, CI sharding, and Stop the Line",
+  "trips": []
+}
 ---
 
 # Test impact analysis, CI sharding, and Stop the Line
+
+[Issue](https://github.com/kburson/aitm/issues/133)
 
 [GitHub issue #133](https://github.com/kburson/aitm/issues/133)
 
@@ -194,3 +362,95 @@ The full suite already uses three workers and may take up to 20 minutes. [#340](
 ## Closure
 
 GitHub closed #133 as Completed at 2026-11-16T20:10:56Z. Project 24 shows Done with Delivered disposition. [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

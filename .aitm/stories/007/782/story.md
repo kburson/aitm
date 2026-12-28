@@ -1,22 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 782
-title: "[External adapters C04 prerequisite] Qualify Linux observer coverage for real Git helpers"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/782"
-parent: 642
-children: []
-blocking: [694, 802, 836]
-blocked-by: [755]
-created: "2026-12-03T07:18:32Z"
-updated: "2026-12-03T08:01:42Z"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    755
+  ],
+  "blocking": [
+    694,
+    802,
+    836
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 782,
+  "issue": "https://github.com/kburson/aitm/issues/782",
+  "kind": "story",
+  "origin": ".aitm/stories/007/782/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters C04 prerequisite] Qualify Linux observer coverage for real Git helpers",
+  "trips": []
+}
 ---
 
-# Qualify Linux observer coverage for real Git helpers
+# [External adapters C04 prerequisite] Qualify Linux observer coverage for real Git helpers
+
+[Issue](https://github.com/kburson/aitm/issues/782)
 
 [Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/782)
 
@@ -39,3 +53,71 @@ Extend the calibrated Linux process observer to attribute Git's real executable 
 [Independent source review](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:01:20Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

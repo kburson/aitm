@@ -1,26 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 337
-title: "[#133] Measure full PR validation and rehearse rollback to #103"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/337"
-parent: 133
-children: []
-blocking: [338, 339]
-blocked-by: [323]
-created: "2026-11-15T23:37:40Z"
-updated: "2026-11-16T06:14:54Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/003/323/plan/2026-11-15-323-missed-slot-recovery-results.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/start.json", "plan/2026-11-15-337-full-pr-and-rollback-plan.md", "plan/production-readout.md", "plan/production-evidence.zip", "plan/2026-11-15-337-full-pr-and-rollback-results.md", "plan/qualification-summary.json", "plan/rollback-evidence.zip", "plan/restore-review.md", "plan/reproduction.md", "plan/SHA256SUMS", "plan/full-pr-rollback-review.md", "plan/delivery.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    323
+  ],
+  "blocking": [
+    338,
+    339
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-337.json",
+    "plan/2026-11-15-337-full-pr-and-rollback-plan.md",
+    "plan/2026-11-15-337-full-pr-and-rollback-results.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/full-pr-rollback-review.md",
+    "plan/production-readout.md",
+    "plan/qualification-summary.json",
+    "plan/reproduction.md",
+    "plan/restore-review.md",
+    "plan/start.json"
+  ],
+  "id": 337,
+  "issue": "https://github.com/kburson/aitm/issues/337",
+  "kind": "story",
+  "origin": ".aitm/stories/003/323/plan/2026-11-15-323-missed-slot-recovery-results.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Measure full PR validation and rehearse rollback to #103",
+  "trips": []
+}
 ---
 
 # [#133] Measure full PR validation and rehearse rollback to #103
+
+[Issue](https://github.com/kburson/aitm/issues/337)
 
 Parent #133. Required predecessor #323, delivered. Rank 160, 4 implementation agent-hours, M, P2.
 
@@ -55,3 +72,79 @@ Eight consecutive delivered PRs from the measurement window. [Timings](plan/prod
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

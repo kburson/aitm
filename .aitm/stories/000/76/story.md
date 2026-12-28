@@ -1,30 +1,60 @@
 ---
-schema: "aitm.story/v0"
-id: 76
-title: "[Core C71] Bounded Refine split and kind invalidation"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/76"
-parent: 479
-children: []
-blocking: [38, 40, 66, 504]
-blocked-by: [26, 35, 36, 37]
-created: "2026-11-09T13:42:07Z"
-updated: "2026-11-28T08:43:15.487873+00:00"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c71-bounded-refine-split-and-kind-invalidation"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C71", "parent": 479}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-28-pickup.md", "plan/2026-11-28-pr-587-verification.md", "plan/2026-11-28-pr-587-source-sar.md", "plan/2026-11-28-pr-587-hosted.json", "plan/2026-11-28-pr-587-verifier.json", "plan/2026-11-28-pr-587-premerge-verifier.json", "plan/2026-11-28-pr-587-source-sar.json", "plan/2026-11-28-pr-587-branch-gates.json", "plan/2026-11-28-pr-587-delivery.json", "plan/2026-11-28-pr-587-native-link.json", "plan/2026-11-28-pr-587-readiness.json"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":479,"design_sources":[2],"scope_entry":"C71","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-linked-pr: "https://github.com/kburson/aitm/pull/587"
+{
+  "blocked-by": [
+    26,
+    35,
+    36,
+    37
+  ],
+  "blocking": [
+    38,
+    40,
+    66,
+    504
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-76.json",
+    "draft.md",
+    "plan/2026-11-28-pickup.md",
+    "plan/2026-11-28-pr-587-branch-gates.json",
+    "plan/2026-11-28-pr-587-delivery.json",
+    "plan/2026-11-28-pr-587-hosted.json",
+    "plan/2026-11-28-pr-587-native-link.json",
+    "plan/2026-11-28-pr-587-premerge-verifier.json",
+    "plan/2026-11-28-pr-587-readiness.json",
+    "plan/2026-11-28-pr-587-source-sar.json",
+    "plan/2026-11-28-pr-587-source-sar.md",
+    "plan/2026-11-28-pr-587-verification.md",
+    "plan/2026-11-28-pr-587-verifier.json",
+    "retro/2026-11-28-delivery.md"
+  ],
+  "id": 76,
+  "issue": "https://github.com/kburson/aitm/issues/76",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 479,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C71] Bounded Refine split and kind invalidation",
+  "trips": []
+}
 ---
 
 # [Core C71] Bounded Refine split and kind invalidation
+
+[Issue](https://github.com/kburson/aitm/issues/76)
 
 ## Accepted workflow reconciliation
 
@@ -96,3 +126,89 @@ The current accepted parent section is published `bd4adf06c90fcf02bf0930bbdec5d4
 ## Verified delivery
 
 [Scoped JIT](plan/2026-11-28-pickup.md) · [Coordinator sign-off and Agent Cost](retro/2026-11-28-delivery.md) · [Native Linked PR #587](https://github.com/kburson/aitm/pull/587).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

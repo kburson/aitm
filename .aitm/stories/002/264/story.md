@@ -1,26 +1,79 @@
 ---
-schema: "aitm.story/v0"
-id: 264
-title: "Add epic dependency maps for planning and the story viewer"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/264"
-parent: null
-children: [1228, 1229, 1230]
-blocking: []
-blocked-by: []
-created: "2026-11-12T15:02:03Z"
-updated: "2026-12-17T22:38:28.636Z"
-last-branch: "planning"
-estimate: {"agent-hours": 13.75, "size": "Epic", "scope": "static D1-D4, shared batch once"}
-priority: "P3"
-origin: ".aitm/drafts/2026-11/20261112-0820-epic-dependency-maps/draft.md"
-files: {"draft":"draft.md","events":"events.jsonl","design":["design/dependency-maps.md"],"plan":["plan/dependency-maps-implementation-plan.md"],"attachments":["attachments/pre-graduation-review/"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    1228,
+    1229,
+    1230
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/pre-graduation-review/design-reviews/README.md",
+    "attachments/pre-graduation-review/design-reviews/sar-2026-11-12/review-manifest.md",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/author-response-1.md",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/author-response-2.md",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/patch-000.diff",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/patch-001.diff",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/patch-002.diff",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/review-manifest.md",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/reviewer-response-1.md",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/reviewer-response-2.md",
+    "attachments/pre-graduation-review/design-reviews/spr-2026-11-12/reviewer-response-3.md",
+    "attachments/pre-graduation-review/design-reviews/xpr-2026-11-12/full-read-audit.json",
+    "attachments/pre-graduation-review/design-reviews/xpr-2026-11-12/revision-001.diff",
+    "attachments/pre-graduation-review/design-reviews/xpr-2026-11-12/spec/2026-11-12-draft-review-029d47650b7278b302b26a3ad62af7a7/review-029d47650b7278b302b26a3ad62af7a7-author-response-1.md",
+    "attachments/pre-graduation-review/design-reviews/xpr-2026-11-12/spec/2026-11-12-draft-review-029d47650b7278b302b26a3ad62af7a7/review-029d47650b7278b302b26a3ad62af7a7-review-manifest.md",
+    "attachments/pre-graduation-review/design-reviews/xpr-2026-11-12/spec/2026-11-12-draft-review-029d47650b7278b302b26a3ad62af7a7/review-029d47650b7278b302b26a3ad62af7a7-reviewer-response-1.md",
+    "attachments/pre-graduation-review/design-reviews/xpr-2026-11-12/spec/2026-11-12-draft-review-029d47650b7278b302b26a3ad62af7a7/review-029d47650b7278b302b26a3ad62af7a7-reviewer-response-2.md",
+    "attachments/pre-graduation-review/draft.md",
+    "attachments/pre-graduation-review/review.md",
+    "design/dependency-maps.md",
+    "design/reviews/README.md",
+    "design/reviews/spr/reviewer-response-1.md",
+    "design/reviews/spr/reviewer-response-2.md",
+    "design/reviews/xpr/full-read-audit.json",
+    "design/reviews/xpr/spec/2026-11-12-dependency-maps-review-93e744c9779ee4cd9f592c59ba00364a/review-93e744c9779ee4cd9f592c59ba00364a-author-response-1.md",
+    "design/reviews/xpr/spec/2026-11-12-dependency-maps-review-93e744c9779ee4cd9f592c59ba00364a/review-93e744c9779ee4cd9f592c59ba00364a-review-manifest.md",
+    "design/reviews/xpr/spec/2026-11-12-dependency-maps-review-93e744c9779ee4cd9f592c59ba00364a/review-93e744c9779ee4cd9f592c59ba00364a-reviewer-response-1.md",
+    "design/reviews/xpr/spec/2026-11-12-dependency-maps-review-93e744c9779ee4cd9f592c59ba00364a/review-93e744c9779ee4cd9f592c59ba00364a-reviewer-response-2.md",
+    "draft.md",
+    "plan/delivery-checklist.md",
+    "plan/dependency-maps-implementation-plan.md",
+    "plan/project-entry.json",
+    "plan/reviews/README.md",
+    "plan/reviews/spr/author-dispositions.md",
+    "plan/reviews/spr/reviewer-response-1.md",
+    "plan/reviews/spr/reviewer-response-2.md",
+    "plan/reviews/spr/reviewer-response-3.md",
+    "plan/reviews/xpr-final/full-read-audit.json",
+    "plan/reviews/xpr-final/plan/2026-11-12-dependency-maps-implementation-plan-review-51ac63c23fa8c6be29d5f7e1f972cf91/review-51ac63c23fa8c6be29d5f7e1f972cf91-review-manifest.md",
+    "plan/reviews/xpr-final/plan/2026-11-12-dependency-maps-implementation-plan-review-51ac63c23fa8c6be29d5f7e1f972cf91/review-51ac63c23fa8c6be29d5f7e1f972cf91-reviewer-response-1.md",
+    "plan/reviews/xpr/full-read-audit.json",
+    "plan/reviews/xpr/plan/2026-11-12-dependency-maps-implementation-plan-review-6ed9de683e9ba54e0a3bee5ed08392b2/review-6ed9de683e9ba54e0a3bee5ed08392b2-author-response-1.md",
+    "plan/reviews/xpr/plan/2026-11-12-dependency-maps-implementation-plan-review-6ed9de683e9ba54e0a3bee5ed08392b2/review-6ed9de683e9ba54e0a3bee5ed08392b2-review-manifest.md",
+    "plan/reviews/xpr/plan/2026-11-12-dependency-maps-implementation-plan-review-6ed9de683e9ba54e0a3bee5ed08392b2/review-6ed9de683e9ba54e0a3bee5ed08392b2-reviewer-response-1.md",
+    "plan/reviews/xpr/plan/2026-11-12-dependency-maps-implementation-plan-review-6ed9de683e9ba54e0a3bee5ed08392b2/review-6ed9de683e9ba54e0a3bee5ed08392b2-reviewer-response-2.md",
+    "plan/viewer-pickup.md",
+    "retro/1241-hosted-synthetic.md",
+    "retro/delivery.md"
+  ],
+  "id": 264,
+  "issue": "https://github.com/kburson/aitm/issues/264",
+  "kind": "epic",
+  "origin": ".aitm/stories/002/264/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Add epic dependency maps for planning and the story viewer",
+  "trips": []
+}
 ---
 
-# #264 Add epic dependency maps for planning and the story viewer
+# Add epic dependency maps for planning and the story viewer
+
+[Issue](https://github.com/kburson/aitm/issues/264)
 
 ## Scope decision and signoff · 2026-12-17
 
@@ -65,3 +118,79 @@ D1 through D4 reached trunk in [#1233](https://github.com/kburson/aitm/pull/1233
 **Actual 7.2778 h** · Partial · Status reconstruction · delivery review only.
 
 Calculation `round(26200 seconds / 3600, 4) = 7.2778 h`. Project 24 Planning at 2026-12-17T15:20:49Z through GitHub closure at 2026-12-17T22:37:29Z. Includes CI, review, pauses and time awaiting closure. Individual owner-only waits could not be isolated. Use only for delivery review. Continuous enrollment and a separate acknowledged endpoint are required for verified delivery. Exclude from estimator training. Includes time between the static delivery and scope decision. The epic has no single enrolled end-to-end receipt. Parallel children count once.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

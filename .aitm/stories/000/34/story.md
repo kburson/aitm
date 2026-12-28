@@ -1,29 +1,56 @@
 ---
-schema: "aitm.story/v0"
-id: 34
-title: "[Core C25] Live review capsules and qualified turn timing"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/34"
-parent: 477
-children: []
-blocking: [35, 53, 229]
-blocked-by: [17, 28, 33]
-created: "2026-11-09T08:01:49Z"
-updated: "2026-11-28T05:37:08.339399+00:00"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c25-live-review-capsules-and-qualified-turn-timing"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-27-pickup.md", "plan/2026-11-27-pr-577-verification.md", "plan/2026-11-27-pr-577-source-sar.md", "plan/2026-11-27-pr-577-hosted.json", "plan/2026-11-27-pr-577-verifier.json", "plan/2026-11-27-pr-577-premerge-verifier.json", "plan/2026-11-27-pr-577-source-sar.json", "plan/2026-11-27-pr-577-branch-gates.json", "plan/2026-11-27-pr-577-delivery.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C25", "parent": 477}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":477,"design_sources":[2],"scope_entry":"C25","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    17,
+    28,
+    33
+  ],
+  "blocking": [
+    35,
+    53,
+    229
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-34.json",
+    "draft.md",
+    "plan/2026-11-27-pickup.md",
+    "plan/2026-11-27-pr-577-branch-gates.json",
+    "plan/2026-11-27-pr-577-delivery.json",
+    "plan/2026-11-27-pr-577-hosted.json",
+    "plan/2026-11-27-pr-577-premerge-verifier.json",
+    "plan/2026-11-27-pr-577-source-sar.json",
+    "plan/2026-11-27-pr-577-source-sar.md",
+    "plan/2026-11-27-pr-577-verification.md",
+    "plan/2026-11-27-pr-577-verifier.json",
+    "retro/2026-11-27-delivery.md"
+  ],
+  "id": 34,
+  "issue": "https://github.com/kburson/aitm/issues/34",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 477,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C25] Live review capsules and qualified turn timing",
+  "trips": []
+}
 ---
 
 # [Core C25] Live review capsules and qualified turn timing
+
+[Issue](https://github.com/kburson/aitm/issues/34)
 
 ## Accepted workflow reconciliation
 
@@ -107,3 +134,89 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Scoped manual pickup and verified delivery
 
 [Scoped JIT](plan/2026-11-27-pickup.md) · [Coordinator sign-off and Agent Cost](retro/2026-11-27-delivery.md) · [Native Linked PR #577](https://github.com/kburson/aitm/pull/577).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

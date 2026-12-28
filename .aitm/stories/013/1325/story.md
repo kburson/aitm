@@ -1,27 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 1325
-title: "[Epic] M13 · Reconcile active stories and supplement history"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1325"
-parent: 1
-rank: 580
-children: [1326, 1327, 1328, 1329, 1330]
-blocking: [1338]
-created: "2026-12-19T06:47:06Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 20, "size": "Epic", "scope": "sum of children"}
-priority: "P3"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1305, 1319]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1305,
+    1319
+  ],
+  "blocking": [
+    1338
+  ],
+  "children": [
+    1326,
+    1327,
+    1328,
+    1329,
+    1330
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1325,
+  "issue": "https://github.com/kburson/aitm/issues/1325",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M13 · Reconcile active stories and supplement history",
+  "trips": []
+}
 ---
 
 # [Epic] M13 · Reconcile active stories and supplement history
+
+[Issue](https://github.com/kburson/aitm/issues/1325)
 
 Parent #1 · P3 · Rank 450 · Epic · 20 agent-hours
 
@@ -52,3 +62,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1328](https://github.com/kburson/aitm/issues/1328) · M13.3 · Handle removed states through authorized routes
 - [#1329](https://github.com/kburson/aitm/issues/1329) · M13.4 · Resume incremental validation across competing changes
 - [#1330](https://github.com/kburson/aitm/issues/1330) · M13.5 · Supplement closed records without changing verdicts
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

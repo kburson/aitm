@@ -1,26 +1,40 @@
 ---
-schema: "aitm.story/v0"
-id: 365
-title: "Record the scheduled-failure flag"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/365"
-parent: 362
-children: []
-blocking: [366]
-blocked-by: [363, 364]
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-22T21:45:03Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-21-365-delivery-plan.md", "plan/2026-11-21-365-jit-and-test.md", "plan/2026-11-22-365-actions-token-amendment.md"], "attachments": ["attachments/2026-11-21-365-trusted-draft-pr-419.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    363,
+    364
+  ],
+  "blocking": [
+    366
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-21-365-trusted-draft-pr-419.json",
+    "attachments/2026-11-22-365-activation.json",
+    "attachments/2026-11-22-365-trusted-pr-419.json",
+    "plan/2026-11-21-365-delivery-plan.md",
+    "plan/2026-11-21-365-jit-and-test.md",
+    "plan/2026-11-22-365-account-token-spike.md",
+    "plan/2026-11-22-365-actions-token-amendment.md",
+    "retro/2026-11-22-365-sign-off.md"
+  ],
+  "id": 365,
+  "issue": "https://github.com/kburson/aitm/issues/365",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": 362,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Record the scheduled-failure flag",
+  "trips": []
+}
 ---
 
 # Record the scheduled-failure flag
+
+[Issue](https://github.com/kburson/aitm/issues/365)
 
 [GitHub issue #365](https://github.com/kburson/aitm/issues/365) · [Parent #362](../362/story.md) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -42,3 +56,79 @@ Publish one durable advisory from the authenticated scheduled sweep into the sto
 [Owner-approved Actions token amendment](plan/2026-11-22-365-actions-token-amendment.md).
 
 [Verified delivery and sign-off](retro/2026-11-22-365-sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

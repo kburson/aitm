@@ -1,26 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 442
-title: "Roll up epic trails, handoffs and overlapping agent effort"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/442"
-parent: 435
-children: []
-blocking: [443]
-blocked-by: [437]
-created: "2026-11-25T03:17:32Z"
-updated: "2026-11-25T13:27:16.081Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "L"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-25-trail-rollup.md"], "attachments": ["attachments/trusted-pr-451.json", "attachments/pr-451-test-mix.json", "attachments/pr-451-source-review.md", "attachments/timing/442-delivery-native-engagement-20261125-442.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    437
+  ],
+  "blocking": [
+    443
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/pr-451-source-review.md",
+    "attachments/pr-451-test-mix.json",
+    "attachments/timing/442-delivery-native-engagement-20261125-442.json",
+    "attachments/trusted-pr-451.json",
+    "plan/2026-11-25-trail-rollup.md",
+    "retro/2026-11-25-delivery-sign-off.md"
+  ],
+  "id": 442,
+  "issue": "https://github.com/kburson/aitm/issues/442",
+  "kind": "story",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": 435,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Roll up epic trails, handoffs and overlapping agent effort",
+  "trips": []
+}
 ---
 
 # Roll up epic trails, handoffs and overlapping agent effort
+
+[Issue](https://github.com/kburson/aitm/issues/442)
 
 [GitHub #442](https://github.com/kburson/aitm/issues/442) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -76,3 +87,79 @@ Cached input counts provider-reported cache reads. New input counts input withou
 **Combined cost reference for observed delivery $2.660992.** Including the completed timing backfill, the reference is **$3.387514**. These sums combine the Codex API estimate and Grok's reported amount. **Verified billed story cost is unknown.** Usage and cost are unknown for both Claude turns and the interrupted Grok turn. The table covers completed work before this reporting turn.
 
 Codex estimates apply GPT-6.2 Sol standard API pricing to each native request, with cached input priced separately. All observed requests were within the short-context tier. Grok dollars use the native settled turn ticks at 10 billion ticks per USD. The engagement subtotals sum independent agents and exclude passive CI waits. The board's delivery Actual is 0.5195 agent-hours. [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [xAI tick conversion](https://docs.x.ai/developers/cost-tracking#how-it-works) · [Engagement evidence](attachments/timing/442-delivery-native-engagement-20261125-442.json)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

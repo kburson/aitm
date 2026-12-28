@@ -1,29 +1,64 @@
 ---
-schema: "aitm.story/v0"
-id: 506
-title: "[Core C102] Same-attempt Review to Dev rework"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/506"
-parent: 484
-children: []
-blocking: [65, 80, 513]
-blocked-by: [37, 40, 45]
-created: "2026-11-27T04:49:11Z"
-updated: "2026-11-30T15:43:12Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C102"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-30-planning-admission.md", "plan/2026-11-30-dev-admission.md"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":484,"design_sources":[2],"scope_entry":"C102","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    37,
+    40,
+    45
+  ],
+  "blocking": [
+    65,
+    80,
+    513
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/c102-native-engagement-1-506.json",
+    "attachments/timing/c102-native-engagement-2-506.json",
+    "draft.md",
+    "plan/2026-11-30-dev-admission.json",
+    "plan/2026-11-30-dev-admission.md",
+    "plan/2026-11-30-planning-admission.json",
+    "plan/2026-11-30-planning-admission.md",
+    "plan/2026-11-30-pr-626-after-readiness-gates.json",
+    "plan/2026-11-30-pr-626-before-readiness-gates.json",
+    "plan/2026-11-30-pr-626-coordinator-disposition.md",
+    "plan/2026-11-30-pr-626-delivery.json",
+    "plan/2026-11-30-pr-626-final-pr-gates.json",
+    "plan/2026-11-30-pr-626-github-landing.json",
+    "plan/2026-11-30-pr-626-hosted.json",
+    "plan/2026-11-30-pr-626-integration-alerts.json",
+    "plan/2026-11-30-pr-626-native-review.json",
+    "plan/2026-11-30-pr-626-packet-identity.json",
+    "plan/2026-11-30-pr-626-readiness.json",
+    "plan/2026-11-30-pr-626-review-admission.md",
+    "plan/2026-11-30-pr-626-source-sar.json",
+    "plan/2026-11-30-pr-626-source-sar.md",
+    "plan/2026-11-30-pr-626-target-branch-gates.json",
+    "plan/2026-11-30-pr-626-target-rules.json",
+    "plan/2026-11-30-pr-626-verifier-before-readiness.json",
+    "plan/2026-11-30-pr-626-verifier-premerge.json",
+    "retro/2026-11-30-506-agent-cost.md",
+    "retro/2026-11-30-506-delivery.md",
+    "retro/2026-11-30-506-native-completion.json"
+  ],
+  "id": 506,
+  "issue": "https://github.com/kburson/aitm/issues/506",
+  "kind": "story",
+  "last-worktree": "0eb41cf7875f116387a5ceddb8444c0b2d01cb2bbe798520f2cabb10fdf34b4b",
+  "origin": ".aitm/stories/005/506/events.jsonl#L1",
+  "parent": 484,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C102] Same-attempt Review to Dev rework",
+  "trips": []
+}
 ---
 
 # [Core C102] Same-attempt Review to Dev rework
+
+[Issue](https://github.com/kburson/aitm/issues/506)
 
 **GitHub issue:** [#506](https://github.com/kburson/aitm/issues/506)
 
@@ -44,3 +79,103 @@ Parent: #484. Core coordination: #2. State: Ready for Planning.
 ## Delivery
 
 [Verified C102 delivery](retro/2026-11-30-506-delivery.md) · [Agent Cost](retro/2026-11-30-506-agent-cost.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

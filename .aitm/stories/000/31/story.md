@@ -1,29 +1,58 @@
 ---
-schema: "aitm.story/v0"
-id: 31
-title: "[Core C34] Offline environment provisioning and cache identity"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/31"
-parent: 480
-children: []
-blocking: [42, 481, 482, 483, 484, 487, 488]
-blocked-by: [30]
-created: "2026-11-09T08:01:36Z"
-updated: "2026-11-27T06:32:11.294Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c34-offline-environment-provisioning-and-cache-identity"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C34", "parent": 480}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":480,"design_sources":[2],"scope_entry":"C34","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    30
+  ],
+  "blocking": [
+    42,
+    481,
+    482,
+    483,
+    484,
+    487,
+    488
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-31.json",
+    "draft.md",
+    "plan/2026-11-28-31-offline-environment-provisioning.md",
+    "plan/2026-11-28-pr-599-branch-gates.json",
+    "plan/2026-11-28-pr-599-delivery.json",
+    "plan/2026-11-28-pr-599-hosted.json",
+    "plan/2026-11-28-pr-599-premerge-verifier.json",
+    "plan/2026-11-28-pr-599-source-sar.json",
+    "plan/2026-11-28-pr-599-source-sar.md",
+    "plan/2026-11-28-pr-599-verifier-before-readiness.json",
+    "retro/2026-11-28-31-aggregate-delivery.md",
+    "retro/2026-11-28-31-leaf-delivery.md"
+  ],
+  "id": 31,
+  "issue": "https://github.com/kburson/aitm/issues/31",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 480,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C34] Offline environment provisioning and cache identity",
+  "trips": []
+}
 ---
 
 # [Core C34] Offline environment provisioning and cache identity
+
+[Issue](https://github.com/kburson/aitm/issues/31)
 
 ## Accepted workflow reconciliation
 
@@ -116,3 +145,89 @@ Aggregate admission first verifies #590, then #39, #40, #41 and #30 in order. C3
 ## Verified trunk delivery
 
 [Linked PR #589](https://github.com/kburson/aitm/pull/589) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-31-aggregate-delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,30 +1,55 @@
 ---
-schema: "aitm.story/v0"
-id: 504
-title: "[Core C105] Integrate configured state transitions on trunk"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/504"
-parent: 479
-children: []
-blocking: [480, 482, 483, 484, 485, 486, 487, 488]
-blocked-by: [38, 76, 503]
-created: "2026-11-27T04:49:09Z"
-updated: "2026-11-28T09:12:54.387721+00:00"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 2.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C105"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-28-pickup.md", "plan/2026-11-28-pr-584-verification.md", "plan/2026-11-28-pr-584-source-sar.md", "plan/2026-11-28-pr-584-hosted.json", "plan/2026-11-28-pr-584-verifier.json", "plan/2026-11-28-pr-584-premerge-verifier.json", "plan/2026-11-28-pr-584-source-sar.json", "plan/2026-11-28-pr-584-branch-gates.json", "plan/2026-11-28-pr-584-delivery.json", "plan/2026-11-28-pr-584-native-link.json", "plan/2026-11-28-pr-584-readiness.json"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":479,"design_sources":[2],"scope_entry":"C105","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-linked-pr: "https://github.com/kburson/aitm/pull/584"
+{
+  "blocked-by": [
+    38,
+    76,
+    503
+  ],
+  "blocking": [
+    480,
+    482,
+    483,
+    484,
+    485,
+    486,
+    487,
+    488
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-504.json",
+    "draft.md",
+    "plan/2026-11-28-pickup.md",
+    "plan/2026-11-28-pr-584-branch-gates.json",
+    "plan/2026-11-28-pr-584-delivery.json",
+    "plan/2026-11-28-pr-584-hosted.json",
+    "plan/2026-11-28-pr-584-native-link.json",
+    "plan/2026-11-28-pr-584-premerge-verifier.json",
+    "plan/2026-11-28-pr-584-readiness.json",
+    "plan/2026-11-28-pr-584-source-sar.json",
+    "plan/2026-11-28-pr-584-source-sar.md",
+    "plan/2026-11-28-pr-584-verification.md",
+    "plan/2026-11-28-pr-584-verifier.json",
+    "retro/2026-11-28-delivery.md"
+  ],
+  "id": 504,
+  "issue": "https://github.com/kburson/aitm/issues/504",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/005/504/events.jsonl#L1",
+  "parent": 479,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C105] Integrate configured state transitions on trunk",
+  "trips": []
+}
 ---
 
 # [Core C105] Integrate configured state transitions on trunk
+
+[Issue](https://github.com/kburson/aitm/issues/504)
 
 **GitHub issue:** [#504](https://github.com/kburson/aitm/issues/504)
 
@@ -48,3 +73,79 @@ Integration owner for configured transitions. Prove the composed loader, termina
 ## Verified delivery
 
 [Scoped JIT](plan/2026-11-28-pickup.md) · [Coordinator sign-off and Agent Cost](retro/2026-11-28-delivery.md) · [Native Linked PR #584](https://github.com/kburson/aitm/pull/584).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

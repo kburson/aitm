@@ -1,26 +1,42 @@
 ---
-schema: "aitm.story/v0"
-id: 344
-title: "[#133] Verify and repair end-to-end test impact analysis"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/344"
-parent: 133
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-16T12:45:44Z"
-updated: "2026-11-16T15:33:29Z"
-last-branch: "codex/344-functional-tia"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/tia-baseline.md", "plan/tia-evidence.md", "plan/tia-proof/receipt.json", "plan/implementation-verifier.json", "plan/baseline-verifier.json", "plan/implementation-review.md", "plan/test-impact-analysis-implementation-plan.md", "plan/reviews/plan/2026-11-16-test-impact-analysis-implementation-plan-review-c71d9bf99a30b80cea3e96ba9d9c8b9f/review-c71d9bf99a30b80cea3e96ba9d9c8b9f-review-manifest.md", "plan/2026-11-16-344-refinement-reconciliation.md", "plan/closure-receipt.json", "retro/2026-11-16-closure-reconciliation.md"], "attachments": ["attachments/timing/late-closeout-2026-11-16-v1-344.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/late-closeout-2026-11-16-v1-344.json",
+    "plan/2026-11-16-344-refinement-reconciliation.md",
+    "plan/baseline-verifier.json",
+    "plan/closure-receipt.json",
+    "plan/implementation-review.md",
+    "plan/implementation-verifier.json",
+    "plan/reviews/plan/2026-11-16-test-impact-analysis-implementation-plan-review-c71d9bf99a30b80cea3e96ba9d9c8b9f/review-c71d9bf99a30b80cea3e96ba9d9c8b9f-author-response-1.md",
+    "plan/reviews/plan/2026-11-16-test-impact-analysis-implementation-plan-review-c71d9bf99a30b80cea3e96ba9d9c8b9f/review-c71d9bf99a30b80cea3e96ba9d9c8b9f-review-manifest.md",
+    "plan/reviews/plan/2026-11-16-test-impact-analysis-implementation-plan-review-c71d9bf99a30b80cea3e96ba9d9c8b9f/review-c71d9bf99a30b80cea3e96ba9d9c8b9f-reviewer-response-1.md",
+    "plan/reviews/plan/2026-11-16-test-impact-analysis-implementation-plan-review-c71d9bf99a30b80cea3e96ba9d9c8b9f/review-c71d9bf99a30b80cea3e96ba9d9c8b9f-reviewer-response-2.md",
+    "plan/test-impact-analysis-implementation-plan.md",
+    "plan/tia-baseline.md",
+    "plan/tia-evidence.md",
+    "plan/tia-proof/receipt.json",
+    "retro/2026-11-16-closure-reconciliation.md"
+  ],
+  "id": 344,
+  "issue": "https://github.com/kburson/aitm/issues/344",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/story.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Verify and repair end-to-end test impact analysis",
+  "trips": []
+}
 ---
 
 # [#133] Verify and repair end-to-end test impact analysis
+
+[Issue](https://github.com/kburson/aitm/issues/344)
 
 [GitHub issue #344](https://github.com/kburson/aitm/issues/344) · [Parent #133](../../001/133/story.md)
 
@@ -59,3 +75,79 @@ The full hosted check and [trusted verifier](plan/implementation-verifier.json) 
 PR #346 delivered the reviewed tree to trunk. The independent delivery-evidence review passed and proof drafts #345 and #347 through #350 were closed. GitHub issue #344 is closed as completed and the Project item is Done with Delivered disposition. #133 remains open.
 
 [Original implementer retrospective and late sign-off](retro/2026-11-16-closure-reconciliation.md) · [Verified closure receipt](plan/closure-receipt.json) · [Timing receipt](attachments/timing/late-closeout-2026-11-16-v1-344.json). Project 24 records 2.5084 actual agent-hours with Partial coverage. Idle is Unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

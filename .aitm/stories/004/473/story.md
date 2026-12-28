@@ -1,30 +1,46 @@
 ---
-schema: "aitm.story/v0"
-id: 473
-title: "[Epic] Core — Extension contracts and owned ingress"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/473"
-parent: 1
-children: [14, 15, 28, 233, 498, 499]
-blocking: []
-blocked-by: [8, 13]
-created: "2026-11-27T04:48:40Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 21.5, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP04"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP04","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-rank: 50
+{
+  "blocked-by": [
+    8,
+    13
+  ],
+  "blocking": [],
+  "children": [
+    14,
+    15,
+    28,
+    233,
+    498,
+    499
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-473.json",
+    "draft.md",
+    "plan/2026-11-27-pickup-review.md",
+    "plan/2026-11-27-pickup.md",
+    "plan/2026-11-27-pr-549-composition.json",
+    "plan/2026-11-27-pr-549-source-sar-r1.md",
+    "plan/2026-11-27-pr-549-source-sar.md",
+    "retro/2026-11-27-delivery.md"
+  ],
+  "id": 473,
+  "issue": "https://github.com/kburson/aitm/issues/473",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/473/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Extension contracts and owned ingress",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Extension contracts and owned ingress
+
+[Issue](https://github.com/kburson/aitm/issues/473)
 
 **GitHub issue:** [#473](https://github.com/kburson/aitm/issues/473)
 
@@ -58,3 +74,103 @@ Estimate: **21.5 implementation agent-hours**, including verification and review
 ## Verified delivery
 
 [Linked PR #549](https://github.com/kburson/aitm/pull/549) · [Verified delivery, sign-off and Agent Cost](retro/2026-11-27-delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

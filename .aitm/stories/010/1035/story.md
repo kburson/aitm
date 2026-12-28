@@ -1,21 +1,31 @@
 ---
-schema: "aitm.story/v0"
-id: 1035
-title: "[CI] Add Istanbul-style navigation and visuals to the coverage report"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1035"
-children: []
-blocking: []
-blocked-by: []
-created: "2026-12-04T14:54:55Z"
-updated: "2026-12-04T14:54:55Z"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/implementation.md",
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/publication-proof.json"
+  ],
+  "id": 1035,
+  "issue": "https://github.com/kburson/aitm/issues/1035",
+  "kind": "story",
+  "origin": ".aitm/stories/010/1035/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[CI] Add Istanbul-style navigation and visuals to the coverage report",
+  "trips": []
+}
 ---
 
-# Add Istanbul-style navigation and visuals to the coverage report
+# [CI] Add Istanbul-style navigation and visuals to the coverage report
+
+[Issue](https://github.com/kburson/aitm/issues/1035)
 
 As an AITM maintainer, I want to scan for low-coverage areas, compare line and branch coverage, and open the affected source in a few clicks. This follows #1028 and applies to the existing [AITM coverage site](https://kburson.github.io/aitm/).
 
@@ -30,3 +40,71 @@ As an AITM maintainer, I want to scan for low-coverage areas, compare line and b
 Visual reference: Istanbul's coverage bars, sortable summary columns, and directory drill-down.
 
 [Delivery sign-off](retro/delivery.md) and [live publication proof](retro/publication-proof.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

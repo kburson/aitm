@@ -1,27 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 125
-title: "[M15] Host service lifecycle"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/125"
-parent: 100
-children: []
-blocking: [126]
-blocked-by: [121, 124, 304, 320]
-created: "2026-11-10T13:58:11Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["../100/plan/2026-11-19-100-portable-service-amendment.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M15", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "82fe21e10af9244b8bdb55f85c05dcaa16887e0027f30bd9e4bd4f7da2b79701"}
+{
+  "blocked-by": [
+    121,
+    124,
+    304,
+    320
+  ],
+  "blocking": [
+    126
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 125,
+  "issue": "https://github.com/kburson/aitm/issues/125",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M15] Host service lifecycle",
+  "trips": []
+}
 ---
 
 # [M15] Host service lifecycle
+
+[Issue](https://github.com/kburson/aitm/issues/125)
 
 [GitHub issue #125](https://github.com/kburson/aitm/issues/125) · [Parent #100](../100/story.md) · [Accepted plan leaf M15](../100/plan/multi-project-usage-monitor-implementation-plan.md#m15-single-per-user-supervisor-on-macos-and-linux)
 
@@ -69,3 +75,63 @@ This story stays blocked by #121, #124, #304, and #320. It still blocks #126. #3
 **Not delivered.** The host supervisor is outside the session-owned scope. Caller-owned launch and bounded capture carry forward in #457.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,27 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 320
-title: "[M10b] Install owned native wake hooks"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/320"
-parent: 100
-children: []
-blocking: [125]
-blocked-by: [120]
-created: "2026-11-15T16:09:48Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": 2.5, "size": "M", "scope": "provisional"}
-priority: null
-origin: ".aitm/stories/001/120/plan/2026-11-15-120-wake-scheduler-installer-split.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind":"accepted-parent-plan-amendment","source-story":120,"key":"M10b","publication":"b2fbdd423cf0a84ea14fb6d24213f9c03a9d20fa","raw-sha256":"98cb3958cf3c2c5aff4fdf3cd3e86e1ec0cb1d6e7c2e88c3aba11ef8feece94f"}
+{
+  "blocked-by": [
+    120
+  ],
+  "blocking": [
+    125
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-native-wake-installers-refine-1-320.json",
+    "plan/2026-11-15-320-native-wake-installers-refine-r2.md",
+    "plan/2026-11-15-320-native-wake-installers-refine-r3.md",
+    "plan/2026-11-15-320-native-wake-installers-refine.md",
+    "plan/installer-desktop-carrier-native-proof.json",
+    "plan/installer-native-carrier-proof.json",
+    "plan/native-hooks-project-refine-held.json",
+    "plan/native-hooks-project-refine.json",
+    "plan/native-wake-installers-independent-refine-r1-receipt.json",
+    "plan/native-wake-installers-independent-refine-r1.md",
+    "plan/native-wake-installers-independent-refine-r2-receipt.json",
+    "plan/native-wake-installers-independent-refine-r2.md"
+  ],
+  "id": 320,
+  "issue": "https://github.com/kburson/aitm/issues/320",
+  "kind": "story",
+  "origin": ".aitm/stories/001/120/plan/2026-11-15-120-wake-scheduler-installer-split.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M10b] Install owned native wake hooks",
+  "trips": []
+}
 ---
 
 # [M10b] Install owned native wake hooks
+
+[Issue](https://github.com/kburson/aitm/issues/320)
 
 Epic #100 · Rank 285 · Estimate 2.5 implementation hours, pending independent Refine and JIT.
 
@@ -40,3 +56,71 @@ The [exact Desktop-bundled carrier proof](plan/installer-desktop-carrier-native-
 **Not delivered.** Host-wide wake installers are outside the session-owned scope. Bounded route callbacks, where justified by measured coverage, belong in #457.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

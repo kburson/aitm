@@ -1,27 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 162
-title: "[#133 T25] Bind repair delivery to current trunk"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/162"
-parent: 133
-children: []
-blocking: [163, 169, 173, 174]
-blocked-by: [161]
-created: "2026-11-10T16:51:54Z"
-updated: "2026-11-16T06:43:16Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T25", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "ccd39e2cfbd67bd67a495118d7d55141a97375071186fd5eebf115e634d73c37"}
+{
+  "blocked-by": [
+    161
+  ],
+  "blocking": [
+    163,
+    169,
+    173,
+    174
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 162,
+  "issue": "https://github.com/kburson/aitm/issues/162",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T25] Bind repair delivery to current trunk",
+  "trips": []
+}
 ---
 
 # [#133 T25] Bind repair delivery to current trunk
+
+[Issue](https://github.com/kburson/aitm/issues/162)
 
 [GitHub issue #162](https://github.com/kburson/aitm/issues/162) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L582)
 
@@ -55,3 +61,63 @@ Keep this original scope on hold under the [reviewed #133 fallback](https://gith
 ## Replaced scope
 
 On 2026-11-16 the owner replaced this unfinished scope. The record and any evidence stay. [Replacement](../133/plan/2026-11-16-133-pr-feedback-replacement.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

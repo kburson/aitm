@@ -1,27 +1,74 @@
 ---
-schema: "aitm.story/v0"
-id: 158
-title: "[#133 T21] Qualify the GitHub merge fence"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/158"
-parent: 133
-children: []
-blocking: [159]
-blocked-by: []
-created: "2026-11-10T16:51:45Z"
-updated: "2026-11-12T03:09:23Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-11-10-158-qualify-github-merge-fence-design.md"], "plan": ["plan/2026-11-10-158-qualify-github-merge-fence.md", "plan/2026-11-10-158-jit.md", "plan/reviews/spr-2026-11-10-jit/review-manifest.md", "plan/2026-11-11-158-merge-only-qualification.md", "plan/2026-11-11-158-merge-only-jit.md", "plan/2026-11-11-158-atomic-ref-trial.md", "plan/reviews/spr-2026-11-11-merge-only-jit/review-manifest.md", "plan/reviews/2026-11-11-158-atomic-ref-trial-review.md", "plan/2026-11-11-158-merge-only-disposition.md", "plan/reviews/2026-11-11-158-merge-only-disposition-review.md"], "attachments": ["attachments/github-merge-fence-spike.md", "attachments/github-merge-fence-rules.json", "attachments/2026-11-11-158-atomic-ref-trial.json", "attachments/2026-11-11-158-merge-only-disposition.json"]}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T21", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "4c57ac72e211b052a8b7ffee538b492427775b5dc3f365a1640c80f72ac54742"}
+{
+  "blocked-by": [],
+  "blocking": [
+    159
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-10-158-existing-repo-async-merge-trial.json",
+    "attachments/2026-11-10-158-existing-repo-branch-trial.json",
+    "attachments/2026-11-10-158-existing-repo-pr-trial.json",
+    "attachments/2026-11-11-158-atomic-ref-trial.json",
+    "attachments/2026-11-11-158-merge-boundary-trial.json",
+    "attachments/2026-11-11-158-merge-only-disposition.json",
+    "attachments/github-merge-fence-rules.json",
+    "attachments/github-merge-fence-spike.md",
+    "attachments/timing/133-native-progress-20261116-158.json",
+    "design/2026-11-10-158-qualify-github-merge-fence-design.md",
+    "plan/2026-11-10-158-existing-repo-branch-trial.md",
+    "plan/2026-11-10-158-existing-repo-pr-trial.md",
+    "plan/2026-11-10-158-existing-repo-qualification-proposal.md",
+    "plan/2026-11-10-158-jit.md",
+    "plan/2026-11-10-158-qualify-github-merge-fence.md",
+    "plan/2026-11-11-158-atomic-ref-trial.md",
+    "plan/2026-11-11-158-merge-boundary-trial.md",
+    "plan/2026-11-11-158-merge-only-disposition.md",
+    "plan/2026-11-11-158-merge-only-jit.md",
+    "plan/2026-11-11-158-merge-only-qualification.md",
+    "plan/disposable-fixture-teardown.json",
+    "plan/reviews/2026-11-10-158-existing-repo-branch-trial-review.md",
+    "plan/reviews/2026-11-10-158-existing-repo-pr-trial-review.md",
+    "plan/reviews/2026-11-11-158-atomic-ref-trial-review.md",
+    "plan/reviews/2026-11-11-158-merge-boundary-trial-review.md",
+    "plan/reviews/2026-11-11-158-merge-only-disposition-review.md",
+    "plan/reviews/spr-2026-11-10-endpoint-evidence.md",
+    "plan/reviews/spr-2026-11-10-jit/author-response-1.md",
+    "plan/reviews/spr-2026-11-10-jit/author-response-2.md",
+    "plan/reviews/spr-2026-11-10-jit/design-patch-000.diff",
+    "plan/reviews/spr-2026-11-10-jit/design-patch-001.diff",
+    "plan/reviews/spr-2026-11-10-jit/design-patch-002.diff",
+    "plan/reviews/spr-2026-11-10-jit/jit-patch-000.diff",
+    "plan/reviews/spr-2026-11-10-jit/jit-patch-001.diff",
+    "plan/reviews/spr-2026-11-10-jit/jit-patch-002.diff",
+    "plan/reviews/spr-2026-11-10-jit/plan-patch-000.diff",
+    "plan/reviews/spr-2026-11-10-jit/plan-patch-001.diff",
+    "plan/reviews/spr-2026-11-10-jit/plan-patch-002.diff",
+    "plan/reviews/spr-2026-11-10-jit/review-manifest.md",
+    "plan/reviews/spr-2026-11-10-jit/reviewer-response-1.md",
+    "plan/reviews/spr-2026-11-10-jit/reviewer-response-2.md",
+    "plan/reviews/spr-2026-11-11-merge-only-jit/author-response-1.md",
+    "plan/reviews/spr-2026-11-11-merge-only-jit/review-manifest.md",
+    "plan/reviews/spr-2026-11-11-merge-only-jit/reviewer-response-1.md",
+    "plan/reviews/spr-2026-11-11-merge-only-jit/reviewer-response-2.md"
+  ],
+  "id": 158,
+  "issue": "https://github.com/kburson/aitm/issues/158",
+  "kind": "spike",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T21] Qualify the GitHub merge fence",
+  "trips": []
+}
 ---
 
 # [#133 T21] Qualify the GitHub merge fence
+
+[Issue](https://github.com/kburson/aitm/issues/158)
 
 [GitHub issue #158](https://github.com/kburson/aitm/issues/158) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L507)
 
@@ -221,3 +268,87 @@ blocked by #157 and #158.
 ## Final trial disposition
 
 The temporary-ref trial is complete with a bounded refusal. The atomic ref primitive passed its measured controls. The production merge route remains unqualified because PR-specific authorization and independent actor enforcement are unresolved. [Disposition](plan/2026-11-11-158-merge-only-disposition.md) · [Independent review](plan/reviews/2026-11-11-158-merge-only-disposition-review.md) · [Live readback](attachments/2026-11-11-158-merge-only-disposition.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

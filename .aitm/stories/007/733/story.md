@@ -1,22 +1,35 @@
 ---
-schema: "aitm.story/v0"
-id: 733
-title: "[External adapters H07 prerequisite] Land the pinned CI bootstrap entry point"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/733"
-parent: 642
-children: []
-blocking: [673]
-blocked-by: [656, 667]
-created: "2026-12-03T04:32:51Z"
-updated: "2026-12-03T04:48:31Z"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    656,
+    667
+  ],
+  "blocking": [
+    673
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 733,
+  "issue": "https://github.com/kburson/aitm/issues/733",
+  "kind": "story",
+  "origin": ".aitm/stories/007/733/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters H07 prerequisite] Land the pinned CI bootstrap entry point",
+  "trips": []
+}
 ---
 
-# Land the pinned CI bootstrap entry point
+# [External adapters H07 prerequisite] Land the pinned CI bootstrap entry point
+
+[Issue](https://github.com/kburson/aitm/issues/733)
 
 [Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/733)
 
@@ -40,3 +53,71 @@ Provide an isolated entry point that resolves exact base and tested merge inputs
 [Independent source review](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T04:52:03Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

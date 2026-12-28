@@ -1,27 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 166
-title: "[#133 T29] Bridge governed Codex operations"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/166"
-parent: 133
-children: []
-blocking: [167]
-blocked-by: [165]
-created: "2026-11-10T16:52:04Z"
-updated: "2026-11-16T06:43:16Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4.0, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T29", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "e252b7e63bbc892308fe00ec2d3d34277ec287a25ed69b075b70e152ca26e460"}
+{
+  "blocked-by": [
+    165
+  ],
+  "blocking": [
+    167
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 166,
+  "issue": "https://github.com/kburson/aitm/issues/166",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T29] Bridge governed Codex operations",
+  "trips": []
+}
 ---
 
 # [#133 T29] Bridge governed Codex operations
+
+[Issue](https://github.com/kburson/aitm/issues/166)
 
 [GitHub issue #166](https://github.com/kburson/aitm/issues/166) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L647)
 
@@ -55,3 +58,63 @@ Keep this original scope on hold under the [reviewed #133 fallback](https://gith
 ## Replaced scope
 
 On 2026-11-16 the owner replaced this unfinished scope. The record and any evidence stay. [Replacement](../133/plan/2026-11-16-133-pr-feedback-replacement.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

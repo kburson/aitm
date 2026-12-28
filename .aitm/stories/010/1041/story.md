@@ -1,26 +1,28 @@
 ---
-schema: "aitm.story/v0"
-id: 1041
-title: "[Spike] Characterize the current Desktop child rollout for #468"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1041"
-parent: 468
-children: []
-blocking: []
-blocked-by: []
-created: "2026-12-05T13:53:43Z"
-updated: "2026-12-06T04:54:32Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/004/468/attachments/2026-12-05-idle-forwarded-publication.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/2026-12-05-current-child-format.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-12-05-current-child-format.md"
+  ],
+  "id": 1041,
+  "issue": "https://github.com/kburson/aitm/issues/1041",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/468/attachments/2026-12-05-idle-forwarded-publication.md",
+  "parent": 468,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Characterize the current Desktop child rollout for #468",
+  "trips": []
+}
 ---
 
 # [Spike] Characterize the current Desktop child rollout for #468
+
+[Issue](https://github.com/kburson/aitm/issues/1041)
 
 [GitHub #1041](https://github.com/kburson/aitm/issues/1041)
 
@@ -55,3 +57,63 @@ The research is complete. [#468 delivery](../../004/468/retro/2026-12-05-468-del
 | One measured direct-child request | 66,176 | 863 | 13 |
 
 The copied owner history and compatibility mirror did not add another child request. Overall Estimate, Actual, and billed cost are unknown. This table covers the stated witness and excludes unmeasured research and coordination.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

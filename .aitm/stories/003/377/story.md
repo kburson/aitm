@@ -1,26 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 377
-title: "Remove tests that require a Mac"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/377"
-parent: 372
-children: []
-blocking: [373, 374, 375, 376]
-blocked-by: []
-created: "2026-11-18T23:38:27Z"
-updated: "2026-11-19T03:26:57Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 3, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/003/370/plan/2026-11-18-370-linux-suite-then-tia-probe.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-18-377-linux-ci-checkpoint.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    373,
+    374,
+    375,
+    376
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-18-377-linux-ci-checkpoint.md",
+    "plan/reviews/2026-11-18-377-source-review.md",
+    "plan/trusted-pr-378.json",
+    "plan/trusted-pr-379.json",
+    "retro/2026-11-18-377-delivery.md"
+  ],
+  "id": 377,
+  "issue": "https://github.com/kburson/aitm/issues/377",
+  "kind": "story",
+  "origin": ".aitm/stories/003/370/plan/2026-11-18-370-linux-suite-then-tia-probe.md",
+  "parent": 372,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Remove tests that require a Mac",
+  "trips": []
+}
 ---
 
 # Remove tests that require a Mac
+
+[Issue](https://github.com/kburson/aitm/issues/377)
 
 [GitHub issue #377](https://github.com/kburson/aitm/issues/377) · [Parent #372](../372/story.md) · [Plan](../370/plan/2026-11-18-370-linux-suite-then-tia-probe.md)
 
@@ -37,4 +48,79 @@ Adapter tests that pass `system="Darwin"` as data stay. They record a monitored 
 `tools/ci/tia/local.py` stays as it is. That file is in [pull request #369](https://github.com/kburson/aitm/pull/369). Suite policy, the baseline identity, PATH git, and the local launcher probe stay on #376.
 
 After this story the required suite has no test that requires a Mac, and the required Python jobs run on Linux.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
 

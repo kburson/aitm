@@ -1,26 +1,61 @@
 ---
-schema: "aitm.story/v0"
-id: 461
-title: "[Spike] Validate agent-owned settlement and publication at story closeout"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/461"
-parent: 456
-children: []
-blocking: []
-blocked-by: [457]
-created: "2026-11-26T00:04:56Z"
-updated: "2026-11-26T01:59:53.876Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/004/457/attachments/qualification/457-desktop-forwarded-route.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-25-agent-owned-closeout.md", "plan/2026-11-25-forwarded-route-addendum.md", "plan/2026-11-25-automated-solo-and-orchestrator.md"], "attachments": ["attachments/qualification/461-forwarded-capture.md", "attachments/qualification/461-forwarded-capture.json", "attachments/qualification/461-closeout-findings.md", "attachments/qualification/461-closeout-readback.json", "attachments/effort/session/2033d1a0782e55bba0b7bad845bb36106ab6ad725d74e5bcbc4cda04c9119d04-r1.json", "attachments/effort/session/f16038236a38d5aaaa636948e9cb9467a6c61e5e6ef029c765ccd9e0dcf2c858-r1.json", "attachments/qualification/461-closeout-usage.json", "attachments/qualification/461-independent-delivery-review.md", "attachments/qualification/461-agent-cost.json", "attachments/qualification/461-automated-closeout-findings.md", "attachments/qualification/461-automated-closeout-evidence.json", "attachments/effort/session/021bb7a2cbf10b0c5d4fcea597fb9313b7da20e0b6376f454a56adbc3b1162e6-r1.json", "attachments/effort/session/050aa872027a25f581359b152a473f9cecb7bb6a76a00db58e8e45ff11030030-r1.json", "attachments/effort/session/e2cea13ef9809b3842d51403b68271d1c72965a2841a6c18dafc90f6c5b81c96-r1.json", "attachments/qualification/461-automated-independent-review.md", "attachments/qualification/461-automated-agent-cost.json"], "retro": ["retro/2026-11-25-delivery-sign-off.md", "retro/2026-11-25-automated-delivery-sign-off.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    457
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/effort/coverage/b22bacadb82b2ce44bc20fd04ec873cfd70583db85573037ed096a06784100e6.json",
+    "attachments/effort/reports/0feeb1478d08640faee709e4fff72b4e60d5cf39191eba36a9ca99baa0f0c40e.json",
+    "attachments/effort/session/021bb7a2cbf10b0c5d4fcea597fb9313b7da20e0b6376f454a56adbc3b1162e6-r1.json",
+    "attachments/effort/session/050aa872027a25f581359b152a473f9cecb7bb6a76a00db58e8e45ff11030030-r1.json",
+    "attachments/effort/session/2033d1a0782e55bba0b7bad845bb36106ab6ad725d74e5bcbc4cda04c9119d04-r1.json",
+    "attachments/effort/session/e2cea13ef9809b3842d51403b68271d1c72965a2841a6c18dafc90f6c5b81c96-r1.json",
+    "attachments/effort/session/f16038236a38d5aaaa636948e9cb9467a6c61e5e6ef029c765ccd9e0dcf2c858-r1.json",
+    "attachments/qualification/461-agent-cost.json",
+    "attachments/qualification/461-automated-agent-cost.json",
+    "attachments/qualification/461-automated-closeout-evidence.json",
+    "attachments/qualification/461-automated-closeout-findings.md",
+    "attachments/qualification/461-automated-independent-review.md",
+    "attachments/qualification/461-closeout-findings.md",
+    "attachments/qualification/461-closeout-readback.json",
+    "attachments/qualification/461-closeout-usage.json",
+    "attachments/qualification/461-delivery-index.json",
+    "attachments/qualification/461-forwarded-capture.json",
+    "attachments/qualification/461-forwarded-capture.md",
+    "attachments/qualification/461-independent-delivery-review.md",
+    "plan/2026-11-25-agent-owned-closeout.md",
+    "plan/2026-11-25-automated-solo-and-orchestrator.md",
+    "plan/2026-11-25-forwarded-route-addendum.md",
+    "plan/reviews/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/review-6917279c6cb365288f72331515479504-author-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/review-6917279c6cb365288f72331515479504-review-manifest.md",
+    "plan/reviews/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/review-6917279c6cb365288f72331515479504-reviewer-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/review-6917279c6cb365288f72331515479504-reviewer-response-2.md",
+    "plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-author-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-review-manifest.md",
+    "plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-reviewer-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-reviewer-response-2.md",
+    "retro/2026-11-25-automated-delivery-sign-off.md",
+    "retro/2026-11-25-delivery-sign-off.md"
+  ],
+  "id": 461,
+  "issue": "https://github.com/kburson/aitm/issues/461",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/457/attachments/qualification/457-desktop-forwarded-route.md",
+  "parent": 456,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Validate agent-owned settlement and publication at story closeout",
+  "trips": []
+}
 ---
 
 # [Spike] Validate agent-owned settlement and publication at story closeout
+
+[Issue](https://github.com/kburson/aitm/issues/461)
 
 [GitHub #461](https://github.com/kburson/aitm/issues/461)
 
@@ -110,3 +145,127 @@ Reopen report ID `0feeb1478d08640faee709e4fff72b4e60d5cf39191eba36a9ca99baa0f0c4
 ## Delivery record
 
 The automated spike published its verified receipts directly to protected planning. [Planning PR #464](https://github.com/kburson/aitm/pull/464) adds an index of that original publication and its signed evidence. [Delivery index](attachments/qualification/461-delivery-index.json) · [Original receipt publication](https://github.com/kburson/aitm/commit/e09eb4de39630e184d3c1adb90d0f00045e24e9b).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

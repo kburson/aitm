@@ -1,27 +1,28 @@
 ---
-schema: "aitm.story/v0"
-id: 1439
-title: "[Docs] Store the customer PowerPoint and hands-on labs in docs/tutorial"
-kind: "story"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1439"
-parent: 1
-rank: 680
-priority: null
-children: []
-blocking: []
-blocked-by: [1438]
-created: "2026-12-24T15:35:47Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-origin: "https://github.com/kburson/aitm/issues/1439"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/AITM-Getting-Started.pptx", "attachments/AITM-Coast-Lab.zip"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1438
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1439,
+  "issue": "https://github.com/kburson/aitm/issues/1439",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1439/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Docs] Store the customer PowerPoint and hands-on labs in docs/tutorial",
+  "trips": []
+}
 ---
 
 # [Docs] Store the customer PowerPoint and hands-on labs in docs/tutorial
+
+[Issue](https://github.com/kburson/aitm/issues/1439)
 
 ## User story
 
@@ -49,3 +50,55 @@ Both files are pinned to [the planning snapshot](https://github.com/kburson/aitm
 ## Scope
 
 This story covers the tutorial materials in the repository. Changes to Core, extension execution, package releases and hosted publication have separate approval and delivery paths.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

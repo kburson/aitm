@@ -1,31 +1,51 @@
 ---
-schema: "aitm.story/v0"
-id: 489
-title: "[Epic] Core — Governed PR delivery decisions"
-kind: "epic"
-state: done
-issue: "https://github.com/kburson/aitm/issues/489"
-linked-pr: "https://github.com/kburson/aitm/pull/1128"
-parent: 1
-children: [238, 239, 241, 511, 512]
-blocking: []
-blocked-by: [15, 48, 81, 497, 505, 508]
-created: "2026-11-27T04:48:55Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 18.0, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP20"}
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-delivery.md","plan/2026-12-09-upstream.json","plan/2026-12-09-integration-reservation.json"],"attachments":["attachments/timing/2026-12-10-ep20-clock.json"]}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP20","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-rank: 210
+{
+  "blocked-by": [
+    15,
+    48,
+    81,
+    497,
+    505,
+    508
+  ],
+  "blocking": [],
+  "children": [
+    238,
+    239,
+    241,
+    511,
+    512
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/2026-12-10-ep20-clock.json",
+    "draft.md",
+    "plan/2026-12-09-delivery.md",
+    "plan/2026-12-09-integration-reservation.json",
+    "plan/2026-12-09-reservation-core.json",
+    "plan/2026-12-09-reservation-verifier.json",
+    "plan/2026-12-09-upstream.json",
+    "retro/ep20-closed-readback.json",
+    "retro/ep20-verified-delivery.json",
+    "retro/ep20-verified-delivery.md"
+  ],
+  "id": 489,
+  "issue": "https://github.com/kburson/aitm/issues/489",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/489/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Governed PR delivery decisions",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Governed PR delivery decisions
+
+[Issue](https://github.com/kburson/aitm/issues/489)
 
 **GitHub issue:** [#489](https://github.com/kburson/aitm/issues/489)
 
@@ -77,3 +97,87 @@ Estimate: **18 implementation agent-hours**, including verification and review. 
 | Shared epic coordination | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 Token columns reflect the available agent records. Provider reports cover identified sessions. Verified billed amounts are unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

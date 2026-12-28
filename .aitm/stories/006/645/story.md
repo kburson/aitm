@@ -1,22 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 645
-title: "[External adapters C02] Guard new raw Git and GitHub call sites"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/645"
-parent: 642
-children: []
-blocking: [647, 648, 652, 653, 654, 655, 656, 667, 672]
-blocked-by: [646]
-created: "2026-12-02T14:36:44Z"
-updated: "2026-12-03T03:07:01Z"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    646
+  ],
+  "blocking": [
+    647,
+    648,
+    652,
+    653,
+    654,
+    655,
+    656,
+    667,
+    672
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/pickup.md",
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 645,
+  "issue": "https://github.com/kburson/aitm/issues/645",
+  "kind": "story",
+  "origin": ".aitm/stories/006/645/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters C02] Guard new raw Git and GitHub call sites",
+  "trips": []
+}
 ---
 
-# Guard new raw Git and GitHub call sites
+# [External adapters C02] Guard new raw Git and GitHub call sites
+
+[Issue](https://github.com/kburson/aitm/issues/645)
 
 [Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/645)
 
@@ -46,3 +67,71 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Independent review and tree-bound disposition](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T03:06:45Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

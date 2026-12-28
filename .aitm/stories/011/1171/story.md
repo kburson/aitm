@@ -1,27 +1,38 @@
 ---
-schema: "aitm.story/v0"
-id: 1171
-title: "[Epic] Hosted Viewer and dependency maps"
-kind: epic
-state: "done"
-issue: https://github.com/kburson/aitm/issues/1171
-parent: 1
-rank: 390
-children: [258, 1382, 1383, 1241]
-blocking: [1380, 1381, 1388]
-blocked-by: []
-created: "2026-12-14T04:11:08Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: planning
-estimate: {"agent-hours": 14, "size": "Epic", "scope": "sum including synthetic baseline"}
-priority: "P3"
-origin: ".aitm/stories/002/247/plan/2026-12-13-local/README.md"
-files: {"events": "events.jsonl", "design": [], "plan": ["plan/delivery.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    1380,
+    1381,
+    1388
+  ],
+  "children": [
+    258,
+    1241,
+    1382,
+    1383
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery.md",
+    "retro/acceptance.md"
+  ],
+  "id": 1171,
+  "issue": "https://github.com/kburson/aitm/issues/1171",
+  "kind": "epic",
+  "origin": ".aitm/stories/002/247/plan/2026-12-13-local/README.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Hosted Viewer and dependency maps",
+  "trips": []
+}
 ---
 
 # [Epic] Hosted Viewer and dependency maps
+
+[Issue](https://github.com/kburson/aitm/issues/1171)
 
 Parent #1 · Rank 345 within parent · 14 estimated agent-hours · P3
 
@@ -67,3 +78,79 @@ Partial coverage. The four child rows roll up the original provider receipts onc
 | #1383 · 14 review records | 71552 | 259947 | 112277 | 0.41797288 | Unknown |
 | #1241 · 19 review records | 132352 | 375193 | 174448 | 0.63350500 | Unknown |
 | Known review subtotal | 331520 | 1042359 | 461067 | 1.70573920 | Unknown |
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

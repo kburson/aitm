@@ -1,26 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 435
-title: "[Epic] Portable agent effort and cost management"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/435"
-parent: null
-children: [436, 437, 438, 439, 440, 441, 442, 443, 444, 445]
-blocking: []
-blocked-by: []
-created: "2026-11-25T03:15:49Z"
-updated: "2026-11-25T14:41:10.672Z"
-last-branch: "planning"
-estimate: {"agent-hours": 27.5, "size": "Feature"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-25-refinement-and-engagement-backfill.md"], "attachments": ["attachments/2026-11-25-release-delivery.json", "attachments/timing/435-delivery-native-engagement-20261125-435.json", "attachments/435-agent-cost.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    436,
+    437,
+    438,
+    439,
+    440,
+    441,
+    442,
+    443,
+    444,
+    445
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-25-release-delivery.json",
+    "attachments/435-agent-cost.json",
+    "attachments/timing/435-delivery-native-engagement-20261125-435.json",
+    "plan/2026-11-25-refinement-and-engagement-backfill.md",
+    "retro/2026-11-25-epic-release-sign-off.md"
+  ],
+  "id": 435,
+  "issue": "https://github.com/kburson/aitm/issues/435",
+  "kind": "epic",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Portable agent effort and cost management",
+  "trips": []
+}
 ---
 
 # [Epic] Portable agent effort and cost management
+
+[Issue](https://github.com/kburson/aitm/issues/435)
 
 [GitHub #435](https://github.com/kburson/aitm/issues/435) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -77,3 +94,79 @@ The epic recorded **1.9116 observed agent-hours**, including **1.8623 child agen
 **Observed direct epic closeout 0.0492 agent-hours**, with partial coverage through 2026-11-25T14:41:10.409Z. Verified billed cost is unknown.
 
 Cached input counts cache reads. New input includes cache creation. Output includes reasoning where counted by the provider. Codex estimates use GPT-6.2 Sol standard rates. Claude and Grok amounts retain their respective native bases. [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [xAI tick conversion](https://docs.x.ai/developers/cost-tracking#how-it-works) · [Engagement evidence](attachments/timing/435-delivery-native-engagement-20261125-435.json) · [Cost calculation inputs](attachments/435-agent-cost.json)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

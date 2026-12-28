@@ -1,30 +1,51 @@
 ---
-schema: "aitm.story/v0"
-id: 503
-title: "[Core C91] Typed obligation placement and structural validation"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/503"
-parent: 479
-children: []
-blocking: [37, 65, 80, 504, 509]
-blocked-by: [14, 498]
-created: "2026-11-27T04:49:08Z"
-updated: "2026-11-28T07:54:26.470288+00:00"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C91"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-28-pickup.md", "plan/2026-11-28-pr-585-verification.md", "plan/2026-11-28-pr-585-source-sar.md", "plan/2026-11-28-pr-585-hosted.json", "plan/2026-11-28-pr-585-verifier.json", "plan/2026-11-28-pr-585-premerge-verifier.json", "plan/2026-11-28-pr-585-source-sar.json", "plan/2026-11-28-pr-585-branch-gates.json", "plan/2026-11-28-pr-585-delivery.json", "plan/2026-11-28-pr-585-native-link.json", "plan/2026-11-28-pr-585-readiness.json"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":479,"design_sources":[2],"scope_entry":"C91","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-linked-pr: "https://github.com/kburson/aitm/pull/585"
+{
+  "blocked-by": [
+    14,
+    498
+  ],
+  "blocking": [
+    37,
+    65,
+    80,
+    504,
+    509
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-503.json",
+    "draft.md",
+    "plan/2026-11-28-pickup.md",
+    "plan/2026-11-28-pr-585-branch-gates.json",
+    "plan/2026-11-28-pr-585-delivery.json",
+    "plan/2026-11-28-pr-585-hosted.json",
+    "plan/2026-11-28-pr-585-native-link.json",
+    "plan/2026-11-28-pr-585-premerge-verifier.json",
+    "plan/2026-11-28-pr-585-readiness.json",
+    "plan/2026-11-28-pr-585-source-sar.json",
+    "plan/2026-11-28-pr-585-source-sar.md",
+    "plan/2026-11-28-pr-585-verification.md",
+    "plan/2026-11-28-pr-585-verifier.json",
+    "retro/2026-11-28-delivery.md"
+  ],
+  "id": 503,
+  "issue": "https://github.com/kburson/aitm/issues/503",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/005/503/events.jsonl#L1",
+  "parent": 479,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C91] Typed obligation placement and structural validation",
+  "trips": []
+}
 ---
 
 # [Core C91] Typed obligation placement and structural validation
+
+[Issue](https://github.com/kburson/aitm/issues/503)
 
 **GitHub issue:** [#503](https://github.com/kburson/aitm/issues/503)
 
@@ -46,3 +67,79 @@ Parent: #479. Core coordination: #2. State: Ready for Planning.
 ## Verified delivery
 
 [Scoped JIT](plan/2026-11-28-pickup.md) · [Coordinator sign-off and Agent Cost](retro/2026-11-28-delivery.md) · [Native Linked PR #585](https://github.com/kburson/aitm/pull/585).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

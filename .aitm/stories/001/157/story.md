@@ -1,27 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 157
-title: "[#133 T20] Authenticate workspace and incident authority"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/157"
-parent: 133
-children: []
-blocking: [159, 160, 165]
-blocked-by: [156]
-created: "2026-11-10T16:51:42Z"
-updated: "2026-11-16T06:43:16Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T20", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "692d9d89dad4a4cbfec1f08d7941c4db151352567604742b319bdbecb6199fec"}
+{
+  "blocked-by": [
+    156
+  ],
+  "blocking": [
+    159,
+    160,
+    165
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 157,
+  "issue": "https://github.com/kburson/aitm/issues/157",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T20] Authenticate workspace and incident authority",
+  "trips": []
+}
 ---
 
 # [#133 T20] Authenticate workspace and incident authority
+
+[Issue](https://github.com/kburson/aitm/issues/157)
 
 [GitHub issue #157](https://github.com/kburson/aitm/issues/157) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L485)
 
@@ -59,3 +64,63 @@ and disposable host transport configuration.
 ## Replaced scope
 
 On 2026-11-16 the owner replaced this unfinished scope. The record and any evidence stay. [Replacement](../133/plan/2026-11-16-133-pr-feedback-replacement.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

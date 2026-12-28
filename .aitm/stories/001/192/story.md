@@ -1,27 +1,51 @@
 ---
-schema: "aitm.story/v0"
-id: 192
-title: "[#181 B01] Render and filter the offline dashboard"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/192"
-parent: 181
-children: []
-blocking: [193]
-blocked-by: [190]
-created: "2026-11-10T21:02:22Z"
-updated: "2026-11-11T05:18:19Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 3.75, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["plan/jit.md"], "plan": ["plan/jit.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 181, "key": "B01", "path": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md", "publication": "fd5b22ff0c33c582dd9a0926435d071f09ac6156", "raw-sha256": "147cbee5740f725c9c65df9c09034912220d179475dc1c707e0844316a6c1c80", "section-sha256": "812c755038cb76206a1edcbf672935444cfe4c8f02d18c72b94757f391c439d2"}
+{
+  "blocked-by": [
+    190
+  ],
+  "blocking": [
+    193
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/checkpoint-13b4c207926dd374246c8f86-192.json",
+    "attachments/timing/checkpoint-914933c0fe5384650622dbf3-192.json",
+    "attachments/timing/checkpoint-b373219da36bade5170392a9-192.json",
+    "attachments/timing/checkpoint-be43a7b55d7a027976b574d7-192.json",
+    "plan/delivery-checklist.md",
+    "plan/hosted-verification-3.json",
+    "plan/jit-review.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "plan/reviews/superseded-candidate-1.md",
+    "plan/reviews/superseded-candidate-2.md",
+    "retro/2026-11-10-implementer-signoff.md"
+  ],
+  "id": 192,
+  "issue": "https://github.com/kburson/aitm/issues/192",
+  "kind": "story",
+  "origin": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md",
+  "parent": 181,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#181 B01] Render and filter the offline dashboard",
+  "trips": []
+}
 ---
 
 # [#181 B01] Render and filter the offline dashboard
+
+[Issue](https://github.com/kburson/aitm/issues/192)
 
 [GitHub issue #192](https://github.com/kburson/aitm/issues/192) · [Parent #181](../181/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/fd5b22ff0c33c582dd9a0926435d071f09ac6156/.aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md#L95)
 
@@ -44,3 +68,113 @@ Required predecessors #190. The proposed estimate is 3.75 implementation agent-h
 Verified source `fec3d8f685fd1d133bb9797d47c02552805e6bc1` landed on trunk. GitHub Closed Completed and AITM-PY Done were verified.
 
 [Source PR](https://github.com/kburson/aitm/pull/221) · [Signed CI](plan/hosted-verification-3.json) · [Source review](plan/post-ci-source-review.md) · [Implementing-agent sign-off](retro/2026-11-10-implementer-signoff.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "refine": {
+    "agent_hours": 3.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

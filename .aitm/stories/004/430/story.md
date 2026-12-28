@@ -1,26 +1,35 @@
 ---
-schema: "aitm.story/v0"
-id: 430
-title: "[Spike] Qualify a callable result-and-usage turn for each XPR provider"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/430"
-parent: 426
-children: []
-blocking: [431]
-blocked-by: [429]
-created: "2026-11-24T15:08:28Z"
-updated: "2026-11-24T20:18:48Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/xpr-turn-results.md", "attachments/xpr-turn-receipt.json", "attachments/independent-evidence-review.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    429
+  ],
+  "blocking": [
+    431
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/independent-evidence-review.md",
+    "attachments/xpr-turn-receipt.json",
+    "attachments/xpr-turn-results.md",
+    "retro/sign-off.md"
+  ],
+  "id": 430,
+  "issue": "https://github.com/kburson/aitm/issues/430",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/430/story.md",
+  "parent": 426,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Qualify a callable result-and-usage turn for each XPR provider",
+  "trips": []
+}
 ---
 
 # [Spike] Qualify a callable result-and-usage turn for each XPR provider
+
+[Issue](https://github.com/kburson/aitm/issues/430)
 
 [GitHub issue #430](https://github.com/kburson/aitm/issues/430)
 
@@ -47,3 +56,71 @@ Deliver the smallest callable contract and a pass, unsupported, or inconclusive 
 ## Results
 
 [Research findings](attachments/xpr-turn-results.md) · [Sanitized receipt](attachments/xpr-turn-receipt.json) · [Independent evidence review](attachments/independent-evidence-review.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

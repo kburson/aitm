@@ -1,22 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 797
-title: "[External adapters F07 capability follow-up] Route TIA local filesystem capability probes through a selected adapter"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/797"
-parent: 642
-children: []
-blocking: [695]
-blocked-by: [665]
-created: "2026-12-03T08:43:29Z"
-updated: "2026-12-03T09:15:56Z"
-estimate: {"agent-hours": 2.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    665
+  ],
+  "blocking": [
+    695
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 797,
+  "issue": "https://github.com/kburson/aitm/issues/797",
+  "kind": "story",
+  "origin": ".aitm/stories/007/797/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters F07 capability follow-up] Route TIA local filesystem capability probes through a selected adapter",
+  "trips": []
+}
 ---
 
-# Route TIA local filesystem capability probes through a selected adapter
+# [External adapters F07 capability follow-up] Route TIA local filesystem capability probes through a selected adapter
+
+[Issue](https://github.com/kburson/aitm/issues/797)
 
 [Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/797)
 
@@ -29,3 +41,71 @@ Confirmed by the [exact source guard audit](https://github.com/kburson/aitm/blob
 [Independent source review](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T09:19:11Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

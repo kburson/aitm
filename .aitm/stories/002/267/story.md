@@ -1,27 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 267
-title: "[#133 T35L] Measure local TIA and testmon advisory performance"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/267"
-parent: 133
-children: []
-blocking: [172, 285]
-blocked-by: [143]
-created: "2026-11-12T20:01:44Z"
-updated: "2026-11-14T13:12:59Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.0, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-12-133-advisory-and-qualification-replan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-13-267-measurement-plan.md", "plan/reviews/267-plan-review.md", "plan/measurement/2026-11-13-267-measurement-plan.md", "plan/measurement/benchmark-notes.md", "plan/measurement/evidence.json", "plan/measurement/manifest.py", "plan/measurement/measure_diagnostics.py", "plan/measurement/measure_testmon.py", "plan/measurement/prepare.sh", "plan/measurement/raw-manifest.sha256", "plan/measurement/recheck-baseline.sh", "plan/measurement/recipe.md", "plan/measurement/report.md", "plan/measurement/report.py", "plan/measurement/run-matrix.sh", "plan/measurement/run-profile.sh", "plan/measurement/seed.py", "plan/measurement/summarize.py", "plan/measurement/publication.sha256", "plan/reviews/267-formal-review.md", "plan/delivery.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T35L", "path": ".aitm/stories/001/133/plan/2026-11-12-133-advisory-and-qualification-replan.md", "publication": "dc1317219fdc255a86b63c9ce5170a06bd61cca3", "raw-sha256": "61c760529ed13971453a11ede1455a692a170a29d110472a39e1beaf4a131d97", "section-sha256": "56892d2d98ede1115e132a994c3f87ac780e631d78ac8f5369fb56554fba84df"}
+{
+  "blocked-by": [
+    143
+  ],
+  "blocking": [
+    172,
+    285
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-267.json",
+    "plan/2026-11-13-267-measurement-plan.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/measurement/2026-11-13-267-measurement-plan.md",
+    "plan/measurement/benchmark-notes.md",
+    "plan/measurement/evidence.json",
+    "plan/measurement/recipe.md",
+    "plan/measurement/report.md",
+    "plan/reviews/267-formal-review.md",
+    "plan/reviews/267-plan-review.md"
+  ],
+  "id": 267,
+  "issue": "https://github.com/kburson/aitm/issues/267",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-12-133-advisory-and-qualification-replan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T35L] Measure local TIA and testmon advisory performance",
+  "trips": []
+}
 ---
 
 # [#133 T35L] Measure local TIA and testmon advisory performance
+
+[Issue](https://github.com/kburson/aitm/issues/267)
 
 Parent #133. Required predecessor #143, delivered. Rank 60, 3 implementation agent-hours, M, P2.
 
@@ -54,3 +70,79 @@ The Rank 50 replacement is recorded. The prior Rank 60 pickup hold has ended. Ke
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

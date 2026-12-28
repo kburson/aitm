@@ -1,27 +1,93 @@
 ---
-schema: "aitm.story/v0"
-id: 304
-title: "Authenticate controlled live-source qualification on isolated hosts"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/304"
-parent: 100
-children: []
-blocking: [121, 125, 128, 129, 326, 329]
-blocked-by: [303]
-created: "2026-11-15T02:38:03Z"
-updated: "2026-11-15T02:38:32Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.8, "size": "M"}
-priority: null
-origin: ".aitm/stories/003/303/plan/2026-11-14-303-isolated-source-issuer-amendment.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "story": 303, "key": "M08b6-Isolated-Issuer", "publication": "79aecafe17c5dc0417fd00c2ecd37cdfe3651d58", "raw-sha256": "cbfbf8a37edf0d4114380928d991a696629f9d5954f33374fd8c0e87ac87b377", "issue-body-sha256": "ba83d3fe27c8d1a3640c5730285ba75dafbe90bbeb7b7a13964bb64ef653b8bf"}
+{
+  "blocked-by": [
+    303
+  ],
+  "blocking": [
+    121,
+    125,
+    128,
+    129,
+    326,
+    329
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-qualified-issuer-develop-1-304.json",
+    "attachments/timing/full-auto-qualified-issuer-jit-1-304.json",
+    "attachments/timing/full-auto-qualified-issuer-refine-1-304.json",
+    "plan/2026-11-14-304-controlled-source-issuer-jit-r2.md",
+    "plan/2026-11-14-304-controlled-source-issuer-jit-r3.md",
+    "plan/2026-11-14-304-controlled-source-issuer-jit.md",
+    "plan/2026-11-14-304-controlled-source-issuer-refine.md",
+    "plan/304-jit-r3-admission-evidence.txt",
+    "plan/isolated-issuer-confirmation-exact-base-audit.diff.txt",
+    "plan/isolated-issuer-confirmation-native-pilot.json",
+    "plan/isolated-issuer-confirmation-producer-review-board.json",
+    "plan/isolated-issuer-confirmation-producer-test-board.json",
+    "plan/isolated-issuer-confirmation-signed-confirmation-inventory.json",
+    "plan/isolated-issuer-confirmation-signed-inventory-selectors.txt.txt",
+    "plan/isolated-issuer-exact-confirmation.json",
+    "plan/isolated-issuer-exact-final-native-pilot.json",
+    "plan/isolated-issuer-final-base-audit.json",
+    "plan/isolated-issuer-hosted-policy-replay-r2.json",
+    "plan/isolated-issuer-hosted-policy-replay.json",
+    "plan/isolated-issuer-independent-jit-r1.md",
+    "plan/isolated-issuer-independent-jit-r2.md",
+    "plan/isolated-issuer-independent-jit-r3.md",
+    "plan/isolated-issuer-independent-refine-r1.md",
+    "plan/isolated-issuer-independent-source-r1-receipt.json",
+    "plan/isolated-issuer-independent-source-r1.md",
+    "plan/isolated-issuer-independent-source-r2-receipt.json",
+    "plan/isolated-issuer-independent-source-r2.md",
+    "plan/isolated-issuer-independent-source-r3-receipt.json",
+    "plan/isolated-issuer-independent-source-r3.md",
+    "plan/isolated-issuer-jit-confirmation-draft.json",
+    "plan/isolated-issuer-jit-r1-receipt.json",
+    "plan/isolated-issuer-jit-r2-receipt.json",
+    "plan/isolated-issuer-jit-r3-receipt.json",
+    "plan/isolated-issuer-local-recovery.json",
+    "plan/isolated-issuer-local-test.json",
+    "plan/isolated-issuer-native-close.json",
+    "plan/isolated-issuer-refine-actual.json",
+    "plan/isolated-issuer-refine-jit-actual.json",
+    "plan/isolated-issuer-refine-r1-receipt.json",
+    "plan/isolated-issuer-signed-basis-reconciliation.json",
+    "plan/isolated-issuer-signed-final-inventory.json",
+    "plan/isolated-issuer-signed-hosted-confirmation.json",
+    "plan/isolated-issuer-signed-hosted-final.json",
+    "plan/isolated-issuer-signed-hosted-receipt-r2.json",
+    "plan/isolated-issuer-signed-hosted-receipt.json",
+    "plan/isolated-issuer-test-actual.json",
+    "plan/isolated-issuer-verified-delivery.json",
+    "plan/project-entry.json",
+    "plan/project-issuer-develop.json",
+    "plan/project-issuer-final-source-review.json",
+    "plan/project-issuer-planning.json",
+    "plan/project-issuer-refine.json",
+    "plan/project-issuer-review-r2.json",
+    "plan/project-issuer-review.json",
+    "plan/project-issuer-test.json",
+    "plan/project-jit-hold.json",
+    "plan/reviews/archived-review-token-counts.json"
+  ],
+  "id": 304,
+  "issue": "https://github.com/kburson/aitm/issues/304",
+  "kind": "story",
+  "origin": ".aitm/stories/003/303/plan/2026-11-14-303-isolated-source-issuer-amendment.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Authenticate controlled live-source qualification on isolated hosts",
+  "trips": []
+}
 ---
 
 # Authenticate controlled live-source qualification on isolated hosts
+
+[Issue](https://github.com/kburson/aitm/issues/304)
 
 ## M08b6-Isolated-Issuer
 
@@ -74,3 +140,127 @@ The unchanged source delta was refreshed onto current trunk. It passed locked lo
 ## Close
 
 PR #309 merged to trunk after signed hosted Test and independent source review. Native state is Closed Completed and the Project is Done. [Delivery](plan/isolated-issuer-verified-delivery.json) · [Native Close](plan/isolated-issuer-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

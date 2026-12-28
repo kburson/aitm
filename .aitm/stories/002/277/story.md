@@ -1,26 +1,49 @@
 ---
-schema: "aitm.story/v0"
-id: 277
-title: "[#133] Verify canonical full-CI evidence for advisory warnings"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/277"
-parent: 133
-children: []
-blocking: [278, 289]
-blocked-by: []
-created: "2026-11-13T05:14:12Z"
-updated: "2026-11-14T13:12:59Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-12-133-ci-warning-manual-recovery-replan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-13-277-canonical-ci-intake-plan.md", "plan/reviews/plan-review.md", "plan/live-current.json", "plan/shadow.json", "plan/shadow.py", "plan/local-test.log", "plan/offline-replay.py", "plan/offline-replay.log", "plan/historical-rerun.json", "plan/hosted-attempt-1.json", "plan/hosted-attempt-2.json", "plan/hosted-attempt-3.json", "plan/reviews/source-assessment.md", "plan/trusted-verifier.json", "plan/hosted-signature.json", "plan/tree-disposition.json", "plan/reviews/formal-review.md", "plan/delivery.json", "plan/premerge-verifier.json", "plan/premerge-rules.json", "plan/closure-receipt.json", "retro/2026-11-13-277-implementer-retrospective.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    278,
+    289
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-277.json",
+    "plan/2026-11-13-277-canonical-ci-intake-plan.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/historical-rerun.json",
+    "plan/hosted-attempt-1.json",
+    "plan/hosted-attempt-2.json",
+    "plan/hosted-attempt-3.json",
+    "plan/hosted-signature.json",
+    "plan/live-current.json",
+    "plan/premerge-rules.json",
+    "plan/premerge-verifier.json",
+    "plan/reviews/formal-review.md",
+    "plan/reviews/plan-review.md",
+    "plan/reviews/source-assessment.md",
+    "plan/shadow.json",
+    "plan/tree-disposition.json",
+    "plan/trusted-verifier.json",
+    "retro/2026-11-13-277-implementer-retrospective.md"
+  ],
+  "id": 277,
+  "issue": "https://github.com/kburson/aitm/issues/277",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-12-133-ci-warning-manual-recovery-replan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Verify canonical full-CI evidence for advisory warnings",
+  "trips": []
+}
 ---
 
 # [#133] Verify canonical full-CI evidence for advisory warnings
+
+[Issue](https://github.com/kburson/aitm/issues/277)
 
 <!-- aitm-133-advisory-canonical-intake -->
 
@@ -65,3 +88,79 @@ The exact candidate's Python, quality and file checks passed on attempts 1 and 2
 ## Implementer sign-off
 
 [Signed retrospective](retro/2026-11-13-277-implementer-retrospective.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,27 +1,41 @@
 ---
-schema: "aitm.story/v0"
-id: 1240
-title: "[Viewer] Deliver interactive dependency maps in the private local viewer"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1240"
-parent: 1
-rank: 380
-children: [1372, 1373, 1374, 1375]
-blocking: [1241]
-created: "2026-12-17T22:35:25Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 14.0, "size": "Epic", "scope": "preliminary implementation"}
-priority: "P3"
-origin: ".aitm/stories/002/264/plan/viewer-pickup.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1239]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1239
+  ],
+  "blocking": [
+    1241
+  ],
+  "children": [
+    1372,
+    1373,
+    1374,
+    1375
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/agent-cost.md",
+    "retro/checks.json",
+    "retro/qualification.md",
+    "retro/trunk-jobs.json",
+    "retro/verified.json"
+  ],
+  "id": 1240,
+  "issue": "https://github.com/kburson/aitm/issues/1240",
+  "kind": "epic",
+  "origin": ".aitm/stories/002/264/plan/viewer-pickup.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Viewer] Deliver interactive dependency maps in the private local viewer",
+  "trips": []
+}
 ---
 
 # [Viewer] Deliver interactive dependency maps in the private local viewer
+
+[Issue](https://github.com/kburson/aitm/issues/1240)
 
 Owner-approved transfer of D5–D7 from #264. Parent #1 · P3 · Rank 340 · Epic · Preliminary 14 implementation agent-hours. Blocked by #1239. Independent of #258 and #1171.
 
@@ -47,3 +61,79 @@ Delivered by [PR #1376](https://github.com/kburson/aitm/pull/1376) at 655bf31208
 | Grok 4.7 · cb97d8e75 | 1,280 | 40,027 | 18,934 | 0.06606132 | Unknown |
 
 Review usage applies to the whole change. Child allocations and billed totals are unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

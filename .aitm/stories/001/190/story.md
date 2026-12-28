@@ -1,27 +1,50 @@
 ---
-schema: "aitm.story/v0"
-id: 190
-title: "[#181 A05] Publish a reproducible local snapshot"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/190"
-parent: 181
-children: []
-blocking: [191, 192]
-blocked-by: [188, 189]
-created: "2026-11-10T21:02:19Z"
-updated: "2026-11-11T04:41:54Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 3.0, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["plan/jit.md"], "plan": ["plan/jit.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 181, "key": "A05", "path": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md", "publication": "fd5b22ff0c33c582dd9a0926435d071f09ac6156", "raw-sha256": "147cbee5740f725c9c65df9c09034912220d179475dc1c707e0844316a6c1c80", "section-sha256": "b72d456125bda64b53a884fb47e18a3f08d7168988896f532d8e66b3638765b0"}
+{
+  "blocked-by": [
+    188,
+    189
+  ],
+  "blocking": [
+    191,
+    192
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/checkpoint-3ab48d481ac50b7a81fc1f1b-190.json",
+    "attachments/timing/checkpoint-4a2fdb2726ffe97895c1b292-190.json",
+    "attachments/timing/checkpoint-f9251b1e5d3ab5cc6b36799f-190.json",
+    "plan/delivery-checklist.md",
+    "plan/hosted-verification-2.json",
+    "plan/jit-review.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "retro/2026-11-10-implementer-signoff.md"
+  ],
+  "id": 190,
+  "issue": "https://github.com/kburson/aitm/issues/190",
+  "kind": "story",
+  "origin": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md",
+  "parent": 181,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#181 A05] Publish a reproducible local snapshot",
+  "trips": []
+}
 ---
 
 # [#181 A05] Publish a reproducible local snapshot
+
+[Issue](https://github.com/kburson/aitm/issues/190)
 
 [GitHub issue #190](https://github.com/kburson/aitm/issues/190) · [Parent #181](../181/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/fd5b22ff0c33c582dd9a0926435d071f09ac6156/.aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md#L82)
 
@@ -44,3 +67,113 @@ Required predecessors #188, #189. The proposed estimate is 3 implementation agen
 Verified source `5cc77ab5f66e98d9d2777d7816f662e71a8804e9` landed on trunk. GitHub Closed Completed and AITM-PY Done were verified.
 
 [Source PR](https://github.com/kburson/aitm/pull/219) · [Signed CI](plan/hosted-verification-2.json) · [Source review](plan/post-ci-source-review.md) · [Implementing-agent sign-off](retro/2026-11-10-implementer-signoff.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "refine": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

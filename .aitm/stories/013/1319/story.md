@@ -1,27 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 1319
-title: "[Epic] M12 · Version committed governance and explain its impact"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1319"
-parent: 1
-rank: 570
-children: [1320, 1321, 1322, 1323, 1324]
-blocking: [1325]
-created: "2026-12-19T06:46:39Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 20, "size": "Epic", "scope": "sum of children"}
-priority: "P3"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1267]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1267
+  ],
+  "blocking": [
+    1325
+  ],
+  "children": [
+    1320,
+    1321,
+    1322,
+    1323,
+    1324
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1319,
+  "issue": "https://github.com/kburson/aitm/issues/1319",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M12 · Version committed governance and explain its impact",
+  "trips": []
+}
 ---
 
 # [Epic] M12 · Version committed governance and explain its impact
+
+[Issue](https://github.com/kburson/aitm/issues/1319)
 
 Parent #1 · P3 · Rank 440 · Epic · 20 agent-hours
 
@@ -52,3 +61,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1322](https://github.com/kburson/aitm/issues/1322) · M12.3 · Stamp operations and detect outdated clients
 - [#1323](https://github.com/kburson/aitm/issues/1323) · M12.4 · Classify changes by affected evidence
 - [#1324](https://github.com/kburson/aitm/issues/1324) · M12.5 · Present an impact report before adoption
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

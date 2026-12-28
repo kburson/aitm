@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 361
-title: "Schedule the category-shard full sweep"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/361"
-parent: 356
-children: []
-blocking: []
-blocked-by: [360]
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-21T23:40:10Z"
-last-branch: "codex/361-schedule-category-sweep"
-estimate: {"agent-hours": null, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-20-361-delivery-plan.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    360
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-20-361-first-slot-checkpoint.json",
+    "attachments/2026-11-20-361-manual-acceptance.json",
+    "attachments/2026-11-20-361-trusted-verifier.json",
+    "attachments/2026-11-21-361-grok-activation-review.md",
+    "attachments/2026-11-21-361-scheduled-acceptance.json",
+    "plan/2026-11-20-361-delivery-plan.md",
+    "retro/2026-11-21-361-sign-off.md"
+  ],
+  "id": 361,
+  "issue": "https://github.com/kburson/aitm/issues/361",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": 356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Schedule the category-shard full sweep",
+  "trips": []
+}
 ---
 
 # Schedule the category-shard full sweep
+
+[Issue](https://github.com/kburson/aitm/issues/361)
 
 [GitHub issue #361](https://github.com/kburson/aitm/issues/361) · [Parent #356](../356/story.md) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -41,3 +51,79 @@ Stay blocked until #360 is accepted.
 - Identify how a maintainer recognizes a missed or incomplete slot and finds the corresponding run or absence of one. Leave failure flag, merge hold and workspace pause to their own scope.
 
 [Delivery plan](plan/2026-11-20-361-delivery-plan.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

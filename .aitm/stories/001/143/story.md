@@ -1,27 +1,59 @@
 ---
-schema: "aitm.story/v0"
-id: 143
-title: "[#133 T06] Deliver local advisory feedback"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/143"
-parent: 133
-children: []
-blocking: [172, 267, 286]
-blocked-by: [142]
-created: "2026-11-10T16:51:10Z"
-updated: "2026-11-14T13:12:59Z"
-last-branch: "codex/aitm-wave50-143"
-estimate: {"agent-hours": 3.0, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-11-12-143-local-tia-design.md", "design/reviews/sar-2026-11-12-wave50-design/review-manifest.md"], "plan": ["plan/2026-11-12-143-refinement.md", "plan/2026-11-12-143-local-tia.md", "plan/2026-11-12-143-jit.md", "plan/reviews/sar-2026-11-12-wave50-jit/review-manifest.md", "plan/143-local-validation-e2c87eef770b.md", "plan/delivery-checklist.md", "plan/143-focused-nodeids.txt", "plan/native-run-r1-diagnostic.md", "plan/143-local-validation-717da4ce2540.md", "plan/143-replacement-focused-nodeids.txt", "plan/native-advisory-717da4ce2540.json", "plan/hosted-attempt-1-717da4ce2540.json", "plan/owner-disposition-717da4ce2540.json", "plan/verifier-pass-717da4ce2540.json", "plan/review-entry-signature-717da4ce2540.json", "plan/reviews/143-formal-sar-r1.md", "plan/premerge-verifier-717da4ce2540.json", "plan/premerge-rules-717da4ce2540.json", "plan/verified-delivery-717da4ce2540.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T06", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "fc2eef29fc3410c7e4a56949ba44c28dc76ef94ee4fc87557d71bd44ca2bdbcb"}
+{
+  "blocked-by": [
+    142
+  ],
+  "blocking": [
+    172,
+    267,
+    286
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-143.json",
+    "design/2026-11-12-143-local-tia-design.md",
+    "design/reviews/sar-2026-11-12-wave50-design/143-design-review-r1.md",
+    "design/reviews/sar-2026-11-12-wave50-design/review-manifest.md",
+    "plan/143-focused-nodeids.txt",
+    "plan/143-local-validation-717da4ce2540.md",
+    "plan/143-local-validation-e2c87eef770b.md",
+    "plan/143-replacement-focused-nodeids.txt",
+    "plan/2026-11-12-143-jit.md",
+    "plan/2026-11-12-143-local-tia.md",
+    "plan/2026-11-12-143-refinement.md",
+    "plan/closure-receipt.json",
+    "plan/delivery-checklist.md",
+    "plan/hosted-attempt-1-717da4ce2540.json",
+    "plan/native-advisory-717da4ce2540.json",
+    "plan/native-run-r1-diagnostic.md",
+    "plan/owner-disposition-717da4ce2540.json",
+    "plan/premerge-rules-717da4ce2540.json",
+    "plan/premerge-verifier-717da4ce2540.json",
+    "plan/review-entry-signature-717da4ce2540.json",
+    "plan/reviews/143-formal-sar-r1.md",
+    "plan/reviews/sar-2026-11-12-wave50-jit/143-plan-jit-review-r1.md",
+    "plan/reviews/sar-2026-11-12-wave50-jit/review-manifest.md",
+    "plan/verified-delivery-717da4ce2540.json",
+    "plan/verifier-pass-717da4ce2540.json",
+    "retro/2026-11-12-143-implementer-retrospective.md"
+  ],
+  "id": 143,
+  "issue": "https://github.com/kburson/aitm/issues/143",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T06] Deliver local advisory feedback",
+  "trips": []
+}
 ---
 
 # [#133 T06] Deliver local advisory feedback
+
+[Issue](https://github.com/kburson/aitm/issues/143)
 
 [GitHub issue #143](https://github.com/kburson/aitm/issues/143) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L256)
 
@@ -89,3 +121,103 @@ The Wave 50 coordinator applied the owner’s standing delegation to the exact c
 ### Closure
 
 [Closure receipt](plan/closure-receipt.json) records the issue Closed as completed, Project Done and the remaining native dependency links.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

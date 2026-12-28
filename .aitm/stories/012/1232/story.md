@@ -1,26 +1,31 @@
 ---
-schema: "aitm.story/v0"
-id: 1232
-title: "[#264 D4] Replay historical dependency maps and document use"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1232"
-parent: 1230
-children: []
-blocking: []
-created: "2026-12-17T15:19:55Z"
-updated: "2026-12-17T18:01:04.043Z"
-estimate: {"agent-hours": 2.5, "size": "M", "scope": "implementation"}
-priority: "P3"
-origin: ".aitm/stories/002/264/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1231]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1231
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "retro/delivery.md"
+  ],
+  "id": 1232,
+  "issue": "https://github.com/kburson/aitm/issues/1232",
+  "kind": "story",
+  "origin": ".aitm/stories/002/264/story.md",
+  "parent": 1230,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#264 D4] Replay historical dependency maps and document use",
+  "trips": []
+}
 ---
 
 # [#264 D4] Replay historical dependency maps and document use
+
+[Issue](https://github.com/kburson/aitm/issues/1232)
 
 Parent #1230 · Shared batch component · P3 · 2.5 estimated implementation agent-hours. Depends on #1231.
 
@@ -47,3 +52,87 @@ The shared batch has one pickup and acknowledgement. Both components use the sam
 **Actual 0.8075 h** · Partial · Status reconstruction · delivery review only.
 
 Calculation `round(2907 seconds / 3600, 4) = 0.8075 h`. Project 24 Planning at 2026-12-17T17:12:33Z through GitHub closure at 2026-12-17T18:01:00Z. Includes CI, review, pauses and time awaiting closure. Individual owner-only waits could not be isolated. Use only for delivery review. Continuous enrollment and a separate acknowledged endpoint are required for verified delivery. Exclude from estimator training. This overlapping status window is a proxy only. Shared effort, verified child Actual and individual cost remain unallocated. Never add it to #1230 or the epic.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

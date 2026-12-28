@@ -1,27 +1,69 @@
 ---
-schema: "aitm.story/v0"
-id: 122
-title: "[M12] Recovery and publication fence"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/122"
-parent: 100
-children: []
-blocking: [123, 126]
-blocked-by: [119]
-created: "2026-11-10T13:58:06Z"
-updated: "2026-11-10T14:00:46Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.8, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M12", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "40fbe6a28387d25bbae6aba5da833599efec43d5ea17e27ee735a68eedc37d03"}
+{
+  "blocked-by": [
+    119
+  ],
+  "blocking": [
+    123,
+    126
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-recovery-fence-develop-1-122.json",
+    "attachments/timing/full-auto-recovery-fence-refine-1-122.json",
+    "plan/2026-11-15-122-recovery-publication-fence-jit-r2.md",
+    "plan/2026-11-15-122-recovery-publication-fence-jit.md",
+    "plan/2026-11-15-122-recovery-publication-fence-refine-r2.md",
+    "plan/2026-11-15-122-recovery-publication-fence-refine.md",
+    "plan/jit-entry-proof.txt",
+    "plan/jit-r2-exact-proof.txt",
+    "plan/measured-actual.json",
+    "plan/planning-board.json",
+    "plan/producer-test-board.json",
+    "plan/recovery-fence-exact-base-helpers.txt",
+    "plan/recovery-fence-independent-jit-r1-receipt.json",
+    "plan/recovery-fence-independent-jit-r1.md",
+    "plan/recovery-fence-independent-jit-r2-receipt.json",
+    "plan/recovery-fence-independent-jit-r2.md",
+    "plan/recovery-fence-independent-refine-r1-receipt.json",
+    "plan/recovery-fence-independent-refine-r1.md",
+    "plan/recovery-fence-independent-refine-r2-receipt.json",
+    "plan/recovery-fence-independent-refine-r2.md",
+    "plan/recovery-fence-independent-source-r1-receipt.json",
+    "plan/recovery-fence-independent-source-r1.md",
+    "plan/recovery-fence-independent-source-r2-receipt.json",
+    "plan/recovery-fence-independent-source-r2.md",
+    "plan/recovery-fence-local-test.json",
+    "plan/recovery-fence-native-close.json",
+    "plan/recovery-fence-project-dev.json",
+    "plan/recovery-fence-project-refine.json",
+    "plan/recovery-fence-project-source-r1.json",
+    "plan/recovery-fence-project-source-r2.json",
+    "plan/recovery-fence-signed-hosted-r1.json",
+    "plan/recovery-fence-signed-hosted-r2.json",
+    "plan/recovery-fence-source-recovery-local-test.json",
+    "plan/recovery-fence-verified-delivery.json",
+    "plan/refine-r2-board.json",
+    "plan/reviews/archived-review-token-counts.json",
+    "plan/witness-before-receiver-checkpoint.json"
+  ],
+  "id": 122,
+  "issue": "https://github.com/kburson/aitm/issues/122",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M12] Recovery and publication fence",
+  "trips": []
+}
 ---
 
 # [M12] Recovery and publication fence
+
+[Issue](https://github.com/kburson/aitm/issues/122)
 
 [GitHub issue #122](https://github.com/kburson/aitm/issues/122) · [Parent #100](../100/story.md) · [Accepted plan leaf M12](../100/plan/multi-project-usage-monitor-implementation-plan.md#m12-independent-recovery-and-publication-fence)
 
@@ -71,3 +113,111 @@ The exact recovery and receiver fence passed signed Test. Independent source ret
 ## Close
 
 PR #321 merged to trunk after signed hosted Test and independent source review. Native state is Closed Completed and the Project is Done. [Delivery](plan/recovery-fence-verified-delivery.json) · [Native Close](plan/recovery-fence-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

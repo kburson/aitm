@@ -1,24 +1,28 @@
 ---
-schema: "aitm.story/v0"
-id: 1351
-title: "[Spike] Can installed Core support #1239 without migrating or replacing the backlog?"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1351"
-parent: null
-children: []
-blocking: []
-created: "2026-12-19T23:01:10Z"
-updated: "2026-12-19T23:06:20Z"
-estimate: {"hours": 2, "basis": "clock", "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/012/1239/story.md"
-files: {"events": "events.jsonl", "plan": []}
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/findings.md"
+  ],
+  "id": 1351,
+  "issue": "https://github.com/kburson/aitm/issues/1351",
+  "kind": "spike",
+  "origin": ".aitm/stories/012/1239/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Can installed Core support #1239 without migrating or replacing the backlog?",
+  "trips": []
+}
 ---
 
 # [Spike] Can installed Core support #1239 without migrating or replacing the backlog?
+
+[Issue](https://github.com/kburson/aitm/issues/1351)
 
 Research for #1 and #1239 following #1347–#1350 · P1 · S · Two-hour timebox.
 
@@ -32,3 +36,71 @@ On disposable copies compare direct operation under the existing project policy 
 No product code changes, live delivery, migration, activation, publishing, or changes to #1239.
 
 [Results, review hold and cost](retro/findings.md). Investigation complete. #1239 remains open.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

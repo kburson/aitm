@@ -1,31 +1,172 @@
 ---
-schema: aitm.story/v0
-id: 1
-title: "[Epic] aitm product: Python rewrite of ai-task-manager"
-kind: epic
-state: "dev"
-issue: https://github.com/kburson/aitm/issues/1
-parent: null
-children: [2, 247, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 522, 523, 524, 614, 1141, 1171, 1176, 1199, 1237, 1238, 1239, 1240, 1243, 1260, 1267, 1274, 1282, 1288, 1293, 1299, 1305, 1313, 1319, 1325, 1331, 1338, 1356, 1380, 1381, 1399, 1400, 1401, 1402, 1413, 1414, 1415, 1438, 1439, 1440, 1441, 1442, 1455]
-blocking: []
-blocked-by: []
-created: 2026-11-08T19:24:00Z
-updated: "2026-12-25T19:42:26Z"
-last-branch: planning
-last-worktree: /Users/kpburson/projects/aitm-workspace/planning
-estimate: { agent-hours: null, size: null }
-origin: .aitm/drafts/2026-11/20261108-0852-aitm-rewrite-brainstorm
-files:
-  draft: draft.md
-  events: events.jsonl
-  design: [design/product-requirements.md, design/architecture.md, design/2026-12-19-1-installation-design.md, design/2026-12-25-composable-sdlc.md, design/2026-12-25-peer-review.md]
-  plan: [plan/master-plan.md, plan/2026-12-19-1-installation.md, plan/2026-12-19-1-delivery-index.md]
-  attachments: [attachments/transcript.md, attachments/research-ai-task-manager-survey.md]
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    2,
+    247,
+    470,
+    471,
+    472,
+    473,
+    474,
+    475,
+    476,
+    477,
+    478,
+    479,
+    480,
+    481,
+    482,
+    483,
+    484,
+    485,
+    486,
+    487,
+    488,
+    489,
+    490,
+    491,
+    492,
+    493,
+    522,
+    523,
+    524,
+    614,
+    1141,
+    1171,
+    1176,
+    1199,
+    1237,
+    1238,
+    1239,
+    1240,
+    1243,
+    1260,
+    1267,
+    1274,
+    1282,
+    1288,
+    1293,
+    1299,
+    1305,
+    1313,
+    1319,
+    1325,
+    1331,
+    1338,
+    1356,
+    1380,
+    1381,
+    1399,
+    1400,
+    1401,
+    1402,
+    1413,
+    1414,
+    1415,
+    1438,
+    1439,
+    1440,
+    1441,
+    1442,
+    1455
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/research-ai-task-manager-survey.md",
+    "attachments/transcript.md",
+    "description.md",
+    "design/2026-12-19-1-installation-design.md",
+    "design/2026-12-25-composable-sdlc.md",
+    "design/2026-12-25-peer-review.md",
+    "design/architecture.md",
+    "design/product-requirements.md",
+    "design/reviews/2026-12-19-installation/spec1-superseded.md",
+    "design/reviews/2026-12-19-installation/spec1.md",
+    "design/reviews/2026-12-19-installation/spec2.md",
+    "design/reviews/sar-2026-11-08-architecture/author-response-1.md",
+    "design/reviews/sar-2026-11-08-architecture/author-response-2.md",
+    "design/reviews/sar-2026-11-08-architecture/patch-000.diff",
+    "design/reviews/sar-2026-11-08-architecture/patch-001.diff",
+    "design/reviews/sar-2026-11-08-architecture/patch-002.diff",
+    "design/reviews/sar-2026-11-08-architecture/review-manifest.md",
+    "design/reviews/sar-2026-11-08-architecture/reviewer-response-1.md",
+    "design/reviews/sar-2026-11-08-architecture/reviewer-response-2.md",
+    "design/reviews/spr-2026-11-08-architecture/author-response-1.md",
+    "design/reviews/spr-2026-11-08-architecture/patch-000.diff",
+    "design/reviews/spr-2026-11-08-architecture/patch-001.diff",
+    "design/reviews/spr-2026-11-08-architecture/review-manifest.md",
+    "design/reviews/spr-2026-11-08-architecture/reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-08-architecture/author-response-1.md",
+    "design/reviews/xpr-2026-11-08-architecture/author-response-2.md",
+    "design/reviews/xpr-2026-11-08-architecture/native/spec/2026-11-09-architecture-review-19d319c42ae6474b0b404114fd611a9c/review-19d319c42ae6474b0b404114fd611a9c-author-response-1.md",
+    "design/reviews/xpr-2026-11-08-architecture/native/spec/2026-11-09-architecture-review-19d319c42ae6474b0b404114fd611a9c/review-19d319c42ae6474b0b404114fd611a9c-author-startup.md",
+    "design/reviews/xpr-2026-11-08-architecture/native/spec/2026-11-09-architecture-review-19d319c42ae6474b0b404114fd611a9c/review-19d319c42ae6474b0b404114fd611a9c-review-manifest.md",
+    "design/reviews/xpr-2026-11-08-architecture/native/spec/2026-11-09-architecture-review-19d319c42ae6474b0b404114fd611a9c/review-19d319c42ae6474b0b404114fd611a9c-reviewer-invitation.md",
+    "design/reviews/xpr-2026-11-08-architecture/native/spec/2026-11-09-architecture-review-19d319c42ae6474b0b404114fd611a9c/review-19d319c42ae6474b0b404114fd611a9c-reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-08-architecture/native/spec/2026-11-09-architecture-review-19d319c42ae6474b0b404114fd611a9c/review-19d319c42ae6474b0b404114fd611a9c-reviewer-response-2.md",
+    "design/reviews/xpr-2026-11-08-architecture/patch-000.diff",
+    "design/reviews/xpr-2026-11-08-architecture/patch-001.diff",
+    "design/reviews/xpr-2026-11-08-architecture/patch-002.diff",
+    "design/reviews/xpr-2026-11-08-architecture/review-manifest.md",
+    "design/reviews/xpr-2026-11-08-architecture/reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-08-architecture/reviewer-response-2.md",
+    "draft.md",
+    "plan/2026-11-26-m7-m8-graduation.json",
+    "plan/2026-11-27-dependency-rank-correction.json",
+    "plan/2026-11-27-dependency-rank-correction.md",
+    "plan/2026-11-27-m2-graduation.json",
+    "plan/2026-11-27-m2-m7-m8-xpr-and-sizing.json",
+    "plan/2026-11-27-m2-m7-m8-xpr-and-sizing.md",
+    "plan/2026-11-27-product-rank-scale.json",
+    "plan/2026-11-27-product-rank-scale.md",
+    "plan/2026-12-04-backlog-triage.md",
+    "plan/2026-12-04-master-plan-amendment-draft.md",
+    "plan/2026-12-19-1-delivery-index.md",
+    "plan/2026-12-19-1-installation.md",
+    "plan/2026-12-19-1-product-ranks.md",
+    "plan/2026-12-21-viewer-delivery.md",
+    "plan/2026-12-22-adoption-and-release.md",
+    "plan/2026-12-22-self-adoption-replan.md",
+    "plan/master-plan.md",
+    "plan/reviews/2026-12-19-1-installation.md",
+    "plan/reviews/2026-12-19-installation/plan1-superseded.md",
+    "plan/reviews/2026-12-19-installation/plan1.md",
+    "plan/reviews/2026-12-19-installation/plan2-superseded.md",
+    "plan/reviews/2026-12-19-installation/plan2.md",
+    "plan/reviews/2026-12-19-installation/plan3.md",
+    "plan/reviews/2026-12-21-viewer-delivery.md",
+    "plan/reviews/sar-2026-11-09-master-plan/author-response-1.md",
+    "plan/reviews/sar-2026-11-09-master-plan/author-response-2.md",
+    "plan/reviews/sar-2026-11-09-master-plan/author-response-3.md",
+    "plan/reviews/sar-2026-11-09-master-plan/patch-000.diff",
+    "plan/reviews/sar-2026-11-09-master-plan/patch-001.diff",
+    "plan/reviews/sar-2026-11-09-master-plan/patch-002.diff",
+    "plan/reviews/sar-2026-11-09-master-plan/patch-003.diff",
+    "plan/reviews/sar-2026-11-09-master-plan/review-manifest.md",
+    "plan/reviews/sar-2026-11-09-master-plan/reviewer-response-1.md",
+    "plan/reviews/sar-2026-11-09-master-plan/reviewer-response-2.md",
+    "plan/reviews/sar-2026-11-09-master-plan/reviewer-response-3.md"
+  ],
+  "id": 1,
+  "issue": "https://github.com/kburson/aitm/issues/1",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/1/events.jsonl#L2",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "dev",
+  "title": "[Epic] aitm product: Python rewrite of ai-task-manager",
+  "trips": []
+}
 ---
 
 # [Epic] aitm product: Python rewrite of ai-task-manager
+
+[Issue](https://github.com/kburson/aitm/issues/1)
+
 
 **GitHub issue:** [kburson/aitm#1](https://github.com/kburson/aitm/issues/1)
 
@@ -53,15 +194,6 @@ Root epic for the aitm product: a Python rewrite of ai-task-manager as a core pl
 - **Parent:** none · **Blocking:** none · **Blocked by:** none
 - **Children:** [#2 aitm-core](../2/story.md)
 
-<details><summary>State history (generated from events.jsonl)</summary>
-
-```json
-[
-  { "ts": "2026-11-08T19:24:00Z", "state": "backlog", "from": null }
-]
-```
-
-</details>
 
 ## Accepted architecture and master plan
 
@@ -117,3 +249,72 @@ The owner split [private M6](../../002/247/plan/2026-12-13-local/README.md) and 
 ## Native adoption prerequisite · December 22, 2026
 
 Preserve the historical closures of #1243 and #1249. Track defects #1399, #1400 and #1401, with hosted qualification under #1176. Require #1402 before #1260 can enter Dev. Keep release versions below 1.0.0 through initiative #1. [Investigation, build receipt and proposed publication cadence](plan/2026-12-22-adoption-and-release.md).
+
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

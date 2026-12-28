@@ -1,26 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 398
-title: "Qualify suite selection for a bounded production change on hosted Ubuntu"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/398"
-parent: 370
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-19T21:12:18Z"
-updated: "2026-11-19T22:00:54Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/003/370/plan/2026-11-19-370-suite-level-selection.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-19-398-production-boundary-refine.md", "plan/2026-11-19-398-independent-refinement.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/370-native-engagement-backfill-20261119-398.json",
+    "plan/2026-11-19-398-independent-refinement.md",
+    "plan/2026-11-19-398-production-boundary-refine.md"
+  ],
+  "id": 398,
+  "issue": "https://github.com/kburson/aitm/issues/398",
+  "kind": "story",
+  "origin": ".aitm/stories/003/370/plan/2026-11-19-370-suite-level-selection.md",
+  "parent": 370,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Qualify suite selection for a bounded production change on hosted Ubuntu",
+  "trips": []
+}
 ---
 
 # Qualify suite selection for a bounded production change on hosted Ubuntu
+
+[Issue](https://github.com/kburson/aitm/issues/398)
 
 [GitHub issue #398](https://github.com/kburson/aitm/issues/398) · [Parent #370](../370/story.md) · [Suite-level plan](../370/plan/2026-11-19-370-suite-level-selection.md).
 
@@ -38,3 +42,95 @@ Qualify suite-level selection for one real, bounded production-code change on ho
 ## Bounded production qualification
 
 The [#398 shadow findings](../370/plan/2026-11-19-370-bounded-production-shadow-findings.md) record a pass for the declared decoder change. Both assigned and full runs caught the seeded failure. The related shared edit selected full. The required gate retains its current role.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

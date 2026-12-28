@@ -1,27 +1,50 @@
 ---
-schema: "aitm.story/v0"
-id: 186
-title: "[#181 A01] Admit and register planning evidence"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/186"
-parent: 181
-children: []
-blocking: [187, 189]
-blocked-by: []
-created: "2026-11-10T21:02:13Z"
-updated: "2026-11-10T23:00:24Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 3.75, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["plan/jit.md"], "plan": ["plan/jit.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 181, "key": "A01", "path": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md", "publication": "fd5b22ff0c33c582dd9a0926435d071f09ac6156", "raw-sha256": "147cbee5740f725c9c65df9c09034912220d179475dc1c707e0844316a6c1c80", "section-sha256": "fd0fd511b36ded6d59a5ead118af3c006d18971c5c1df307a1e0b2743d378aa3"}
+{
+  "blocked-by": [],
+  "blocking": [
+    187,
+    189
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-f708a11bffdede26cf3e6abe-186.json",
+    "plan/delivery-checklist.md",
+    "plan/hosted-verification-hold-r3.json",
+    "plan/hosted-verification-r4.json",
+    "plan/hosted-verification.json",
+    "plan/jit-review.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "plan/reviews/jit-review-v1.md",
+    "plan/reviews/jit-v1.md",
+    "plan/source-review-r4.md",
+    "retro/2026-11-10-planning-evidence-intake.md"
+  ],
+  "id": 186,
+  "issue": "https://github.com/kburson/aitm/issues/186",
+  "kind": "story",
+  "origin": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md",
+  "parent": 181,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#181 A01] Admit and register planning evidence",
+  "trips": []
+}
 ---
 
 # [#181 A01] Admit and register planning evidence
+
+[Issue](https://github.com/kburson/aitm/issues/186)
 
 [GitHub issue #186](https://github.com/kburson/aitm/issues/186) · [Parent #181](../181/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/fd5b22ff0c33c582dd9a0926435d071f09ac6156/.aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md#L57)
 
@@ -45,3 +68,129 @@ Required predecessors None. The proposed estimate is 3.75 implementation agent-h
 [Source PR #196](https://github.com/kburson/aitm/pull/196) · [Capture guide](https://github.com/kburson/aitm/blob/679c328204ab797aabdc9a9f93fbf1085d03bb65/tools/story_dashboard/capture.md) · [Signed CI](plan/hosted-verification.json) · [Independent source acceptance](plan/post-ci-source-review.md) · [Implementer sign-off](retro/2026-11-10-planning-evidence-intake.md).
 
 The approved source landed on trunk at `679c328204ab797aabdc9a9f93fbf1085d03bb65`. GitHub issue closure and Project Done were verified. #187 and #189 can proceed through their own gates.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "refine": {
+    "agent_hours": 3.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "M",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

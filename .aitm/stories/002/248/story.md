@@ -1,27 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 248
-title: "[M6 V02] Render and qualify the downloadable preview bundle"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1172"
-issue: "https://github.com/kburson/aitm/issues/248"
-parent: 247
-children: []
-blocking: [252]
-blocked-by: [249]
-created: "2026-11-12T00:32:54Z"
-updated: "2026-12-14T05:25:05Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": null, "scope": "proposed implementation estimate"}
-priority: "P2"
-origin: ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    249
+  ],
+  "blocking": [
+    252
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/2026-12-13-delivery.md"
+  ],
+  "id": 248,
+  "issue": "https://github.com/kburson/aitm/issues/248",
+  "kind": "story",
+  "origin": ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md",
+  "parent": 247,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M6 V02] Render and qualify the downloadable preview bundle",
+  "trips": []
+}
 ---
 
 # [M6 V02] Render and qualify the downloadable preview bundle
+
+[Issue](https://github.com/kburson/aitm/issues/248)
 
 **Done** · [Private completion and Agent Cost](retro/2026-12-13-delivery.md). Earlier requirements below are historical where superseded by the local delivery scope.
 
@@ -46,3 +51,87 @@ Require an independently reviewed and accepted item-specific JIT implementation 
 ## Private completion
 
 [Linked PR #1172](https://github.com/kburson/aitm/pull/1172) · [Delivery, scope and Agent Cost](retro/2026-12-13-delivery.md). Completed on private Core #72. The approved local scope supersedes earlier hosting and release requirements. #1171 retains deferred work.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

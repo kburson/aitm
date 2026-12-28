@@ -1,23 +1,49 @@
 ---
-schema: "aitm.story/v0"
-id: 1158
-title: "[Core] Preserve the Core laptop timing gates"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1160"
-issue: "https://github.com/kburson/aitm/issues/1158"
-parent: 491
-children: []
-blocking: [69, 71]
-blocked-by: [68]
-created: "2026-12-11T12:50:15Z"
-updated: "2026-12-12T19:36:35Z"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-files: {"events":"events.jsonl","design":["design/2026-12-11-1158-laptop-timing-design.md"],"plan":["plan/2026-12-11-1158-laptop-timing.md"]}
+{
+  "blocked-by": [
+    68
+  ],
+  "blocking": [
+    69,
+    71
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/2026-12-11-1158-laptop-timing-design.md",
+    "plan/2026-12-11-1158-laptop-timing.md",
+    "plan/2026-12-12-1158-reference-laptop-qualification.json",
+    "plan/2026-12-12-1158-reference-laptop-qualification.md",
+    "plan/2026-12-12-1158-reference-laptop-requalification.json",
+    "plan/2026-12-12-1158-reference-laptop-requalification.md",
+    "plan/pr-1160-candidate.json",
+    "plan/pr-1160-hosted-pass.json",
+    "plan/pr-1160-laptop-load-diagnostic.json",
+    "plan/pr-1160-reference-attempt-1.json",
+    "plan/pr-1160-reference-attempt-2.json",
+    "plan/reference-transition-spike.json",
+    "plan/reviews/2026-12-11-exact-review.md",
+    "plan/reviews/2026-12-11-first-review.md",
+    "plan/reviews/2026-12-12-1158-exact-source-review-05f63ff9.md",
+    "plan/reviews/2026-12-12-1158-exact-source-review.md",
+    "retro/2026-12-12-1158-reference-timing-closeout.md"
+  ],
+  "id": 1158,
+  "issue": "https://github.com/kburson/aitm/issues/1158",
+  "kind": "story",
+  "origin": ".aitm/stories/011/1158/story.md",
+  "parent": 491,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core] Preserve the Core laptop timing gates",
+  "trips": []
+}
 ---
 
 # [Core] Preserve the Core laptop timing gates
+
+[Issue](https://github.com/kburson/aitm/issues/1158)
 
 P1/S, rank 15. #68 is delivered. This story must land before #69 rebuilds the exact wheel and enters the exact sibling source set for #71. The implementing Codex agent owns delivery and closure.
 
@@ -32,3 +58,63 @@ The reference transition and installed read checks passed. Every guarded unit te
 Exact hosted CI and Core CI passed on the recorded base and head. The laptop timing hold remains. [Hosted receipt](plan/pr-1160-hosted-pass.json)
 
 [Reference timing closeout](retro/2026-12-12-1158-reference-timing-closeout.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

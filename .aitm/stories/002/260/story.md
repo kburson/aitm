@@ -1,27 +1,31 @@
 ---
-schema: "aitm.story/v0"
-id: 260
-title: "[M6 V13] Qualify M6 release and publish the viewer tutorial"
-kind: "story"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/260"
-parent: 1381
-children: []
-blocking: []
-blocked-by: [258, 257, 259, 1388]
-created: "2026-11-12T00:33:04Z"
-updated: "2026-12-21T07:22:12Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
-priority: "P2"
-origin: ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-rank: 70
+{
+  "blocked-by": [
+    257,
+    258,
+    259,
+    1388
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 260,
+  "issue": "https://github.com/kburson/aitm/issues/260",
+  "kind": "story",
+  "origin": ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md",
+  "parent": 1381,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[M6 V13] Qualify M6 release and publish the viewer tutorial",
+  "trips": []
+}
 ---
 
 # [M6 V13] Qualify M6 release and publish the viewer tutorial
+
+[Issue](https://github.com/kburson/aitm/issues/260)
 
 Parent #1381 · Rank 70 within parent · 3.5 estimated agent-hours · P2
 
@@ -40,3 +44,55 @@ Require an independently reviewed and accepted item-specific JIT implementation 
 No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
 [Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

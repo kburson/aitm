@@ -1,26 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 375
-title: "Refuse an extra file grant without a macOS ACL"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/375"
-parent: 372
-children: []
-blocking: []
-blocked-by: [377]
-created: "2026-11-18T23:38:27Z"
-updated: "2026-11-19T04:20:33Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 3, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/003/370/plan/2026-11-18-370-linux-suite-then-tia-probe.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    377
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/2026-11-18-375-acl-verification.md"
+  ],
+  "id": 375,
+  "issue": "https://github.com/kburson/aitm/issues/375",
+  "kind": "story",
+  "origin": ".aitm/stories/003/370/plan/2026-11-18-370-linux-suite-then-tia-probe.md",
+  "parent": 372,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Refuse an extra file grant without a macOS ACL",
+  "trips": []
+}
 ---
 
 # Refuse an extra file grant without a macOS ACL
+
+[Issue](https://github.com/kburson/aitm/issues/375)
 
 [GitHub issue #375](https://github.com/kburson/aitm/issues/375) · [Parent #372](../372/story.md) · [Plan](../370/plan/2026-11-18-370-linux-suite-then-tia-probe.md)
 
@@ -37,4 +41,63 @@ Project 24 Rank 520. Priority P2. Size S. Estimate 3 agent-hours.
 - The control directory stays `~/Library/Application Support/aitm-usage-control` on Darwin and `~/.local/state/aitm-usage-control` on Linux.
 
 The required suite does not run `chmod +a`. Deleting the `native-acl` capability from `tools/ci/tia/suites.json` belongs to #376.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
 

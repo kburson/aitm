@@ -1,26 +1,113 @@
 ---
-schema: "aitm.story/v0"
-id: 368
-title: "Qualify protected local pre-commit test observation"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/368"
-parent: 351
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-17T00:52:11Z"
-updated: "2026-11-18T02:11:58Z"
-last-branch: "planning"
-estimate: {"agent-hours": 6, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/003/355/plan/2026-11-16-355-execution-qualification.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-16-368-protected-local-observation-plan.md", "plan/reviews/2026-11-16-368-plan-sar.md", "plan/reviews/plan/2026-11-17-2026-11-16-368-protected-local-observation-plan-review-313cdd3310f5b10187ba4f4c97d28a27/review-313cdd3310f5b10187ba4f4c97d28a27-review-manifest.md", "plan/2026-11-16-368-qualification-results.md", "plan/reviews/qualification/plan/2026-11-17-2026-11-16-368-qualification-results-review-c8e605ff766427ca85555b716fd164d2/review-c8e605ff766427ca85555b716fd164d2-review-manifest.md", "plan/2026-11-16-368-live-tracing-findings.md", "plan/reviews/live-qualification/plan/2026-11-17-2026-11-16-368-live-tracing-findings-review-0b6b44993f1e7efe90bb3f968157eb0d/review-0b6b44993f1e7efe90bb3f968157eb0d-review-manifest.md", "plan/2026-11-16-368-hosted-observation-plan.md", "plan/reviews/2026-11-16-368-hosted-plan-sar.md", "plan/reviews/hosted-plan/plan/2026-11-17-2026-11-16-368-hosted-observation-plan-review-6243e4d7fcda5797d0d41af00514157d/review-6243e4d7fcda5797d0d41af00514157d-review-manifest.md", "plan/2026-11-16-368-hosted-preflight-packet.md", "plan/2026-11-16-368-hosted-restore-retry-packet.md", "plan/2026-11-16-368-hosted-image-readmission-packet.md", "plan/2026-11-16-368-hosted-discovery-retry-packet.md", "plan/2026-11-16-368-hosted-qualification-findings.md", "plan/reviews/hosted-qualification/plan/2026-11-17-2026-11-16-368-hosted-qualification-findings-review-465e6e343ae2e7bc3ff567f646c08386/review-465e6e343ae2e7bc3ff567f646c08386-review-manifest.md", "plan/2026-11-17-368-hosted-ancestry-implementation-plan.md", "plan/reviews/2026-11-17-368-hosted-ancestry-sar.md", "plan/2026-11-17-368-hosted-ancestry-execution-packet.md", "plan/2026-11-17-368-hosted-ancestry-run-findings.md", "plan/reviews/hosted-ancestry-results/plan/2026-11-17-2026-11-17-368-hosted-ancestry-run-findings-review-a4a8291ce43671588b36a83b461ad7fa/review-a4a8291ce43671588b36a83b461ad7fa-review-manifest.md", "plan/2026-11-17-368-queue-inclusive-execution-packet.md", "plan/reviews/hosted-queue-packet/plan/2026-11-17-2026-11-17-368-queue-inclusive-execution-packet-review-bc77b92cf0572db34f16881721f8db19/review-bc77b92cf0572db34f16881721f8db19-review-manifest.md", "plan/2026-11-17-368-queue-inclusive-run-findings.md", "plan/reviews/hosted-queue-results/plan/2026-11-17-2026-11-17-368-queue-inclusive-run-findings-review-878d48dc52fb7e3aa45b7e4d0000888f/review-878d48dc52fb7e3aa45b7e4d0000888f-review-manifest.md", "plan/2026-11-18-368-owner-scope-decision.md", "plan/closure-receipt.json"], "attachments": ["attachments/2026-11-16-368-qualification.json", "attachments/2026-11-16-368-live-tracing-receipt.json", "attachments/2026-11-16-368-hosted-dry-restore.json", "attachments/2026-11-16-368-refreshed-image-dry-restore.json", "attachments/2026-11-16-368-hosted-discovery-dry-check.json", "attachments/2026-11-16-368-protected-pytest-check.json", "attachments/2026-11-16-368-hosted-qualification-receipt.json", "attachments/2026-11-17-368-ancestry-local-reproduction.json", "attachments/2026-11-17-368-hosted-ancestry-run-receipt.json", "attachments/2026-11-17-368-hosted-ancestry-api-readback.json", "attachments/2026-11-17-368-queue-inclusive-run-receipt.json", "attachments/2026-11-17-368-product-failure-evidence.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-16-368-hosted-discovery-dry-check.json",
+    "attachments/2026-11-16-368-hosted-dry-restore.json",
+    "attachments/2026-11-16-368-hosted-qualification-receipt.json",
+    "attachments/2026-11-16-368-live-tracing-receipt.json",
+    "attachments/2026-11-16-368-protected-pytest-check.json",
+    "attachments/2026-11-16-368-qualification.json",
+    "attachments/2026-11-16-368-refreshed-image-dry-restore.json",
+    "attachments/2026-11-17-368-ancestry-local-reproduction.json",
+    "attachments/2026-11-17-368-hosted-ancestry-api-readback.json",
+    "attachments/2026-11-17-368-hosted-ancestry-run-receipt.json",
+    "attachments/2026-11-17-368-product-failure-evidence.json",
+    "attachments/2026-11-17-368-queue-inclusive-run-receipt.json",
+    "plan/2026-11-16-368-hosted-discovery-retry-packet.md",
+    "plan/2026-11-16-368-hosted-image-readmission-packet.md",
+    "plan/2026-11-16-368-hosted-observation-plan.md",
+    "plan/2026-11-16-368-hosted-preflight-packet.md",
+    "plan/2026-11-16-368-hosted-qualification-findings.md",
+    "plan/2026-11-16-368-hosted-restore-retry-packet.md",
+    "plan/2026-11-16-368-live-tracing-findings.md",
+    "plan/2026-11-16-368-protected-local-observation-plan.md",
+    "plan/2026-11-16-368-qualification-results.md",
+    "plan/2026-11-17-368-hosted-ancestry-execution-packet.md",
+    "plan/2026-11-17-368-hosted-ancestry-implementation-plan.md",
+    "plan/2026-11-17-368-hosted-ancestry-plan.md",
+    "plan/2026-11-17-368-hosted-ancestry-run-findings.md",
+    "plan/2026-11-17-368-queue-inclusive-execution-packet.md",
+    "plan/2026-11-17-368-queue-inclusive-run-findings.md",
+    "plan/2026-11-18-368-owner-scope-decision.md",
+    "plan/closure-receipt.json",
+    "plan/reviews/2026-11-16-368-hosted-plan-sar.md",
+    "plan/reviews/2026-11-16-368-plan-sar.md",
+    "plan/reviews/2026-11-17-368-hosted-ancestry-sar.md",
+    "plan/reviews/hosted-ancestry-packet/plan/2026-11-17-2026-11-17-368-hosted-ancestry-execution-packet-review-ec49706b90ee3a43948821a58ed164a5/review-ec49706b90ee3a43948821a58ed164a5-review-manifest.md",
+    "plan/reviews/hosted-ancestry-packet/plan/2026-11-17-2026-11-17-368-hosted-ancestry-execution-packet-review-ec49706b90ee3a43948821a58ed164a5/review-ec49706b90ee3a43948821a58ed164a5-reviewer-response-1.md",
+    "plan/reviews/hosted-ancestry-results/plan/2026-11-17-2026-11-17-368-hosted-ancestry-run-findings-review-a4a8291ce43671588b36a83b461ad7fa/review-a4a8291ce43671588b36a83b461ad7fa-author-response-1.md",
+    "plan/reviews/hosted-ancestry-results/plan/2026-11-17-2026-11-17-368-hosted-ancestry-run-findings-review-a4a8291ce43671588b36a83b461ad7fa/review-a4a8291ce43671588b36a83b461ad7fa-review-manifest.md",
+    "plan/reviews/hosted-ancestry-results/plan/2026-11-17-2026-11-17-368-hosted-ancestry-run-findings-review-a4a8291ce43671588b36a83b461ad7fa/review-a4a8291ce43671588b36a83b461ad7fa-reviewer-response-1.md",
+    "plan/reviews/hosted-ancestry-results/plan/2026-11-17-2026-11-17-368-hosted-ancestry-run-findings-review-a4a8291ce43671588b36a83b461ad7fa/review-a4a8291ce43671588b36a83b461ad7fa-reviewer-response-2.md",
+    "plan/reviews/hosted-ancestry/plan/2026-11-17-2026-11-17-368-hosted-ancestry-implementation-plan-review-84fdbdfe0dd75c4a33ae32978465093a/review-84fdbdfe0dd75c4a33ae32978465093a-author-response-1.md",
+    "plan/reviews/hosted-ancestry/plan/2026-11-17-2026-11-17-368-hosted-ancestry-implementation-plan-review-84fdbdfe0dd75c4a33ae32978465093a/review-84fdbdfe0dd75c4a33ae32978465093a-review-manifest.md",
+    "plan/reviews/hosted-ancestry/plan/2026-11-17-2026-11-17-368-hosted-ancestry-implementation-plan-review-84fdbdfe0dd75c4a33ae32978465093a/review-84fdbdfe0dd75c4a33ae32978465093a-reviewer-response-1.md",
+    "plan/reviews/hosted-ancestry/plan/2026-11-17-2026-11-17-368-hosted-ancestry-implementation-plan-review-84fdbdfe0dd75c4a33ae32978465093a/review-84fdbdfe0dd75c4a33ae32978465093a-reviewer-response-2.md",
+    "plan/reviews/hosted-discovery/plan/2026-11-17-2026-11-16-368-hosted-discovery-retry-packet-review-dabe24b06b8f23586f5a2582c5d60b9b/review-dabe24b06b8f23586f5a2582c5d60b9b-author-response-1.md",
+    "plan/reviews/hosted-discovery/plan/2026-11-17-2026-11-16-368-hosted-discovery-retry-packet-review-dabe24b06b8f23586f5a2582c5d60b9b/review-dabe24b06b8f23586f5a2582c5d60b9b-author-response-2.md",
+    "plan/reviews/hosted-discovery/plan/2026-11-17-2026-11-16-368-hosted-discovery-retry-packet-review-dabe24b06b8f23586f5a2582c5d60b9b/review-dabe24b06b8f23586f5a2582c5d60b9b-review-manifest.md",
+    "plan/reviews/hosted-discovery/plan/2026-11-17-2026-11-16-368-hosted-discovery-retry-packet-review-dabe24b06b8f23586f5a2582c5d60b9b/review-dabe24b06b8f23586f5a2582c5d60b9b-reviewer-response-1.md",
+    "plan/reviews/hosted-discovery/plan/2026-11-17-2026-11-16-368-hosted-discovery-retry-packet-review-dabe24b06b8f23586f5a2582c5d60b9b/review-dabe24b06b8f23586f5a2582c5d60b9b-reviewer-response-2.md",
+    "plan/reviews/hosted-discovery/plan/2026-11-17-2026-11-16-368-hosted-discovery-retry-packet-review-dabe24b06b8f23586f5a2582c5d60b9b/review-dabe24b06b8f23586f5a2582c5d60b9b-reviewer-response-3.md",
+    "plan/reviews/hosted-image/plan/2026-11-17-2026-11-16-368-hosted-image-readmission-packet-review-9be651993657b5e0c18c2f6c2bfdcd75/review-9be651993657b5e0c18c2f6c2bfdcd75-author-response-1.md",
+    "plan/reviews/hosted-image/plan/2026-11-17-2026-11-16-368-hosted-image-readmission-packet-review-9be651993657b5e0c18c2f6c2bfdcd75/review-9be651993657b5e0c18c2f6c2bfdcd75-review-manifest.md",
+    "plan/reviews/hosted-image/plan/2026-11-17-2026-11-16-368-hosted-image-readmission-packet-review-9be651993657b5e0c18c2f6c2bfdcd75/review-9be651993657b5e0c18c2f6c2bfdcd75-reviewer-response-1.md",
+    "plan/reviews/hosted-image/plan/2026-11-17-2026-11-16-368-hosted-image-readmission-packet-review-9be651993657b5e0c18c2f6c2bfdcd75/review-9be651993657b5e0c18c2f6c2bfdcd75-reviewer-response-2.md",
+    "plan/reviews/hosted-plan/plan/2026-11-17-2026-11-16-368-hosted-observation-plan-review-6243e4d7fcda5797d0d41af00514157d/review-6243e4d7fcda5797d0d41af00514157d-author-response-1.md",
+    "plan/reviews/hosted-plan/plan/2026-11-17-2026-11-16-368-hosted-observation-plan-review-6243e4d7fcda5797d0d41af00514157d/review-6243e4d7fcda5797d0d41af00514157d-review-manifest.md",
+    "plan/reviews/hosted-plan/plan/2026-11-17-2026-11-16-368-hosted-observation-plan-review-6243e4d7fcda5797d0d41af00514157d/review-6243e4d7fcda5797d0d41af00514157d-reviewer-response-1.md",
+    "plan/reviews/hosted-plan/plan/2026-11-17-2026-11-16-368-hosted-observation-plan-review-6243e4d7fcda5797d0d41af00514157d/review-6243e4d7fcda5797d0d41af00514157d-reviewer-response-2.md",
+    "plan/reviews/hosted-preflight/plan/2026-11-17-2026-11-16-368-hosted-preflight-packet-review-c06f8b4bf4d27f7e06d1d22d7f382577/review-c06f8b4bf4d27f7e06d1d22d7f382577-author-response-1.md",
+    "plan/reviews/hosted-preflight/plan/2026-11-17-2026-11-16-368-hosted-preflight-packet-review-c06f8b4bf4d27f7e06d1d22d7f382577/review-c06f8b4bf4d27f7e06d1d22d7f382577-review-manifest.md",
+    "plan/reviews/hosted-preflight/plan/2026-11-17-2026-11-16-368-hosted-preflight-packet-review-c06f8b4bf4d27f7e06d1d22d7f382577/review-c06f8b4bf4d27f7e06d1d22d7f382577-reviewer-response-1.md",
+    "plan/reviews/hosted-preflight/plan/2026-11-17-2026-11-16-368-hosted-preflight-packet-review-c06f8b4bf4d27f7e06d1d22d7f382577/review-c06f8b4bf4d27f7e06d1d22d7f382577-reviewer-response-2.md",
+    "plan/reviews/hosted-qualification/plan/2026-11-17-2026-11-16-368-hosted-qualification-findings-review-465e6e343ae2e7bc3ff567f646c08386/review-465e6e343ae2e7bc3ff567f646c08386-author-response-1.md",
+    "plan/reviews/hosted-qualification/plan/2026-11-17-2026-11-16-368-hosted-qualification-findings-review-465e6e343ae2e7bc3ff567f646c08386/review-465e6e343ae2e7bc3ff567f646c08386-review-manifest.md",
+    "plan/reviews/hosted-qualification/plan/2026-11-17-2026-11-16-368-hosted-qualification-findings-review-465e6e343ae2e7bc3ff567f646c08386/review-465e6e343ae2e7bc3ff567f646c08386-reviewer-response-1.md",
+    "plan/reviews/hosted-qualification/plan/2026-11-17-2026-11-16-368-hosted-qualification-findings-review-465e6e343ae2e7bc3ff567f646c08386/review-465e6e343ae2e7bc3ff567f646c08386-reviewer-response-2.md",
+    "plan/reviews/hosted-queue-packet/plan/2026-11-17-2026-11-17-368-queue-inclusive-execution-packet-review-bc77b92cf0572db34f16881721f8db19/review-bc77b92cf0572db34f16881721f8db19-author-response-1.md",
+    "plan/reviews/hosted-queue-packet/plan/2026-11-17-2026-11-17-368-queue-inclusive-execution-packet-review-bc77b92cf0572db34f16881721f8db19/review-bc77b92cf0572db34f16881721f8db19-review-manifest.md",
+    "plan/reviews/hosted-queue-packet/plan/2026-11-17-2026-11-17-368-queue-inclusive-execution-packet-review-bc77b92cf0572db34f16881721f8db19/review-bc77b92cf0572db34f16881721f8db19-reviewer-response-1.md",
+    "plan/reviews/hosted-queue-packet/plan/2026-11-17-2026-11-17-368-queue-inclusive-execution-packet-review-bc77b92cf0572db34f16881721f8db19/review-bc77b92cf0572db34f16881721f8db19-reviewer-response-2.md",
+    "plan/reviews/hosted-queue-results/plan/2026-11-17-2026-11-17-368-queue-inclusive-run-findings-review-878d48dc52fb7e3aa45b7e4d0000888f/review-878d48dc52fb7e3aa45b7e4d0000888f-review-manifest.md",
+    "plan/reviews/hosted-queue-results/plan/2026-11-17-2026-11-17-368-queue-inclusive-run-findings-review-878d48dc52fb7e3aa45b7e4d0000888f/review-878d48dc52fb7e3aa45b7e4d0000888f-reviewer-response-1.md",
+    "plan/reviews/hosted-retry/plan/2026-11-17-2026-11-16-368-hosted-restore-retry-packet-review-9e6f1dfbab13cc5d8c17d1c53bd75978/review-9e6f1dfbab13cc5d8c17d1c53bd75978-author-response-1.md",
+    "plan/reviews/hosted-retry/plan/2026-11-17-2026-11-16-368-hosted-restore-retry-packet-review-9e6f1dfbab13cc5d8c17d1c53bd75978/review-9e6f1dfbab13cc5d8c17d1c53bd75978-review-manifest.md",
+    "plan/reviews/hosted-retry/plan/2026-11-17-2026-11-16-368-hosted-restore-retry-packet-review-9e6f1dfbab13cc5d8c17d1c53bd75978/review-9e6f1dfbab13cc5d8c17d1c53bd75978-reviewer-response-1.md",
+    "plan/reviews/hosted-retry/plan/2026-11-17-2026-11-16-368-hosted-restore-retry-packet-review-9e6f1dfbab13cc5d8c17d1c53bd75978/review-9e6f1dfbab13cc5d8c17d1c53bd75978-reviewer-response-2.md",
+    "plan/reviews/live-qualification/plan/2026-11-17-2026-11-16-368-live-tracing-findings-review-0b6b44993f1e7efe90bb3f968157eb0d/review-0b6b44993f1e7efe90bb3f968157eb0d-author-response-1.md",
+    "plan/reviews/live-qualification/plan/2026-11-17-2026-11-16-368-live-tracing-findings-review-0b6b44993f1e7efe90bb3f968157eb0d/review-0b6b44993f1e7efe90bb3f968157eb0d-review-manifest.md",
+    "plan/reviews/live-qualification/plan/2026-11-17-2026-11-16-368-live-tracing-findings-review-0b6b44993f1e7efe90bb3f968157eb0d/review-0b6b44993f1e7efe90bb3f968157eb0d-reviewer-response-1.md",
+    "plan/reviews/live-qualification/plan/2026-11-17-2026-11-16-368-live-tracing-findings-review-0b6b44993f1e7efe90bb3f968157eb0d/review-0b6b44993f1e7efe90bb3f968157eb0d-reviewer-response-2.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-368-protected-local-observation-plan-review-313cdd3310f5b10187ba4f4c97d28a27/review-313cdd3310f5b10187ba4f4c97d28a27-author-response-1.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-368-protected-local-observation-plan-review-313cdd3310f5b10187ba4f4c97d28a27/review-313cdd3310f5b10187ba4f4c97d28a27-review-manifest.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-368-protected-local-observation-plan-review-313cdd3310f5b10187ba4f4c97d28a27/review-313cdd3310f5b10187ba4f4c97d28a27-reviewer-response-1.md",
+    "plan/reviews/plan/2026-11-17-2026-11-16-368-protected-local-observation-plan-review-313cdd3310f5b10187ba4f4c97d28a27/review-313cdd3310f5b10187ba4f4c97d28a27-reviewer-response-2.md",
+    "plan/reviews/qualification/plan/2026-11-17-2026-11-16-368-qualification-results-review-c8e605ff766427ca85555b716fd164d2/review-c8e605ff766427ca85555b716fd164d2-author-response-1.md",
+    "plan/reviews/qualification/plan/2026-11-17-2026-11-16-368-qualification-results-review-c8e605ff766427ca85555b716fd164d2/review-c8e605ff766427ca85555b716fd164d2-review-manifest.md",
+    "plan/reviews/qualification/plan/2026-11-17-2026-11-16-368-qualification-results-review-c8e605ff766427ca85555b716fd164d2/review-c8e605ff766427ca85555b716fd164d2-reviewer-response-1.md",
+    "plan/reviews/qualification/plan/2026-11-17-2026-11-16-368-qualification-results-review-c8e605ff766427ca85555b716fd164d2/review-c8e605ff766427ca85555b716fd164d2-reviewer-response-2.md"
+  ],
+  "id": 368,
+  "issue": "https://github.com/kburson/aitm/issues/368",
+  "kind": "spike",
+  "origin": ".aitm/stories/003/355/plan/2026-11-16-355-execution-qualification.md",
+  "parent": 351,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Qualify protected local pre-commit test observation",
+  "trips": []
+}
 ---
 
 # Qualify protected local pre-commit test observation
+
+[Issue](https://github.com/kburson/aitm/issues/368)
 
 [GitHub issue #368](https://github.com/kburson/aitm/issues/368) · [Parent #351](../351/story.md) · [Blocked story #355](../355/story.md)
 
@@ -87,3 +174,95 @@ The owner accepted this investigation as complete. The deliverable is the Opus-a
 ## Closure
 
 GitHub closed this spike as Completed at 2026-11-18T02:10:27Z. Project 24 shows Done with Delivered disposition because the investigation is complete. The strict three-gate PASS was not met. The Opus-accepted HOLD is the completed answer. [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

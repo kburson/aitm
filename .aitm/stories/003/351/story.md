@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 351
-title: "Select the tests affected by uncommitted work"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/351"
-parent: null
-children: [352, 353, 354, 355, 368]
-blocking: []
-blocked-by: []
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-19T13:57:57Z"
-last-branch: "trunk"
-estimate: {"agent-hours": null, "size": "Feature"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-16-351-local-tia-spike-plan.md", "plan/reviews/2026-11-16-351-spike-plan-sar.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    352,
+    353,
+    354,
+    355,
+    368
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-16-351-local-tia-spike-plan.md",
+    "plan/reviews/2026-11-16-351-spike-plan-sar.md",
+    "retro/2026-11-19-351-delivery.md"
+  ],
+  "id": 351,
+  "issue": "https://github.com/kburson/aitm/issues/351",
+  "kind": "epic",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Select the tests affected by uncommitted work",
+  "trips": []
+}
 ---
 
 # Select the tests affected by uncommitted work
+
+[Issue](https://github.com/kburson/aitm/issues/351)
 
 [GitHub issue #351](https://github.com/kburson/aitm/issues/351) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -74,3 +84,95 @@ The platform-agnostic selector is the independent epic [#370](../370/story.md), 
 ## Verified delivery
 
 The accepted cooperative advisory scope passed on the current Linux and Darwin trunk baseline. GitHub #351 is closed as Completed and Project 24 is Done. [Delivery sign-off](retro/2026-11-19-351-delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

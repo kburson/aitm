@@ -1,26 +1,42 @@
 ---
-schema: "aitm.story/v0"
-id: 426
-title: "[Research Epic] Session-scoped agent cost for story runs"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/426"
-parent: null
-children: [427, 428, 429, 430, 431, 432, 433, 434]
-blocking: []
-blocked-by: []
-created: "2026-11-24T15:08:19Z"
-updated: "2026-11-25T12:33:39Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/cost-management-master-plan.md", "plan/2026-11-24-agent-effort-cost-implementation-plan.md", "plan/2026-11-25-research-closeout.md"], "attachments": ["attachments/native-harness-cost-findings.md", "attachments/2026-11-25-independent-closeout-review.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    427,
+    428,
+    429,
+    430,
+    431,
+    432,
+    433,
+    434
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-25-independent-closeout-review.md",
+    "attachments/native-harness-cost-findings.md",
+    "plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+    "plan/2026-11-25-research-closeout.md",
+    "plan/cost-management-master-plan.md",
+    "retro/sign-off.md"
+  ],
+  "id": 426,
+  "issue": "https://github.com/kburson/aitm/issues/426",
+  "kind": "epic",
+  "origin": ".aitm/stories/004/426/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Research Epic] Session-scoped agent cost for story runs",
+  "trips": []
+}
 ---
 
 # [Research Epic] Session-scoped agent cost for story runs
+
+[Issue](https://github.com/kburson/aitm/issues/426)
 
 [GitHub issue #426](https://github.com/kburson/aitm/issues/426)
 
@@ -79,3 +95,71 @@ Use this recommendation to reconcile scope with #100’s accepted plan. The rese
 ## Research closeout
 
 [Verified research closeout](plan/2026-11-25-research-closeout.md) · [Independent evidence review](attachments/2026-11-25-independent-closeout-review.md) · [Sign-off](retro/sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

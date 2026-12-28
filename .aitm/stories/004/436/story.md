@@ -1,26 +1,35 @@
 ---
-schema: "aitm.story/v0"
-id: 436
-title: "Portable receipt schema and transactional store"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/436"
-parent: 435
-children: []
-blocking: [437, 438]
-blocked-by: []
-created: "2026-11-25T03:17:19Z"
-updated: "2026-11-25T13:10:41.926Z"
-last-branch: "planning"
-estimate: {"agent-hours": 2, "size": "M"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/trusted-pr-446.json", "attachments/pr-446-test-mix.json", "attachments/pr-446-source-review.md", "attachments/timing/435-native-engagement-backfill-20261125-436.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    437,
+    438
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/pr-446-source-review.md",
+    "attachments/pr-446-test-mix.json",
+    "attachments/timing/435-native-engagement-backfill-20261125-436.json",
+    "attachments/trusted-pr-446.json",
+    "retro/2026-11-24-delivery-sign-off.md"
+  ],
+  "id": 436,
+  "issue": "https://github.com/kburson/aitm/issues/436",
+  "kind": "story",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": 435,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Portable receipt schema and transactional store",
+  "trips": []
+}
 ---
 
 # Portable receipt schema and transactional store
+
+[Issue](https://github.com/kburson/aitm/issues/436)
 
 [GitHub #436](https://github.com/kburson/aitm/issues/436) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -45,3 +54,79 @@ The initial work is scoped to the portable Python API and local project state. P
 ## Refinement
 
 **Size M. Estimate 2 agent-hours.** [Sizing basis and evidence](<../435/plan/2026-11-25-refinement-and-engagement-backfill.md>). [Partial engagement receipt](attachments/timing/435-native-engagement-backfill-20261125-436.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

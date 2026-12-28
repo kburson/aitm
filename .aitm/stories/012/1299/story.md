@@ -1,27 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 1299
-title: "[Epic] M09 · Preview adoption of an existing project before writing"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1299"
-parent: 1
-rank: 540
-children: [1300, 1301, 1302, 1303, 1304]
-blocking: [1305]
-created: "2026-12-19T06:45:02Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 19, "size": "Epic", "scope": "sum of children"}
-priority: "P3"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1288]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1288
+  ],
+  "blocking": [
+    1305
+  ],
+  "children": [
+    1300,
+    1301,
+    1302,
+    1303,
+    1304
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1299,
+  "issue": "https://github.com/kburson/aitm/issues/1299",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M09 · Preview adoption of an existing project before writing",
+  "trips": []
+}
 ---
 
 # [Epic] M09 · Preview adoption of an existing project before writing
+
+[Issue](https://github.com/kburson/aitm/issues/1299)
 
 Parent #1 · P3 · Rank 410 · Epic · 19 agent-hours
 
@@ -52,3 +61,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1302](https://github.com/kburson/aitm/issues/1302) · M09.3 · Compare history scopes and identity risks
 - [#1303](https://github.com/kburson/aitm/issues/1303) · M09.4 · Walk the owner through workflow and field choices
 - [#1304](https://github.com/kburson/aitm/issues/1304) · M09.5 · Seal an adoption preview with recovery steps
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

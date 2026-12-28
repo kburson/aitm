@@ -1,29 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 517
-title: "[TIA package] Expose installed selector and advisory command"
-kind: "story"
-state: "done"
-linked-pr: "https://github.com/kburson/aitm/pull/1173"
-issue: "https://github.com/kburson/aitm/issues/517"
-parent: 492
-children: []
-blocking: [518]
-blocked-by: [505, 516]
-created: "2026-11-27T04:49:21Z"
-updated: "2026-12-14T14:41:11Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "TIA3"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    505,
+    516
+  ],
+  "blocking": [
+    518
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "draft.md",
+    "plan/delivery-checklist.md",
+    "retro/delivery.md"
+  ],
+  "id": 517,
+  "issue": "https://github.com/kburson/aitm/issues/517",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/005/517/events.jsonl#L1",
+  "parent": 492,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[TIA package] Expose installed selector and advisory command",
+  "trips": []
+}
 ---
 
 # [TIA package] Expose installed selector and advisory command
+
+[Issue](https://github.com/kburson/aitm/issues/517)
 
 **GitHub issue:** [#517](https://github.com/kburson/aitm/issues/517)
 
@@ -42,3 +49,87 @@ Consume Core C95's typed selection contract using a compatible fixture. Prove en
 [Checklist](plan/delivery-checklist.md)
 
 [Linked PR #1173](https://github.com/kburson/aitm/pull/1173) · [Delivery and Agent Cost](retro/delivery.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

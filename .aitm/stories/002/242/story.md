@@ -1,29 +1,58 @@
 ---
-schema: "aitm.story/v0"
-id: 242
-title: "[Core C89] Installed managed PR and evidence commands"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/242"
-linked-pr: "https://github.com/kburson/aitm/pull/1135"
-parent: 490
-children: []
-blocking: [513, 514, 1136]
-blocked-by: [240, 241, 499]
-created: "2026-11-11T15:58:21Z"
-updated: "2026-12-10T09:35:06Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md#c89"
-files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/reviews/2026-12-10-jit-initial-findings.md","plan/pr-1135-test-candidate.json","plan/2026-12-10-test-admission.md","plan/pr-1135-initial-verifier.json","plan/pr-1135-initial-core.json","plan/reviews/pr-1135-initial-source-acceptance.md","plan/reviews/pr-1135-initial-source-acceptance.json","plan/pr-1135-initial-reviewed-verifier.json"],"attachments":["attachments/timing/ep21-clock.json"]}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C89", "parent": 490}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":490,"design_sources":[2],"scope_entry":"C89","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    240,
+    241,
+    499
+  ],
+  "blocking": [
+    513,
+    514,
+    1136
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/ep21-clock.json",
+    "plan/2026-12-10-jit-acceptance.json",
+    "plan/2026-12-10-jit.md",
+    "plan/2026-12-10-test-admission.md",
+    "plan/pr-1135-initial-core.json",
+    "plan/pr-1135-initial-reviewed-verifier.json",
+    "plan/pr-1135-initial-verifier.json",
+    "plan/pr-1135-test-candidate.json",
+    "plan/reviews/2026-12-10-jit-initial-findings.md",
+    "plan/reviews/2026-12-10-jit-review.md",
+    "plan/reviews/pr-1135-initial-source-acceptance.json",
+    "plan/reviews/pr-1135-initial-source-acceptance.md",
+    "retro/ep21-closed-readback.json",
+    "retro/ep21-delivery.md",
+    "retro/ep21-verified-landing.json"
+  ],
+  "id": 242,
+  "issue": "https://github.com/kburson/aitm/issues/242",
+  "kind": "story",
+  "origin": ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-and-branch-lifecycle.md",
+  "parent": 490,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C89] Installed managed PR and evidence commands",
+  "trips": []
+}
 ---
 
 # [Core C89] Installed managed PR and evidence commands
+
+[Issue](https://github.com/kburson/aitm/issues/242)
 
 ## Accepted workflow reconciliation
 
@@ -87,3 +116,113 @@ Partial Actual of 840.806 measured agent-seconds (0.23355722 hours). Measured ac
 | Shared integration and closeout | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 Provider totals reflect the retained review receipts. Verified billed amounts are unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

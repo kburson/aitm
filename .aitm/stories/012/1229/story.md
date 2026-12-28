@@ -1,26 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 1229
-title: "[#264 D2] Project dependencies against shared conformance fixtures"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1229"
-parent: 264
-children: []
-blocking: [1230, 1231]
-created: "2026-12-17T15:19:52Z"
-updated: "2026-12-17T17:07:28.689Z"
-estimate: {"agent-hours": 3.75, "size": "M", "scope": "implementation"}
-priority: "P3"
-origin: ".aitm/stories/002/264/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1228]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1228
+  ],
+  "blocking": [
+    1230,
+    1231
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "plan/reviews/claude-21167fcd5786.json",
+    "plan/reviews/claude-21167fcd5786.md",
+    "retro/delivery.md",
+    "retro/worker.md"
+  ],
+  "id": 1229,
+  "issue": "https://github.com/kburson/aitm/issues/1229",
+  "kind": "story",
+  "origin": ".aitm/stories/002/264/story.md",
+  "parent": 264,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#264 D2] Project dependencies against shared conformance fixtures",
+  "trips": []
+}
 ---
 
 # [#264 D2] Project dependencies against shared conformance fixtures
+
+[Issue](https://github.com/kburson/aitm/issues/1229)
 
 Parent #264 · Parallel isolated workers with an explicit fixture handoff · P3 · 3.75 estimated implementation agent-hours. Depends on #1228.
 
@@ -64,3 +75,87 @@ Claude CLI reported USD 0.5770758 for review-21167fcd5786 . Billing remains unve
 **Actual 0.5735 h** · Private receipt · delivery review only.
 
 Calculation `round((1797527211751 − 1797525147031) / 3600000, 4) = 0.5735 h`. Private receipt acknowledgement minus pickup in Unix milliseconds. No parked or owner-only deduction. See the [signed reconciliation](https://github.com/kburson/aitm/blob/planning/.aitm/stories/012/1210/plan/live.md). Manual delivery-review entry only.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

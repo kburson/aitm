@@ -1,27 +1,49 @@
 ---
-schema: "aitm.story/v0"
-id: 116
-title: "[M06] Registry and capture epochs"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/116"
-parent: 100
-children: []
-blocking: [117]
-blocked-by: [114]
-created: "2026-11-10T13:57:56Z"
-updated: "2026-11-10T20:08:26+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": 4.0, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/jit.md", "plan/jit-review.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M06", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "5bdd16b045dea84255d5896501f8a057417de612aeb99af5767898eacd2a5e21"}
+{
+  "blocked-by": [
+    114
+  ],
+  "blocking": [
+    117
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/capture-liveness-pickup-r1-review.md",
+    "plan/capture-liveness-pickup-r1.md",
+    "plan/capture-liveness-pickup-r2-review.md",
+    "plan/capture-liveness-pickup-r2.md",
+    "plan/capture-liveness-pickup-r3-review.md",
+    "plan/capture-liveness-pickup.md",
+    "plan/delivery-checklist.md",
+    "plan/jit-review.md",
+    "plan/jit-round-1.md",
+    "plan/jit-round-2.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "plan/source-review-attempt-1.md",
+    "plan/source-review-attempt-2.md",
+    "plan/source-review-attempt-3.md",
+    "retro/2026-11-10-legacy-and-scanner.md",
+    "retro/2026-11-10-monitor-inbox.md",
+    "retro/2026-11-10-monitor-registry.md"
+  ],
+  "id": 116,
+  "issue": "https://github.com/kburson/aitm/issues/116",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M06] Registry and capture epochs",
+  "trips": []
+}
 ---
 
 # [M06] Registry and capture epochs
+
+[Issue](https://github.com/kburson/aitm/issues/116)
 
 [GitHub issue #116](https://github.com/kburson/aitm/issues/116) · [Parent #100](../100/story.md) · [Accepted plan leaf M06](../100/plan/multi-project-usage-monitor-implementation-plan.md#m06-explicit-registrations-and-capture-epochs)
 
@@ -41,3 +63,127 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 - [ ] Run red. Implement registration and epoch matching, then run green with `test_scan.py`. Test exact command retries and the distinction between queued and applied status. Commit M06.
 
 [Accepted independent pickup](plan/jit.md) · [Review iterations](plan/jit-review.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,26 +1,31 @@
 ---
-schema: "aitm.story/v0"
-id: 1410
-title: "[Spike] Can #1401 separate writer, CI and reviewer without installing a GitHub App?"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1410"
-parent: null
-children: []
-blocking: []
-created: "2026-12-22T17:59:25Z"
-updated: "2026-12-22T18:44:55Z"
-estimate: {"hours": 2, "basis": "clock", "size": "S"}
-priority: "P1"
-origin: "#1401 and #1176"
-files: {"events": "events.jsonl", "plan": ["plan/findings.md", "plan/controls.md"]}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/controls.md",
+    "plan/findings.md",
+    "plan/reviews/findings.md",
+    "retro/close.md"
+  ],
+  "id": 1410,
+  "issue": "https://github.com/kburson/aitm/issues/1410",
+  "kind": "spike",
+  "origin": ".aitm/stories/014/1410/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Can #1401 separate writer, CI and reviewer without installing a GitHub App?",
+  "trips": []
+}
 ---
 
 # [Spike] Can #1401 separate writer, CI and reviewer without installing a GitHub App?
+
+[Issue](https://github.com/kburson/aitm/issues/1410)
 
 Research for #1401 and #1176 · P1 · S · Two-hour ceiling
 
@@ -37,3 +42,71 @@ Determine whether the existing GitHub account, trusted workflows and independent
 Read-only research and offline controls. No new App, accounts, credentials, invitations, test resources, settings changes, live writes through the product or cutover. No expansion of the bootstrap exception.
 
 Delivery status · Done · [Research signoff and Agent Cost](https://github.com/kburson/aitm/blob/73e5b12b588e0b6cde231f63b37bd03d4a1649da/.aitm/stories/014/1410/retro/close.md). Administrative research only. No product delivery credit.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

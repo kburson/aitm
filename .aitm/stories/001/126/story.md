@@ -1,27 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 126
-title: "[M16] Backup, legacy adoption and rollback"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/126"
-parent: 100
-children: []
-blocking: [127]
-blocked-by: [122, 124, 125]
-created: "2026-11-10T13:58:13Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M16", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "e78b684bee548b914ff2cb62bc1d688f03f9be55e01103d9e4b802ea9ee64166"}
+{
+  "blocked-by": [
+    122,
+    124,
+    125
+  ],
+  "blocking": [
+    127
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 126,
+  "issue": "https://github.com/kburson/aitm/issues/126",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M16] Backup, legacy adoption and rollback",
+  "trips": []
+}
 ---
 
 # [M16] Backup, legacy adoption and rollback
+
+[Issue](https://github.com/kburson/aitm/issues/126)
 
 [GitHub issue #126](https://github.com/kburson/aitm/issues/126) · [Parent #100](../100/story.md) · [Accepted plan leaf M16](../100/plan/multi-project-usage-monitor-implementation-plan.md#m16-coordinated-backup-legacy-adoption-and-rollback)
 
@@ -47,3 +52,63 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 **Not delivered.** The guarded legacy takeover and rollback are outside the session-owned release. The delivered read-only frozen legacy input remains available under #443.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

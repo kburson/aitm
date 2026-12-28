@@ -1,26 +1,28 @@
 ---
-schema: "aitm.story/v0"
-id: 73
-title: "[Spike] Measure Core SPR and XPR agent costs"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/73"
-parent: null
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-09T13:21:14Z"
-updated: "2026-11-10T00:37:46Z"
-last-branch: "planning"
-estimate: {agent-hours: null, size: null}
-priority: null
-origin: "Owner-authorized Core cost measurement spike, 2026-11-09"
-files: {draft: null, events: "events.jsonl", design: [], plan: [], attachments: ["attachments/report.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/report.md"
+  ],
+  "id": 73,
+  "issue": "https://github.com/kburson/aitm/issues/73",
+  "kind": "spike",
+  "origin": ".aitm/stories/000/73/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Measure Core SPR and XPR agent costs",
+  "trips": []
+}
 ---
 
 # [Spike] Measure Core SPR and XPR agent costs
+
+[Issue](https://github.com/kburson/aitm/issues/73)
 
 [GitHub issue #73](https://github.com/kburson/aitm/issues/73) · [Core #2](../2/story.md) · [C44 / #51](../51/story.md)
 
@@ -35,3 +37,63 @@ The published report fulfills the agreed research deliverable. It records measur
 - Report SHA-256 `982bf67d68344982284a652325ba2a90be0c8728b082f8a04cf1ec0adccf7d71` at planning commit `8e227b752bbd96c80c4d62b061b3da001fc58877`.
 - GitHub closed as Completed at `2026-11-10T00:35:19Z`. AITM-PY Backlog readback returned Done.
 - Closure recorded at `2026-11-10T00:37:46Z` by the current Codex session under manual bootstrap. The original work evidence and timing limits remain in the report.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

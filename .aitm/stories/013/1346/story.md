@@ -1,26 +1,29 @@
 ---
-schema: "aitm.story/v0"
-id: 1346
-title: "[Spike] Does migration leave usable links to archived stories?"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1346"
-parent: null
-children: []
-blocking: []
-created: "2026-12-19T15:17:42Z"
-updated: "2026-12-19T15:48:20Z"
-estimate: {"hours": 2, "basis": "clock", "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/012/1249/retro/renewal.md"
-files: {"events": "events.jsonl", "plan": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/execution.md",
+    "retro/findings.md"
+  ],
+  "id": 1346,
+  "issue": "https://github.com/kburson/aitm/issues/1346",
+  "kind": "spike",
+  "origin": ".aitm/stories/012/1249/retro/renewal.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Does migration leave usable links to archived stories?",
+  "trips": []
+}
 ---
 
 # [Spike] Does migration leave usable links to archived stories?
+
+[Issue](https://github.com/kburson/aitm/issues/1346)
 
 Independent research for #1249 under #1243 · P1 · S · Two-hour timebox. No implementation approval.
 
@@ -44,3 +47,71 @@ Use unchanged trunk f4c112179 and the isolated candidate 67b44d1dd where applica
 [Original observations](https://github.com/kburson/aitm/blob/6c6b1517a/.aitm/stories/012/1249/retro/renewal.md)
 
 Research complete. [Findings](retro/findings.md) · [Shared review and Agent Cost](../1346/retro/execution.md). No product change.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

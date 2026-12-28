@@ -1,26 +1,45 @@
 ---
-schema: "aitm.story/v0"
-id: 1246
-title: "[Adoption] Connect governed GitHub housekeeping and external drift detection"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1246"
-parent: 1243
-children: []
-blocking: [1248]
-created: "2026-12-18T00:29:09Z"
-updated: "2026-12-18T04:32:39.316Z"
-estimate: {"agent-hours": 12, "size": "XL", "scope": "preliminary implementation"}
-priority: "P1"
-origin: ".aitm/stories/012/1243/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1244]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1244
+  ],
+  "blocking": [
+    1248
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/reviews/grok-099c870e5.md",
+    "plan/reviews/grok-49ba0e9f0.md",
+    "plan/reviews/grok-52e194545.md",
+    "plan/reviews/grok-5728c3ba0.md",
+    "plan/reviews/grok-7ff1b0f07.md",
+    "plan/reviews/grok-c11b380ca.md",
+    "plan/reviews/grok-d71edeba5.md",
+    "plan/reviews/source.md",
+    "retro/agent-cost.md",
+    "retro/delivery.md",
+    "retro/pr-checks.json",
+    "retro/project24.txt",
+    "retro/qualification.json",
+    "retro/verified-pr.json"
+  ],
+  "id": 1246,
+  "issue": "https://github.com/kburson/aitm/issues/1246",
+  "kind": "story",
+  "origin": ".aitm/stories/012/1243/story.md",
+  "parent": 1243,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Adoption] Connect governed GitHub housekeeping and external drift detection",
+  "trips": []
+}
 ---
 
 # [Adoption] Connect governed GitHub housekeeping and external drift detection
+
+[Issue](https://github.com/kburson/aitm/issues/1246)
 
 Parent #1243 · P1 · Rank 30 · XL · Preliminary 12 implementation agent-hours. Prioritize before the next delivery wave.
 
@@ -40,3 +59,79 @@ Blocked by #1244.
 This is bootstrap planning. Re-estimate before native pickup and respect the configured leaf limit. Production activation requires separate authorization.
 
 [Delivery and signoff](retro/delivery.md) · [Agent Cost](retro/agent-cost.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

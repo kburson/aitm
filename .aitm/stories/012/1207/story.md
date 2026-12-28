@@ -1,27 +1,42 @@
 ---
-schema: "aitm.story/v0"
-id: 1207
-title: "[Metrics 08] Reconcile delivery metrics at close and after recovery"
-kind: "story"
-state: "done"
-linked-pr: "https://github.com/kburson/aitm/pull/1223"
-issue: "https://github.com/kburson/aitm/issues/1207"
-parent: 1199
-children: []
-blocking: [1208, 1209, 1211]
-blocked-by: [1204, 1205, 1206]
-created: "2026-12-16T03:03:47Z"
-updated: "2026-12-16T21:20:31.234Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation effort"}
-priority: "P2"
-origin: ".aitm/stories/011/1199/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1204,
+    1205,
+    1206
+  ],
+  "blocking": [
+    1208,
+    1209,
+    1211
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "plan/reviews/claude-b68b9d1a1145.json",
+    "plan/reviews/claude-b68b9d1a1145.md",
+    "plan/reviews/claude-e2cf77b8d013.json",
+    "plan/reviews/claude-e2cf77b8d013.md",
+    "retro/delivery.md",
+    "retro/signoff.md"
+  ],
+  "id": 1207,
+  "issue": "https://github.com/kburson/aitm/issues/1207",
+  "kind": "story",
+  "origin": ".aitm/stories/011/1199/story.md",
+  "parent": 1199,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Metrics 08] Reconcile delivery metrics at close and after recovery",
+  "trips": []
+}
 ---
 
 # [Metrics 08] Reconcile delivery metrics at close and after recovery
+
+[Issue](https://github.com/kburson/aitm/issues/1207)
 
 [GitHub issue #1207](https://github.com/kburson/aitm/issues/1207) · [Parent #1199](https://github.com/kburson/aitm/issues/1199) · Done
 
@@ -48,3 +63,103 @@ Parent #1199 · Done · P2 · M · Preliminary estimate of 4 implementation agen
 Provide a closeout receipt and an operator recovery procedure that verifies source and readback independently.
 
 At pickup, review the scope, estimate, execution strategy and file ownership. Start with isolated unit tests and controlled clocks or provider fakes. Use integration tests only at external API boundaries. Retain sanitized evidence and document any missing coverage.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

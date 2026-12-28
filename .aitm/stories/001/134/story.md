@@ -1,27 +1,95 @@
 ---
-schema: "aitm.story/v0"
-id: 134
-title: "[M04-LC] Linux Codex CLI native carrier and adapter bridge"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/134"
-parent: 100
-children: []
-blocking: [129]
-blocked-by: [114]
-created: "2026-11-10T15:38:48Z"
-updated: "2026-11-10T15:46:34+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": 3.25, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-split", "story": 100, "key": "M04-LC", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "source-leaf": 114, "jit-sha256": "4b3a626d562c108b8a499c3cf03155cadcabf5b18cf1babf47b6f5ac77b04cf2"}
+{
+  "blocked-by": [
+    114
+  ],
+  "blocking": [
+    129
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-linux-develop-1-134.json",
+    "attachments/timing/full-auto-linux-malformed-frame-check-134.json",
+    "attachments/timing/full-auto-linux-refine-1-134-registration.json",
+    "attachments/timing/full-auto-linux-refine-1-134.json",
+    "attachments/timing/full-auto-linux-source-recovery-134.json",
+    "plan/2026-11-11-134-linux-codex-carrier-refine.md",
+    "plan/2026-11-14-134-137-linux-carrier-preflight.md",
+    "plan/2026-11-15-134-linux-codex-authenticated-refine.md",
+    "plan/2026-11-15-134-linux-codex-carrier-jit-r2.md",
+    "plan/2026-11-15-134-linux-codex-carrier-jit.md",
+    "plan/2026-11-15-134-linux-codex-refine-r2.md",
+    "plan/authenticated-refine-r1-receipt.json",
+    "plan/authenticated-refine-r1.md",
+    "plan/authenticated-refine-r2-receipt.json",
+    "plan/authenticated-refine-r2.md",
+    "plan/capture-credential-retirement.json",
+    "plan/carrier-independent-source-r1-receipt.json",
+    "plan/carrier-independent-source-r1.md",
+    "plan/carrier-independent-source-r2-receipt.json",
+    "plan/carrier-independent-source-r2.md",
+    "plan/carrier-independent-source-r3-receipt.json",
+    "plan/carrier-independent-source-r3.md",
+    "plan/carrier-local-test-current.json",
+    "plan/carrier-local-test.json",
+    "plan/carrier-malformed-frame-actual.json",
+    "plan/carrier-malformed-frame-confirmation.json",
+    "plan/carrier-malformed-frame-exact-native-replay.json",
+    "plan/carrier-malformed-frame-local-test.json",
+    "plan/carrier-malformed-frame-native-replay.json",
+    "plan/carrier-malformed-frame-pinned-source-recheck.txt",
+    "plan/carrier-malformed-frame-signed-test.json",
+    "plan/carrier-native-close.json",
+    "plan/carrier-recovery-exact-native-replay.json",
+    "plan/carrier-recovery-local-test.json",
+    "plan/carrier-recovery-measured-actual.json",
+    "plan/carrier-recovery-pinned-source-recheck.txt",
+    "plan/carrier-recovery-recovery-actual-board.json",
+    "plan/carrier-signed-hosted-r1.json",
+    "plan/carrier-signed-hosted-r2.json",
+    "plan/carrier-signed-hosted-r3.json",
+    "plan/carrier-source-r3-owner-authorization.json",
+    "plan/carrier-verified-delivery.json",
+    "plan/codex-native-arm64-evidence.json",
+    "plan/develop-actual-readback.json",
+    "plan/develop-board.json",
+    "plan/exact-native-replay.json",
+    "plan/forwarded-sanitized.json",
+    "plan/independent-jit-r1-receipt.json",
+    "plan/independent-jit-r1.md",
+    "plan/independent-jit-r2-receipt.json",
+    "plan/independent-jit-r2.md",
+    "plan/measured-actual.json",
+    "plan/package-provenance.json",
+    "plan/project-authenticated-planning.json",
+    "plan/project-carrier-malformed-frame-actual.json",
+    "plan/project-carrier-review-r1.json",
+    "plan/project-carrier-review-r2.json",
+    "plan/project-carrier-review-r3.json",
+    "plan/project-carrier-test.json",
+    "plan/project-refine-current-readback.json",
+    "plan/reviews/archived-review-token-counts.json",
+    "plan/sanitized-fixture-audit.json",
+    "plan/verified-restart-sanitized.json",
+    "plan/verified-row-order.json"
+  ],
+  "id": 134,
+  "issue": "https://github.com/kburson/aitm/issues/134",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M04-LC] Linux Codex CLI native carrier and adapter bridge",
+  "trips": []
+}
 ---
 
 # [M04-LC] Linux Codex CLI native carrier and adapter bridge
+
+[Issue](https://github.com/kburson/aitm/issues/134)
 
 [Epic #100](https://github.com/kburson/aitm/issues/100) · [M04 #114](https://github.com/kburson/aitm/issues/114) · [M19 #129](https://github.com/kburson/aitm/issues/129)
 
@@ -82,3 +150,119 @@ The exact local and signed hosted carrier built against trunk. Owner-authorized 
 ## Close
 
 PR #313 merged to trunk after signed hosted Test and independent source review. Native state is Closed Completed and the Project is Done. [Delivery](plan/carrier-verified-delivery.json) · [Native Close](plan/carrier-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

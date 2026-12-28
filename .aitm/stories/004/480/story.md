@@ -1,30 +1,62 @@
 ---
-schema: "aitm.story/v0"
-id: 480
-title: "[Epic] Core — Attempt control and verification preparation"
-kind: "epic"
-state: done
-issue: "https://github.com/kburson/aitm/issues/480"
-parent: 1
-children: [30, 31, 39, 40, 41, 590, 594, 595]
-blocking: []
-blocked-by: [13, 15, 23, 27, 500, 502, 504]
-created: "2026-11-27T04:48:47Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 21.5, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP11"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP11","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-rank: 120
+{
+  "blocked-by": [
+    13,
+    15,
+    23,
+    27,
+    500,
+    502,
+    504
+  ],
+  "blocking": [],
+  "children": [
+    30,
+    31,
+    39,
+    40,
+    41,
+    590,
+    594,
+    595
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-480.json",
+    "draft.md",
+    "plan/2026-11-28-480-spike-native-readback.json",
+    "plan/2026-11-28-graduation-prerequisite-native-readback.json",
+    "plan/2026-11-28-graduation-prerequisite-proposal.md",
+    "plan/2026-11-28-graduation-prerequisite-scope-review.md",
+    "plan/2026-11-28-pickup.md",
+    "plan/2026-11-28-pr-589-branch-gates.json",
+    "plan/2026-11-28-pr-589-composition.json",
+    "plan/2026-11-28-pr-589-delivery.json",
+    "plan/2026-11-28-pr-589-hosted.json",
+    "plan/2026-11-28-pr-589-premerge-verifier.json",
+    "plan/2026-11-28-pr-589-source-sar.json",
+    "plan/2026-11-28-pr-589-source-sar.md",
+    "plan/2026-11-28-pr-589-trunk-push.json",
+    "plan/2026-11-28-pr-589-verifier-before-readiness.json",
+    "retro/2026-11-28-480-delivery.md"
+  ],
+  "id": 480,
+  "issue": "https://github.com/kburson/aitm/issues/480",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/480/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Attempt control and verification preparation",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Attempt control and verification preparation
+
+[Issue](https://github.com/kburson/aitm/issues/480)
 
 **GitHub issue:** [#480](https://github.com/kburson/aitm/issues/480)
 
@@ -68,3 +100,79 @@ The verified order is #590, #39, #594, #595, #40, #41, #30, #31. [#594](../../00
 ## Verified trunk delivery
 
 [Linked PR #589](https://github.com/kburson/aitm/pull/589) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-480-delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

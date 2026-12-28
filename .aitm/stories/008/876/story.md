@@ -1,24 +1,29 @@
 ---
-schema: "aitm.story/v0"
-id: 876
-title: "[External adapters G05 Darwin budget follow-up] Select the pinned Apple Git payload for Usage input qualification"
-kind: "story"
-state: "done"
-disposition: "not-planned"
-linked-pr: "https://github.com/kburson/aitm/pull/1060"
-issue: "https://github.com/kburson/aitm/issues/876"
-parent: 694
-children: []
-blocking: [694]
-blocked-by: [652, 868]
-created: "2026-12-04T03:01:38Z"
-updated: "2026-12-13T16:57:10Z"
-estimate: {"agent-hours": 2.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    652,
+    868
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 876,
+  "issue": "https://github.com/kburson/aitm/issues/876",
+  "kind": "story",
+  "origin": ".aitm/stories/008/876/story.md",
+  "parent": 694,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters G05 Darwin budget follow-up] Select the pinned Apple Git payload for Usage input qualification",
+  "trips": []
+}
 ---
 
-# Select the pinned Apple Git payload for Usage input qualification
+# [External adapters G05 Darwin budget follow-up] Select the pinned Apple Git payload for Usage input qualification
+
+[Issue](https://github.com/kburson/aitm/issues/876)
 
 The `G05` witness counted 10 Git execs on exact source
 `cd0bfb34d23cb1ab6af36029d7162b6b2737dc1b`. Exercise the same native contract with the expressly
@@ -42,3 +47,63 @@ The approved #694 roster treats this diagnostic as optional.
 | Agent | Cached input | New input | Output | Verified billed USD |
 | --- | ---: | ---: | ---: | ---: |
 | Codex delivery and review | Unknown | Unknown | Unknown | Unknown |
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

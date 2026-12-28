@@ -1,27 +1,87 @@
 ---
-schema: "aitm.story/v0"
-id: 120
-title: "[M10] Wake and park scheduler"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/120"
-parent: 100
-children: []
-blocking: [121, 320, 325, 326]
-blocked-by: [115, 119]
-created: "2026-11-10T13:58:03Z"
-updated: "2026-11-10T14:00:46Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M10", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "49d715a1eff778056c37cf9c91352498eb0d05e71611a50f8e47c6d55050af86"}
+{
+  "blocked-by": [
+    115,
+    119
+  ],
+  "blocking": [
+    121,
+    320,
+    325,
+    326
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-wake-park-decoder-1-120.json",
+    "attachments/timing/full-auto-wake-park-develop-1-120.json",
+    "attachments/timing/full-auto-wake-park-refine-1-120.json",
+    "attachments/timing/full-auto-wake-park-source-recovery-1-120.json",
+    "plan/2026-11-15-120-wake-park-jit-r2.md",
+    "plan/2026-11-15-120-wake-park-jit.md",
+    "plan/2026-11-15-120-wake-park-narrowed-refine.md",
+    "plan/2026-11-15-120-wake-park-refine.md",
+    "plan/2026-11-15-120-wake-scheduler-installer-split-r1.md",
+    "plan/2026-11-15-120-wake-scheduler-installer-split.md",
+    "plan/jit-entry-proof.txt",
+    "plan/jit-r2-proof.txt",
+    "plan/measured-actual.json",
+    "plan/planning-board.json",
+    "plan/producer-test-board.json",
+    "plan/refine-r3-owner.json",
+    "plan/reviews/archived-review-token-counts.json",
+    "plan/wake-installer-split-independent-review-r1.md",
+    "plan/wake-installer-split-independent-review.md",
+    "plan/wake-installer-split-native-readback.json",
+    "plan/wake-installer-split-review-r1-receipt.json",
+    "plan/wake-installer-split-review-receipt.json",
+    "plan/wake-park-frame-decoder-local-test.json",
+    "plan/wake-park-independent-jit-r1-receipt.json",
+    "plan/wake-park-independent-jit-r1.md",
+    "plan/wake-park-independent-jit-r2-receipt.json",
+    "plan/wake-park-independent-jit-r2.md",
+    "plan/wake-park-independent-refine-r1-receipt.json",
+    "plan/wake-park-independent-refine-r1.md",
+    "plan/wake-park-independent-refine-r2-receipt.json",
+    "plan/wake-park-independent-refine-r3-receipt.json",
+    "plan/wake-park-independent-refine-r3.md",
+    "plan/wake-park-independent-source-r1-receipt.json",
+    "plan/wake-park-independent-source-r1.md",
+    "plan/wake-park-independent-source-r2-receipt.json",
+    "plan/wake-park-independent-source-r2.md",
+    "plan/wake-park-local-test.json",
+    "plan/wake-park-native-close.json",
+    "plan/wake-park-project-dev.json",
+    "plan/wake-park-project-framing-actual.json",
+    "plan/wake-park-project-refine-hold.json",
+    "plan/wake-park-project-refine-r2.json",
+    "plan/wake-park-project-refine.json",
+    "plan/wake-park-project-source-r1.json",
+    "plan/wake-park-project-source-r2.json",
+    "plan/wake-park-project-source-recovery-test.json",
+    "plan/wake-park-refine-actual.json",
+    "plan/wake-park-signed-hosted-r1.json",
+    "plan/wake-park-signed-hosted-r2.json",
+    "plan/wake-park-source-recovery-candidate.json",
+    "plan/wake-park-source-recovery-local-test.json",
+    "plan/wake-park-verified-delivery.json"
+  ],
+  "id": 120,
+  "issue": "https://github.com/kburson/aitm/issues/120",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M10] Wake and park scheduler",
+  "trips": []
+}
 ---
 
 # [M10] Wake and park scheduler
+
+[Issue](https://github.com/kburson/aitm/issues/120)
 
 [GitHub issue #120](https://github.com/kburson/aitm/issues/120) · [Parent #100](../100/story.md) · [Accepted plan leaf M10](../100/plan/multi-project-usage-monitor-implementation-plan.md#m10-private-wake-ingress-and-parked-session-scheduling)
 
@@ -79,3 +139,111 @@ The exact scheduler and private wake ingress passed signed Test. Independent sou
 ## Close
 
 PR #322 merged to trunk after signed hosted Test and independent source review. Native state is Closed Completed and the Project is Done. [Delivery](plan/wake-park-verified-delivery.json) · [Native Close](plan/wake-park-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

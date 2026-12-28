@@ -1,24 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 1215
-title: "Track and remediate every deferred CI sweep without blocking on runner capacity"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1215"
-parent: null
-children: []
-blocking: []
-blocked-by: []
-created: "2026-12-16T15:52:27Z"
-updated: "2026-12-16T16:23:54.596310Z"
-last-branch: "planning"
-priority: "P1"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/2026-12-16-delivery.md",
+    "retro/checks.json",
+    "retro/final-verifier.json",
+    "retro/post.json",
+    "retro/reviews.md"
+  ],
+  "id": 1215,
+  "issue": "https://github.com/kburson/aitm/issues/1215",
+  "kind": "story",
+  "origin": ".aitm/stories/012/1215/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Track and remediate every deferred CI sweep without blocking on runner capacity",
+  "trips": []
+}
 ---
 
-# Deferred sweep monitoring
+# Track and remediate every deferred CI sweep without blocking on runner capacity
+
+[Issue](https://github.com/kburson/aitm/issues/1215)
 
 [Issue 1215](https://github.com/kburson/aitm/issues/1215)
 
@@ -36,3 +44,79 @@ bot comment on #418. Require explicit owner attribution and verify repairs
 against the merged commit before closing a confirmed defect.
 
 **Done** · [Linked PR #1216](https://github.com/kburson/aitm/pull/1216) · [Evidence and Agent Cost](retro/2026-12-16-delivery.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

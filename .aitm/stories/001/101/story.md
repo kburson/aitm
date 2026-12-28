@@ -1,26 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 101
-title: "[Spike] Validate Grok Build CLI usage and scope evidence"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/101"
-parent: null
-children: []
-blocking: [100]
-blocked-by: []
-created: "2026-11-10T00:36:15Z"
-updated: "2026-11-10T02:53:03Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/report.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    100
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/report.md"
+  ],
+  "id": 101,
+  "issue": "https://github.com/kburson/aitm/issues/101",
+  "kind": "spike",
+  "origin": ".aitm/stories/001/100/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Validate Grok Build CLI usage and scope evidence",
+  "trips": []
+}
 ---
 
 # [Spike] Validate Grok Build CLI usage and scope evidence
+
+[Issue](https://github.com/kburson/aitm/issues/101)
 
 [GitHub issue #101](https://github.com/kburson/aitm/issues/101)
 
@@ -37,3 +41,63 @@ The two spikes can run concurrently. The report is the deliverable and any probe
 ## Completion sign-off
 
 The published report fulfills the controlled Grok research deliverable. Report SHA-256 `34a27af1e20669f5ec5bd23dc0c1424d3ba3a5750f33c7d3fd1f132b529e2164` at `989d7fedb8b1686e9bb555b7f6f713ddf9dc3cff`. GitHub readback verified Completed at `2026-11-10T02:53:00Z` and AITM-PY Backlog Done. The research demonstrates the native signal path on the tested macOS build. Production admission and Linux qualification remain delivery gates.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

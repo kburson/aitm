@@ -1,26 +1,35 @@
 ---
-schema: "aitm.story/v0"
-id: 437
-title: "Bind agent attempts to stories and link unattached work"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/437"
-parent: 435
-children: []
-blocking: [438, 442, 444]
-blocked-by: [436]
-created: "2026-11-25T03:17:21Z"
-updated: "2026-11-25T13:10:41.926Z"
-last-branch: "planning"
-estimate: {"agent-hours": 1.5, "size": "S"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/timing/435-native-engagement-backfill-20261125-437.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    436
+  ],
+  "blocking": [
+    438,
+    442,
+    444
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/435-native-engagement-backfill-20261125-437.json",
+    "retro/2026-11-24-delivery-sign-off.md"
+  ],
+  "id": 437,
+  "issue": "https://github.com/kburson/aitm/issues/437",
+  "kind": "story",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": 435,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Bind agent attempts to stories and link unattached work",
+  "trips": []
+}
 ---
 
 # Bind agent attempts to stories and link unattached work
+
+[Issue](https://github.com/kburson/aitm/issues/437)
 
 [GitHub #437](https://github.com/kburson/aitm/issues/437) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -49,3 +58,79 @@ The initial work is scoped to the portable Python API and local project state. P
 ## Refinement
 
 **Size S. Estimate 1.5 agent-hours.** [Sizing basis and evidence](<../435/plan/2026-11-25-refinement-and-engagement-backfill.md>). [Partial engagement receipt](attachments/timing/435-native-engagement-backfill-20261125-437.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

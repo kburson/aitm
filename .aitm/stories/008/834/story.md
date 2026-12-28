@@ -1,22 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 834
-title: "[External adapters G05 cached prefix follow-up] Avoid redundant Git probes beneath verified non-directory entries"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/834"
-parent: 642
-children: []
-blocking: [694]
-blocked-by: [652]
-created: "2026-12-03T12:53:47Z"
-updated: "2026-12-03T13:49:49Z"
-estimate: {"agent-hours": 2.5, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    652
+  ],
+  "blocking": [
+    694
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 834,
+  "issue": "https://github.com/kburson/aitm/issues/834",
+  "kind": "story",
+  "origin": ".aitm/stories/008/834/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters G05 cached prefix follow-up] Avoid redundant Git probes beneath verified non-directory entries",
+  "trips": []
+}
 ---
 
-# Avoid redundant Git probes beneath verified non-directory entries
+# [External adapters G05 cached prefix follow-up] Avoid redundant Git probes beneath verified non-directory entries
+
+[Issue](https://github.com/kburson/aitm/issues/834)
 
 Part of #642 and required for #694. Depends on #652. Follow the [accepted design](https://github.com/kburson/aitm/pull/644).
 
@@ -28,3 +40,71 @@ Allow the selected Usage pinned tree reader to reject a descendant of a verified
 [Independent source review](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:49:32Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

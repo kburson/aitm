@@ -1,29 +1,86 @@
 ---
-schema: "aitm.story/v0"
-id: 79
-title: "[Core C76] Source commit guard and retained source evidence"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/79"
-parent: 484
-children: []
-blocking: [61, 62, 65, 66, 80, 81, 82]
-blocked-by: [37, 38, 40, 42, 45, 46, 47, 48, 49, 63, 64]
-created: "2026-11-09T13:42:10Z"
-updated: "2026-11-30T15:11:57Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c76-source-commit-guard-and-retained-source-evidence"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C76", "parent": 484}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-30-planning-admission.md", "plan/2026-11-30-dev-admission.md"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":484,"design_sources":[2],"scope_entry":"C76","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    37,
+    38,
+    40,
+    42,
+    45,
+    46,
+    47,
+    48,
+    49,
+    63,
+    64
+  ],
+  "blocking": [
+    61,
+    62,
+    65,
+    66,
+    80,
+    81,
+    82,
+    1090
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/c76-native-engagement-1-79.json",
+    "attachments/timing/c76-native-engagement-2-79.json",
+    "draft.md",
+    "plan/2026-11-30-dev-admission.json",
+    "plan/2026-11-30-dev-admission.md",
+    "plan/2026-11-30-initial-actual-readback.json",
+    "plan/2026-11-30-native-status-timeline.json",
+    "plan/2026-11-30-planning-admission.json",
+    "plan/2026-11-30-planning-admission.md",
+    "plan/2026-11-30-pr-625-after-readiness-gates.json",
+    "plan/2026-11-30-pr-625-before-readiness-gates.json",
+    "plan/2026-11-30-pr-625-coordinator-disposition.md",
+    "plan/2026-11-30-pr-625-delivery.json",
+    "plan/2026-11-30-pr-625-disposition-reconciled.json",
+    "plan/2026-11-30-pr-625-final-pr-gates.json",
+    "plan/2026-11-30-pr-625-github-landing.json",
+    "plan/2026-11-30-pr-625-hosted.json",
+    "plan/2026-11-30-pr-625-integration-alerts.json",
+    "plan/2026-11-30-pr-625-native-review.json",
+    "plan/2026-11-30-pr-625-packet-identity.json",
+    "plan/2026-11-30-pr-625-review-admission.md",
+    "plan/2026-11-30-pr-625-source-sar.json",
+    "plan/2026-11-30-pr-625-source-sar.md",
+    "plan/2026-11-30-pr-625-target-branch-gates.json",
+    "plan/2026-11-30-pr-625-verifier-before-readiness.json",
+    "plan/2026-11-30-pr-625-verifier-premerge.json",
+    "retro/2026-11-30-79-agent-cost.md",
+    "retro/2026-11-30-79-delivery.md",
+    "retro/2026-11-30-79-native-completion.json"
+  ],
+  "id": 79,
+  "issue": "https://github.com/kburson/aitm/issues/79",
+  "kind": "story",
+  "last-worktree": "0eb41cf7875f116387a5ceddb8444c0b2d01cb2bbe798520f2cabb10fdf34b4b",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 484,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C76] Source commit guard and retained source evidence",
+  "trips": []
+}
 ---
 
 # [Core C76] Source commit guard and retained source evidence
+
+[Issue](https://github.com/kburson/aitm/issues/79)
 
 ## Accepted workflow reconciliation
 
@@ -103,3 +160,113 @@ The current planning estimate is **3 implementation agent-hours** (P1/S). The ba
 ## Delivery
 
 [Verified C76 delivery](retro/2026-11-30-79-delivery.md) · [Agent Cost](retro/2026-11-30-79-agent-cost.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,28 +1,39 @@
 ---
-schema: "aitm.story/v0"
-id: 230
-title: "[Core] Qualify Usage Monitor Cost integration"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1175"
-issue: "https://github.com/kburson/aitm/issues/230"
-parent: 493
-children: []
-blocking: [259, 1182, 1387]
-blocked-by: [51, 459, 521]
-created: "2026-11-11T14:37:29Z"
-updated: "2026-12-15T04:00:20Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.25, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/001/181/plan/2026-11-11-181-slice-c-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-11-230-cost-dependency-replan.md", "plan/2026-11-11-230-cost-dependency-replan-review.md"], "attachments": []}
-expansions: []
-trips: []
-scope-transfer: {"story": 181, "key": "C04", "publication": "20ae85e8e38fd3417e1ec0acd6e4e9f99b5cb22b", "path": ".aitm/stories/001/181/plan/2026-11-11-181-slice-c-implementation-plan.md"}
+{
+  "blocked-by": [
+    51,
+    459,
+    521
+  ],
+  "blocking": [
+    259,
+    1182,
+    1387
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-11-230-cost-dependency-replan-review.md",
+    "plan/2026-11-11-230-cost-dependency-replan.md",
+    "plan/cost-dependency-readback.json",
+    "retro/2026-12-14-delivery.md"
+  ],
+  "id": 230,
+  "issue": "https://github.com/kburson/aitm/issues/230",
+  "kind": "story",
+  "origin": ".aitm/stories/001/181/plan/2026-11-11-181-slice-c-implementation-plan.md",
+  "parent": 493,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core] Qualify Usage Monitor Cost integration",
+  "trips": []
+}
 ---
 
 # [Core] Qualify Usage Monitor Cost integration
+
+[Issue](https://github.com/kburson/aitm/issues/230)
 
 **Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
@@ -58,3 +69,63 @@ This carries forward C04 from the owner-approved #181 scope transfer. The live q
 ## Current producer dependency
 
 The owner-approved #455 replan replaces the old #123/#124 producer dependencies with [#459](https://github.com/kburson/aitm/issues/459), the fixture-qualified planning usage producer. #51 and this story's live receiver qualification remain the Core gates. [Verified rebaseline](../../001/100/plan/2026-11-25-100-session-owned-scope-disposition.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

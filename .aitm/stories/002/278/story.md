@@ -1,26 +1,46 @@
 ---
-schema: "aitm.story/v0"
-id: 278
-title: "[#133] Publish a durable CI warning and nominate one repair"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/278"
-parent: 133
-children: []
-blocking: [279]
-blocked-by: [277]
-created: "2026-11-13T05:14:22Z"
-updated: "2026-11-13T11:42:42Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-12-133-ci-warning-manual-recovery-replan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-13-278-durable-warning-plan.md", "plan/reviews/plan-review.md", "plan/local-test.log", "plan/rehearse.py", "plan/shadow.json", "plan/operator-warning.md", "plan/reviews/source-assessment.md", "plan/trusted-verifier.json", "plan/hosted-signature.json", "plan/tree-disposition.json", "plan/reviews/formal-review.md", "plan/delivery.json", "plan/premerge-verifier.json", "plan/premerge-rules.json", "plan/closure-receipt.json", "retro/2026-11-13-278-implementer-retrospective.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    277
+  ],
+  "blocking": [
+    279
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-278.json",
+    "plan/2026-11-13-278-durable-warning-plan.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/hosted-signature.json",
+    "plan/operator-warning.md",
+    "plan/premerge-rules.json",
+    "plan/premerge-verifier.json",
+    "plan/reviews/formal-review.md",
+    "plan/reviews/plan-review.md",
+    "plan/reviews/source-assessment.md",
+    "plan/shadow.json",
+    "plan/tree-disposition.json",
+    "plan/trusted-verifier.json",
+    "retro/2026-11-13-278-implementer-retrospective.md"
+  ],
+  "id": 278,
+  "issue": "https://github.com/kburson/aitm/issues/278",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-12-133-ci-warning-manual-recovery-replan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Publish a durable CI warning and nominate one repair",
+  "trips": []
+}
 ---
 
 # [#133] Publish a durable CI warning and nominate one repair
+
+[Issue](https://github.com/kburson/aitm/issues/278)
 
 <!-- aitm-133-advisory-durable-warning -->
 
@@ -65,3 +85,79 @@ The final candidate keeps original authenticated job IDs in deduplicated receipt
 ## Implementer sign-off
 
 [Signed retrospective](retro/2026-11-13-278-implementer-retrospective.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

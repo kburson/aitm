@@ -1,26 +1,49 @@
 ---
-schema: "aitm.story/v0"
-id: 290
-title: "[#133] Benchmark full-suite execution above 3,000 tests"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/290"
-parent: 133
-children: []
-blocking: [293]
-blocked-by: [148, 285, 289]
-created: "2026-11-14T13:09:51Z"
-updated: "2026-11-15T13:15:52Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-15-290-full-suite-benchmark-plan.md", "plan/benchmark.py", "plan/check-workload.py", "plan/workload.json", "plan/check-path-layout.py", "plan/path-layout-control.log", "plan/first-layout-diagnostics.md", "plan/first-layout.log", "plan/first-layout-affected.txt", "plan/first-layout-focused-serial.log", "plan/2026-11-15-290-isolated-worker-checkpoint.md", "plan/isolated-workers-3-cold.json", "plan/isolated-workers-3-warm.json", "plan/second-layout-projected.log", "plan/first-worker-ancestor-events.jsonl", "plan/2026-11-15-290-benchmark-results.md", "plan/benchmark-review.md", "plan/benchmark-readout.json", "plan/benchmark-evidence.zip", "plan/exact-source-check.json", "plan/replay-native-coverage.py", "plan/exact-source-check.py", "plan/readout.py", "plan/pack-evidence.py", "plan/report.py", "plan/reproduce.md", "plan/delivery.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    148,
+    285,
+    289
+  ],
+  "blocking": [
+    293
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-290.json",
+    "plan/2026-11-15-290-benchmark-results.md",
+    "plan/2026-11-15-290-full-suite-benchmark-plan.md",
+    "plan/2026-11-15-290-isolated-worker-checkpoint.md",
+    "plan/benchmark-readout.json",
+    "plan/benchmark-review.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/exact-source-check.json",
+    "plan/first-layout-affected.txt",
+    "plan/first-layout-diagnostics.md",
+    "plan/first-worker-ancestor-events.jsonl",
+    "plan/isolated-workers-3-cold.json",
+    "plan/isolated-workers-3-warm.json",
+    "plan/reproduce.md",
+    "plan/workload.json"
+  ],
+  "id": 290,
+  "issue": "https://github.com/kburson/aitm/issues/290",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Benchmark full-suite execution above 3,000 tests",
+  "trips": []
+}
 ---
 
 # [#133] Benchmark full-suite execution above 3,000 tests
+
+[Issue](https://github.com/kburson/aitm/issues/290)
 
 Parent #133. Rank 120.
 
@@ -49,3 +72,79 @@ Three local workers measured a 2.64× speedup across the two layouts on the 3,02
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

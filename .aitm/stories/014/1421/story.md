@@ -1,27 +1,42 @@
 ---
-schema: "aitm.story/v0"
-id: 1421
-title: "Recover interrupted native closeout with installed offline fixtures"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1421"
-parent: 1402
-rank: 20
-priority: "P1"
-children: []
-blocking: [1422]
-blocked-by: [1420]
-created: "2026-12-23T05:07:22Z"
-updated: "2026-12-23T18:40:03Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary offline qualification"}
-origin: ".aitm/stories/014/1402/plan/split.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/preflight.md", "plan/recovery.md", "plan/delivery-checklist.md", "plan/results.md", "plan/runs.json", "plan/decision.md", "plan/amendment.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1420
+  ],
+  "blocking": [
+    1422
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/1402-delivery-native-engagement-20261223-1421.json",
+    "plan/amendment.md",
+    "plan/decision.md",
+    "plan/delivery-checklist.md",
+    "plan/preflight.md",
+    "plan/recovery.md",
+    "plan/results.md",
+    "plan/runs.json",
+    "retro/assessment.md",
+    "retro/close.md",
+    "retro/closure.md"
+  ],
+  "id": 1421,
+  "issue": "https://github.com/kburson/aitm/issues/1421",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1402/plan/split.md",
+  "parent": 1402,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Recover interrupted native closeout with installed offline fixtures",
+  "trips": []
+}
 ---
 
 # Recover interrupted native closeout with installed offline fixtures
+
+[Issue](https://github.com/kburson/aitm/issues/1421)
 
 Parent #1402 · P1 · Rank 20 · M · 4 agent-hours preliminary
 
@@ -56,3 +71,103 @@ Partial Actual. Engaged time and billed cost unknown. New input includes cache c
 **Assessment only** · No product change or delivery PR. [Installed results](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/plan/results.md) · [Signed acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1421/retro/close.md)
 
 **Partial Actual** · 0.2860 executor agent-hours. [Engagement and cost correction](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/retro/aggregate.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

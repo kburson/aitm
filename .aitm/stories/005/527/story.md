@@ -1,25 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 527
-title: "[Core] Add hosted Core PR validation prerequisite"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/527"
-parent: null
-children: []
-blocking: [3]
-blocked-by: []
-created: "2026-11-27T07:45:30Z"
-updated: "2026-11-27T07:55:43.318Z"
-last-branch: "codex/core-527-hosted-ci"
-estimate: {"agent-hours": 2, "size": "XS"}
-priority: "P1"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-27-hosted-ci.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    3
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-27-hosted-ci.md",
+    "plan/2026-11-27-pr-528-grok-sar.md",
+    "retro/2026-11-27-delivery.md"
+  ],
+  "id": 527,
+  "issue": "https://github.com/kburson/aitm/issues/527",
+  "kind": "story",
+  "origin": ".aitm/stories/005/527/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core] Add hosted Core PR validation prerequisite",
+  "trips": []
+}
 ---
 
-# Hosted Core PR validation prerequisite
+# [Core] Add hosted Core PR validation prerequisite
+
+[Issue](https://github.com/kburson/aitm/issues/527)
 
 The owner authorized a separately delivered Core CI workflow for #470. See the [bounded delivery plan](plan/2026-11-27-hosted-ci.md) and [draft PR #528](https://github.com/kburson/aitm/pull/528).
 
@@ -28,3 +35,71 @@ The owner authorized a separately delivered Core CI workflow for #470. See the [
 ## Done
 
 [PR #528](https://github.com/kburson/aitm/pull/528) · [Verified delivery, sign-off and Agent Cost](retro/2026-11-27-delivery.md). GitHub issue closed at 2026-11-27T07:55:41Z. Project #24 read back Done.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

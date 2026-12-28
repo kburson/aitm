@@ -1,27 +1,28 @@
 ---
-schema: "aitm.story/v0"
-id: 1238
-title: "[Core] Provide a Python SDK for third-party workflow guards and actions"
-kind: "story"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1238"
-parent: 1
-rank: 620
-children: []
-blocking: [1438]
-created: "2026-12-17T22:25:19Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 6, "size": "L", "scope": "implementation"}
-priority: "P2"
-origin: ".aitm/stories/012/1237/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [
+    1438
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1238,
+  "issue": "https://github.com/kburson/aitm/issues/1238",
+  "kind": "story",
+  "origin": ".aitm/stories/012/1237/story.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Core] Provide a Python SDK for third-party workflow guards and actions",
+  "trips": []
+}
 ---
 
 # [Core] Provide a Python SDK for third-party workflow guards and actions
+
+[Issue](https://github.com/kburson/aitm/issues/1238)
 
 ## User story
 
@@ -45,3 +46,55 @@ Build on #473 and #483, including #14, #15 and #64. Reuse the existing capabilit
 ## Completion boundary
 
 A developer can build and exercise Coast without private Core imports, edits to Core or a live service. Hand the same package and fixture to #1438. Stock CLI dispatch, runtime recovery and end-to-end story transitions belong to #1438. Other runtimes, marketplaces and public releases are outside this story.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

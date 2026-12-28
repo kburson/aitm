@@ -1,27 +1,74 @@
 ---
-schema: "aitm.story/v0"
-id: 329
-title: "[M11c] Prove positive Grok capture and scope authority"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/329"
-parent: 100
-children: []
-blocking: [330, 331, 335]
-blocked-by: [115, 117, 304, 326]
-created: "2026-11-15T19:50:35Z"
-updated: "2026-11-15T19:51:14Z"
-last-branch: "codex/aitm-329-grok-capture"
-estimate: {"agent-hours": 3.75, "size": "M", "scope": "provisional"}
-priority: null
-origin: ".aitm/stories/001/121/plan/2026-11-15-121-grok-guarded-delivery-amendment.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "source-story": 121, "key": "M11c", "publication": "121f47b5588dcd351de191cd07a24da0c4cb5e0b", "raw-sha256": "9ff468c70ce7c9ddec99858bbaaa4eb35761754fe282109b09a03bd8eb731732"}
+{
+  "blocked-by": [
+    115,
+    117,
+    304,
+    326
+  ],
+  "blocking": [
+    330,
+    331,
+    335
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-grok-capture-develop-1-329.json",
+    "attachments/timing/full-auto-grok-capture-jit-1-329.json",
+    "attachments/timing/full-auto-grok-capture-refine-1-329.json",
+    "attachments/timing/full-auto-grok-capture-source-fixes-1-329.json",
+    "plan/2026-11-15-329-positive-grok-capture-jit-r2.md",
+    "plan/2026-11-15-329-positive-grok-capture-jit.md",
+    "plan/2026-11-15-329-positive-grok-capture-refine.md",
+    "plan/grok-capture-develop-entry.json",
+    "plan/grok-capture-independent-jit-r1-receipt.json",
+    "plan/grok-capture-independent-jit-r1.md",
+    "plan/grok-capture-independent-jit-r2-receipt.json",
+    "plan/grok-capture-independent-jit-r2.md",
+    "plan/grok-capture-independent-refine-receipt.json",
+    "plan/grok-capture-independent-refine.md",
+    "plan/grok-capture-independent-source-r2-receipt.json",
+    "plan/grok-capture-independent-source-r2.md",
+    "plan/grok-capture-independent-source-receipt.json",
+    "plan/grok-capture-independent-source.md",
+    "plan/grok-capture-inherited-controls.json",
+    "plan/grok-capture-inventory-parent-close-readback.json",
+    "plan/grok-capture-legacy-golden.json",
+    "plan/grok-capture-local-recovery-test.json",
+    "plan/grok-capture-local-test.json",
+    "plan/grok-capture-native-close.json",
+    "plan/grok-capture-project-develop.json",
+    "plan/grok-capture-project-planning.json",
+    "plan/grok-capture-project-refine-passed.json",
+    "plan/grok-capture-project-refine.json",
+    "plan/grok-capture-project-review.json",
+    "plan/grok-capture-project-test.json",
+    "plan/grok-capture-recovery-inherited-controls.json",
+    "plan/grok-capture-signed-hosted-recovery.json",
+    "plan/grok-capture-signed-hosted-test.json",
+    "plan/grok-capture-verified-delivery.json",
+    "plan/jit-r2-coordinator-board.json",
+    "plan/jit-r2-rank-proof.json",
+    "plan/literal-grok-registry-codec-probe.json",
+    "plan/reviews/archived-review-token-counts.json"
+  ],
+  "id": 329,
+  "issue": "https://github.com/kburson/aitm/issues/329",
+  "kind": "story",
+  "origin": ".aitm/stories/001/121/plan/2026-11-15-121-grok-guarded-delivery-amendment.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M11c] Prove positive Grok capture and scope authority",
+  "trips": []
+}
 ---
 
 # [M11c] Prove positive Grok capture and scope authority
+
+[Issue](https://github.com/kburson/aitm/issues/329)
 
 [Native issue #329](https://github.com/kburson/aitm/issues/329) · [Epic #100](../../001/100/story.md) · [Accepted M11 amendment](../../001/121/plan/2026-11-15-121-grok-guarded-delivery-amendment.md)
 
@@ -58,3 +105,87 @@ The [exact recovery candidate](plan/grok-capture-local-recovery-test.json) passe
 [PR #332](https://github.com/kburson/aitm/pull/332) delivered the exact reviewed tree on trunk at 30e1a13d64a88d43e7447e2199c0e389324a0857. The native issue is Closed and Project 24 is Done. [Delivery proof](plan/grok-capture-verified-delivery.json) · [Native Close proof](plan/grok-capture-native-close.json).
 
 Close rechecked that the journal Refine predecessor [PR #328](https://github.com/kburson/aitm/pull/328) merged at the exact #329 test base. [Literal native readback](plan/grok-capture-inventory-parent-close-readback.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

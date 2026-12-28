@@ -1,30 +1,72 @@
 ---
-schema: "aitm.story/v0"
-id: 56
-title: "[Core C51] Real review/migration and second-clone qualification"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1079"
-issue: "https://github.com/kburson/aitm/issues/56"
-parent: 486
-children: []
-blocking: [66, 68, 69, 228, 487, 491]
-blocked-by: [23, 55]
-created: "2026-11-09T08:03:24Z"
-updated: "2026-12-09T02:50:26Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c51-real-reviewmigration-and-second-clone-qualification"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.json", "plan/2026-12-08-c51.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c51-jit.md", "plan/2026-12-08-native-pickup.json", "plan/2026-12-08-test-admission.json", "plan/2026-12-08-c51-pinned-corpus.json", "plan/2026-12-08-c51-pinned-review-witness.json", "plan/2026-12-08-pr-1079-candidate-history.md", "plan/2026-12-08-review-admission.json", "plan/2026-12-08-pr-1079-hosted.json", "plan/2026-12-08-pr-1079-verifier-review.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C51", "parent": 486}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":486,"design_sources":[2],"scope_entry":"C51","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    23,
+    55
+  ],
+  "blocking": [
+    66,
+    68,
+    69,
+    228,
+    487,
+    491,
+    1146
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-model-recovery-20261209-56.json",
+    "draft.md",
+    "plan/2026-12-08-c51-pinned-corpus.json",
+    "plan/2026-12-08-c51-pinned-review-witness.json",
+    "plan/2026-12-08-c51.md",
+    "plan/2026-12-08-dev-admission.json",
+    "plan/2026-12-08-native-pickup.json",
+    "plan/2026-12-08-planning-admission.json",
+    "plan/2026-12-08-pr-1079-candidate-history.md",
+    "plan/2026-12-08-pr-1079-hosted.json",
+    "plan/2026-12-08-pr-1079-native-admission.json",
+    "plan/2026-12-08-pr-1079-source-sar.json",
+    "plan/2026-12-08-pr-1079-source-sar.md",
+    "plan/2026-12-08-pr-1079-verifier-premerge.json",
+    "plan/2026-12-08-pr-1079-verifier-review.json",
+    "plan/2026-12-08-review-admission.json",
+    "plan/2026-12-08-test-admission.json",
+    "plan/reviews/2026-12-08-c51-jit-round-1.md",
+    "plan/reviews/2026-12-08-c51-jit-round-2.md",
+    "plan/reviews/2026-12-08-c51-jit.md",
+    "retro/2026-12-08-56-agent-cost.md",
+    "retro/2026-12-08-56-delivery.md",
+    "retro/2026-12-08-56-grok-usage.json",
+    "retro/2026-12-08-56-landing.json",
+    "retro/2026-12-08-56-native-completion.json"
+  ],
+  "id": 56,
+  "issue": "https://github.com/kburson/aitm/issues/56",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 486,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C51] Real review/migration and second-clone qualification",
+  "trips": []
+}
 ---
 
 # [Core C51] Real review/migration and second-clone qualification
+
+[Issue](https://github.com/kburson/aitm/issues/56)
 
 ## Accepted workflow reconciliation
 
@@ -106,3 +148,113 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **60** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #486 with scope entry **C51**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

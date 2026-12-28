@@ -1,22 +1,42 @@
 ---
-schema: "aitm.story/v0"
-id: 1151
-title: "[Story] Capture delivery events at managed workflow boundaries"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1151"
-parent: 1141
-children: []
-blocking: [1156]
-blocked-by: []
-created: "2026-12-10T14:17:04Z"
-updated: "2026-12-11T02:50:17Z"
-estimate: {"hours": 6, "basis": "clock", "size": "M"}
-origin: ".aitm/stories/011/1148/plan/2026-12-10-pilot-readiness.md"
-files: {"events": "events.jsonl", "design": ["design/2026-12-10-1151-managed-delivery-capture-design.md"], "plan": ["plan/2026-12-10-1151-managed-delivery-capture.md"]}
+{
+  "blocked-by": [],
+  "blocking": [
+    1156
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/2026-12-10-1151-managed-delivery-capture-design.md",
+    "plan/2026-12-10-1151-managed-delivery-capture.md",
+    "plan/2026-12-10-candidate-evidence.json",
+    "plan/2026-12-10-candidate-evidence.md",
+    "plan/2026-12-10-hosted-ci-recovery.md",
+    "plan/2026-12-10-hosted-ci-verifier-receipt.json",
+    "plan/2026-12-10-managed-gate-hardening.json",
+    "plan/2026-12-10-managed-gate-hardening.md",
+    "plan/2026-12-10-recorder-delivery.json",
+    "plan/2026-12-10-recorder-delivery.md",
+    "plan/reviews/2026-12-10-grok-4.7-plan-pass.json",
+    "plan/reviews/2026-12-10-grok-4.7-plan-pass.md",
+    "retro/2026-12-10-managed-recorder-closeout.md"
+  ],
+  "id": 1151,
+  "issue": "https://github.com/kburson/aitm/issues/1151",
+  "kind": "story",
+  "origin": ".aitm/stories/011/1148/plan/2026-12-10-pilot-readiness.md",
+  "parent": 1141,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Story] Capture delivery events at managed workflow boundaries",
+  "trips": []
+}
 ---
 
 # [Story] Capture delivery events at managed workflow boundaries
+
+[Issue](https://github.com/kburson/aitm/issues/1151)
 
 [Design](design/2026-12-10-1151-managed-delivery-capture-design.md) · [Implementation plan](plan/2026-12-10-1151-managed-delivery-capture.md). Follow-up to [#1148](https://github.com/kburson/aitm/issues/1148).
 
@@ -29,3 +49,71 @@ files: {"events": "events.jsonl", "design": ["design/2026-12-10-1151-managed-del
 [Exact recorder review and merge evidence](plan/2026-12-10-recorder-delivery.md).
 
 [Managed recorder closeout](retro/2026-12-10-managed-recorder-closeout.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

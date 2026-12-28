@@ -1,27 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 1362
-title: "Local 6 · Rehearse the installed workflow on #1239 and hand off"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1362"
-parent: 1356
-rank: 60
-children: []
-blocking: []
-created: "2026-12-20T00:33:36Z"
-updated: "2026-12-21T02:50:51Z"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
-priority: "P2"
-origin: ".aitm/stories/013/1356/plan/implementation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1361]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1361
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/agent-cost.md",
+    "retro/checks.json",
+    "retro/qualification.md",
+    "retro/trunk-jobs.json",
+    "retro/verified.json"
+  ],
+  "id": 1362,
+  "issue": "https://github.com/kburson/aitm/issues/1362",
+  "kind": "story",
+  "origin": ".aitm/stories/013/1356/plan/implementation.md",
+  "parent": 1356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Local 6 · Rehearse the installed workflow on #1239 and hand off",
+  "trips": []
+}
 ---
 
 # Local 6 · Rehearse the installed workflow on #1239 and hand off
+
+[Issue](https://github.com/kburson/aitm/issues/1362)
 
 Qualify identity and baseline unit evidence for #1239 from a fresh installation. This is a tooling rehearsal only.
 
@@ -52,3 +59,79 @@ Delivered through [PR #1370](https://github.com/kburson/aitm/pull/1370) at 166e2
 | Grok 4.7 · ced23662f | 8,832 | 16,947 | 3,178 | 0.01950852 | Unknown |
 
 Codex usage cannot be attributed separately. No inferred total.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

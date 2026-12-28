@@ -1,26 +1,44 @@
 ---
-schema: "aitm.story/v0"
-id: 411
-title: "Accept any build of the requested runner label"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/411"
-parent: 356
-children: []
-blocking: [360]
-blocked-by: []
-created: "2026-11-20T21:18:00Z"
-updated: "2026-11-20T22:29:36Z"
-last-branch: "codex/411-preserve-skipped-job-name"
-estimate: {"agent-hours": 3, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/003/360/plan/2026-11-20-360-delivery-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-20-411-delivery-plan.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    360
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-20-411-hosted-mixed-build-draft.json",
+    "attachments/2026-11-20-411-hosted-mixed-build-final.json",
+    "attachments/2026-11-20-411-producer-attempt-1-hold.json",
+    "attachments/2026-11-20-411-producer-trusted-pass.json",
+    "attachments/2026-11-20-411-reader-attempt-2-hold.json",
+    "attachments/2026-11-20-411-reader-trusted-pass.json",
+    "attachments/2026-11-20-411-skipped-job-fix-trusted-pass.json",
+    "attachments/2026-11-20-411-trunk-compatibility.json",
+    "attachments/2026-11-20-411-trunk-push-name-refusal.json",
+    "plan/2026-11-20-411-delivery-plan.md",
+    "plan/reviews/2026-11-20-411-grok-pr-412.md",
+    "plan/reviews/2026-11-20-411-grok-pr-413-draft.md",
+    "plan/reviews/2026-11-20-411-grok-pr-413.md",
+    "plan/reviews/2026-11-20-411-grok-pr-414.md",
+    "retro/2026-11-20-411-sign-off.md"
+  ],
+  "id": 411,
+  "issue": "https://github.com/kburson/aitm/issues/411",
+  "kind": "story",
+  "origin": ".aitm/stories/003/360/plan/2026-11-20-360-delivery-plan.md",
+  "parent": 356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Accept any build of the requested runner label",
+  "trips": []
+}
 ---
 
 # Accept any build of the requested runner label
+
+[Issue](https://github.com/kburson/aitm/issues/411)
 
 [GitHub issue #411](https://github.com/kburson/aitm/issues/411) · [Parent #356](../../003/356/story.md) · [Blocked story #360](../../003/360/story.md)
 
@@ -55,3 +73,103 @@ This story does not change the workflow's current `runs-on` value. The ordinary 
 - A changed base commit, tree, observer, policy, lock, or configuration still fails.
 
 [#360](../../003/360/story.md) stays blocked until this receipt is accepted.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

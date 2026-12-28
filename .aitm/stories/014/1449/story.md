@@ -1,27 +1,91 @@
 ---
-schema: "aitm.story/v0"
-id: 1449
-title: "[Defect] Recover one interrupted Project field repair without a duplicate write"
-kind: "defect"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1449"
-parent: null
-rank: 140
-priority: "P0"
-children: []
-blocking: [1402]
-blocked-by: []
-created: "2026-12-25T03:12:51Z"
-updated: "2026-12-25T08:43:23Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-origin: "https://github.com/kburson/aitm/issues/1402"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/repair.md"], "plan": ["plan/repair.md", "plan/direct-review.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    1402
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/repair.md",
+    "design/reviews/1449-design-xpr-01/author-response-1.md",
+    "design/reviews/1449-design-xpr-01/author-response-2.md",
+    "design/reviews/1449-design-xpr-01/portable/author-response-1.md",
+    "design/reviews/1449-design-xpr-01/portable/author-response-2.md",
+    "design/reviews/1449-design-xpr-01/portable/patch-000.diff",
+    "design/reviews/1449-design-xpr-01/portable/patch-001.diff",
+    "design/reviews/1449-design-xpr-01/portable/patch-002.diff",
+    "design/reviews/1449-design-xpr-01/portable/review-manifest.md",
+    "design/reviews/1449-design-xpr-01/portable/reviewer-response-1.md",
+    "design/reviews/1449-design-xpr-01/portable/reviewer-response-2.md",
+    "design/reviews/1449-design-xpr-01/request-1.md",
+    "design/reviews/1449-design-xpr-01/request-2.md",
+    "design/reviews/1449-design-xpr-01/reviewer-response-1.md",
+    "design/reviews/1449-design-xpr-01/reviewer-response-2.md",
+    "design/reviews/1449-design-xpr-01/run-1.json",
+    "design/reviews/1449-design-xpr-01/run-2.json",
+    "design/reviews/1449-design-xpr-01/start-1.txt",
+    "design/reviews/1449-design-xpr-01/start-2.txt",
+    "design/reviews/1449-design-xpr-01/validation.txt",
+    "plan/admission.json",
+    "plan/baseline.txt",
+    "plan/delivery-checklist.md",
+    "plan/direct-review.md",
+    "plan/evidence/packages.txt",
+    "plan/evidence/results.json",
+    "plan/evidence/wheels.txt",
+    "plan/readmission.json",
+    "plan/repair.md",
+    "plan/replay.md",
+    "plan/reviews/1449-plan-xpr-01/author-response-1.md",
+    "plan/reviews/1449-plan-xpr-01/portable/author-response-1.md",
+    "plan/reviews/1449-plan-xpr-01/portable/patch-000.diff",
+    "plan/reviews/1449-plan-xpr-01/portable/patch-001.diff",
+    "plan/reviews/1449-plan-xpr-01/portable/review-manifest.md",
+    "plan/reviews/1449-plan-xpr-01/portable/reviewer-response-1.md",
+    "plan/reviews/1449-plan-xpr-01/request-1.md",
+    "plan/reviews/1449-plan-xpr-01/reviewer-response-1.md",
+    "plan/reviews/1449-plan-xpr-01/run-1.json",
+    "plan/reviews/1449-plan-xpr-01/start-1.txt",
+    "plan/reviews/1449-plan-xpr-01/validation.txt",
+    "plan/reviews/1449-plan-xpr-02/author-response-1.md",
+    "plan/reviews/1449-plan-xpr-02/author-response-2.md",
+    "plan/reviews/1449-plan-xpr-02/portable/author-response-1.md",
+    "plan/reviews/1449-plan-xpr-02/portable/author-response-2.md",
+    "plan/reviews/1449-plan-xpr-02/portable/patch-000.diff",
+    "plan/reviews/1449-plan-xpr-02/portable/patch-001.diff",
+    "plan/reviews/1449-plan-xpr-02/portable/patch-002.diff",
+    "plan/reviews/1449-plan-xpr-02/portable/review-manifest.md",
+    "plan/reviews/1449-plan-xpr-02/portable/reviewer-response-1.md",
+    "plan/reviews/1449-plan-xpr-02/portable/reviewer-response-2.md",
+    "plan/reviews/1449-plan-xpr-02/request-1.md",
+    "plan/reviews/1449-plan-xpr-02/request-2.md",
+    "plan/reviews/1449-plan-xpr-02/reviewer-response-1.md",
+    "plan/reviews/1449-plan-xpr-02/reviewer-response-2.md",
+    "plan/reviews/1449-plan-xpr-02/run-1.json",
+    "plan/reviews/1449-plan-xpr-02/run-2.json",
+    "plan/reviews/1449-plan-xpr-02/start-1.txt",
+    "plan/reviews/1449-plan-xpr-02/start-2.txt",
+    "plan/reviews/1449-plan-xpr-02/validation.txt",
+    "retro/close.md",
+    "retro/cost.md"
+  ],
+  "id": 1449,
+  "issue": "https://github.com/kburson/aitm/issues/1449",
+  "kind": "defect",
+  "origin": ".aitm/stories/014/1449/events.jsonl#L1",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Defect] Recover one interrupted Project field repair without a duplicate write",
+  "trips": []
+}
 ---
 
 # [Defect] Recover one interrupted Project field repair without a duplicate write
+
+[Issue](https://github.com/kburson/aitm/issues/1449)
 
 Blocks #1402 · P0 · Rank 140 · M · Estimate 4 agent-hours
 
@@ -71,3 +135,87 @@ Linked PR [#1454](https://github.com/kburson/aitm/pull/1454) merged as de361838e
 | Known subtotal | 1307218 | 52992 | 183577 | 119260 | 0.37713140 | Unknown |
 
 Partial coverage. Provider-reported Grok usage separates input and cache reads. Reasoning is included in output. Durations are CLI reports and may overlap. No independent billing or complete Codex attribution.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

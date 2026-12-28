@@ -1,27 +1,38 @@
 ---
-schema: "aitm.story/v0"
-id: 1331
-title: "[Epic] M14 · Collaborate across providers without vendor preferences"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1331"
-parent: 1
-rank: 590
-children: [1332, 1333, 1334, 1335, 1336, 1337]
-blocking: [1380, 1387]
-created: "2026-12-19T06:47:34Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 23, "size": "Epic", "scope": "sum of children"}
-priority: "P3"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1267]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1267
+  ],
+  "blocking": [
+    1380,
+    1387
+  ],
+  "children": [
+    1332,
+    1333,
+    1334,
+    1335,
+    1336,
+    1337
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1331,
+  "issue": "https://github.com/kburson/aitm/issues/1331",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M14 · Collaborate across providers without vendor preferences",
+  "trips": []
+}
 ---
 
 # [Epic] M14 · Collaborate across providers without vendor preferences
+
+[Issue](https://github.com/kburson/aitm/issues/1331)
 
 Parent #1 · P3 · Rank 460 · Epic · 23 agent-hours
 
@@ -54,3 +65,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1335](https://github.com/kburson/aitm/issues/1335) · M14.4 · Enforce independent review eligibility
 - [#1336](https://github.com/kburson/aitm/issues/1336) · M14.5 · Support named collaboration and waiting reviewers
 - [#1337](https://github.com/kburson/aitm/issues/1337) · M14.6 · Select eligible unattended collaborators reproducibly
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

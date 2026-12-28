@@ -1,22 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 676
-title: "[External adapters H10] Qualify authenticated GraphQL board operations"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/676"
-parent: 642
-children: []
-blocking: [696]
-blocked-by: [669, 670, 671]
-created: "2026-12-02T14:37:03Z"
-updated: "2026-12-03T23:45:31Z"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    669,
+    670,
+    671
+  ],
+  "blocking": [
+    696
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/graphql-same-account-evidence.md",
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 676,
+  "issue": "https://github.com/kburson/aitm/issues/676",
+  "kind": "story",
+  "origin": ".aitm/stories/006/676/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters H10] Qualify authenticated GraphQL board operations",
+  "trips": []
+}
 ---
 
-# Qualify authenticated GraphQL board operations
+# [External adapters H10] Qualify authenticated GraphQL board operations
+
+[Issue](https://github.com/kburson/aitm/issues/676)
 
 [Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/676)
 
@@ -48,3 +63,71 @@ The exact candidate passed the live GraphQL probe under the existing account. Th
 [Independent source review](plan/source-review.md).
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T23:45:20Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

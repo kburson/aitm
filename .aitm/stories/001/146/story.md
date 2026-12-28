@@ -1,27 +1,61 @@
 ---
-schema: "aitm.story/v0"
-id: 146
-title: "[#133 T09] Implement qualified execution observation"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/146"
-parent: 133
-children: [268, 274, 275, 276]
-blocking: [149, 168]
-blocked-by: [144, 145]
-created: "2026-11-10T16:51:17Z"
-updated: "2026-11-13T05:16:25Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4.0, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-12-146-trusted-observation-replan.md", "plan/146-linux-rehearsal.json", "plan/reviews/2026-11-12-146-trusted-observation-replan-review.md", "plan/2026-11-12-146-product-observation-findings.md", "plan/reviews/2026-11-12-146-product-observation-review.md", "plan/product-observation-readback.json", "plan/product-trial-1-receipt.json", "plan/product-trial-2-receipt.json", "plan/product-trial-3-receipt.json", "plan/product-trial-4-receipt.json", "plan/2026-11-12-146-bounded-product-slice-plan.md", "plan/2026-11-12-146-bounded-product-slice-findings.md", "plan/reviews/2026-11-12-146-bounded-product-slice-review.md", "plan/bounded-product-slice-readback.json", "plan/2026-11-12-146-full-suite-observation-plan.md", "plan/2026-11-12-146-full-suite-observation-findings.md", "plan/reviews/2026-11-12-146-full-suite-observation-review.md", "plan/full-suite-independent-inventory.py", "plan/full-suite-observation-readback.json", "plan/2026-11-12-146-selected-observation-plan.md", "plan/2026-11-12-146-selected-observation-findings.md", "plan/reviews/2026-11-12-146-selected-observation-review.md", "plan/selected-observation-readback.json", "plan/selected-prior-attempt-dtrace.log", "plan/selected-diagnostic-streams.zip"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T09", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "96f92716c462213744f98c10b0db9cc163f768fe3bd4bbe4bf9f56644378389d"}
+{
+  "blocked-by": [
+    144,
+    145
+  ],
+  "blocking": [
+    149,
+    168
+  ],
+  "children": [
+    268,
+    274,
+    275,
+    276
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-146.json",
+    "plan/146-linux-rehearsal.json",
+    "plan/2026-11-12-146-bounded-product-slice-findings.md",
+    "plan/2026-11-12-146-bounded-product-slice-plan.md",
+    "plan/2026-11-12-146-full-suite-observation-findings.md",
+    "plan/2026-11-12-146-full-suite-observation-plan.md",
+    "plan/2026-11-12-146-product-observation-findings.md",
+    "plan/2026-11-12-146-selected-observation-findings.md",
+    "plan/2026-11-12-146-selected-observation-plan.md",
+    "plan/2026-11-12-146-trusted-observation-replan.md",
+    "plan/bounded-product-slice-readback.json",
+    "plan/full-suite-observation-readback.json",
+    "plan/product-observation-readback.json",
+    "plan/product-trial-1-receipt.json",
+    "plan/product-trial-2-receipt.json",
+    "plan/product-trial-3-receipt.json",
+    "plan/product-trial-4-receipt.json",
+    "plan/reviews/2026-11-12-146-bounded-product-slice-review.md",
+    "plan/reviews/2026-11-12-146-full-suite-observation-review.md",
+    "plan/reviews/2026-11-12-146-product-observation-review.md",
+    "plan/reviews/2026-11-12-146-selected-observation-review.md",
+    "plan/reviews/2026-11-12-146-trusted-observation-replan-review.md",
+    "plan/selected-observation-readback.json"
+  ],
+  "id": 146,
+  "issue": "https://github.com/kburson/aitm/issues/146",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T09] Implement qualified execution observation",
+  "trips": []
+}
 ---
 
 # [#133 T09] Implement qualified execution observation
+
+[Issue](https://github.com/kburson/aitm/issues/146)
 
 [GitHub issue #146](https://github.com/kburson/aitm/issues/146) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L305)
 
@@ -113,3 +147,63 @@ GitHub Closed / Not Planned, Project 24 Done / Replaced. [Reviewed #133 replan](
 ## Retained diagnostics
 
 [Archive of all 114 verified selected trial streams](plan/selected-diagnostic-streams.zip).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

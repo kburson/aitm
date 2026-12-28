@@ -1,26 +1,45 @@
 ---
-schema: "aitm.story/v0"
-id: 293
-title: "[#133] Qualify fast story validation above 3,000 tests"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/293"
-parent: 133
-children: []
-blocking: [294]
-blocked-by: [287, 290, 292]
-created: "2026-11-14T13:09:52Z"
-updated: "2026-11-15T16:03:48Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-15-293-hosted-validation-plan.md", "plan/current-inventory.json", "plan/local-pilot-result.json", "plan/local-materialization-initial.log", "plan/local-pilot.log", "plan/test-inventory-initial-red.log", "plan/test-inventory-add.log", "plan/2026-11-15-293-cache-isolation.md", "plan/check-cache.py", "plan/check-cache.log", "plan/qualification-summary.json", "plan/benchmark-evidence.zip", "plan/2026-11-15-293-hosted-validation-results.md", "plan/production-gate-readback.json", "plan/read-hosted.py", "plan/summarize.py", "plan/pack-evidence.py", "plan/check-production.py", "plan/qualification-review.md", "plan/production-gate-final-check.json", "plan/delivery.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    287,
+    290,
+    292
+  ],
+  "blocking": [
+    294
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-293.json",
+    "plan/2026-11-15-293-cache-isolation.md",
+    "plan/2026-11-15-293-hosted-validation-plan.md",
+    "plan/2026-11-15-293-hosted-validation-results.md",
+    "plan/closure-receipt.json",
+    "plan/current-inventory.json",
+    "plan/delivery.json",
+    "plan/local-pilot-result.json",
+    "plan/production-gate-final-check.json",
+    "plan/production-gate-readback.json",
+    "plan/qualification-review.md",
+    "plan/qualification-summary.json"
+  ],
+  "id": 293,
+  "issue": "https://github.com/kburson/aitm/issues/293",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Qualify fast story validation above 3,000 tests",
+  "trips": []
+}
 ---
 
 # [#133] Qualify fast story validation above 3,000 tests
+
+[Issue](https://github.com/kburson/aitm/issues/293)
 
 Parent #133. Rank 130.
 
@@ -53,3 +72,79 @@ The original full comparator withheld its verdict after a source-bound nested py
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

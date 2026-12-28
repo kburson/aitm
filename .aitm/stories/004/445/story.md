@@ -1,26 +1,42 @@
 ---
-schema: "aitm.story/v0"
-id: 445
-title: "Qualify the portable agent effort release"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/445"
-parent: 435
-children: []
-blocking: []
-blocked-by: [439, 440, 441, 443, 444]
-created: "2026-11-25T03:17:38Z"
-updated: "2026-11-25T14:38:51.058Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "L"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-25-portable-release-qualification.md"], "attachments": ["attachments/pilot-results.md", "attachments/445-live-portable-effort-pilot.json", "attachments/qualification-matrix.md", "attachments/trusted-pr-454.json", "attachments/pr-454-source-review.md", "attachments/timing/445-delivery-native-engagement-20261125-445.json", "attachments/445-agent-cost.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    439,
+    440,
+    441,
+    443,
+    444
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/445-agent-cost.json",
+    "attachments/445-live-portable-effort-pilot.json",
+    "attachments/pilot-results.md",
+    "attachments/pr-454-source-review.md",
+    "attachments/qualification-matrix.md",
+    "attachments/timing/445-delivery-native-engagement-20261125-445.json",
+    "attachments/trusted-pr-454.json",
+    "plan/2026-11-25-portable-release-qualification.md",
+    "retro/2026-11-25-delivery-sign-off.md"
+  ],
+  "id": 445,
+  "issue": "https://github.com/kburson/aitm/issues/445",
+  "kind": "story",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": 435,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Qualify the portable agent effort release",
+  "trips": []
+}
 ---
 
 # Qualify the portable agent effort release
+
+[Issue](https://github.com/kburson/aitm/issues/445)
 
 [GitHub #445](https://github.com/kburson/aitm/issues/445) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -76,3 +92,79 @@ GitHub closed #445 as completed. Project 24 read back Done with PR #454 linked.
 **Observed delivery 0.2279 agent-hours**, with partial coverage through 2026-11-25T14:38:13.160Z. Verified billed story cost is unknown.
 
 Cached input counts cache reads. New input includes cache creation. Output includes reasoning where counted by the provider. Codex estimates use GPT-6.2 Sol standard rates. Claude and Grok amounts retain their respective native bases. [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [xAI tick conversion](https://docs.x.ai/developers/cost-tracking#how-it-works) · [Engagement evidence](attachments/timing/445-delivery-native-engagement-20261125-445.json) · [Cost calculation inputs](attachments/445-agent-cost.json)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

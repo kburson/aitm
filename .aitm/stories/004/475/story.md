@@ -1,31 +1,50 @@
 ---
-schema: "aitm.story/v0"
-id: 475
-title: "[Epic] Core — Installation and worktree binding"
-kind: "epic"
-state: done
-issue: "https://github.com/kburson/aitm/issues/475"
-linked-pr: "https://github.com/kburson/aitm/pull/560"
-parent: 1
-children: [19, 20, 21, 22, 500]
-blocking: []
-blocked-by: [13, 15, 23]
-created: "2026-11-27T04:48:43Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 17.0, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP06"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-27-pickup.md", "plan/2026-11-27-pr-560-16560373-verification.md", "plan/2026-11-27-pr-560-a0cf28c8-verification.md"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP06","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-rank: 70
+{
+  "blocked-by": [
+    13,
+    15,
+    23
+  ],
+  "blocking": [],
+  "children": [
+    19,
+    20,
+    21,
+    22,
+    500
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-475.json",
+    "draft.md",
+    "plan/2026-11-27-pickup.md",
+    "plan/2026-11-27-pr-560-16560373-composition.json",
+    "plan/2026-11-27-pr-560-16560373-source-sar.md",
+    "plan/2026-11-27-pr-560-16560373-verification.json",
+    "plan/2026-11-27-pr-560-16560373-verification.md",
+    "plan/2026-11-27-pr-560-a0cf28c8-source-sar.md",
+    "plan/2026-11-27-pr-560-a0cf28c8-verification.json",
+    "plan/2026-11-27-pr-560-a0cf28c8-verification.md",
+    "plan/2026-11-27-pr-560-composition.json",
+    "retro/2026-11-27-delivery.md"
+  ],
+  "id": 475,
+  "issue": "https://github.com/kburson/aitm/issues/475",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/475/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Installation and worktree binding",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Installation and worktree binding
+
+[Issue](https://github.com/kburson/aitm/issues/475)
 
 **GitHub issue:** [#475](https://github.com/kburson/aitm/issues/475)
 
@@ -54,3 +73,119 @@ Estimate: **17 implementation agent-hours**, including verification and review. 
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **60** · **P1/Feature** · **17 agent-hours**. Design accepted for this manual workflow through issue #1 with scope entry **EP06**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

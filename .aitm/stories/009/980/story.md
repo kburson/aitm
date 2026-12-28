@@ -1,21 +1,98 @@
 ---
-schema: "aitm.story/v0"
-id: 980
-title: "[External adapters C05 follow-up] Select filesystem for CI path-map inputs"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/980"
-parent: 695
-children: []
-blocking: [695]
-blocked-by: []
-created: "2026-12-04T10:01:06Z"
-updated: "2026-12-04T10:01:06Z"
-estimate: {"agent-hours": 2.5, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [],
+  "blocking": [
+    695
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md"
+  ],
+  "id": 980,
+  "issue": "https://github.com/kburson/aitm/issues/980",
+  "kind": "story",
+  "origin": ".aitm/stories/009/980/story.md",
+  "parent": 695,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters C05 follow-up] Select filesystem for CI path-map inputs",
+  "trips": []
+}
 ---
 
-# Select filesystem for CI path-map inputs
+# [External adapters C05 follow-up] Select filesystem for CI path-map inputs
+
+[Issue](https://github.com/kburson/aitm/issues/980)
 
 Use one exact private UTF-8 filesystem adapter for the map, compare and changed-path inputs. Preserve validation order, text and error behavior, command modes, output and standalone trusted-base execution. Retires three filesystem rows.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

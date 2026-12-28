@@ -1,27 +1,38 @@
 ---
-schema: "aitm.story/v0"
-id: 113
-title: "[M03] Versioned project persistence"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/113"
-parent: 100
-children: []
-blocking: [114]
-blocked-by: [112]
-created: "2026-11-10T13:57:51Z"
-updated: "2026-11-10T15:21:35+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": 3.75, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/jit.md", "plan/jit-round-1.md", "plan/jit-review.md", "plan/delivery-checklist.md"], "attachments": ["attachments/versioned-persistence-compatibility.md"]}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M03", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "df2d7922319a140b5fbe506f594657ef954abe757616d04228476cda55f3432d"}
+{
+  "blocked-by": [
+    112
+  ],
+  "blocking": [
+    114
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/versioned-persistence-compatibility.md",
+    "plan/delivery-checklist.md",
+    "plan/jit-review.md",
+    "plan/jit-round-1.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "retro/2026-11-10-versioned-project-persistence.md"
+  ],
+  "id": 113,
+  "issue": "https://github.com/kburson/aitm/issues/113",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M03] Versioned project persistence",
+  "trips": []
+}
 ---
 
 # [M03] Versioned project persistence
+
+[Issue](https://github.com/kburson/aitm/issues/113)
 
 [GitHub issue #113](https://github.com/kburson/aitm/issues/113) · [Parent #100](../100/story.md) · [Accepted plan leaf M03](../100/plan/multi-project-usage-monitor-implementation-plan.md#m03-versioned-project-persistence)
 
@@ -43,3 +54,79 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 [Reviewed design, estimate, plan and exact pickup](plan/jit.md) · [Independent reviews](plan/jit-review.md) · [Delivery checklist](plan/delivery-checklist.md).
 
 [Delivered verification and signed retrospective](plan/delivery-checklist.md#delivery-and-sign-off).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

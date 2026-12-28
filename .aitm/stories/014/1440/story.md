@@ -1,27 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 1440
-title: "[Cleanup 1/3] Document AITM execution paths and authority boundaries"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1440"
-parent: 1
-rank: 350
-priority: null
-children: []
-blocking: [1441]
-created: "2026-12-24T16:14:25Z"
-updated: "2026-12-25T18:49:52Z"
-blocked-by: []
-last-branch: "planning"
-estimate: {"agent-hours": 1, "size": "S", "scope": "one guide insertion with seven verified paths"}
-origin: "https://github.com/kburson/aitm/issues/1440"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/paths.md"], "plan": ["plan/cleanup.md"], "attachments": ["attachments/timing/1440-cleanup-20261224-1440.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    1441
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/1440-cleanup-20261224-1440.json",
+    "design/paths.md",
+    "plan/cleanup.md",
+    "plan/delivery-checklist.md",
+    "plan/path-evidence.md",
+    "plan/reviews/cleanup.md",
+    "retro/close.md",
+    "retro/cost.md"
+  ],
+  "id": 1440,
+  "issue": "https://github.com/kburson/aitm/issues/1440",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1440/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Cleanup 1/3] Document AITM execution paths and authority boundaries",
+  "trips": []
+}
 ---
 
 # [Cleanup 1/3] Document AITM execution paths and authority boundaries
+
+[Issue](https://github.com/kburson/aitm/issues/1440)
 
 Parent #1 · Phase 1 of 3
 
@@ -74,3 +84,103 @@ Partial — 270633 ms executor through 2026-12-24T16:38:29.000Z. Excludes long w
 | Independent Codex review | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 Single executor turn sampled from 2026-12-24T16:22:32.000Z to cutoff using native usage records. Partial allocation by timestamp. Excludes tool waits longer than five seconds from engagement, earlier coordination, later reconciliation and unrelated work windows. Review durations are separate from Actual. New input includes cache creation. Claude amounts are CLI reports only. No complete cost series or verified bill. Leave Project Cost blank.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

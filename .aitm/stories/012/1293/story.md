@@ -1,27 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 1293
-title: "[Epic] M08 · Open the installed viewer for the current project"
-kind: "epic"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1293"
-parent: 1
-rank: 530
-children: [1294, 1295, 1296, 1297, 1298]
-blocking: []
-created: "2026-12-19T06:44:35Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 19, "size": "Epic", "scope": "sum of children"}
-priority: "P2"
-origin: ".aitm/stories/000/1/plan/2026-12-19-1-installation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1274]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1274
+  ],
+  "blocking": [],
+  "children": [
+    1294,
+    1295,
+    1296,
+    1297,
+    1298
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1293,
+  "issue": "https://github.com/kburson/aitm/issues/1293",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/1/plan/2026-12-19-1-installation.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Epic] M08 · Open the installed viewer for the current project",
+  "trips": []
+}
 ---
 
 # [Epic] M08 · Open the installed viewer for the current project
+
+[Issue](https://github.com/kburson/aitm/issues/1293)
 
 Parent #1 · P2 · Rank 400 · Epic · 19 agent-hours
 
@@ -52,3 +59,55 @@ Roadmap documents accepted by Claude Opus 5.5. Backlog only. No pickup or live c
 - [#1296](https://github.com/kburson/aitm/issues/1296) · M08.3 · Isolate project browser sessions
 - [#1297](https://github.com/kburson/aitm/issues/1297) · M08.4 · Open or reuse the correct viewer conversationally
 - [#1298](https://github.com/kburson/aitm/issues/1298) · M08.5 · Share filtered snapshot context with the agent
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

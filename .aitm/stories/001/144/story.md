@@ -1,27 +1,52 @@
 ---
-schema: "aitm.story/v0"
-id: 144
-title: "[#133 T07] Qualify trusted pytest observation"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/144"
-parent: 133
-children: []
-blocking: [145, 146]
-blocked-by: [139]
-created: "2026-11-10T16:51:12Z"
-updated: "2026-11-12T12:48:17Z"
-last-branch: "codex/aitm-wave30-144"
-estimate: {"agent-hours": 0.75, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-11-11-144-trusted-pytest-observation-design.md", "design/reviews/spr-2026-11-11-wave30-design/review-manifest.md"], "plan": ["plan/2026-11-11-144-refinement.md", "plan/2026-11-11-144-refusal-delivery-plan.md", "plan/2026-11-11-144-refusal-jit.md", "plan/reviews/spr-2026-11-11-wave30-jit/review-manifest.md", "plan/2026-11-11-144-refusal-documentary-validation.md", "plan/reviews/2026-11-11-144-refusal-report-review.md", "plan/2026-11-12-144-terminal-refusal.md", "plan/closure-receipt.json"], "attachments": ["attachments/2026-11-11-144-trusted-pytest-observation-refusal.md"]}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T07", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "638dc7c738badde978b3799404e9210cef3c1a5798f1f0591fd6274ef0dee1ad"}
+{
+  "blocked-by": [
+    139
+  ],
+  "blocking": [
+    145,
+    146
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-11-144-trusted-pytest-observation-refusal.md",
+    "attachments/timing/133-native-progress-20261116-144.json",
+    "design/2026-11-11-144-trusted-pytest-observation-design.md",
+    "design/reviews/spr-2026-11-11-wave30-design/2026-11-11-144-design-refinement-author-disposition.md",
+    "design/reviews/spr-2026-11-11-wave30-design/2026-11-11-144-design-refinement-final-review.md",
+    "design/reviews/spr-2026-11-11-wave30-design/2026-11-11-144-design-refinement-review.md",
+    "design/reviews/spr-2026-11-11-wave30-design/design-revision.diff",
+    "design/reviews/spr-2026-11-11-wave30-design/refinement-revision.diff",
+    "design/reviews/spr-2026-11-11-wave30-design/review-manifest.md",
+    "plan/2026-11-11-144-refinement-draft.md",
+    "plan/2026-11-11-144-refinement.md",
+    "plan/2026-11-11-144-refusal-delivery-plan.md",
+    "plan/2026-11-11-144-refusal-documentary-validation.md",
+    "plan/2026-11-11-144-refusal-jit.md",
+    "plan/2026-11-12-144-terminal-refusal.md",
+    "plan/closure-receipt.json",
+    "plan/reviews/2026-11-11-144-refusal-report-review.md",
+    "plan/reviews/spr-2026-11-11-wave30-jit/2026-11-11-144-refusal-plan-jit-review.md",
+    "plan/reviews/spr-2026-11-11-wave30-jit/review-manifest.md",
+    "retro/2026-11-11-144-implementer-refusal-signoff.md"
+  ],
+  "id": 144,
+  "issue": "https://github.com/kburson/aitm/issues/144",
+  "kind": "spike",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T07] Qualify trusted pytest observation",
+  "trips": []
+}
 ---
 
 # [#133 T07] Qualify trusted pytest observation
+
+[Issue](https://github.com/kburson/aitm/issues/144)
 
 [GitHub issue #144](https://github.com/kburson/aitm/issues/144) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L268)
 
@@ -90,3 +115,103 @@ All six trial cases remain unrun. Both modes remain unqualified. The initial Wav
 ### Verified closure
 
 [Closure receipt](plan/closure-receipt.json) records GitHub Closed as not planned, Project Done / Discarded, and the continuing qualification hold on #145 and #146.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

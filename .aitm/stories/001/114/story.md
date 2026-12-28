@@ -1,27 +1,43 @@
 ---
-schema: "aitm.story/v0"
-id: 114
-title: "[M04] Adapter contract and existing providers"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/114"
-parent: 100
-children: []
-blocking: [115, 116, 134, 135]
-blocked-by: [113]
-created: "2026-11-10T13:57:53Z"
-updated: "2026-11-10T16:29:31+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": 3.75, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/jit.md", "plan/jit-review.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M04", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "d5f5b6b75b4a42e6a7101ffa3d388c2eae603ea11e00d88bc65ab874efe27499"}
+{
+  "blocked-by": [
+    113
+  ],
+  "blocking": [
+    115,
+    116,
+    134,
+    135
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "plan/jit-review.md",
+    "plan/jit-round-1.md",
+    "plan/jit-round-2.md",
+    "plan/jit.md",
+    "plan/linux-carrier-split.json",
+    "plan/post-ci-source-review.md",
+    "plan/source-review-attempt-1.md",
+    "retro/2026-11-10-provider-adapters.md"
+  ],
+  "id": 114,
+  "issue": "https://github.com/kburson/aitm/issues/114",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M04] Adapter contract and existing providers",
+  "trips": []
+}
 ---
 
 # [M04] Adapter contract and existing providers
+
+[Issue](https://github.com/kburson/aitm/issues/114)
 
 [GitHub issue #114](https://github.com/kburson/aitm/issues/114) · [Parent #100](../100/story.md) · [Accepted plan leaf M04](../100/plan/multi-project-usage-monitor-implementation-plan.md#m04-adapter-contract-and-codex-or-claude-bridge)
 
@@ -43,3 +59,95 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 - [ ] Before fixing the interface or enabling a host surface, obtain a controlled native receipt, its adjoining request and durable cursor evidence for that surface. Explicitly prove the Linux Codex CLI carrier independently of Desktop and the Linux Claude Code request link. Record exact client and format. If a carrier is unavailable, split its M04 adapter slice at JIT, keep that surface disabled, and make the corresponding M19 qualification depend on the accepted slice. Run red. Implement the contract around the current collectors and add the verified receipts as sanitized fixtures. Run green with `test_scan.py`, `test_codex.py` and `test_claude.py`. Commit M04.
 
 The [reviewed M04 pickup](plan/jit.md) covers the macOS bridge. [#134 M04-LC](../134/story.md) and [#135 M04-LA](../135/story.md) track the Linux carrier work. The new leaves depend on this contract and both block #129.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

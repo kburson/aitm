@@ -1,22 +1,88 @@
 ---
-schema: "aitm.story/v0"
-id: 694
-title: "[External adapters C04] Qualify the Git version matrix and suite process budgets"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/694"
-parent: 642
-children: [863, 868, 874, 875, 876, 877, 878, 885]
-blocking: [695]
-blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781, 782, 786, 802, 820, 825, 826, 827, 833, 834, 836, 837, 863, 868, 877, 878, 885]
-created: "2026-12-02T14:37:14Z"
-updated: "2026-12-03T07:17:22Z"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [
+    649,
+    650,
+    651,
+    652,
+    653,
+    654,
+    655,
+    656,
+    657,
+    680,
+    752,
+    755,
+    781,
+    782,
+    786,
+    802,
+    820,
+    825,
+    826,
+    827,
+    833,
+    834,
+    836,
+    837,
+    863,
+    868,
+    877,
+    878,
+    885
+  ],
+  "blocking": [
+    695
+  ],
+  "children": [
+    863,
+    868,
+    874,
+    875,
+    876,
+    877,
+    878,
+    885
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-12-13-git-operations.md",
+    "plan/apple-git-counts.json",
+    "plan/apple-observer-probe.md",
+    "plan/approved-roster-linux-4ecdc3de.md",
+    "plan/c24-audit.json",
+    "plan/current-trunk-platform-refresh.md",
+    "plan/deferred-platform-validation.md",
+    "plan/file-transport-follow-up.md",
+    "plan/g11-budget-delivery.md",
+    "plan/hosted-darwin-matched-matrix.md",
+    "plan/latest-witness-matrix.md",
+    "plan/linux-roster-progress.md",
+    "plan/minimum-git-qualification-roster-proposal.md",
+    "plan/platform-ci-inventory.md",
+    "plan/r02-hosted-observation.md",
+    "plan/trunk-2d2b038d-linux-receipts.md",
+    "plan/witness-roster.md",
+    "plan/workflow-zero-proof.md",
+    "retro/delivery.md",
+    "retro/matched-qualification.json"
+  ],
+  "id": 694,
+  "issue": "https://github.com/kburson/aitm/issues/694",
+  "kind": "story",
+  "origin": ".aitm/stories/006/694/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters C04] Qualify the Git version matrix and suite process budgets",
+  "trips": []
+}
 ---
 
-# Qualify the Git version matrix and suite process budgets
+# [External adapters C04] Qualify the Git version matrix and suite process budgets
+
+[Issue](https://github.com/kburson/aitm/issues/694)
 
 [Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/694)
 
@@ -78,3 +144,71 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Exact native qualification request](../../008/885/retro/native-qualification-request.md) links the single authenticated macOS and Windows batch and matching Linux receipts.
 
 [Delivery, authenticated qualification and Agent Cost](retro/delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

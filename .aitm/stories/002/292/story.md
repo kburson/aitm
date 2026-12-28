@@ -1,26 +1,56 @@
 ---
-schema: "aitm.story/v0"
-id: 292
-title: "[#133] Build a candidate-bound fast story validation shadow runner"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/292"
-parent: 133
-children: []
-blocking: [293]
-blocked-by: [147, 288]
-created: "2026-11-14T13:09:52Z"
-updated: "2026-11-15T14:10:22Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-15-292-fast-story-shadow-plan.md", "plan/local-corrected.json", "plan/local-corrected.log", "plan/quality-first.log", "plan/trusted-verifier.json", "plan/hosted-signature.json", "plan/tree-disposition.json", "plan/reviews/formal-review.md", "plan/delivery.json", "plan/premerge-verifier.json", "plan/premerge-rules.json", "plan/shadow-admission.json", "plan/shadow-admission.json.sig", "plan/shadow-admission-review.md", "plan/shadow-evidence-review.md", "plan/2026-11-15-292-hosted-shadow-results.md", "plan/verify-hosted-shadow.py", "plan/formal-review.md", "plan/selected/shadow-admission.json", "plan/selected/shadow-admission.json.sig", "plan/selected/shadow-admission-review.md", "plan/selected/verified.json", "plan/selected/hosted-receipt.zip", "plan/selected/hosted.log", "plan/selected/closed-probe.json", "plan/selected/stale-refusal.log", "plan/fallback/shadow-admission.json", "plan/fallback/shadow-admission.json.sig", "plan/fallback/shadow-admission-review.md", "plan/fallback/verified.json", "plan/fallback/hosted-receipt.zip", "plan/fallback/hosted.log", "plan/fallback/closed-probe.json", "plan/fallback/stale-refusal.log", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    147,
+    288
+  ],
+  "blocking": [
+    293
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-292.json",
+    "plan/2026-11-15-292-fast-story-shadow-plan.md",
+    "plan/2026-11-15-292-hosted-shadow-results.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/fallback/closed-probe.json",
+    "plan/fallback/shadow-admission-review.md",
+    "plan/fallback/shadow-admission.json",
+    "plan/fallback/verified.json",
+    "plan/formal-review.md",
+    "plan/hosted-signature.json",
+    "plan/local-corrected.json",
+    "plan/premerge-rules.json",
+    "plan/premerge-verifier.json",
+    "plan/reviews/formal-review.md",
+    "plan/selected/closed-probe.json",
+    "plan/selected/shadow-admission-review.md",
+    "plan/selected/shadow-admission.json",
+    "plan/selected/verified.json",
+    "plan/shadow-admission-review.md",
+    "plan/shadow-admission.json",
+    "plan/shadow-evidence-review.md",
+    "plan/tree-disposition.json",
+    "plan/trusted-verifier.json"
+  ],
+  "id": 292,
+  "issue": "https://github.com/kburson/aitm/issues/292",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-14-133-behavior-driven-validation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Build a candidate-bound fast story validation shadow runner",
+  "trips": []
+}
 ---
 
 # [#133] Build a candidate-bound fast story validation shadow runner
+
+[Issue](https://github.com/kburson/aitm/issues/292)
 
 Parent #133. Rank 120.
 
@@ -61,3 +91,79 @@ The Markdown-only hosted probe verified the exact seven mandatory tests and nati
 ## Closure
 
 [Verified closure receipt](plan/closure-receipt.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

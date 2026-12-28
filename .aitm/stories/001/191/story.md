@@ -1,27 +1,50 @@
 ---
-schema: "aitm.story/v0"
-id: 191
-title: "[#181 A06] Prove one live manual capture and board readback"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/191"
-parent: 181
-children: []
-blocking: [193]
-blocked-by: [190]
-created: "2026-11-10T21:02:20Z"
-updated: "2026-11-11T04:56:41Z"
-last-branch: "trunk"
-estimate: {"agent-hours": 2.75, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["plan/jit.md"], "plan": ["plan/jit.md", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 181, "key": "A06", "path": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md", "publication": "fd5b22ff0c33c582dd9a0926435d071f09ac6156", "raw-sha256": "147cbee5740f725c9c65df9c09034912220d179475dc1c707e0844316a6c1c80", "section-sha256": "ce6bf8365ae59684a364b3e08d1034d2607f234fd19544184abe34feff6fc953"}
+{
+  "blocked-by": [
+    190
+  ],
+  "blocking": [
+    193
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 2.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/checkpoint-34d8ea735e82e03bd3850bc0-191.json",
+    "attachments/timing/checkpoint-7c9a3239e0459ed8fb3dca3c-191.json",
+    "attachments/timing/checkpoint-df26a539a717771bb22c9d59-191.json",
+    "attachments/timing/live-pilot-a06-191.json",
+    "plan/delivery-checklist.md",
+    "plan/hosted-verification-2.json",
+    "plan/jit-review.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "plan/reviews/superseded-candidate-1.md",
+    "retro/2026-11-10-implementer-signoff.md"
+  ],
+  "id": 191,
+  "issue": "https://github.com/kburson/aitm/issues/191",
+  "kind": "story",
+  "origin": ".aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md",
+  "parent": 181,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#181 A06] Prove one live manual capture and board readback",
+  "trips": []
+}
 ---
 
 # [#181 A06] Prove one live manual capture and board readback
+
+[Issue](https://github.com/kburson/aitm/issues/191)
 
 [GitHub issue #191](https://github.com/kburson/aitm/issues/191) · [Parent #181](../181/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/fd5b22ff0c33c582dd9a0926435d071f09ac6156/.aitm/stories/001/181/plan/story-timing-dashboard-implementation-plan.md#L88)
 
@@ -45,3 +68,113 @@ Required predecessors #190. The proposed estimate is 2.75 implementation agent-h
 Verified source `aa7dff45156919bcbe34d0489335949259bc584a` landed on trunk. GitHub Closed Completed and AITM-PY Done were verified.
 
 [Source PR](https://github.com/kburson/aitm/pull/220) · [Signed CI](plan/hosted-verification-2.json) · [Source review](plan/post-ci-source-review.md) · [Implementing-agent sign-off](retro/2026-11-10-implementer-signoff.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "refine": {
+    "agent_hours": 2.75,
+    "basis": "effort",
+    "phase": "refine",
+    "priority": "P1",
+    "rationale": null,
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

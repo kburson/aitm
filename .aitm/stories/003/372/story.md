@@ -1,26 +1,35 @@
 ---
-schema: "aitm.story/v0"
-id: 372
-title: "Run the required suite on Linux"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/372"
-parent: null
-children: [373, 374, 375, 376, 377]
-blocking: []
-blocked-by: []
-created: "2026-11-18T23:38:27Z"
-updated: "2026-11-19T13:49:13Z"
-last-branch: "trunk"
-estimate: {"agent-hours": null, "size": "Feature"}
-priority: "P2"
-origin: ".aitm/stories/003/370/plan/2026-11-18-370-linux-suite-then-tia-probe.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-18-372-delivery-checkpoint.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    373,
+    374,
+    375,
+    376,
+    377
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-18-372-delivery-checkpoint.md",
+    "retro/2026-11-19-372-delivery.md"
+  ],
+  "id": 372,
+  "issue": "https://github.com/kburson/aitm/issues/372",
+  "kind": "epic",
+  "origin": ".aitm/stories/003/370/plan/2026-11-18-370-linux-suite-then-tia-probe.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Run the required suite on Linux",
+  "trips": []
+}
 ---
 
 # Run the required suite on Linux
+
+[Issue](https://github.com/kburson/aitm/issues/372)
 
 [GitHub issue #372](https://github.com/kburson/aitm/issues/372) · [Plan](../370/plan/2026-11-18-370-linux-suite-then-tia-probe.md)
 
@@ -45,3 +54,71 @@ This epic is independent of #133, #351, #370, #356, and #362. It is not a child 
 5. [#376 Run product tests on the Linux runner](../376/story.md). Blocked by #377. The local launcher edit starts after pull request #369 merges. That wait is a note, not a blocker edge.
 
 Codex develops the stories. Filing this epic does not change trunk.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

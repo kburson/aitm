@@ -1,26 +1,41 @@
 ---
-schema: "aitm.story/v0"
-id: 444
-title: "Reconcile AIPR companion usage receipts"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/444"
-parent: 435
-children: []
-blocking: [445]
-blocked-by: [437, 440, 441]
-created: "2026-11-25T03:17:36Z"
-updated: "2026-11-25T14:22:50.857Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-25-aipr-companions.md"], "attachments": ["attachments/444-live-aipr-companions.json", "attachments/pr-453-source-review.md", "attachments/trusted-pr-453.json", "attachments/pr-453-test-mix.json", "attachments/timing/444-delivery-native-engagement-20261125-444.json", "attachments/444-agent-cost.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    437,
+    440,
+    441
+  ],
+  "blocking": [
+    445
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/444-agent-cost.json",
+    "attachments/444-live-aipr-companions.json",
+    "attachments/pr-453-source-review.md",
+    "attachments/pr-453-test-mix.json",
+    "attachments/timing/444-delivery-native-engagement-20261125-444.json",
+    "attachments/trusted-pr-453.json",
+    "plan/2026-11-25-aipr-companions.md",
+    "retro/2026-11-25-delivery-sign-off.md"
+  ],
+  "id": 444,
+  "issue": "https://github.com/kburson/aitm/issues/444",
+  "kind": "story",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": 435,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Reconcile AIPR companion usage receipts",
+  "trips": []
+}
 ---
 
 # Reconcile AIPR companion usage receipts
+
+[Issue](https://github.com/kburson/aitm/issues/444)
 
 [GitHub #444](https://github.com/kburson/aitm/issues/444) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -75,3 +90,79 @@ GitHub closed #444 as completed and Project 24 read back Done.
 Cached input uses provider-reported cache reads. New input includes cache creation. Output includes reasoning where counted by the provider.
 
 Codex estimates use GPT-6.2 Sol standard rates per retained request. Claude values use native list-price equivalents. Grok USD uses native settled turn ticks at 10 billion ticks per USD. [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [xAI tick conversion](https://docs.x.ai/developers/cost-tracking#how-it-works) · [Engagement evidence](attachments/timing/444-delivery-native-engagement-20261125-444.json) · [Cost calculation inputs](attachments/444-agent-cost.json)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

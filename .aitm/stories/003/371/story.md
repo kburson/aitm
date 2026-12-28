@@ -1,26 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 371
-title: "[Spike] Analyze how one Python TIA program runs everywhere"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/371"
-parent: 370
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-18T13:52:04Z"
-updated: "2026-11-19T14:08:03Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-19-371-portable-python-tia-findings.md", "plan/reviews/2026-11-19-371-independent-findings-review.md"], "attachments": ["plan/2026-11-19-371-probe-evidence.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-11-19-371-portable-python-tia-findings.md",
+    "plan/2026-11-19-371-probe-evidence.json",
+    "plan/reviews/2026-11-19-371-independent-findings-review.md"
+  ],
+  "id": 371,
+  "issue": "https://github.com/kburson/aitm/issues/371",
+  "kind": "spike",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": 370,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Analyze how one Python TIA program runs everywhere",
+  "trips": []
+}
 ---
 
 # [Spike] Analyze how one Python TIA program runs everywhere
+
+[Issue](https://github.com/kburson/aitm/issues/371)
 
 [GitHub issue #371](https://github.com/kburson/aitm/issues/371) · [Parent #370](../370/story.md) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -68,3 +72,71 @@ The feature story that wires the probe's list into the pull-request gate opens a
 ## Accepted finding
 
 Independent review passed on the exact current trunk. Linux and macOS produced the same dependency witnesses and fallback decision. [Finding](plan/2026-11-19-371-portable-python-tia-findings.md) · [Probe evidence](plan/2026-11-19-371-probe-evidence.json) · [Review](plan/reviews/2026-11-19-371-independent-findings-review.md) · [Follow-on #383](../383/story.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

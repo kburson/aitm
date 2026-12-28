@@ -1,27 +1,41 @@
 ---
-schema: "aitm.story/v0"
-id: 298
-title: "Qualify supervised ordinary Claude CLI cursor evidence"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/298"
-parent: 301
-children: []
-blocking: [295]
-blocked-by: [210]
-created: "2026-11-15T00:11:20Z"
-updated: "2026-11-26T14:43:42.024Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/002/295/design/2026-11-14-295-claude-evidence-design-r2.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-14-298-claude-carrier-refine.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "story": 100, "key": "M08b6-Claude-Carrier", "publication": "d30916ddc9d87fd0a1259ce19790bf2111ee0615"}
+{
+  "blocked-by": [
+    210
+  ],
+  "blocking": [
+    295
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-claude-carrier-refine-1-298.json",
+    "plan/2026-11-14-298-claude-carrier-refine.md",
+    "plan/2026-11-14-298-claude-origin-refine-findings.md",
+    "plan/arm-and-diagnostic-readback.json",
+    "plan/carrier-refine-actual.json",
+    "plan/claude-carrier-independent-refine-r1.md",
+    "plan/project-entry.json",
+    "plan/project-refine.json",
+    "plan/refine-review-status.json",
+    "plan/three-process-preflight.json"
+  ],
+  "id": 298,
+  "issue": "https://github.com/kburson/aitm/issues/298",
+  "kind": "story",
+  "origin": ".aitm/stories/002/295/design/2026-11-14-295-claude-evidence-design-r2.md",
+  "parent": 301,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Qualify supervised ordinary Claude CLI cursor evidence",
+  "trips": []
+}
 ---
 
 # Qualify supervised ordinary Claude CLI cursor evidence
+
+[Issue](https://github.com/kburson/aitm/issues/298)
 
 ## M08b6-Claude-Carrier
 
@@ -44,3 +58,63 @@ This work stays open under [#301](https://github.com/kburson/aitm/issues/301). T
 **Not delivered.** The durable cursor through the legacy monitor journal was not delivered. The session-owned workflow already qualified supervised Claude capture and recovery on macOS. Live Linux qualification is tracked in [#466](https://github.com/kburson/aitm/issues/466).
 
 GitHub records the closure as Not planned. Project 24 records the terminal state as Done. [Session-owned scope decision](https://github.com/kburson/aitm/blob/planning/.aitm/stories/001/100/plan/2026-11-25-100-session-owned-scope-disposition.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

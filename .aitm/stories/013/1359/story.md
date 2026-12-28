@@ -1,27 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 1359
-title: "Local 3 · Keep private evidence separate and safe to replay"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1359"
-parent: 1356
-rank: 30
-children: []
-blocking: [1360]
-created: "2026-12-20T00:33:34Z"
-updated: "2026-12-20T15:34:58Z"
-estimate: {"agent-hours": 3, "size": "M", "scope": "preliminary implementation"}
-priority: "P2"
-origin: ".aitm/stories/013/1356/plan/implementation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1358]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1358
+  ],
+  "blocking": [
+    1360
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/agent-cost.md",
+    "retro/checks.json",
+    "retro/qualification.md",
+    "retro/trunk-jobs.json",
+    "retro/verified.json"
+  ],
+  "id": 1359,
+  "issue": "https://github.com/kburson/aitm/issues/1359",
+  "kind": "story",
+  "origin": ".aitm/stories/013/1356/plan/implementation.md",
+  "parent": 1356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Local 3 · Keep private evidence separate and safe to replay",
+  "trips": []
+}
 ---
 
 # Local 3 · Keep private evidence separate and safe to replay
+
+[Issue](https://github.com/kburson/aitm/issues/1359)
 
 Give a local check a durable attempt identity without creating workflow state.
 
@@ -50,3 +59,79 @@ Delivered through [PR #1366](https://github.com/kburson/aitm/pull/1366) at b765f
 | Grok 4.7 · a80f8891d | 8,832 | 19,172 | 17,400 | 0.0500344 | Unknown |
 
 Codex usage cannot be attributed separately. No inferred total.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

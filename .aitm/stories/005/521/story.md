@@ -1,29 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 521
-title: "[Agent Cost Capture package] Qualify and independently land the optional wheel"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1175"
-issue: "https://github.com/kburson/aitm/issues/521"
-parent: 493
-children: []
-blocking: [230]
-blocked-by: [520]
-created: "2026-11-27T04:49:24Z"
-updated: "2026-12-15T03:14:05Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "COST3"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    520
+  ],
+  "blocking": [
+    230
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "draft.md",
+    "retro/2026-12-14-delivery.md"
+  ],
+  "id": 521,
+  "issue": "https://github.com/kburson/aitm/issues/521",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/005/521/events.jsonl#L1",
+  "parent": 493,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Agent Cost Capture package] Qualify and independently land the optional wheel",
+  "trips": []
+}
 ---
 
 # [Agent Cost Capture package] Qualify and independently land the optional wheel
+
+[Issue](https://github.com/kburson/aitm/issues/521)
 
 **Done** · [Delivery evidence and Agent Cost](retro/2026-12-14-delivery.md). Earlier backlog status below is historical.
 
@@ -40,3 +45,63 @@ Verify the exact wheel, enabled capture and baseline Core without the wheel. Gat
 **Estimate:** 3 implementation agent-hours including verification and review. **Blocked by:** #520.
 
 [Reviewed implementation plan](https://github.com/kburson/aitm/blob/0945941c6c024b6dd621202b2456696ae1df0154/.aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md) · [Accepted delivery ledger](https://github.com/kburson/aitm/blob/0945941c6c024b6dd621202b2456696ae1df0154/.aitm/stories/000/2/plan/2026-11-26-core-mini-epic-ledger.md). The parent plan does not establish this child’s Design, Plan, JIT applicability, or implementation authority.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

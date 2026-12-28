@@ -1,26 +1,29 @@
 ---
-schema: "aitm.story/v0"
-id: 393
-title: "Qualify one declared-input pytest suite in hosted Ubuntu shadow runs"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/393"
-parent: 370
-children: []
-blocking: []
-blocked-by: []
-created: "2026-11-19T16:05:11Z"
-updated: "2026-11-19T21:16:57.153Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/003/370/plan/2026-11-19-370-suite-level-selection.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-19-393-grok-suite-matrix.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/370-native-engagement-backfill-20261119-393.json",
+    "plan/2026-11-19-393-grok-suite-matrix.md"
+  ],
+  "id": 393,
+  "issue": "https://github.com/kburson/aitm/issues/393",
+  "kind": "story",
+  "origin": ".aitm/stories/003/370/plan/2026-11-19-370-suite-level-selection.md",
+  "parent": 370,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Qualify one declared-input pytest suite in hosted Ubuntu shadow runs",
+  "trips": []
+}
 ---
 
 # Qualify one declared-input pytest suite in hosted Ubuntu shadow runs
+
+[Issue](https://github.com/kburson/aitm/issues/393)
 
 [GitHub issue #393](https://github.com/kburson/aitm/issues/393) · [Parent #370](../370/story.md) · [Suite-level plan](../370/plan/2026-11-19-370-suite-level-selection.md).
 
@@ -38,3 +41,71 @@ Qualify one existing pytest suite with declared inputs on GitHub-hosted Ubuntu. 
 ## Hosted Grok suite result
 
 [#393](../370/plan/2026-11-19-370-grok-suite-shadow-findings.md) qualified the declared replay test-body boundary. The bounded case passed 33 tests in 3.564 seconds including setup and selection. The matching full run passed 1,776 in 274.003 seconds. Shared inputs selected full. The required gate stays unchanged.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

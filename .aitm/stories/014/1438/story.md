@@ -1,27 +1,30 @@
 ---
-schema: "aitm.story/v0"
-id: 1438
-title: "[Core] Run customer-defined workflow guards and actions through standard aitm commands"
-kind: "story"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1438"
-parent: 1
-rank: 670
-priority: null
-children: []
-blocking: [1439]
-blocked-by: [1238]
-created: "2026-12-24T15:30:33Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-origin: "https://github.com/kburson/aitm/issues/1438"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1238
+  ],
+  "blocking": [
+    1439
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 1438,
+  "issue": "https://github.com/kburson/aitm/issues/1438",
+  "kind": "story",
+  "origin": ".aitm/stories/014/1438/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Core] Run customer-defined workflow guards and actions through standard aitm commands",
+  "trips": []
+}
 ---
 
 # [Core] Run customer-defined workflow guards and actions through standard aitm commands
+
+[Issue](https://github.com/kburson/aitm/issues/1438)
 
 ## User story
 
@@ -65,3 +68,55 @@ onExit = ["coast.pilot-approved"]
 
 - [ ] Add isolated tests for resolution, diagnostics, guard decisions and replay. Retain the installed Coast test as the external CLI acceptance check. Capture the commands, exit statuses, state history, receipts and request counts.
 - [ ] Document runtime behavior, expected command results and recovery steps for #1439. Reuse the SDK installation guide. The reviewer fixture can use local SQLite. No live service, public release or production approval system is required.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

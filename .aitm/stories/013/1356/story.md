@@ -1,27 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 1356
-title: "[Epic] Use installed Core locally with the existing #1239 backlog"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1356"
-parent: 1
-children: [1357, 1358, 1359, 1360, 1361, 1362]
-blocking: []
-created: "2026-12-20T00:33:22Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 23, "size": "Epic", "scope": "sum of children"}
-priority: "P2"
-origin: ".aitm/stories/013/1355/retro/findings.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/implementation.md"], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
-rank: 660
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [
+    1357,
+    1358,
+    1359,
+    1360,
+    1361,
+    1362
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/implementation.md",
+    "retro/agent-cost.md",
+    "retro/qualification.md"
+  ],
+  "id": 1356,
+  "issue": "https://github.com/kburson/aitm/issues/1356",
+  "kind": "epic",
+  "origin": ".aitm/stories/013/1355/retro/findings.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Use installed Core locally with the existing #1239 backlog",
+  "trips": []
+}
 ---
 
 # [Epic] Use installed Core locally with the existing #1239 backlog
+
+[Issue](https://github.com/kburson/aitm/issues/1356)
 
 Qualify installed Core for advisory identity and baseline unit checks on the existing #1239 records. Keep the original story and lifecycle.
 
@@ -56,3 +66,71 @@ Final qualification via [PR #1370](https://github.com/kburson/aitm/pull/1370). [
 | Grok 4.7 · recorded child reviews | 89,472 | 251,092 | 137,614 | 0.46668536 | Unknown |
 
 Partial rollup of the six child tables. Do not add these figures to the child totals. Separate planning and unattributed usage remain unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

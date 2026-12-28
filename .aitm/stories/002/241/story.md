@@ -1,29 +1,75 @@
 ---
-schema: "aitm.story/v0"
-id: 241
-title: "[Core C88] Core policy for managed PR operations"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1132"
-issue: "https://github.com/kburson/aitm/issues/241"
-parent: 489
-children: []
-blocking: [242, 512]
-blocked-by: [48, 236, 239, 497, 505, 507, 511]
-created: "2026-11-11T15:58:21Z"
-updated: "2026-12-10T07:39:33Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md#c88"
-files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-c88-jit.md","plan/2026-12-10-c88-exact-jit.json","plan/2026-12-10-c88-plan.md","plan/2026-12-10-c88-decision-order.md","plan/2026-12-10-c88-ordered-effects.md","plan/2026-12-10-c88-hosted-application.md","plan/reviews/2026-12-10-c88-architecture-review.md","plan/pr-1132-test-candidate.json","plan/pr-1132-final-verifier.json","plan/pr-1132-final-core.json","plan/reviews/pr-1132-first-sar.md","plan/reviews/pr-1132-first-sar.json","plan/pr-1132-refresh-grant-candidate.json","plan/pr-1132-refresh-grant-disposition.md","plan/pr-1132-refresh-grant-verifier.json","plan/pr-1132-refresh-grant-core.json"],"attachments":["attachments/timing/2026-12-10-241-partial-clock.json"]}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C88", "parent": 489}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":489,"design_sources":[2],"scope_entry":"C88","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    48,
+    236,
+    239,
+    497,
+    505,
+    507,
+    511
+  ],
+  "blocking": [
+    242,
+    512
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 4.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/2026-12-10-241-partial-clock.json",
+    "plan/2026-12-10-c88-decision-order.md",
+    "plan/2026-12-10-c88-exact-jit.json",
+    "plan/2026-12-10-c88-hosted-application.md",
+    "plan/2026-12-10-c88-jit.md",
+    "plan/2026-12-10-c88-ordered-effects.md",
+    "plan/2026-12-10-c88-plan.md",
+    "plan/pr-1132-final-core.json",
+    "plan/pr-1132-final-verifier.json",
+    "plan/pr-1132-premerge-readback.json",
+    "plan/pr-1132-refresh-grant-candidate.json",
+    "plan/pr-1132-refresh-grant-ci-attempt-1.json",
+    "plan/pr-1132-refresh-grant-ci-attempt-1.md",
+    "plan/pr-1132-refresh-grant-core.json",
+    "plan/pr-1132-refresh-grant-disposition.md",
+    "plan/pr-1132-refresh-grant-verifier.json",
+    "plan/pr-1132-reviewed-verifier.json",
+    "plan/pr-1132-test-candidate.json",
+    "plan/reviews/2026-12-10-c88-architecture-review.json",
+    "plan/reviews/2026-12-10-c88-architecture-review.md",
+    "plan/reviews/2026-12-10-c88-preliminary-findings.md",
+    "plan/reviews/pr-1132-first-sar.json",
+    "plan/reviews/pr-1132-first-sar.md",
+    "plan/reviews/pr-1132-refresh-grant-sar.json",
+    "plan/reviews/pr-1132-refresh-grant-sar.md",
+    "retro/2026-12-10-241-agent-cost.md",
+    "retro/2026-12-10-241-closeout-readback.json",
+    "retro/2026-12-10-241-delivery-retro.md",
+    "retro/pr-1132-verified-landing.json"
+  ],
+  "id": 241,
+  "issue": "https://github.com/kburson/aitm/issues/241",
+  "kind": "story",
+  "origin": ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-and-branch-lifecycle.md",
+  "parent": 489,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C88] Core policy for managed PR operations",
+  "trips": []
+}
 ---
 
 # [Core C88] Core policy for managed PR operations
+
+[Issue](https://github.com/kburson/aitm/issues/241)
 
 ## Accepted workflow reconciliation
 
@@ -65,3 +111,121 @@ The leaf's own applicable Design, Plan, JIT and pickup authority are separate.
 ## Verified delivery
 
 [Linked PR #1132](https://github.com/kburson/aitm/pull/1132) landed the independently accepted C88 tree on the EP20 integration branch. [Implementer sign-off](retro/2026-12-10-241-delivery-retro.md) · [Agent Cost](retro/2026-12-10-241-agent-cost.md) · [Verified landing](retro/pr-1132-verified-landing.json) · [GitHub closure and Project Done readback](retro/2026-12-10-241-closeout-readback.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 4.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

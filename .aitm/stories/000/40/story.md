@@ -1,29 +1,72 @@
 ---
-schema: "aitm.story/v0"
-id: 40
-title: "[Core C31] Trip ordering, replan decisions and human pivots"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/40"
-parent: 480
-children: []
-blocking: [41, 42, 50, 59, 61, 65, 79, 82, 506, 507]
-blocked-by: [15, 22, 28, 36, 37, 38, 39, 74, 76, 595]
-created: "2026-11-09T08:02:14Z"
-updated: "2026-11-27T06:32:11.294Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c31-trip-ordering-replan-decisions-and-human-pivots"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C31", "parent": 480}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":480,"design_sources":[2],"scope_entry":"C31","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    15,
+    22,
+    28,
+    36,
+    37,
+    38,
+    39,
+    74,
+    76,
+    595
+  ],
+  "blocking": [
+    41,
+    42,
+    50,
+    59,
+    61,
+    65,
+    79,
+    82,
+    506,
+    507
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 4.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-40.json",
+    "draft.md",
+    "plan/2026-11-28-40-c31-resumption.md",
+    "plan/2026-11-28-pickup.md",
+    "plan/2026-11-28-pr-593-branch-gates.json",
+    "plan/2026-11-28-pr-593-custody-hold.md",
+    "plan/2026-11-28-pr-593-custody-probe.py.txt",
+    "plan/2026-11-28-pr-593-delivery.json",
+    "plan/2026-11-28-pr-593-hosted.json",
+    "plan/2026-11-28-pr-593-premerge-verifier.json",
+    "plan/2026-11-28-pr-593-source-sar.json",
+    "plan/2026-11-28-pr-593-source-sar.md",
+    "plan/2026-11-28-pr-593-verifier-before-readiness.json",
+    "retro/2026-11-28-40-delivery.md"
+  ],
+  "id": 40,
+  "issue": "https://github.com/kburson/aitm/issues/40",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 480,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C31] Trip ordering, replan decisions and human pivots",
+  "trips": []
+}
 ---
 
 # [Core C31] Trip ordering, replan decisions and human pivots
+
+[Issue](https://github.com/kburson/aitm/issues/40)
 
 ## Accepted workflow reconciliation
 
@@ -115,3 +158,89 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Delivery
 
 [Native Linked PR #593](https://github.com/kburson/aitm/pull/593) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-40-delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 4.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

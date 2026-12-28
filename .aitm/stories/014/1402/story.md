@@ -1,27 +1,319 @@
 ---
-schema: "aitm.story/v0"
-id: 1402
-title: "[Epic] Require real self-adoption evidence before releasing the next wave"
-kind: "epic"
-state: "dev"
-issue: "https://github.com/kburson/aitm/issues/1402"
-parent: 1
-rank: 470
-priority: "P1"
-children: [1420, 1421, 1422, 1428, 1429, 1431, 1433, 1435, 1437]
-blocking: [1260]
-blocked-by: [1399, 1400, 1445, 1446, 1447, 1448, 1449]
-created: "2026-12-22T13:35:45Z"
-updated: "2026-12-25T20:54:07Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-origin: "https://github.com/kburson/aitm/issues/1243"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/adoption.md"], "plan": ["plan/preflight.md", "plan/local.md", "plan/results.md", "plan/split.md", "plan/reviews.md", "plan/offline.md", "plan/delivery-checklist.md", "plan/2026-12-23-1402-acceptance-gaps.md", "plan/2026-12-24-1402-resumption.md", "plan/2026-12-25-recovery.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    1399,
+    1400,
+    1445,
+    1446,
+    1447,
+    1448,
+    1449
+  ],
+  "blocking": [
+    1260
+  ],
+  "children": [
+    1420,
+    1421,
+    1422,
+    1428,
+    1429,
+    1431,
+    1433,
+    1435,
+    1437
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/1402-delivery-native-engagement-20261223-1402.json",
+    "design/2026-12-23-1402-protection-choice-design.md",
+    "design/adoption.md",
+    "design/coverage.md",
+    "design/m4.md",
+    "design/rerun.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/author-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/author-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/end-1.txt",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/end-2.txt",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/author-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/author-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/patch-000.diff",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/patch-001.diff",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/patch-002.diff",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/review-manifest.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/reviewer-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/portable/reviewer-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/request-1.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/request-2.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/reviewer-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/reviewer-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/run-1.json",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/run-2.json",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/start-1.txt",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/start-2.txt",
+    "design/reviews/1402-design-xpr-20261225T0845Z-a/validation.txt",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/author-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/end-1.txt",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/portable/author-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/portable/patch-000.diff",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/portable/patch-001.diff",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/portable/review-manifest.md",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/portable/reviewer-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/request-1.md",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/reviewer-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/run-1.json",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/start-1.txt",
+    "design/reviews/1402-design-xpr-20261225T1610Z-m4/validation.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/author-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/author-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/author-response-3.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/end-1.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/end-2.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/end-3.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/author-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/author-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/author-response-3.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/patch-000.diff",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/patch-001.diff",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/patch-002.diff",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/patch-003.diff",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/review-manifest.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/reviewer-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/reviewer-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/portable/reviewer-response-3.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/prelaunch-1.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/prelaunch.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/request-1.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/request-2.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/request-3.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/reviewer-response-1.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/reviewer-response-2.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/reviewer-response-3.md",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/run-1.json",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/run-2.json",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/run-3.json",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/start-1.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/start-2.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/start-3.txt",
+    "design/reviews/1402-design-xpr-20261225T1624Z-replan/validation.txt",
+    "plan/1402-minimum-scope.md",
+    "plan/2026-12-23-1402-acceptance-gaps.md",
+    "plan/2026-12-23-1402-legacy-closures.md",
+    "plan/2026-12-23-1402-planning-protection.md",
+    "plan/2026-12-24-1402-resumption.md",
+    "plan/2026-12-25-recovery.md",
+    "plan/checks-1426.json",
+    "plan/checks-1427-r2.json",
+    "plan/checks-1427.json",
+    "plan/coverage.md",
+    "plan/coverage/graph-check.txt",
+    "plan/coverage/index.md",
+    "plan/delivery-checklist.md",
+    "plan/local.md",
+    "plan/m4.md",
+    "plan/m4/index.md",
+    "plan/m4/m4/packet.md",
+    "plan/m4/m4/results.txt",
+    "plan/m4/m4/routes.txt",
+    "plan/offline.md",
+    "plan/planning-protection.md",
+    "plan/preflight.md",
+    "plan/ready-1426.json",
+    "plan/ready-1427.json",
+    "plan/rerun.md",
+    "plan/rerun/index.md",
+    "plan/rerun/m1/a-1.txt",
+    "plan/rerun/m1/b-1.txt",
+    "plan/rerun/m1/packages.txt",
+    "plan/rerun/m1/packet.md",
+    "plan/rerun/m1/wheels.txt",
+    "plan/rerun/m2/a-1.txt",
+    "plan/rerun/m2/a-2.txt",
+    "plan/rerun/m2/a-binding.json",
+    "plan/rerun/m2/a-board.json",
+    "plan/rerun/m2/a-receipt.json",
+    "plan/rerun/m2/b-1.txt",
+    "plan/rerun/m2/b-2.txt",
+    "plan/rerun/m2/b-binding.json",
+    "plan/rerun/m2/b-board.json",
+    "plan/rerun/m2/b-receipt.json",
+    "plan/rerun/m2/comparison.txt",
+    "plan/rerun/m2/packet.md",
+    "plan/rerun/m3/a-1.txt",
+    "plan/rerun/m3/a-2.txt",
+    "plan/rerun/m3/a-3.txt",
+    "plan/rerun/m3/a-binding.json",
+    "plan/rerun/m3/a-board.json",
+    "plan/rerun/m3/a-correct.json",
+    "plan/rerun/m3/a-receipt.json",
+    "plan/rerun/m3/a-repair.json",
+    "plan/rerun/m3/b-1.txt",
+    "plan/rerun/m3/b-2.txt",
+    "plan/rerun/m3/b-3.txt",
+    "plan/rerun/m3/b-binding.json",
+    "plan/rerun/m3/b-board.json",
+    "plan/rerun/m3/b-correct.json",
+    "plan/rerun/m3/b-receipt.json",
+    "plan/rerun/m3/b-repair.json",
+    "plan/rerun/m3/child-check.txt",
+    "plan/rerun/m3/packet.md",
+    "plan/rerun/m3/parent-check.txt",
+    "plan/rerun/method/README.md",
+    "plan/rerun/reports/1ceffa1bd4215a40455e4c72bb43c75fa1520b32.json",
+    "plan/rerun/reports/51fd0cc3377778235f019bd168a7033289de3f75.json",
+    "plan/rerun/reports/README.md",
+    "plan/results.md",
+    "plan/review-1426.md",
+    "plan/review-1427.md",
+    "plan/reviews.md",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/author-response-1.md",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/end-1.txt",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/portable/author-response-1.md",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/portable/patch-000.diff",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/portable/patch-001.diff",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/portable/review-manifest.md",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/portable/reviewer-response-1.md",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/request-1.md",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/reviewer-response-1.md",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/run-1.json",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/start-1.txt",
+    "plan/reviews/1402-m1-xpr-20261225T0845Z-a/validation.txt",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/author-response-1.md",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/end-1.txt",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/portable/author-response-1.md",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/portable/patch-000.diff",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/portable/patch-001.diff",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/portable/review-manifest.md",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/portable/reviewer-response-1.md",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/request-1.md",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/reviewer-response-1.md",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/run-1.json",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/start-1.txt",
+    "plan/reviews/1402-m2-xpr-20261225T0845Z-a/validation.txt",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/author-response-1.md",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/end-1.txt",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/portable/author-response-1.md",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/portable/patch-000.diff",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/portable/patch-001.diff",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/portable/review-manifest.md",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/portable/reviewer-response-1.md",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/request-1.md",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/reviewer-response-1.md",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/run-1.json",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/start-1.txt",
+    "plan/reviews/1402-m3-xpr-20261225T0845Z-a/validation.txt",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/author-response-1.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/author-response-2.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/end-1.txt",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/end-2.txt",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/author-response-1.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/author-response-2.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/patch-000.diff",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/patch-001.diff",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/patch-002.diff",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/review-manifest.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/reviewer-response-1.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/portable/reviewer-response-2.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/request-1.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/request-2.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/reviewer-response-1.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/reviewer-response-2.md",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/run-1.json",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/run-2.json",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/start-1.txt",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/start-2.txt",
+    "plan/reviews/1402-m4-xpr-20261225T1610Z-m4/validation.txt",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/author-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/author-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/author-response-3.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/end-1.txt",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/end-2.txt",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/end-3.txt",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/author-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/author-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/author-response-3.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/patch-000.diff",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/patch-001.diff",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/patch-002.diff",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/patch-003.diff",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/review-manifest.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/reviewer-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/reviewer-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/portable/reviewer-response-3.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/request-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/request-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/request-3.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/reviewer-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/reviewer-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/reviewer-response-3.md",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/run-1.json",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/run-2.json",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/run-3.json",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/start-1.txt",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/start-2.txt",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/start-3.txt",
+    "plan/reviews/1402-plan-xpr-20261225T0845Z-a/validation.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/author-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/end-1.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/portable/author-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/portable/patch-000.diff",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/portable/patch-001.diff",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/portable/review-manifest.md",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/portable/reviewer-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/request-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/reviewer-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/run-1.json",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/start-1.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1610Z-m4/validation.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/author-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/author-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/end-1.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/end-2.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/author-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/author-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/patch-000.diff",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/patch-001.diff",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/patch-002.diff",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/review-manifest.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/reviewer-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/portable/reviewer-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/request-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/request-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/reviewer-response-1.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/reviewer-response-2.md",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/run-1.json",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/run-2.json",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/start-1.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/start-2.txt",
+    "plan/reviews/1402-plan-xpr-20261225T1624Z-replan/validation.txt",
+    "plan/split.md",
+    "plan/verified-1426.json",
+    "plan/verified-1427-r2.json",
+    "plan/verified-1427.json",
+    "retro/aggregate.md",
+    "retro/cost-1427.md",
+    "retro/landing-1427.md",
+    "retro/native-validation/e9efefb55608d2833ba990cbcf37c0ac9d791c1e499d76dd546066a614faf0ca/request.json",
+    "retro/native-validation/e9efefb55608d2833ba990cbcf37c0ac9d791c1e499d76dd546066a614faf0ca/run-51502531899-1-4ab22c6277ddbafc632861eb3beba7d925ec167f8e32eb9a54fddef6dc9978a0.json",
+    "retro/native-validation/e9efefb55608d2833ba990cbcf37c0ac9d791c1e499d76dd546066a614faf0ca/run-51716326586-1-ac5a6758d868f874f7b60dae797016716b413efed21c07fe2aa3eee10d1abb94.json",
+    "retro/provider.md"
+  ],
+  "id": 1402,
+  "issue": "https://github.com/kburson/aitm/issues/1402",
+  "kind": "epic",
+  "origin": ".aitm/stories/014/1402/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "dev",
+  "title": "[Epic] Require real self-adoption evidence before releasing the next wave",
+  "trips": []
+}
 ---
 
 # [Epic] Require real self-adoption evidence before releasing the next wave
+
+[Issue](https://github.com/kburson/aitm/issues/1402)
 
 ## Owner decision · 25 December 2026
 
@@ -58,3 +350,87 @@ Historical disposable-only merge provisions are retired with the separate pilot.
 The single-writer exception can lose a concurrent external edit. Only explicitly approved, reconstructible projections qualify. No pilot, repairs or real writes are authorized by this amendment.
 
 **Aggregate validation** · 3.7703 observed agent-hours including children, partial coverage. [Evidence, cost and remaining adoption gates](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1402/retro/aggregate.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

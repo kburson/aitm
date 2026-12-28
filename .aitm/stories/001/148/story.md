@@ -1,27 +1,45 @@
 ---
-schema: "aitm.story/v0"
-id: 148
-title: "[#133 T11] Plan isolated test shards"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/148"
-parent: 133
-children: []
-blocking: [149, 290]
-blocked-by: [139]
-created: "2026-11-10T16:51:21Z"
-updated: "2026-11-14T13:12:59Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.0, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-13-148-advisory-shard-plan.md", "plan/reviews/148-plan-review.md", "plan/trusted-verifier.json", "plan/hosted-signature.json", "plan/tree-disposition.json", "plan/reviews/formal-review.md", "plan/hosted-attempt-1.json", "plan/delivery.json", "plan/premerge-verifier.json", "plan/premerge-rules.json", "plan/closure-receipt.json", "retro/2026-11-13-148-implementer-retrospective.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T11", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "a63010c5e5b2d73b9b5ef11e15a214424c179c411dab425172f63cb11f4fe1db"}
+{
+  "blocked-by": [
+    139
+  ],
+  "blocking": [
+    149,
+    290
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-148.json",
+    "plan/2026-11-13-148-advisory-shard-plan.md",
+    "plan/closure-receipt.json",
+    "plan/delivery.json",
+    "plan/hosted-attempt-1.json",
+    "plan/hosted-signature.json",
+    "plan/premerge-rules.json",
+    "plan/premerge-verifier.json",
+    "plan/reviews/148-plan-review.md",
+    "plan/reviews/formal-review.md",
+    "plan/tree-disposition.json",
+    "plan/trusted-verifier.json",
+    "retro/2026-11-13-148-implementer-retrospective.md"
+  ],
+  "id": 148,
+  "issue": "https://github.com/kburson/aitm/issues/148",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T11] Plan isolated test shards",
+  "trips": []
+}
 ---
 
 # [#133 T11] Plan isolated test shards
+
+[Issue](https://github.com/kburson/aitm/issues/148)
 
 [GitHub issue #148](https://github.com/kburson/aitm/issues/148) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L336)
 
@@ -79,3 +97,79 @@ The Rank 50 replacement is recorded. The prior Rank 60 pickup hold has ended. Ke
 ## Implementer sign-off
 
 [Signed retrospective](retro/2026-11-13-148-implementer-retrospective.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

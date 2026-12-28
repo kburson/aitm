@@ -1,27 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 172
-title: "[#133 T35] Measure selection and sharding qualification"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/172"
-parent: 133
-children: []
-blocking: [178]
-blocked-by: [143, 171, 267]
-created: "2026-11-10T16:52:18Z"
-updated: "2026-11-16T06:43:16Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.0, "size": "M"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T35", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "9e320f703f2a576c7bc82615bdb7aca2015b3b1f3c5fbb82c3b9d56449dd51de"}
+{
+  "blocked-by": [
+    143,
+    171,
+    267
+  ],
+  "blocking": [
+    178
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-11-172-parallel-python-hosted-qualification.md",
+    "attachments/2026-11-11-172-testmon-advisory-trial.md",
+    "attachments/parallel-python-qualification-receipt.json",
+    "attachments/timing/133-native-progress-20261116-172.json"
+  ],
+  "id": 172,
+  "issue": "https://github.com/kburson/aitm/issues/172",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T35] Measure selection and sharding qualification",
+  "trips": []
+}
 ---
 
 # [#133 T35] Measure selection and sharding qualification
+
+[Issue](https://github.com/kburson/aitm/issues/172)
 
 [GitHub issue #172](https://github.com/kburson/aitm/issues/172) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L747)
 
@@ -96,3 +106,63 @@ Keep this original scope on hold under the [reviewed #133 fallback](https://gith
 ## Replaced scope
 
 On 2026-11-16 the owner replaced this unfinished scope. The record and any evidence stay. [Replacement](../133/plan/2026-11-16-133-pr-feedback-replacement.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

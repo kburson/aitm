@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 429
-title: "[Spike] Measure usage from an orchestrator-launched headless run"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/429"
-parent: 426
-children: []
-blocking: [430]
-blocked-by: [428, 432]
-created: "2026-11-24T15:08:25Z"
-updated: "2026-11-24T20:02:06Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: null
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/headless-results.md", "attachments/headless-receipt.json", "attachments/independent-evidence-review.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    428,
+    432
+  ],
+  "blocking": [
+    430
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/headless-receipt.json",
+    "attachments/headless-results.md",
+    "attachments/independent-evidence-review.md",
+    "retro/sign-off.md"
+  ],
+  "id": 429,
+  "issue": "https://github.com/kburson/aitm/issues/429",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/429/story.md",
+  "parent": 426,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Measure usage from an orchestrator-launched headless run",
+  "trips": []
+}
 ---
 
 # [Spike] Measure usage from an orchestrator-launched headless run
+
+[Issue](https://github.com/kburson/aitm/issues/429)
 
 [GitHub issue #429](https://github.com/kburson/aitm/issues/429)
 
@@ -47,3 +57,71 @@ Deliver a three-provider comparison plus the minimum launch and capture mechanis
 ## Results
 
 [Research findings](attachments/headless-results.md) · [Sanitized receipt](attachments/headless-receipt.json) · [Independent evidence review](attachments/independent-evidence-review.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

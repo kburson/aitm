@@ -1,30 +1,55 @@
 ---
-schema: "aitm.story/v0"
-id: 509
-title: "[Core C97] Durable transition preparation and repin"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1066"
-issue: "https://github.com/kburson/aitm/issues/509"
-parent: 485
-children: []
-blocking: [237, 240, 513]
-blocked-by: [37, 50, 503]
-created: "2026-11-27T04:49:14Z"
-updated: "2026-12-08T14:57:02Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C97"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c97.md", "plan/2026-12-08-planning-admission.json", "plan/2026-12-08-dev-admission.md", "plan/2026-12-08-dev-admission.json", "plan/2026-12-08-review-admission.md", "plan/2026-12-08-review-admission.json"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":485,"design_sources":[2],"scope_entry":"C97","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    37,
+    50,
+    503
+  ],
+  "blocking": [
+    237,
+    240,
+    513
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-model-recovery-20261209-509.json",
+    "draft.md",
+    "plan/2026-12-08-c97.md",
+    "plan/2026-12-08-dev-admission.json",
+    "plan/2026-12-08-dev-admission.md",
+    "plan/2026-12-08-planning-admission.json",
+    "plan/2026-12-08-pr-1066-disposition.md",
+    "plan/2026-12-08-pr-1066-hosted.json",
+    "plan/2026-12-08-pr-1066-landing.json",
+    "plan/2026-12-08-pr-1066-merged.json",
+    "plan/2026-12-08-pr-1066-premerge-readback.json",
+    "plan/2026-12-08-pr-1066-source-sar.json",
+    "plan/2026-12-08-pr-1066-source-sar.md",
+    "plan/2026-12-08-pr-1066-verifier-premerge.json",
+    "plan/2026-12-08-review-admission.json",
+    "plan/2026-12-08-review-admission.md",
+    "retro/2026-12-08-509-agent-cost.md",
+    "retro/2026-12-08-509-delivery.md",
+    "retro/2026-12-08-509-native-completion.json"
+  ],
+  "id": 509,
+  "issue": "https://github.com/kburson/aitm/issues/509",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/005/509/events.jsonl#L1",
+  "parent": 485,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C97] Durable transition preparation and repin",
+  "trips": []
+}
 ---
 
 # [Core C97] Durable transition preparation and repin
+
+[Issue](https://github.com/kburson/aitm/issues/509)
 
 **GitHub issue:** [#509](https://github.com/kburson/aitm/issues/509)
 
@@ -57,3 +82,103 @@ Parent: #485. Core coordination: #2. State: Ready for Planning.
 ## Verified delivery — 2026-12-08
 
 [Delivery evidence](retro/2026-12-08-509-delivery.md) · [Agent Cost](retro/2026-12-08-509-agent-cost.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

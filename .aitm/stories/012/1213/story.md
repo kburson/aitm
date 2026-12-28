@@ -1,24 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 1213
-title: "Keep ordinary story CI on Linux and defer native qualification to independent sweeps"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1213"
-parent: null
-children: []
-blocking: []
-blocked-by: []
-created: "2026-12-16T14:46:05Z"
-updated: "2026-12-16T15:11:13.962624Z"
-last-branch: "planning"
-priority: "P1"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/2026-12-16-delivery.md",
+    "retro/checks.json",
+    "retro/final-verifier.json",
+    "retro/post.json",
+    "retro/reviews.md"
+  ],
+  "id": 1213,
+  "issue": "https://github.com/kburson/aitm/issues/1213",
+  "kind": "story",
+  "origin": ".aitm/stories/012/1213/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Keep ordinary story CI on Linux and defer native qualification to independent sweeps",
+  "trips": []
+}
 ---
 
-# Linux story CI and independent platform validation
+# Keep ordinary story CI on Linux and defer native qualification to independent sweeps
+
+[Issue](https://github.com/kburson/aitm/issues/1213)
 
 [Issue 1213](https://github.com/kburson/aitm/issues/1213)
 
@@ -32,3 +40,79 @@ As a story owner I want ordinary PR and landed story CI to finish on Linux witho
 Build on #1169 d9ac26c58 with the short PR CLI profile. Retain installed native tests for full sweeps and releases. Require Linux collection, charge Darwin-only catalog integration cases and withhold unverified unit credit. Independently reconcile both actual inventories on trunk. Linux and Darwin receipts for PR #1212 differed only by two Darwin-only unit nodes and 13 Linux-only nodes.
 
 **Done** · [Linked PR #1214](https://github.com/kburson/aitm/pull/1214) · [Evidence and Agent Cost](retro/2026-12-16-delivery.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

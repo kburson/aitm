@@ -1,26 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 340
-title: "[#133] Make a coarse path map the required PR check"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/340"
-parent: 133
-children: []
-blocking: [341]
-blocked-by: []
-created: "2026-11-16T06:43:16Z"
-updated: "2026-11-16T08:40:42Z"
-last-branch: "story/340-341-path-map"
-estimate: {"agent-hours": 4, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-pr-feedback-replacement.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/delivery-checklist.md", "plan/reviews/2026-11-16-head-fcd1d745.md", "plan/reviews/2026-11-16-head-a80b4420.md", "retro/2026-11-16-delivery.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    341
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "plan/reviews/2026-11-16-head-a80b4420.md",
+    "plan/reviews/2026-11-16-head-fcd1d745.md",
+    "retro/2026-11-16-delivery.md"
+  ],
+  "id": 340,
+  "issue": "https://github.com/kburson/aitm/issues/340",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-pr-feedback-replacement.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133] Make a coarse path map the required PR check",
+  "trips": []
+}
 ---
 
 # [#133] Make a coarse path map the required PR check
+
+[Issue](https://github.com/kburson/aitm/issues/340)
 
 [GitHub issue #340](https://github.com/kburson/aitm/issues/340) · [Parent #133](../../001/133/story.md) · [Replacement](../../001/133/plan/2026-11-16-133-pr-feedback-replacement.md)
 
@@ -37,3 +44,95 @@ The full suite remains the trunk backstop and the fallback. It may take up to 20
 - An ordinary mapped change is required to pass the mapped tests.
 - An unmapped or control change is required to pass the full suite.
 - Both results are the live pull-request check.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

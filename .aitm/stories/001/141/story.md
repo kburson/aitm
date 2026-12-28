@@ -1,27 +1,68 @@
 ---
-schema: "aitm.story/v0"
-id: 141
-title: "[#133 T04] Derive Python and package edges"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/141"
-parent: 133
-children: []
-blocking: [142]
-blocked-by: [139, 140]
-created: "2026-11-10T16:51:04Z"
-updated: "2026-11-12T03:40:35Z"
-last-branch: "codex/aitm-wave30-141"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: "P1"
-origin: ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/derive-python-package-edges-design.md", "design/reviews/spr-2026-11-11-wave30-design/review-manifest.md"], "plan": ["plan/2026-11-11-141-refinement.md", "plan/2026-11-11-141-python-package-edges.md", "plan/2026-11-11-141-jit.md", "plan/reviews/spr-2026-11-11-wave30-jit/review-manifest.md", "plan/2026-11-11-141-local-validation.md", "plan/delivery-checklist.md", "plan/hosted-readback-be8f5bff9311.json", "plan/verifier-hold-be8f5bff9311.json", "plan/reviews/2026-11-11-141-source-assessment-r1.md", "plan/reviews/2026-11-11-141-source-assessment-r2.md", "plan/hosted-signature-be8f5bff9311.json", "plan/owner-disposition-be8f5bff9311.json", "plan/verifier-pass-be8f5bff9311.json", "plan/review-entry-signature-be8f5bff9311.json", "plan/reviews/141-formal-sar-r1.md", "plan/2026-11-11-141-local-validation-sar-r1.md", "plan/2026-11-11-141-focused-nodeids-sar-r1.txt", "plan/owner-disposition-8a4d9d5ee81a.json", "plan/verifier-pass-8a4d9d5ee81a.json", "plan/review-entry-signature-8a4d9d5ee81a.json", "plan/reviews/141-formal-sar-r2.md", "plan/premerge-verifier-8a4d9d5ee81a.json", "plan/premerge-rules-8a4d9d5ee81a.json", "plan/verified-delivery-8a4d9d5ee81a.json", "plan/closure-receipt.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 133, "key": "T04", "path": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md", "publication": "dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84", "raw-sha256": "ec4ee32aa2f1770e903d80e9922b62b3e0a4a4bc79d5e71e9ca61a1179ce08d7", "section-sha256": "8834c6ab0466869c48e118e34b3064ff1ef86a362aaecc5e4db66a6f6c0b6165"}
+{
+  "blocked-by": [
+    139,
+    140
+  ],
+  "blocking": [
+    142
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/133-native-progress-20261116-141.json",
+    "design/derive-python-package-edges-design.md",
+    "design/reviews/spr-2026-11-11-wave30-design/2026-11-11-141-design-refinement-author-disposition.md",
+    "design/reviews/spr-2026-11-11-wave30-design/2026-11-11-141-design-review-r2.md",
+    "design/reviews/spr-2026-11-11-wave30-design/2026-11-11-141-design-review.md",
+    "design/reviews/spr-2026-11-11-wave30-design/design-revision.diff",
+    "design/reviews/spr-2026-11-11-wave30-design/refinement-revision.diff",
+    "design/reviews/spr-2026-11-11-wave30-design/review-manifest.md",
+    "plan/2026-11-11-141-focused-nodeids-sar-r1.txt",
+    "plan/2026-11-11-141-jit.md",
+    "plan/2026-11-11-141-local-validation-sar-r1.md",
+    "plan/2026-11-11-141-local-validation.md",
+    "plan/2026-11-11-141-python-package-edges.md",
+    "plan/2026-11-11-141-refinement-draft.md",
+    "plan/2026-11-11-141-refinement.md",
+    "plan/closure-receipt.json",
+    "plan/delivery-checklist.md",
+    "plan/hosted-readback-be8f5bff9311.json",
+    "plan/hosted-signature-be8f5bff9311.json",
+    "plan/owner-disposition-8a4d9d5ee81a.json",
+    "plan/owner-disposition-be8f5bff9311.json",
+    "plan/premerge-rules-8a4d9d5ee81a.json",
+    "plan/premerge-verifier-8a4d9d5ee81a.json",
+    "plan/review-entry-signature-8a4d9d5ee81a.json",
+    "plan/review-entry-signature-be8f5bff9311.json",
+    "plan/reviews/141-formal-sar-r1.md",
+    "plan/reviews/141-formal-sar-r2.md",
+    "plan/reviews/2026-11-11-141-source-assessment-r1.md",
+    "plan/reviews/2026-11-11-141-source-assessment-r2.md",
+    "plan/reviews/spr-2026-11-11-wave30-jit/2026-11-11-141-plan-jit-review.md",
+    "plan/reviews/spr-2026-11-11-wave30-jit/review-manifest.md",
+    "plan/verified-delivery-8a4d9d5ee81a.json",
+    "plan/verifier-hold-be8f5bff9311.json",
+    "plan/verifier-pass-8a4d9d5ee81a.json",
+    "plan/verifier-pass-be8f5bff9311.json",
+    "retro/2026-11-11-141-implementer-retrospective.md"
+  ],
+  "id": 141,
+  "issue": "https://github.com/kburson/aitm/issues/141",
+  "kind": "story",
+  "origin": ".aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md",
+  "parent": 133,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[#133 T04] Derive Python and package edges",
+  "trips": []
+}
 ---
 
 # [#133 T04] Derive Python and package edges
+
+[Issue](https://github.com/kburson/aitm/issues/141)
 
 [GitHub issue #141](https://github.com/kburson/aitm/issues/141) · [Parent #133](../133/story.md) · [Exact accepted plan section](https://github.com/kburson/aitm/blob/dbe0d68b3e7b977c9fbf51e26d9ae8c6f629af84/.aitm/stories/001/133/plan/test-impact-analysis-implementation-plan.md#L217)
 
@@ -107,3 +148,119 @@ The Wave 30 coordinator applied the owner’s standing delegation to the exact c
 ### Closure
 
 [Closure receipt](plan/closure-receipt.json) records the issue Closed as completed, Project Done and the remaining native dependency links.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

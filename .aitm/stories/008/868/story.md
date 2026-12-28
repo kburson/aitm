@@ -1,22 +1,35 @@
 ---
-schema: "aitm.story/v0"
-id: 868
-title: "[External adapters C04 observer follow-up] Qualify hosted macOS Git descendant accounting"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/868"
-parent: 694
-children: []
-blocking: [694]
-blocked-by: []
-created: "2026-12-04T02:36:39Z"
-updated: "2026-12-04T02:36:39Z"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [],
+  "blocking": [
+    694,
+    874,
+    875,
+    876,
+    877
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/source-review.md",
+    "retro/delivery.md"
+  ],
+  "id": 868,
+  "issue": "https://github.com/kburson/aitm/issues/868",
+  "kind": "story",
+  "origin": ".aitm/stories/008/868/story.md",
+  "parent": 694,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters C04 observer follow-up] Qualify hosted macOS Git descendant accounting",
+  "trips": []
+}
 ---
 
-# Qualify hosted macOS Git descendant accounting
+# [External adapters C04 observer follow-up] Qualify hosted macOS Git descendant accounting
+
+[Issue](https://github.com/kburson/aitm/issues/868)
 
 Calibrate fork, exec and exit custody on the disposable hosted macOS runner.
 Use exact executable identities and the serial pytest phase ledger. Require
@@ -35,3 +48,71 @@ full suite counts or qualify the combined cap.
 [Exact source acceptance](plan/source-review.md).
 
 [Delivery sign-off and Actual](retro/delivery.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,26 +1,52 @@
 ---
-schema: "aitm.story/v0"
-id: 459
-title: "Qualify Core Cost export from planning"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/459"
-parent: 456
-children: []
-blocking: [230, 520]
-blocked-by: [458]
-created: "2026-11-25T16:08:08Z"
-updated: "2026-11-27T05:03:04.452Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: null
-origin: ".aitm/stories/004/455/attachments/455-findings.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-11-26-core-cost-fixture.md"], "plan": ["plan/2026-11-26-core-cost-fixture-plan.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    458
+  ],
+  "blocking": [
+    230,
+    520
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/qualification/459-agent-cost.json",
+    "attachments/qualification/459-delivery.md",
+    "attachments/qualification/459-fixture-parity.json",
+    "attachments/qualification/459-fixture-rehearsal.json",
+    "attachments/qualification/459-hosted-macos-hold.json",
+    "attachments/qualification/459-independent-source-review.md",
+    "attachments/qualification/459-linux-first-ci.json",
+    "attachments/qualification/459-linux-first-platform-checks.json",
+    "attachments/qualification/459-linux-first-source-review.md",
+    "attachments/qualification/459-live-461-core-bundle.json",
+    "attachments/qualification/459-local-portability.json",
+    "attachments/qualification/459-trusted-ci.json",
+    "design/2026-11-26-core-cost-fixture.md",
+    "plan/2026-11-26-core-cost-fixture-plan.md",
+    "plan/2026-11-26-linux-first-ci.md",
+    "plan/reviews/2026-11-26-2026-11-26-core-cost-fixture-plan-review-267e823be939722787b850589663a74b/review-267e823be939722787b850589663a74b-author-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-26-core-cost-fixture-plan-review-267e823be939722787b850589663a74b/review-267e823be939722787b850589663a74b-review-manifest.md",
+    "plan/reviews/2026-11-26-2026-11-26-core-cost-fixture-plan-review-267e823be939722787b850589663a74b/review-267e823be939722787b850589663a74b-reviewer-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-26-core-cost-fixture-plan-review-267e823be939722787b850589663a74b/review-267e823be939722787b850589663a74b-reviewer-response-2.md",
+    "retro/2026-11-26-delivery-sign-off.md"
+  ],
+  "id": 459,
+  "issue": "https://github.com/kburson/aitm/issues/459",
+  "kind": "story",
+  "origin": ".aitm/stories/004/455/attachments/455-findings.md",
+  "parent": 456,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Qualify Core Cost export from planning",
+  "trips": []
+}
 ---
 
 # Qualify Core Cost export from planning
+
+[Issue](https://github.com/kburson/aitm/issues/459)
 
 [GitHub #459](https://github.com/kburson/aitm/issues/459)
 
@@ -70,3 +96,103 @@ The coordinating turn was active at cutoff `2026-11-26T14:18:30.656Z`. Provider-
 [Agent Cost evidence](attachments/qualification/459-agent-cost.json).
 
 GitHub closed #459 at `2026-11-26T14:18:36Z`. Project 24 read back **Done** with merged [PR #463](https://github.com/kburson/aitm/pull/463) in Linked pull requests.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

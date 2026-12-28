@@ -1,27 +1,69 @@
 ---
-schema: "aitm.story/v0"
-id: 326
-title: "[M11b] Authenticate sources through a shared metadata inventory"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/326"
-parent: 100
-children: []
-blocking: [121, 329]
-blocked-by: [115, 120, 304]
-created: "2026-11-15T18:21:55Z"
-updated: "2026-11-15T18:22:18Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/121/plan/2026-11-15-121-watch-inventory-coordinator-split-r2.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-amendment", "source-story": 121, "key": "M11b", "publication": "1c31ecbf2680b3c59e69a8fb06ae02590e593c83", "raw-sha256": "84ede6331b21b6e01347bda1bd9e027279bfc0b7b853da9dbab81e2b7ded747e"}
+{
+  "blocked-by": [
+    115,
+    120,
+    304
+  ],
+  "blocking": [
+    121,
+    329
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-metadata-inventory-develop-1-326.json",
+    "attachments/timing/full-auto-metadata-inventory-refine-1-326.json",
+    "attachments/timing/full-auto-metadata-inventory-source-recovery-1-326.json",
+    "plan/2026-11-15-326-metadata-inventory-jit.md",
+    "plan/2026-11-15-326-metadata-inventory-refine.md",
+    "plan/compatible-develop-base.txt",
+    "plan/exact-open-audits.json",
+    "plan/legacy-body-pins.txt",
+    "plan/measured-actual.json",
+    "plan/metadata-inventory-independent-jit-receipt.json",
+    "plan/metadata-inventory-independent-jit.md",
+    "plan/metadata-inventory-independent-refine-receipt.json",
+    "plan/metadata-inventory-independent-refine.md",
+    "plan/metadata-inventory-independent-source-r1-receipt.json",
+    "plan/metadata-inventory-independent-source-r1.md",
+    "plan/metadata-inventory-independent-source-r2-receipt.json",
+    "plan/metadata-inventory-independent-source-r2.md",
+    "plan/metadata-inventory-local-test.json",
+    "plan/metadata-inventory-native-close.json",
+    "plan/metadata-inventory-project-develop.json",
+    "plan/metadata-inventory-project-planning.json",
+    "plan/metadata-inventory-project-refine-passed.json",
+    "plan/metadata-inventory-project-refine.json",
+    "plan/metadata-inventory-project-source-r1.json",
+    "plan/metadata-inventory-project-source-r2.json",
+    "plan/metadata-inventory-project-source-recovery-test.json",
+    "plan/metadata-inventory-signed-hosted-r1.json",
+    "plan/metadata-inventory-signed-hosted-r2.json",
+    "plan/metadata-inventory-source-recovery-candidate.json",
+    "plan/metadata-inventory-source-recovery-local-test.json",
+    "plan/metadata-inventory-verified-delivery.json",
+    "plan/parked-before-grok-checkpoint.json",
+    "plan/producer-test-board.json",
+    "plan/refine-actual.json",
+    "plan/reviews/archived-review-token-counts.json"
+  ],
+  "id": 326,
+  "issue": "https://github.com/kburson/aitm/issues/326",
+  "kind": "story",
+  "origin": ".aitm/stories/001/121/plan/2026-11-15-121-watch-inventory-coordinator-split-r2.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M11b] Authenticate sources through a shared metadata inventory",
+  "trips": []
+}
 ---
 
 # [M11b] Authenticate sources through a shared metadata inventory
+
+[Issue](https://github.com/kburson/aitm/issues/326)
 
 [Native issue #326](https://github.com/kburson/aitm/issues/326) · [Epic #100](../../001/100/story.md) · [Accepted M11 amendment](../../001/121/plan/2026-11-15-121-watch-inventory-coordinator-split-r2.md)
 
@@ -58,3 +100,111 @@ The exact selected-source inventory passed signed Test. Independent source retur
 ## Close
 
 PR #328 merged to trunk after signed hosted Test and independent source review. Native state is Closed Completed and the Project is Done. [Delivery](plan/metadata-inventory-verified-delivery.json) · [Native Close](plan/metadata-inventory-native-close.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

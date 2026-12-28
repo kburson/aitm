@@ -1,30 +1,64 @@
 ---
-schema: "aitm.story/v0"
-id: 78
-title: "[Core C77] Legacy kind normalization and unresolved inventory"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1074"
-issue: "https://github.com/kburson/aitm/issues/78"
-parent: 486
-children: []
-blocking: [53]
-blocked-by: [5, 6]
-created: "2026-11-09T13:42:09Z"
-updated: "2026-12-09T00:14:49Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 2.5, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c77-legacy-kind-normalization-and-unresolved-inventory"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C77", "parent": 486}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c77.md", "plan/2026-12-08-planning-admission.json", "plan/2026-12-08-dev-admission.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c77-jit-round-4.md", "plan/2026-12-08-test-admission.json", "plan/2026-12-08-review-admission.json", "plan/2026-12-08-pr-1074-hosted.json", "plan/2026-12-08-pr-1074-verifier-review.json"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":486,"design_sources":[2],"scope_entry":"C77","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    5,
+    6
+  ],
+  "blocking": [
+    53
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 2.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-model-recovery-20261209-78.json",
+    "draft.md",
+    "plan/2026-12-08-c77.md",
+    "plan/2026-12-08-dev-admission.json",
+    "plan/2026-12-08-dev-admission.md",
+    "plan/2026-12-08-planning-admission.json",
+    "plan/2026-12-08-pr-1074-hosted.json",
+    "plan/2026-12-08-pr-1074-native-admission.json",
+    "plan/2026-12-08-pr-1074-source-sar.json",
+    "plan/2026-12-08-pr-1074-source-sar.md",
+    "plan/2026-12-08-pr-1074-verifier-premerge.json",
+    "plan/2026-12-08-pr-1074-verifier-review.json",
+    "plan/2026-12-08-review-admission.json",
+    "plan/2026-12-08-test-admission.json",
+    "plan/reviews/2026-12-08-c77-jit-round-1.md",
+    "plan/reviews/2026-12-08-c77-jit-round-2.md",
+    "plan/reviews/2026-12-08-c77-jit-round-3.md",
+    "plan/reviews/2026-12-08-c77-jit-round-4.md",
+    "retro/2026-12-08-78-agent-cost.md",
+    "retro/2026-12-08-78-delivery.md",
+    "retro/2026-12-08-78-grok-usage.json",
+    "retro/2026-12-08-78-landing.json",
+    "retro/2026-12-08-78-native-completion.json"
+  ],
+  "id": 78,
+  "issue": "https://github.com/kburson/aitm/issues/78",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 486,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C77] Legacy kind normalization and unresolved inventory",
+  "trips": []
+}
 ---
 
 # [Core C77] Legacy kind normalization and unresolved inventory
+
+[Issue](https://github.com/kburson/aitm/issues/78)
 
 ## Accepted workflow reconciliation
 
@@ -89,3 +123,113 @@ The current accepted parent section is published `bd4adf06c90fcf02bf0930bbdec5d4
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **2.5 agent-hours**. Design accepted for this manual workflow through issue #486 with scope entry **C77**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 2.5,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

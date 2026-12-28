@@ -1,27 +1,79 @@
 ---
-schema: "aitm.story/v0"
-id: 121
-title: "[M11] Root watches and coordinator"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/121"
-parent: 100
-children: []
-blocking: [123, 125]
-blocked-by: [115, 120, 304, 325, 326, 330, 331, 335]
-created: "2026-11-10T13:58:05Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M11", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "dd02c042d3e85c1e0e5b2d00006f513cf93ff24a2120a23f156e1e85910d8e94"}
+{
+  "blocked-by": [
+    115,
+    120,
+    304,
+    325,
+    326,
+    330,
+    331,
+    335
+  ],
+  "blocking": [
+    123,
+    125
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/coordinator-independent-jit-r2-121.json",
+    "attachments/timing/coordinator-jit-recovery-triage-121.json",
+    "attachments/timing/coordinator-stop-feasibility-121.json",
+    "attachments/timing/full-auto-coordinator-jit-1-121.json",
+    "attachments/timing/full-auto-m11-refine-1-121.json",
+    "plan/2026-11-15-121-coordinator-jit-recovery.md",
+    "plan/2026-11-15-121-grok-guarded-delivery-amendment.md",
+    "plan/2026-11-15-121-grok-prospective-enrollment-amendment.md",
+    "plan/2026-11-15-121-grok-scope-marker-amendment.md",
+    "plan/2026-11-15-121-root-watch-coordinator-jit.md",
+    "plan/2026-11-15-121-stop-recovery-proof.md",
+    "plan/2026-11-15-121-watch-coordinator-refine.md",
+    "plan/2026-11-15-121-watch-inventory-coordinator-split-r2.md",
+    "plan/coordinator-independent-jit-r1-receipt.json",
+    "plan/coordinator-independent-jit-r1.md",
+    "plan/coordinator-independent-jit-r2-receipt.json",
+    "plan/coordinator-independent-jit-r2.md",
+    "plan/coordinator-project-planning.json",
+    "plan/grok-delivery-amendment-independent-receipt.json",
+    "plan/grok-delivery-amendment-independent-review.md",
+    "plan/grok-delivery-split-native-readback.json",
+    "plan/grok-journal-and-capture-proof.txt",
+    "plan/grok-journal-boundary-probe.json",
+    "plan/grok-marker-exact-source.txt",
+    "plan/grok-marker-refine-project.json",
+    "plan/grok-prospective-enrollment-independent-receipt.json",
+    "plan/grok-prospective-enrollment-independent-review.md",
+    "plan/grok-prospective-enrollment-native-readback.json",
+    "plan/grok-scope-marker-independent-receipt.json",
+    "plan/grok-scope-marker-independent-review.md",
+    "plan/grok-scope-marker-native-readback.json",
+    "plan/m11-independent-refine-r1-receipt.json",
+    "plan/m11-independent-refine-r1.md",
+    "plan/m11-independent-refine-r2-receipt.json",
+    "plan/m11-independent-refine-r2.md",
+    "plan/m11-split-native-readback.json",
+    "plan/post-inventory-grok-probe.json",
+    "plan/refine-actual.json",
+    "plan/refine-recovery-board.json",
+    "plan/wake-park-project-refine.json"
+  ],
+  "id": 121,
+  "issue": "https://github.com/kburson/aitm/issues/121",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M11] Root watches and coordinator",
+  "trips": []
+}
 ---
 
 # [M11] Root watches and coordinator
+
+[Issue](https://github.com/kburson/aitm/issues/121)
 
 [GitHub issue #121](https://github.com/kburson/aitm/issues/121) · [Parent #100](../100/story.md) · [Accepted plan leaf M11](../100/plan/multi-project-usage-monitor-implementation-plan.md#m11-shared-root-watchers-and-coordinator)
 
@@ -79,3 +131,95 @@ The delivered Registry invokes its Grok callback with `(change, active, pending)
 **Not delivered.** The global root watches and coordinator are outside the session-owned scope. Explicit enrollment and exact recovery carry forward in #457.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,26 +1,39 @@
 ---
-schema: "aitm.story/v0"
-id: 438
-title: "Session-scoped capture and exact-recovery interface"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/438"
-parent: 435
-children: []
-blocking: [439, 440, 441]
-blocked-by: [436, 437]
-created: "2026-11-25T03:17:24Z"
-updated: "2026-11-25T13:10:41.926Z"
-last-branch: "planning"
-estimate: {"agent-hours": 2.5, "size": "M"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/trusted-pr-447.json", "attachments/pr-447-test-mix.json", "attachments/pr-447-source-review.md", "attachments/timing/435-native-engagement-backfill-20261125-438.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    436,
+    437
+  ],
+  "blocking": [
+    439,
+    440,
+    441
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/pr-447-source-review.md",
+    "attachments/pr-447-test-mix.json",
+    "attachments/timing/435-native-engagement-backfill-20261125-438.json",
+    "attachments/trusted-pr-447.json",
+    "retro/2026-11-24-delivery-sign-off.md"
+  ],
+  "id": 438,
+  "issue": "https://github.com/kburson/aitm/issues/438",
+  "kind": "story",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": 435,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Session-scoped capture and exact-recovery interface",
+  "trips": []
+}
 ---
 
 # Session-scoped capture and exact-recovery interface
+
+[Issue](https://github.com/kburson/aitm/issues/438)
 
 [GitHub #438](https://github.com/kburson/aitm/issues/438) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -46,3 +59,79 @@ Expose a bounded Python interface around already-installed provider harnesses an
 ## Refinement
 
 **Size M. Estimate 2.5 agent-hours.** [Sizing basis and evidence](<../435/plan/2026-11-25-refinement-and-engagement-backfill.md>). [Partial engagement receipt](attachments/timing/435-native-engagement-backfill-20261125-438.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

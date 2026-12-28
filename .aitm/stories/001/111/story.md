@@ -1,27 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 111
-title: "[M01] Host path security"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/111"
-parent: 100
-children: []
-blocking: [112]
-blocked-by: []
-created: "2026-11-10T13:57:48Z"
-updated: "2026-11-10T14:28:25+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": 2.5, "size": "S"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/jit.md", "plan/jit-review.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M01", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "1ca9420de1ab889e868a4bc2a5d392de7355fdbe303d53b54dba5f145a998391"}
+{
+  "blocked-by": [],
+  "blocking": [
+    112
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/delivery-checklist.md",
+    "plan/jit-review.md",
+    "plan/jit.md",
+    "plan/post-ci-source-review.md",
+    "retro/2026-11-10-host-path-security.md"
+  ],
+  "id": 111,
+  "issue": "https://github.com/kburson/aitm/issues/111",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M01] Host path security",
+  "trips": []
+}
 ---
 
 # [M01] Host path security
+
+[Issue](https://github.com/kburson/aitm/issues/111)
 
 [GitHub issue #111](https://github.com/kburson/aitm/issues/111) · [Parent #100](../100/story.md) · [Accepted plan leaf M01](../100/plan/multi-project-usage-monitor-implementation-plan.md#m01-host-path-security)
 
@@ -43,3 +50,79 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 [Reviewed design, estimate, plan and exact pickup](plan/jit.md) · [Independent review](plan/jit-review.md).
 
 [Delivered verification and signed retrospective](plan/delivery-checklist.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

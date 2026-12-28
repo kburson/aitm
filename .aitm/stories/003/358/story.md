@@ -1,26 +1,37 @@
 ---
-schema: "aitm.story/v0"
-id: 358
-title: "[Spike] Find what blocks parallel category runs"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/358"
-parent: 356
-children: []
-blocking: [359]
-blocked-by: [357]
-created: "2026-11-16T19:41:49Z"
-updated: "2026-11-20T16:04:59Z"
-last-branch: "codex/358-category-isolation"
-estimate: {"agent-hours": null, "size": "S"}
-priority: "P2"
-origin: ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-20-358-delivery-plan.md", "plan/2026-11-20-358-isolation-findings.md", "plan/reviews/2026-11-20-358-grok-pr-review.md", "plan/2026-11-20-358-delivery.json"], "attachments": ["attachments/2026-11-20-358-isolation-evidence.json", "attachments/2026-11-20-358-local-evidence.zip"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    357
+  ],
+  "blocking": [
+    359
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-11-20-358-isolation-evidence.json",
+    "plan/2026-11-20-358-delivery-plan.md",
+    "plan/2026-11-20-358-delivery.json",
+    "plan/2026-11-20-358-isolation-findings.md",
+    "plan/reviews/2026-11-20-358-grok-pr-review.md",
+    "retro/2026-11-20-358-sign-off.md"
+  ],
+  "id": 358,
+  "issue": "https://github.com/kburson/aitm/issues/358",
+  "kind": "spike",
+  "origin": ".aitm/stories/001/133/plan/2026-11-16-133-decomposition.md",
+  "parent": 356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Find what blocks parallel category runs",
+  "trips": []
+}
 ---
 
 # [Spike] Find what blocks parallel category runs
+
+[Issue](https://github.com/kburson/aitm/issues/358)
 
 [GitHub issue #358](https://github.com/kburson/aitm/issues/358) · [Parent #356](../356/story.md) · [Decomposition](../../001/133/plan/2026-11-16-133-decomposition.md)
 
@@ -51,3 +62,79 @@ Stay blocked until #357 is accepted.
 [Isolation findings](plan/2026-11-20-358-isolation-findings.md) · [Experiment evidence](attachments/2026-11-20-358-isolation-evidence.json).
 
 [Grok review](plan/reviews/2026-11-20-358-grok-pr-review.md) · [Delivered planning evidence](plan/2026-11-20-358-delivery.json) · [Sign-off](retro/2026-11-20-358-sign-off.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

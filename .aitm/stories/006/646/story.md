@@ -1,22 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 646
-title: "[External adapters C01] Inventory external calls and integration witnesses"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/646"
-parent: 642
-children: []
-blocking: [645]
-blocked-by: []
-created: "2026-12-02T14:36:44Z"
-updated: "2026-12-02T15:15:40Z"
-estimate: {"agent-hours": 3.5, "size": "S"}
-priority: "P2"
-files: {"events": "events.jsonl"}
+{
+  "blocked-by": [],
+  "blocking": [
+    645
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/pickup.md",
+    "plan/source-review.md",
+    "retro/delivery.md",
+    "retro/trusted-verifier.json"
+  ],
+  "id": 646,
+  "issue": "https://github.com/kburson/aitm/issues/646",
+  "kind": "story",
+  "origin": ".aitm/stories/006/646/story.md",
+  "parent": 642,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[External adapters C01] Inventory external calls and integration witnesses",
+  "trips": []
+}
 ---
 
-# Inventory external calls and integration witnesses
+# [External adapters C01] Inventory external calls and integration witnesses
+
+[Issue](https://github.com/kburson/aitm/issues/646)
 
 [Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/646)
 
@@ -48,3 +59,71 @@ Linked PR [#700](https://github.com/kburson/aitm/pull/700) targets trunk. The co
 [Independent exact-candidate source review](plan/source-review.md) accepted the revised inventory. Hosted CI passed. Trusted-verifier verification is tracked separately.
 
 [Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-02T15:15:04Z` and the exact landed tree.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

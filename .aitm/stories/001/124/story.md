@@ -1,27 +1,31 @@
 ---
-schema: "aitm.story/v0"
-id: 124
-title: "[M14] Compatible export and reconciliation"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/124"
-parent: 100
-children: []
-blocking: [125, 126]
-blocked-by: [123]
-created: "2026-11-10T13:58:10Z"
-updated: "2026-11-25T16:19:55.570Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M14", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "af58858131bb1cb677ce3f755942a827e5ee0ca303b9693363e5fe0b62568fc4"}
+{
+  "blocked-by": [
+    123
+  ],
+  "blocking": [
+    125,
+    126
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 124,
+  "issue": "https://github.com/kburson/aitm/issues/124",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M14] Compatible export and reconciliation",
+  "trips": []
+}
 ---
 
 # [M14] Compatible export and reconciliation
+
+[Issue](https://github.com/kburson/aitm/issues/124)
 
 [GitHub issue #124](https://github.com/kburson/aitm/issues/124) · [Parent #100](../100/story.md) · [Accepted plan leaf M14](../100/plan/multi-project-usage-monitor-implementation-plan.md#m14-versioned-exports-and-immutable-receiver-compatibility)
 
@@ -45,3 +49,63 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 **Not delivered.** The Core-compatible export and verified reconciliation outcome carries forward in #459. The original monitor export contract is retired.
 
 GitHub closed this issue as Not planned and Project 24 records the terminal state as Done. [Approved #455 assessment](../../004/455/attachments/100-child-assessment.md) · [Successor epic #456](https://github.com/kburson/aitm/issues/456).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

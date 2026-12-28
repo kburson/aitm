@@ -1,30 +1,54 @@
 ---
-schema: "aitm.story/v0"
-id: 513
-title: "[Core C100] Installed configured hosted rework and closeout walk"
-kind: "story"
-state: done
-issue: "https://github.com/kburson/aitm/issues/513"
-linked-pr: "https://github.com/kburson/aitm/pull/1138"
-parent: 490
-children: []
-blocking: [514]
-blocked-by: [242, 506, 507, 508, 509, 511, 1136]
-created: "2026-11-27T04:49:17Z"
-updated: "2026-12-10T11:31:05Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C100"}
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/reviews/2026-12-10-jit-initial-findings.md","plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/pr-1138-test-candidate.json","plan/2026-12-10-test-admission.md","plan/pr-1138-initial-verifier.json","plan/pr-1138-initial-core.json","plan/reviews/pr-1138-initial-source-acceptance.md","plan/reviews/pr-1138-initial-source-acceptance.json","plan/pr-1138-initial-reviewed-verifier.json"],"attachments":["attachments/timing/ep21-clock.json"]}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":490,"design_sources":[2],"scope_entry":"C100","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    242,
+    506,
+    507,
+    508,
+    509,
+    511,
+    1136
+  ],
+  "blocking": [
+    514
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/ep21-clock.json",
+    "draft.md",
+    "plan/2026-12-10-jit-acceptance.json",
+    "plan/2026-12-10-jit.md",
+    "plan/2026-12-10-test-admission.md",
+    "plan/pr-1138-initial-core.json",
+    "plan/pr-1138-initial-reviewed-verifier.json",
+    "plan/pr-1138-initial-verifier.json",
+    "plan/pr-1138-test-candidate.json",
+    "plan/reviews/2026-12-10-jit-initial-findings.md",
+    "plan/reviews/2026-12-10-jit-review.md",
+    "plan/reviews/pr-1138-initial-source-acceptance.json",
+    "plan/reviews/pr-1138-initial-source-acceptance.md",
+    "retro/ep21-closed-readback.json",
+    "retro/ep21-delivery.md",
+    "retro/ep21-verified-landing.json"
+  ],
+  "id": 513,
+  "issue": "https://github.com/kburson/aitm/issues/513",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/005/513/events.jsonl#L1",
+  "parent": 490,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C100] Installed configured hosted rework and closeout walk",
+  "trips": []
+}
 ---
 
 # [Core C100] Installed configured hosted rework and closeout walk
+
+[Issue](https://github.com/kburson/aitm/issues/513)
 
 **GitHub issue:** [#513](https://github.com/kburson/aitm/issues/513)
 
@@ -67,3 +91,103 @@ Partial Actual of 3,011.652 measured agent-seconds (0.83657000 hours). Measured 
 | Shared integration and closeout | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 Provider totals reflect the retained review receipts. Verified billed amounts are unknown.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

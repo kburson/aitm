@@ -1,27 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 259
-title: "[M6 V12] Qualify priced Cost replay and board-to-view parity"
-kind: "story"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/259"
-parent: 1380
-children: []
-blocking: [260]
-blocked-by: [230, 252, 258, 257, 1383, 1386, 1387]
-created: "2026-11-12T00:33:03Z"
-updated: "2026-12-21T07:22:12Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
-priority: "P2"
-origin: ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-rank: 65
+{
+  "blocked-by": [
+    230,
+    252,
+    257,
+    258,
+    1383,
+    1386,
+    1387
+  ],
+  "blocking": [
+    260
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [],
+  "id": 259,
+  "issue": "https://github.com/kburson/aitm/issues/259",
+  "kind": "story",
+  "origin": ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md",
+  "parent": 1380,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[M6 V12] Qualify priced Cost replay and board-to-view parity",
+  "trips": []
+}
 ---
 
 # [M6 V12] Qualify priced Cost replay and board-to-view parity
+
+[Issue](https://github.com/kburson/aitm/issues/259)
 
 Parent #1380 · Rank 65 within parent · 3.5 estimated agent-hours · P2
 
@@ -53,3 +62,55 @@ Replay the [usage and price cases](https://github.com/kburson/aitm/blob/planning
 No activation or release grant. Recheck scope, authorization, estimate, validation and dependencies in an independently accepted item-specific plan before implementation.
 
 [Reviewed product order and acceptance](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-21-viewer-delivery.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

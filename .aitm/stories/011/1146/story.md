@@ -1,28 +1,77 @@
 ---
-schema: "aitm.story/v0"
-id: 1146
-title: "[Core] Reduce installed Core read latency"
-kind: "story"
-state: "done"
-linked-pr: "https://github.com/kburson/aitm/pull/1174"
-issue: "https://github.com/kburson/aitm/issues/1146"
-parent: null
-children: []
-blocking: []
-blocked-by: [23, 55, 56, 59, 60, 61, 62, 65, 66, 67, 240, 691, 831, 1104]
-created: "2026-12-10T13:40:26Z"
-updated: "2026-12-15T01:38:41Z"
-last-branch: "codex/1146-installed-reads"
-estimate: {"agent-hours": 4, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/004/491/plan/2026-12-10-performance-replan-draft.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode": "owner-directed-manual-inheritance", "parent": 491, "design_sources": [2], "scope_entry": "EP22/C52-read-path", "evidence": ".aitm/stories/004/491/plan/2026-12-10-performance-replan-draft.md"}
+{
+  "blocked-by": [
+    23,
+    55,
+    56,
+    59,
+    60,
+    61,
+    62,
+    65,
+    66,
+    67,
+    240,
+    691,
+    831,
+    1104
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/2026-12-10-broader-feasibility.json",
+    "plan/2026-12-10-broader-feasibility.md",
+    "plan/2026-12-10-feasibility.json",
+    "plan/2026-12-10-feasibility.md",
+    "plan/2026-12-10-standalone-delivery-plan.md",
+    "plan/2026-12-10-standalone-interleaved.json",
+    "plan/2026-12-10-standalone-spike-data.json",
+    "plan/2026-12-10-worker-fallback.md",
+    "plan/2026-12-14-delivery.md",
+    "plan/2026-12-14-git-timing/README.md",
+    "plan/2026-12-14-git-timing/adapter-internal.csv",
+    "plan/2026-12-14-git-timing/adapter-trace.csv",
+    "plan/2026-12-14-git-timing/adapters.csv",
+    "plan/2026-12-14-git-timing/commands.csv",
+    "plan/2026-12-14-git-timing/diagnostics.csv",
+    "plan/2026-12-14-git-timing/environment.json",
+    "plan/2026-12-14-git-timing/launch.csv",
+    "plan/2026-12-14-git-timing/method.md",
+    "plan/2026-12-14-git-timing/reads.csv",
+    "plan/2026-12-14-git-timing/scale.csv",
+    "plan/2026-12-14-git-timing/sequence.csv",
+    "plan/2026-12-14-git-timing/validation.csv",
+    "plan/2026-12-14-installed-checkpoint.json",
+    "plan/2026-12-14-installed-checkpoint.md",
+    "plan/2026-12-14-jit-review.md",
+    "plan/reviews/2026-12-10-broader-feasibility-review.md",
+    "plan/reviews/2026-12-10-feasibility-jit.md",
+    "plan/reviews/2026-12-10-standalone-spike-plan-review.md",
+    "retro/checks.md",
+    "retro/delivery.md",
+    "retro/initial.json",
+    "retro/installed.json",
+    "retro/paired.json",
+    "retro/reverified.json",
+    "retro/reviews.md"
+  ],
+  "id": 1146,
+  "issue": "https://github.com/kburson/aitm/issues/1146",
+  "kind": "story",
+  "origin": ".aitm/stories/004/491/plan/2026-12-10-performance-replan-draft.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core] Reduce installed Core read latency",
+  "trips": []
+}
 ---
 
 # [Core] Reduce installed Core read latency
+
+[Issue](https://github.com/kburson/aitm/issues/1146)
 
 Originating epic #491. This completed follow-up had its own timing design and does not gate Core M1. Historic estimate four implementation agent-hours, P1/S.
 
@@ -74,3 +123,71 @@ The [standalone spike and delivery plan](plan/2026-12-10-standalone-delivery-pla
 The [December 14 installed checkpoint](plan/2026-12-14-installed-checkpoint.md) improved median show, list and bound explain by 18.2%, 13.7% and 29.3%. Every sample still exceeded 135 ms. Retain Planning pending a new approach or an explicit change to the standalone acceptance target. [Raw observations](plan/2026-12-14-installed-checkpoint.json).
 
 The [Git timing spike](plan/2026-12-14-git-timing/README.md) measured 11 native scenarios, seven write sizes and four installed read paths on both builds. Trunk median Git wait was 184 ms for show, 188 ms for list, 342 ms for backlog explain and 797 ms for bound explain. Use the [measured subsystem expectations](plan/2026-12-14-git-timing/reads.csv) and [adapter timings](plan/2026-12-14-git-timing/adapters.csv) for investigation on the reference machine. The existing standalone checkpoint and release gates remain unchanged.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

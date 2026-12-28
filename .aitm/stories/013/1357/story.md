@@ -1,27 +1,34 @@
 ---
-schema: "aitm.story/v0"
-id: 1357
-title: "Local 1 · Identify the private build and read current project inputs"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1357"
-parent: 1356
-rank: 10
-children: []
-blocking: [1358]
-created: "2026-12-20T00:33:33Z"
-updated: "2026-12-20T05:34:08Z"
-estimate: {"agent-hours": 4, "size": "M", "scope": "preliminary implementation"}
-priority: "P2"
-origin: ".aitm/stories/013/1356/plan/implementation.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [
+    1358
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/agent-cost.md",
+    "retro/checks.json",
+    "retro/qualification.md",
+    "retro/trunk-jobs.json",
+    "retro/verified.json"
+  ],
+  "id": 1357,
+  "issue": "https://github.com/kburson/aitm/issues/1357",
+  "kind": "story",
+  "origin": ".aitm/stories/013/1356/plan/implementation.md",
+  "parent": 1356,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Local 1 · Identify the private build and read current project inputs",
+  "trips": []
+}
 ---
 
 # Local 1 · Identify the private build and read current project inputs
+
+[Issue](https://github.com/kburson/aitm/issues/1357)
 
 Prove the private build and a one-shot GET-only reader in a fresh process, following #1363. The selected local GitHub CLI login may have write permissions.
 
@@ -51,3 +58,79 @@ Delivered in [PR #1364](https://github.com/kburson/aitm/pull/1364) at 0ce4be86f8
 | Grok 4.7 · b31fc19bf | 8,832 | 24,408 | 7,379 | 0.03315204 | Unknown |
 
 Codex usage cannot be attributed separately. No inferred total.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

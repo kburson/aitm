@@ -1,26 +1,138 @@
 ---
-schema: "aitm.story/v0"
-id: 100
-title: "Multi-project agent usage monitor"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/100"
-parent: null
-children: [111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 134, 137, 182, 194, 199, 201, 202, 203, 209, 210, 269, 282, 300, 303, 304, 310, 320, 325, 326, 329, 330, 331, 335]
-blocking: []
-blocked-by: [101, 102, 456]
-created: "2026-11-10T00:36:14Z"
-updated: "2026-11-26T15:06:19.931Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/000/83/design/usage-capture-design.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": ["design/multi-project-usage-monitor-design.md"], "plan": ["plan/multi-project-usage-monitor-implementation-plan.md", "plan/2026-11-19-100-portable-service-amendment.md", "plan/2026-11-25-100-session-owned-scope-disposition.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    101,
+    102,
+    456
+  ],
+  "blocking": [],
+  "children": [
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    134,
+    137,
+    182,
+    194,
+    199,
+    201,
+    202,
+    203,
+    209,
+    210,
+    269,
+    282,
+    300,
+    303,
+    304,
+    310,
+    320,
+    325,
+    326,
+    329,
+    330,
+    331,
+    335
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/independent-deployment-enhancement.md",
+    "design/multi-project-usage-monitor-design.md",
+    "design/reviews/sar-2026-11-09-monitor-spec/review-manifest.md",
+    "design/reviews/spr-2026-11-09-monitor-spec/author-response-1.md",
+    "design/reviews/spr-2026-11-09-monitor-spec/author-response-2.md",
+    "design/reviews/spr-2026-11-09-monitor-spec/coverage-1.json",
+    "design/reviews/spr-2026-11-09-monitor-spec/coverage-2.json",
+    "design/reviews/spr-2026-11-09-monitor-spec/coverage-3.json",
+    "design/reviews/spr-2026-11-09-monitor-spec/review-manifest.md",
+    "design/reviews/spr-2026-11-09-monitor-spec/reviewer-response-1.md",
+    "design/reviews/spr-2026-11-09-monitor-spec/reviewer-response-2.md",
+    "design/reviews/spr-2026-11-09-monitor-spec/reviewer-response-3.md",
+    "design/reviews/xpr-2026-11-09-monitor-spec/author-response-1.md",
+    "design/reviews/xpr-2026-11-09-monitor-spec/coverage-1.json",
+    "design/reviews/xpr-2026-11-09-monitor-spec/coverage-2.json",
+    "design/reviews/xpr-2026-11-09-monitor-spec/native-acceptance.json",
+    "design/reviews/xpr-2026-11-09-monitor-spec/review-manifest.md",
+    "design/reviews/xpr-2026-11-09-monitor-spec/reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-09-monitor-spec/reviewer-response-2.md",
+    "design/reviews/xpr-2026-11-09-monitor-spec/revision-1.diff",
+    "draft.md",
+    "plan/2026-11-14-100-qualified-cost-acceptance-r1.md",
+    "plan/2026-11-14-100-qualified-cost-acceptance-r2.md",
+    "plan/2026-11-14-100-qualified-cost-release-alternative.md",
+    "plan/2026-11-14-100-qualified-monitor-activation.md",
+    "plan/2026-11-14-100-qualified-monitor-completion-proposal.md",
+    "plan/2026-11-19-100-portable-service-amendment.md",
+    "plan/2026-11-25-100-session-owned-scope-disposition.md",
+    "plan/independent-deployment-enhancement.md",
+    "plan/isolated-source-issuer-native-activation.json",
+    "plan/leaf-issue-receipt.json",
+    "plan/leaf-stories.md",
+    "plan/multi-project-usage-monitor-implementation-plan.md",
+    "plan/project-metadata-receipt.json",
+    "plan/qualified-cost-policy-split-native.json",
+    "plan/qualified-cost-reacceptance-receipt.json",
+    "plan/qualified-cost-release-graph.json",
+    "plan/qualified-cost-review-r1.md",
+    "plan/qualified-cost-review-r2.md",
+    "plan/qualified-monitor-carrier-readback.json",
+    "plan/qualified-monitor-completion-independent-review.md",
+    "plan/qualified-monitor-completion-readback.json",
+    "plan/qualified-monitor-completion-review-receipt.json",
+    "plan/reviews/sar-2026-11-10-monitor-plan/review-manifest.md",
+    "plan/reviews/sar-2026-11-10-monitor-plan/revision.diff",
+    "plan/reviews/spr-2026-11-10-monitor-plan/author-response-1.md",
+    "plan/reviews/spr-2026-11-10-monitor-plan/author-response-2.md",
+    "plan/reviews/spr-2026-11-10-monitor-plan/coverage-1.json",
+    "plan/reviews/spr-2026-11-10-monitor-plan/coverage-2.json",
+    "plan/reviews/spr-2026-11-10-monitor-plan/coverage-3.json",
+    "plan/reviews/spr-2026-11-10-monitor-plan/review-manifest.md",
+    "plan/reviews/spr-2026-11-10-monitor-plan/reviewer-response-1.md",
+    "plan/reviews/spr-2026-11-10-monitor-plan/reviewer-response-2.md",
+    "plan/reviews/spr-2026-11-10-monitor-plan/reviewer-response-3.md",
+    "plan/reviews/spr-2026-11-10-monitor-plan/revision-1.diff",
+    "plan/reviews/spr-2026-11-10-monitor-plan/revision-2.diff",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/author-response-1.md",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/coverage-1.json",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/coverage-2.json",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/native-acceptance.json",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/review-manifest.md",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/reviewer-response-1.md",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/reviewer-response-2.md",
+    "plan/reviews/xpr-2026-11-10-monitor-plan/revision-1.diff"
+  ],
+  "id": 100,
+  "issue": "https://github.com/kburson/aitm/issues/100",
+  "kind": "epic",
+  "origin": ".aitm/stories/000/83/design/usage-capture-design.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Multi-project agent usage monitor",
+  "trips": []
+}
 ---
 
 # Multi-project agent usage monitor
+
+[Issue](https://github.com/kburson/aitm/issues/100)
 
 ## Closeout
 
@@ -145,3 +257,79 @@ Owner direction on 2026-11-19. The monitor service is one Python program. The ho
 [Successor Epic #456](https://github.com/kburson/aitm/issues/456) owns the lightweight capture, reporting, and producer outcomes. The ten legacy monitor contracts have an approved **Not delivered** disposition. [Disposition and verified dependency rebaseline](plan/2026-11-25-100-session-owned-scope-disposition.md).
 
 GitHub confirmed all ten legacy monitor issues closed as **Not delivered**. [Successor Epic #456](https://github.com/kburson/aitm/issues/456) carries the retained work.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

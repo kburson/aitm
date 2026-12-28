@@ -1,26 +1,36 @@
 ---
-schema: "aitm.story/v0"
-id: 456
-title: "[Epic] Session-owned agent activity and cost reporting"
-kind: "epic"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/456"
-parent: null
-children: [457, 458, 459, 461]
-blocking: [2, 100]
-blocked-by: []
-created: "2026-11-25T16:06:13Z"
-updated: "2026-11-26T15:06:19.931Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/004/455/attachments/455-findings.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    2,
+    100
+  ],
+  "children": [
+    457,
+    458,
+    459,
+    461
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/2026-11-26-delivery-sign-off.md"
+  ],
+  "id": 456,
+  "issue": "https://github.com/kburson/aitm/issues/456",
+  "kind": "epic",
+  "origin": ".aitm/stories/004/455/attachments/455-findings.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Session-owned agent activity and cost reporting",
+  "trips": []
+}
 ---
 
 # [Epic] Session-owned agent activity and cost reporting
+
+[Issue](https://github.com/kburson/aitm/issues/456)
 
 [GitHub #456](https://github.com/kburson/aitm/issues/456)
 
@@ -49,3 +59,63 @@ GitHub issue closed at `2026-11-26T14:33:12Z`. Project 24 read back **Done** wit
 ## Core producer prerequisite
 
 The completed #456 delivery directly satisfies the Core #2 producer prerequisite. The former gate through #100 was retired when #100 closed as superseded. #230 retains live receiver qualification.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

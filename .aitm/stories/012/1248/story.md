@@ -1,26 +1,44 @@
 ---
-schema: "aitm.story/v0"
-id: 1248
-title: "[Adoption] Commit default and user TOML and gate native Done on all 14 guards"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1248"
-parent: 1243
-children: []
-blocking: [1249]
-created: "2026-12-18T00:29:10Z"
-updated: "2026-12-18T04:59:29.090Z"
-estimate: {"agent-hours": 8, "size": "L", "scope": "preliminary implementation"}
-priority: "P1"
-origin: ".aitm/stories/012/1243/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1245, 1246, 1247]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1245,
+    1246,
+    1247
+  ],
+  "blocking": [
+    1249
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/reviews/grok-18e1c631b.md",
+    "plan/reviews/grok-d8d5e67e8.md",
+    "plan/reviews/source.md",
+    "retro/agent-cost.md",
+    "retro/delivery.md",
+    "retro/isolated-apply.json",
+    "retro/isolated-replay.json",
+    "retro/pr-checks.json",
+    "retro/qualification.json",
+    "retro/selector.jsonl",
+    "retro/verified-pr.json"
+  ],
+  "id": 1248,
+  "issue": "https://github.com/kburson/aitm/issues/1248",
+  "kind": "story",
+  "origin": ".aitm/stories/012/1243/story.md",
+  "parent": 1243,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Adoption] Commit default and user TOML and gate native Done on all 14 guards",
+  "trips": []
+}
 ---
 
 # [Adoption] Commit default and user TOML and gate native Done on all 14 guards
+
+[Issue](https://github.com/kburson/aitm/issues/1248)
 
 Parent #1243 · P1 · Rank 50 · L · Preliminary 8 implementation agent-hours. Prioritize before the next delivery wave.
 
@@ -40,3 +58,79 @@ Blocked by #1245, #1246, #1247.
 This is bootstrap planning. Re-estimate before native pickup and respect the configured leaf limit. Production activation requires separate authorization.
 
 [Delivery and signoff](retro/delivery.md) · [Agent Cost](retro/agent-cost.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

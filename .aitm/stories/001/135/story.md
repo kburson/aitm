@@ -1,27 +1,33 @@
 ---
-schema: "aitm.story/v0"
-id: 135
-title: "[M04-LA] Linux Claude Code linked request and adapter bridge"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/135"
-parent: 301
-children: []
-blocking: []
-blocked-by: [114]
-created: "2026-11-10T15:38:59Z"
-updated: "2026-11-26T14:43:42.024Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan-split", "story": 100, "key": "M04-LA", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "source-leaf": 114, "jit-sha256": "4b3a626d562c108b8a499c3cf03155cadcabf5b18cf1babf47b6f5ac77b04cf2"}
+{
+  "blocked-by": [
+    114
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/full-auto-linux-refine-1-135-registration.json",
+    "attachments/timing/full-auto-linux-refine-1-135.json",
+    "plan/2026-11-11-135-refine.md",
+    "plan/project-refine-current-readback.json"
+  ],
+  "id": 135,
+  "issue": "https://github.com/kburson/aitm/issues/135",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 301,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M04-LA] Linux Claude Code linked request and adapter bridge",
+  "trips": []
+}
 ---
 
 # [M04-LA] Linux Claude Code linked request and adapter bridge
+
+[Issue](https://github.com/kburson/aitm/issues/135)
 
 [Epic #100](https://github.com/kburson/aitm/issues/100) · [M04 #114](https://github.com/kburson/aitm/issues/114) · [M19 #129](https://github.com/kburson/aitm/issues/129)
 
@@ -48,3 +54,63 @@ This work stays open under [#301](https://github.com/kburson/aitm/issues/301). T
 **Not delivered.** The legacy monitor adapter bridge was not delivered. The live Linux proof carries forward in [#466](https://github.com/kburson/aitm/issues/466) through the shipped session-owned accounting path.
 
 GitHub records the closure as Not planned. Project 24 records the terminal state as Done. [Session-owned scope decision](https://github.com/kburson/aitm/blob/planning/.aitm/stories/001/100/plan/2026-11-25-100-session-owned-scope-disposition.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

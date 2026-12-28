@@ -1,26 +1,32 @@
 ---
-schema: "aitm.story/v0"
-id: 1465
-title: "[Spike] Identify the minimum security controls for installed AITM adoption (#1458)"
-kind: "spike"
-state: "backlog"
-issue: "https://github.com/kburson/aitm/issues/1465"
-parent: null
-rank: null
-priority: null
-children: []
-blocking: []
-created: "2026-12-27T00:26:08Z"
-estimate: {"agent-hours": null, "size": null}
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/SHA256SUMS", "attachments/findings.md", "attachments/reviewer-response-1.md", "attachments/reviewer-response-2.md", "attachments/run-1.json", "attachments/run-2.json"]}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
-updated: "2026-12-27T00:31:29Z"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/findings.md",
+    "attachments/reviewer-response-1.md",
+    "attachments/reviewer-response-2.md",
+    "attachments/run-1.json",
+    "attachments/run-2.json"
+  ],
+  "id": 1465,
+  "issue": "https://github.com/kburson/aitm/issues/1465",
+  "kind": "spike",
+  "origin": ".aitm/stories/014/1465/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "backlog",
+  "title": "[Spike] Identify the minimum security controls for installed AITM adoption (#1458)",
+  "trips": []
+}
 ---
 
 # [Spike] Identify the minimum security controls for installed AITM adoption (#1458)
+
+[Issue](https://github.com/kburson/aitm/issues/1465)
 
 ## Decision to make
 
@@ -45,3 +51,55 @@ Investigation only. No implementation, new prerequisite, rank, permission change
 Use one local coordinator with the installed APIs. Keep independent signed verification and duplicate prevention. Exclude generic pilot cleanup and any new signing service. Grok revised its initial estimate after accounting for the complete integration. Its revised range is 23.1–32.5 active agent-hours. Excluding a legacy route change outside the configured path gives **22.5–31.5 active agent-hours through #1402**, including 14.1–18.8 for the connection. This exceeds the existing #1458 stop. No funding or implementation approval is implied.
 
 [Findings and estimate](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1465/attachments/findings.md) · [Independent Grok assessment](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1465/attachments/reviewer-response-1.md) · [Reconciliation](https://github.com/kburson/aitm/blob/planning/.aitm/stories/014/1465/attachments/reviewer-response-2.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,24 +1,28 @@
 ---
-schema: "aitm.story/v0"
-id: 1348
-title: "[Spike] Test incremental adoption of the existing AITM backlog"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1348"
-parent: null
-children: []
-blocking: []
-created: "2026-12-19T20:57:44Z"
-updated: "2026-12-19T21:04:26Z"
-estimate: {"hours": 2, "basis": "clock", "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/1/story.md"
-files: {"events": "events.jsonl", "plan": []}
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/findings.md"
+  ],
+  "id": 1348,
+  "issue": "https://github.com/kburson/aitm/issues/1348",
+  "kind": "spike",
+  "origin": ".aitm/stories/000/1/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Test incremental adoption of the existing AITM backlog",
+  "trips": []
+}
 ---
 
 # [Spike] Test incremental adoption of the existing AITM backlog
+
+[Issue](https://github.com/kburson/aitm/issues/1348)
 
 Internal use of AITM under #1 · P1 · S · Two research hours maximum. Independent of the completed #1243 bootstrap.
 
@@ -34,3 +38,71 @@ Can an existing story become native independently while preserving its number, d
 Research only. No product edits, production activation, live migration, hosted delivery, or changes to the existing pilot.
 
 [Research findings](retro/findings.md) · [Independent review and shared cost](../1350/retro/execution.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

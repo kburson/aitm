@@ -1,26 +1,38 @@
 ---
-schema: "aitm.story/v0"
-id: 443
-title: "Report agent effort and usage with compatible snapshot exports"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/443"
-parent: 435
-children: []
-blocking: [445]
-blocked-by: [442]
-created: "2026-11-25T03:17:34Z"
-updated: "2026-11-25T14:05:15.252Z"
-last-branch: "planning"
-estimate: {"agent-hours": 3, "size": "M"}
-priority: null
-origin: ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-25-effort-report.md"], "attachments": ["attachments/pr-452-source-review.md", "attachments/trusted-pr-452.json", "attachments/pr-452-test-mix.json", "attachments/timing/443-delivery-native-engagement-20261125-443.json", "attachments/443-agent-cost.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    442
+  ],
+  "blocking": [
+    445
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/443-agent-cost.json",
+    "attachments/pr-452-source-review.md",
+    "attachments/pr-452-test-mix.json",
+    "attachments/timing/443-delivery-native-engagement-20261125-443.json",
+    "attachments/trusted-pr-452.json",
+    "plan/2026-11-25-effort-report.md",
+    "retro/2026-11-25-delivery-sign-off.md"
+  ],
+  "id": 443,
+  "issue": "https://github.com/kburson/aitm/issues/443",
+  "kind": "story",
+  "origin": ".aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md",
+  "parent": 435,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Report agent effort and usage with compatible snapshot exports",
+  "trips": []
+}
 ---
 
 # Report agent effort and usage with compatible snapshot exports
+
+[Issue](https://github.com/kburson/aitm/issues/443)
 
 [GitHub #443](https://github.com/kburson/aitm/issues/443) · [Source plan](https://github.com/kburson/aitm/blob/65951b8f/.aitm/stories/004/426/plan/2026-11-24-agent-effort-cost-implementation-plan.md)
 
@@ -72,3 +84,95 @@ Cached input counts provider-reported cache reads. New input counts input withou
 **Observed delivery engagement 0.3647 agent-hours.** The subtotal includes concurrent independent agent activity and excludes explicitly timed passive CI waits. The delivery turn is measured through retained activity at 2026-11-25T14:04:41.908Z. **Verified billed story cost is unknown.**
 
 Codex estimates use GPT-6.2 Sol standard API rates per request with cached inputs priced separately. Amounts cover retained requests through the measurement cutoff. [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [Engagement evidence](attachments/timing/443-delivery-native-engagement-20261125-443.json) · [Cost calculation inputs](attachments/443-agent-cost.json)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

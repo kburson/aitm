@@ -1,24 +1,28 @@
 ---
-schema: "aitm.story/v0"
-id: 1363
-title: "[Spike] Prove read-only GitHub access for #1357 against #1239"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1363"
-parent: null
-children: []
-blocking: []
-created: "2026-12-20T04:53:20Z"
-updated: "2026-12-20T04:57:22Z"
-estimate: {"hours": 2, "basis": "clock", "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/013/1357/story.md"
-files: {"events": "events.jsonl", "plan": []}
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "retro/findings.md"
+  ],
+  "id": 1363,
+  "issue": "https://github.com/kburson/aitm/issues/1363",
+  "kind": "spike",
+  "origin": ".aitm/stories/013/1357/story.md",
+  "parent": null,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Prove read-only GitHub access for #1357 against #1239",
+  "trips": []
+}
 ---
 
 # [Spike] Prove read-only GitHub access for #1357 against #1239
+
+[Issue](https://github.com/kburson/aitm/issues/1363)
 
 Independent research for #1 and #1357 after the #1356 review · P1 · S · Two research hours maximum.
 
@@ -31,3 +35,71 @@ Can a fresh, explicitly authorized local process read the actual issue, parent, 
 No product changes, activation, new credential grants, migration, delivery or live writes outside spike tracking.
 
 [Findings and cost](retro/findings.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

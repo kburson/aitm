@@ -1,27 +1,45 @@
 ---
-schema: "aitm.story/v0"
-id: 115
-title: "[M05] Grok evidence adapter"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/115"
-parent: 100
-children: []
-blocking: [120, 121, 137, 326, 329]
-blocked-by: [114]
-created: "2026-11-10T13:57:54Z"
-updated: "2026-11-10T18:07:37+00:00"
-last-branch: "planning"
-estimate: {"agent-hours": 3.75, "size": "M"}
-priority: null
-origin: ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/carrier-capture.md", "plan/jit.md", "plan/jit-review.md", "plan/linux-carrier-split.json", "plan/delivery-checklist.md"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"kind": "accepted-parent-plan", "story": 100, "key": "M05", "path": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md", "publication": "be326aa06bbf0180969ecadb8df74cf4a37a62c4", "raw-sha256": "8899a4d1c35c2e2508d0ae3278f91261795e22bdba9955e96264cb4e414e5f21", "section-sha256": "ec3fe35d7eda1c6ab8b87f266a2dcd28fb97c00d37563551ae3036771983bb06"}
+{
+  "blocked-by": [
+    114
+  ],
+  "blocking": [
+    120,
+    121,
+    137,
+    326,
+    329
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/carrier-capture.md",
+    "plan/delivery-checklist.md",
+    "plan/jit-review.md",
+    "plan/jit-round-1.md",
+    "plan/jit.md",
+    "plan/linux-carrier-split.json",
+    "plan/post-ci-source-review.md",
+    "plan/source-review-attempt-1.md",
+    "retro/2026-11-10-grok-adapter.md",
+    "retro/2026-11-10-grok-pricing.md"
+  ],
+  "id": 115,
+  "issue": "https://github.com/kburson/aitm/issues/115",
+  "kind": "story",
+  "origin": ".aitm/stories/001/100/plan/multi-project-usage-monitor-implementation-plan.md",
+  "parent": 100,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[M05] Grok evidence adapter",
+  "trips": []
+}
 ---
 
 # [M05] Grok evidence adapter
+
+[Issue](https://github.com/kburson/aitm/issues/115)
 
 [GitHub issue #115](https://github.com/kburson/aitm/issues/115) · [Parent #100](../100/story.md) · [Accepted plan leaf M05](../100/plan/multi-project-usage-monitor-implementation-plan.md#m05-grok-whole-turn-adapter)
 
@@ -45,3 +63,111 @@ This Backlog record is bound to the accepted parent plan at `be326aa06bbf0180969
 [Controlled macOS Grok marker capture](plan/carrier-capture.md). Pickup review and native Linux carrier evidence remain open.
 
 The exact macOS pickup passed independent review. [#137 M05-LG](../137/story.md) owns the Linux carrier, and #129 requires its delivery. [Reviewed pickup](plan/jit.md) · [Review](plan/jit-review.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

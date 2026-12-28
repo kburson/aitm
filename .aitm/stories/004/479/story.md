@@ -1,31 +1,59 @@
 ---
-schema: "aitm.story/v0"
-id: 479
-title: "[Epic] Core — Configured state transitions"
-kind: "epic"
-state: done
-issue: "https://github.com/kburson/aitm/issues/479"
-parent: 1
-children: [37, 38, 76, 503, 504]
-blocking: []
-blocked-by: [15, 23, 27, 35, 497, 500, 502]
-created: "2026-11-27T04:48:46Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 17.5, "size": "Feature"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP10"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-28-pickup.md", "plan/2026-11-28-pr-584-verification.md", "plan/2026-11-28-pr-584-source-sar.md", "plan/2026-11-28-pr-584-hosted.json", "plan/2026-11-28-pr-584-verifier.json", "plan/2026-11-28-pr-584-premerge-verifier.json", "plan/2026-11-28-pr-584-source-sar.json", "plan/2026-11-28-pr-584-branch-gates.json", "plan/2026-11-28-pr-584-delivery.json", "plan/2026-11-28-pr-584-native-link.json", "plan/2026-11-28-pr-584-readiness.json", "plan/2026-11-28-pr-584-ep10-composition.json", "plan/2026-11-28-pr-584-composed-proof.json", "plan/2026-11-28-pr-584-postmerge-verifier.json"], "attachments": []}
-expansions: []
-trips: []
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP10","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
-linked-pr: "https://github.com/kburson/aitm/pull/584"
-rank: 110
+{
+  "blocked-by": [
+    15,
+    23,
+    27,
+    35,
+    497,
+    500,
+    502
+  ],
+  "blocking": [],
+  "children": [
+    37,
+    38,
+    76,
+    503,
+    504
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/timing/epic-1-native-recovery-20261129-479.json",
+    "draft.md",
+    "plan/2026-11-28-pickup.md",
+    "plan/2026-11-28-pr-584-branch-gates.json",
+    "plan/2026-11-28-pr-584-composed-proof.json",
+    "plan/2026-11-28-pr-584-delivery.json",
+    "plan/2026-11-28-pr-584-ep10-composition.json",
+    "plan/2026-11-28-pr-584-hosted.json",
+    "plan/2026-11-28-pr-584-native-link.json",
+    "plan/2026-11-28-pr-584-postmerge-verifier.json",
+    "plan/2026-11-28-pr-584-premerge-verifier.json",
+    "plan/2026-11-28-pr-584-readiness.json",
+    "plan/2026-11-28-pr-584-source-sar.json",
+    "plan/2026-11-28-pr-584-source-sar.md",
+    "plan/2026-11-28-pr-584-verification.md",
+    "plan/2026-11-28-pr-584-verifier.json",
+    "retro/2026-11-28-delivery.md"
+  ],
+  "id": 479,
+  "issue": "https://github.com/kburson/aitm/issues/479",
+  "kind": "epic",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/004/479/events.jsonl#L1",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] Core — Configured state transitions",
+  "trips": []
+}
 ---
 
 # [Epic] Core — Configured state transitions
+
+[Issue](https://github.com/kburson/aitm/issues/479)
 
 **GitHub issue:** [#479](https://github.com/kburson/aitm/issues/479)
 
@@ -59,3 +87,79 @@ Estimate: **17.5 implementation agent-hours**, including verification and review
 ## Verified delivery
 
 [Scoped JIT](plan/2026-11-28-pickup.md) · [Coordinator sign-off and Agent Cost](retro/2026-11-28-delivery.md) · [Native Linked PR #584](https://github.com/kburson/aitm/pull/584).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

@@ -1,30 +1,65 @@
 ---
-schema: "aitm.story/v0"
-id: 60
-title: "[Core C50] Shared-store conflicts and publication recovery qualification"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1125"
-issue: "https://github.com/kburson/aitm/issues/60"
-parent: 488
-children: []
-blocking: [68, 69]
-blocked-by: [22, 39, 58]
-created: "2026-11-09T08:03:41Z"
-updated: "2026-12-10T04:20:17Z"
-last-branch: "planning"
-last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
-estimate: {"agent-hours": 3.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c50-shared-store-conflicts-and-publication-recovery-qualification"
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-jit-acceptance.json","plan/2026-12-09-jit.md","plan/2026-12-09-local-matrix-timing.txt","plan/2026-12-09-native-history-observer.txt","plan/2026-12-09-pr-1125-core-final.json","plan/2026-12-09-pr-1125-core-plan.json","plan/2026-12-09-pr-1125-core-run.json","plan/2026-12-09-pr-1125-reviewed-verifier.json","plan/2026-12-09-runtime-investigation.md","plan/c50-hosted-regression-selection.json","plan/c50-regression-and-release-benchmark.md","plan/reviews/2026-12-09-jit.md","plan/reviews/2026-12-09-pr-1125-source-final.json","plan/reviews/2026-12-09-pr-1125-source-final.md","plan/reviews/c50-regression-revision-accepted.json","plan/reviews/c50-regression-revision-round-1.md","plan/reviews/c50-regression-revision-round-2.md"],"attachments":["attachments/timing/2026-12-09-60-active-clock.json"]}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C50", "parent": 488}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":488,"design_sources":[2],"scope_entry":"C50","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    22,
+    39,
+    58
+  ],
+  "blocking": [
+    68,
+    69,
+    1146
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/2026-12-09-60-active-clock.json",
+    "draft.md",
+    "plan/2026-12-09-jit-acceptance.json",
+    "plan/2026-12-09-jit.md",
+    "plan/2026-12-09-local-matrix-timing.txt",
+    "plan/2026-12-09-native-history-observer.txt",
+    "plan/2026-12-09-pr-1125-core-final.json",
+    "plan/2026-12-09-pr-1125-core-plan.json",
+    "plan/2026-12-09-pr-1125-core-run.json",
+    "plan/2026-12-09-pr-1125-reviewed-verifier.json",
+    "plan/2026-12-09-runtime-investigation.md",
+    "plan/c50-hosted-regression-selection.json",
+    "plan/c50-regression-and-release-benchmark.md",
+    "plan/reviews/2026-12-09-jit.md",
+    "plan/reviews/2026-12-09-pr-1125-source-final.json",
+    "plan/reviews/2026-12-09-pr-1125-source-final.md",
+    "plan/reviews/c50-regression-revision-accepted.json",
+    "plan/reviews/c50-regression-revision-round-1.md",
+    "plan/reviews/c50-regression-revision-round-2.md",
+    "retro/2026-12-09-60-delivery.json",
+    "retro/2026-12-09-60-delivery.md"
+  ],
+  "id": 60,
+  "issue": "https://github.com/kburson/aitm/issues/60",
+  "kind": "story",
+  "last-worktree": "b83b3b80a45f8580369093645c151ecf16e60615ad2212296ae2364a2cf7e415",
+  "origin": ".aitm/stories/000/2/plan/core-implementation-plan.md",
+  "parent": 488,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C50] Shared-store conflicts and publication recovery qualification",
+  "trips": []
+}
 ---
 
 # [Core C50] Shared-store conflicts and publication recovery qualification
+
+[Issue](https://github.com/kburson/aitm/issues/60)
 
 ## Accepted workflow reconciliation
 
@@ -119,3 +154,97 @@ Recorded 2546.471 active agent seconds (0.707353 agent-hours) from completed age
 | Codex implementer | 8,534,016 | 225,754 | 21,281 | Unknown |
 | Grok independent review | 3,088,128 | 477,035 | 67,301 | Unknown |
 | Shared coordination | Unknown | Unknown | Unknown | Unknown |
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 3.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

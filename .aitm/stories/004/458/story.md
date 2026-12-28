@@ -1,26 +1,48 @@
 ---
-schema: "aitm.story/v0"
-id: 458
-title: "Publish pinned story effort and cost reports"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/458"
-parent: 456
-children: []
-blocking: [459]
-blocked-by: [457]
-created: "2026-11-25T16:06:40Z"
-updated: "2026-11-26T04:21:29.679Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/004/455/attachments/455-findings.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-11-25-pinned-story-effort-cost.md"], "plan": ["plan/2026-11-25-pinned-story-effort-cost-plan.md"], "attachments": []}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    457
+  ],
+  "blocking": [
+    459
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/qualification/458-agent-cost.json",
+    "attachments/qualification/458-delivery-readback.json",
+    "attachments/qualification/458-delivery.md",
+    "attachments/qualification/458-independent-source-review.md",
+    "attachments/qualification/458-portability.json",
+    "attachments/qualification/458-trusted-ci.json",
+    "design/2026-11-25-pinned-story-effort-cost.md",
+    "design/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-review-619e5e7edf5b675344a5e085d33d265d/review-619e5e7edf5b675344a5e085d33d265d-author-response-1.md",
+    "design/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-review-619e5e7edf5b675344a5e085d33d265d/review-619e5e7edf5b675344a5e085d33d265d-review-manifest.md",
+    "design/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-review-619e5e7edf5b675344a5e085d33d265d/review-619e5e7edf5b675344a5e085d33d265d-reviewer-response-1.md",
+    "design/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-review-619e5e7edf5b675344a5e085d33d265d/review-619e5e7edf5b675344a5e085d33d265d-reviewer-response-2.md",
+    "plan/2026-11-25-pinned-story-effort-cost-plan.md",
+    "plan/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-plan-review-844ccd1b697dc6e97c24b0bfb13a62fd/review-844ccd1b697dc6e97c24b0bfb13a62fd-author-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-plan-review-844ccd1b697dc6e97c24b0bfb13a62fd/review-844ccd1b697dc6e97c24b0bfb13a62fd-review-manifest.md",
+    "plan/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-plan-review-844ccd1b697dc6e97c24b0bfb13a62fd/review-844ccd1b697dc6e97c24b0bfb13a62fd-reviewer-response-1.md",
+    "plan/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-plan-review-844ccd1b697dc6e97c24b0bfb13a62fd/review-844ccd1b697dc6e97c24b0bfb13a62fd-reviewer-response-2.md",
+    "retro/2026-11-25-delivery-sign-off.md"
+  ],
+  "id": 458,
+  "issue": "https://github.com/kburson/aitm/issues/458",
+  "kind": "story",
+  "origin": ".aitm/stories/004/455/attachments/455-findings.md",
+  "parent": 456,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Publish pinned story effort and cost reports",
+  "trips": []
+}
 ---
 
 # Publish pinned story effort and cost reports
+
+[Issue](https://github.com/kburson/aitm/issues/458)
 
 [GitHub #458](https://github.com/kburson/aitm/issues/458)
 
@@ -74,3 +96,103 @@ The implementing turn was active at cutoff `2026-11-26T04:20:34.058Z`. New input
 [Agent Cost evidence](attachments/qualification/458-agent-cost.json).
 
 GitHub issue closed at `2026-11-26T04:21:00Z`. Project 24 read back **Done** with merged [PR #462](https://github.com/kburson/aitm/pull/462) in Linked pull requests.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

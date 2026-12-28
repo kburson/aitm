@@ -1,29 +1,63 @@
 ---
-schema: "aitm.story/v0"
-id: 234
-title: "[Core C81] Managed incarnation reservation and effect claims"
-kind: "story"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1065"
-issue: "https://github.com/kburson/aitm/issues/234"
-parent: 485
-children: []
-blocking: [235, 236]
-blocked-by: [21, 25, 26, 50, 58, 233]
-created: "2026-11-11T15:58:15Z"
-updated: "2026-12-08T14:47:10Z"
-last-branch: "planning"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md#c81"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c81.md", "plan/2026-12-08-planning-admission.json", "plan/2026-12-08-dev-admission.md", "plan/2026-12-08-dev-admission.json", "plan/2026-12-08-review-admission.md", "plan/2026-12-08-review-admission.json"], "attachments": []}
-expansions: []
-trips: []
-plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C81", "parent": 485}
-design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":485,"design_sources":[2],"scope_entry":"C81","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
+{
+  "blocked-by": [
+    21,
+    25,
+    26,
+    50,
+    58,
+    233
+  ],
+  "blocking": [
+    235,
+    236
+  ],
+  "children": [],
+  "estimate": {
+    "agent_hours": 4.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  },
+  "expansions": [],
+  "files": [
+    "attachments/timing/native-model-recovery-20261209-234.json",
+    "plan/2026-12-08-c81.md",
+    "plan/2026-12-08-dev-admission.json",
+    "plan/2026-12-08-dev-admission.md",
+    "plan/2026-12-08-planning-admission.json",
+    "plan/2026-12-08-pr-1065-disposition.md",
+    "plan/2026-12-08-pr-1065-hosted.json",
+    "plan/2026-12-08-pr-1065-landing.json",
+    "plan/2026-12-08-pr-1065-merged.json",
+    "plan/2026-12-08-pr-1065-premerge-readback.json",
+    "plan/2026-12-08-pr-1065-source-sar.json",
+    "plan/2026-12-08-pr-1065-source-sar.md",
+    "plan/2026-12-08-pr-1065-verifier-premerge.json",
+    "plan/2026-12-08-review-admission.json",
+    "plan/2026-12-08-review-admission.md",
+    "retro/2026-12-08-234-agent-cost.md",
+    "retro/2026-12-08-234-delivery.md",
+    "retro/2026-12-08-234-native-completion.json"
+  ],
+  "id": 234,
+  "issue": "https://github.com/kburson/aitm/issues/234",
+  "kind": "story",
+  "origin": ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-and-branch-lifecycle.md",
+  "parent": 485,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Core C81] Managed incarnation reservation and effect claims",
+  "trips": []
+}
 ---
 
 # [Core C81] Managed incarnation reservation and effect claims
+
+[Issue](https://github.com/kburson/aitm/issues/234)
 
 ## Accepted workflow reconciliation
 
@@ -77,3 +111,113 @@ The leaf's own applicable Design, Plan, JIT and pickup authority are separate.
 ## Verified delivery — 2026-12-08
 
 [Delivery evidence](retro/2026-12-08-234-delivery.md) · [Agent Cost](retro/2026-12-08-234-agent-cost.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{
+  "decomposition": {
+    "agent_hours": 4.0,
+    "basis": "effort",
+    "phase": "decomposition",
+    "priority": "P1",
+    "rationale": "story.md",
+    "size": "S",
+    "source": null
+  }
+}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

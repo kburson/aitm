@@ -1,28 +1,54 @@
 ---
-schema: "aitm.story/v0"
-id: 522
-title: "[Epic] M7 History import and validated corpus"
-kind: "epic"
-state: done
-linked-pr: "https://github.com/kburson/aitm/pull/1198"
-issue: "https://github.com/kburson/aitm/issues/522"
-parent: 1
-rank: 300
-children: [1192, 1193, 1194, 1195, 1196, 1197]
-blocking: [523]
-blocked-by: [72, 525]
-created: "2026-11-27T05:59:07Z"
-updated: "2026-12-25T18:49:52Z"
-last-branch: "planning"
-estimate: {"agent-hours":22.5,"size":"XL","scope":"six delivery units"}
-priority: "P2"
-origin: ".aitm/drafts/2026-11/20261108-1310-history-import"
-files: {"draft":"draft.md","events":"events.jsonl","design":["design/history-import-design.md"],"plan":["plan/history.md","plan/reviews.md"],"attachments":[]}
-expansions: []
-trips: []
+{
+  "blocked-by": [
+    72,
+    525
+  ],
+  "blocking": [
+    523
+  ],
+  "children": [
+    1192,
+    1193,
+    1194,
+    1195,
+    1196,
+    1197
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/history-import-design.md",
+    "design/reviews/spec/2026-11-27-history-import-design-review-da800297e0b0c147b91cbdf5f1aad338/review-da800297e0b0c147b91cbdf5f1aad338-author-response-1.md",
+    "design/reviews/spec/2026-11-27-history-import-design-review-da800297e0b0c147b91cbdf5f1aad338/review-da800297e0b0c147b91cbdf5f1aad338-review-manifest.md",
+    "design/reviews/spec/2026-11-27-history-import-design-review-da800297e0b0c147b91cbdf5f1aad338/review-da800297e0b0c147b91cbdf5f1aad338-reviewer-response-1.md",
+    "design/reviews/spec/2026-11-27-history-import-design-review-da800297e0b0c147b91cbdf5f1aad338/review-da800297e0b0c147b91cbdf5f1aad338-reviewer-response-2.md",
+    "draft.md",
+    "plan/history.md",
+    "plan/reviews.md",
+    "retro/2026-12-15-delivery.md",
+    "retro/checks.json",
+    "retro/final-verifier.json",
+    "retro/post.json",
+    "retro/qualification.md",
+    "retro/reviews.md",
+    "retro/validation.json"
+  ],
+  "id": 522,
+  "issue": "https://github.com/kburson/aitm/issues/522",
+  "kind": "epic",
+  "origin": ".aitm/drafts/2026-11/20261108-1310-history-import/draft.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Epic] M7 History import and validated corpus",
+  "trips": []
+}
 ---
 
 # [Epic] M7 History import and validated corpus
+
+[Issue](https://github.com/kburson/aitm/issues/522)
 
 **Done** · [Delivery evidence and Agent Cost](retro/2026-12-15-delivery.md). Earlier backlog status below is historical.
 
@@ -45,3 +71,63 @@ Source access is gated on the qualified read-only adapter and handoff receipt fr
 ## Reviewed sizing and delivery order
 
 **Rank 290 · Feature · 18.5 implementation agent-hours.** Validated legacy corpus and handoff to #523. The provider adapter and rubric work have their own estimates. [Claude Opus 5.5 XPR](design/reviews/spec/2026-11-27-history-import-design-review-da800297e0b0c147b91cbdf5f1aad338/review-da800297e0b0c147b91cbdf5f1aad338-review-manifest.md).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

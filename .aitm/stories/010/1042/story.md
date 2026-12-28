@@ -1,26 +1,29 @@
 ---
-schema: "aitm.story/v0"
-id: 1042
-title: "[Spike] Measure same-chat Desktop recovery across restart for #468"
-kind: "spike"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/1042"
-parent: 468
-children: []
-blocking: []
-blocked-by: []
-created: "2026-12-05T13:53:47Z"
-updated: "2026-12-06T04:54:32Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/004/468/attachments/2026-12-05-idle-forwarded-publication.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/2026-12-05-restart-boundaries.md", "attachments/restart-fixture-control.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/2026-12-05-restart-boundaries.md",
+    "attachments/restart-fixture-control.json"
+  ],
+  "id": 1042,
+  "issue": "https://github.com/kburson/aitm/issues/1042",
+  "kind": "spike",
+  "origin": ".aitm/stories/004/468/attachments/2026-12-05-idle-forwarded-publication.md",
+  "parent": 468,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[Spike] Measure same-chat Desktop recovery across restart for #468",
+  "trips": []
+}
 ---
 
 # [Spike] Measure same-chat Desktop recovery across restart for #468
+
+[Issue](https://github.com/kburson/aitm/issues/1042)
 
 [GitHub #1042](https://github.com/kburson/aitm/issues/1042)
 
@@ -55,3 +58,63 @@ The research is complete. [#468 delivery](../../004/468/retro/2026-12-05-468-del
 | Restart and replay of the existing receipt | 0 | 0 | 0 |
 
 The zero counts are incremental tokens for the restart and replay operation. The original model turn is already accounted for in its composer evidence. Overall Estimate, Actual, and billed cost are unknown. This table covers the stated witness and excludes unmeasured research and coordination.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

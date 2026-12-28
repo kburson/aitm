@@ -1,26 +1,84 @@
 ---
-schema: "aitm.story/v0"
-id: 457
-title: "Capture and publish session-owned agent turn receipts"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/457"
-parent: 456
-children: []
-blocking: [458, 461]
-blocked-by: []
-created: "2026-11-25T16:06:16Z"
-updated: "2026-11-26T00:11:37.857Z"
-last-branch: "planning"
-estimate: {"agent-hours": null, "size": null}
-priority: null
-origin: ".aitm/stories/004/455/attachments/455-findings.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-11-25-session-owned-turn-capture.md"], "plan": ["plan/2026-11-25-session-owned-turn-capture-plan.md"], "attachments": ["attachments/timing/457-kickoff-native-engagement-20261125-457.json", "attachments/timing/457-kickoff-native-usage-20261125.json", "attachments/timing/457-delivery-native-engagement-20261125-457.json", "attachments/timing/457-delivery-native-usage-20261125.json", "attachments/qualification/457-provider-qualification.json", "attachments/qualification/457-remote-publication.json", "attachments/qualification/457-route-readback.md", "attachments/timing/457-delivery-refresh-engagement-20261125-457.json", "attachments/timing/457-delivery-refresh-usage-20261125.json", "attachments/qualification/457-aipr-qualification.json", "attachments/qualification/457-grok-desktop-plan-review.md", "attachments/timing/457-grok-plan-review-usage-20261125.json", "attachments/timing/457-grok-plan-review-engagement-20261125-457.json", "attachments/qualification/457-disposable-desktop-setup.md", "attachments/timing/457-desktop-scratch-setup-usage-20261125.json", "attachments/timing/457-desktop-scratch-setup-engagement-20261125-457.json", "attachments/qualification/457-disposable-desktop-readback.md", "attachments/timing/457-desktop-scratch-readback-usage-20261125.json", "attachments/timing/457-desktop-scratch-readback-engagement-20261125-457.json", "attachments/qualification/457-disposable-desktop-retry-verification.md", "attachments/timing/457-desktop-scratch-retry-usage-20261125.json", "attachments/timing/457-desktop-scratch-retry-engagement-20261125-457.json", "attachments/qualification/457-disposable-desktop-replay-fix.md", "attachments/timing/457-desktop-replay-fix-usage-20261125.json", "attachments/timing/457-desktop-replay-fix-engagement-20261125-457.json", "attachments/qualification/457-disposable-desktop-replay-fix.json", "attachments/qualification/457-disposable-desktop-approved-retry.md", "attachments/timing/457-desktop-approved-retry-usage-20261125.json", "attachments/timing/457-desktop-approved-retry-engagement-20261125-457.json", "attachments/qualification/457-disposable-desktop-approved-retry.json", "attachments/qualification/457-disposable-desktop-post-restart.md", "attachments/qualification/457-disposable-desktop-post-restart.json", "attachments/timing/457-desktop-post-restart-usage-20261125.json", "attachments/timing/457-desktop-post-restart-engagement-20261125-457.json", "attachments/qualification/457-grok-desktop-callback-advisory.md", "attachments/timing/457-grok-desktop-callback-advisory-usage-20261125.json", "attachments/timing/457-grok-desktop-callback-advisory-engagement-20261125-457.json", "attachments/qualification/457-desktop-route-probe-preflight.md", "attachments/timing/457-desktop-route-probe-preflight-usage-20261125.json", "attachments/timing/457-desktop-route-probe-preflight-engagement-20261125-457.json", "attachments/qualification/457-desktop-stale-route.md", "attachments/timing/457-desktop-stale-route-usage-20261125.json", "attachments/timing/457-desktop-stale-route-engagement-20261125-457.json", "attachments/qualification/457-desktop-forwarded-route.md", "attachments/qualification/457-desktop-forwarded-route.json", "attachments/timing/457-desktop-forwarded-route-usage-20261125.json", "attachments/timing/457-desktop-forwarded-route-engagement-20261125-457.json", "attachments/qualification/457-delivery-report.md", "attachments/timing/457-delivery-closeout-usage-20261125.json", "attachments/timing/457-delivery-closeout-engagement-20261125-457.json"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    458,
+    461
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/effort/session/2d035e6cba865f3ded3c7280206c6f2bf0b3c68f2d36f0b1b152c4d0365c9826-r1.json",
+    "attachments/qualification/457-aipr-qualification.json",
+    "attachments/qualification/457-delivery-report.md",
+    "attachments/qualification/457-desktop-forwarded-route.json",
+    "attachments/qualification/457-desktop-forwarded-route.md",
+    "attachments/qualification/457-desktop-route-probe-preflight.md",
+    "attachments/qualification/457-desktop-stale-route.md",
+    "attachments/qualification/457-disposable-desktop-approved-retry.json",
+    "attachments/qualification/457-disposable-desktop-approved-retry.md",
+    "attachments/qualification/457-disposable-desktop-post-restart.json",
+    "attachments/qualification/457-disposable-desktop-post-restart.md",
+    "attachments/qualification/457-disposable-desktop-readback.md",
+    "attachments/qualification/457-disposable-desktop-replay-fix.json",
+    "attachments/qualification/457-disposable-desktop-replay-fix.md",
+    "attachments/qualification/457-disposable-desktop-retry-verification.md",
+    "attachments/qualification/457-disposable-desktop-setup.md",
+    "attachments/qualification/457-grok-desktop-callback-advisory.md",
+    "attachments/qualification/457-grok-desktop-plan-review.md",
+    "attachments/qualification/457-provider-qualification.json",
+    "attachments/qualification/457-remote-publication.json",
+    "attachments/qualification/457-route-readback.md",
+    "attachments/timing/457-delivery-closeout-engagement-20261125-457.json",
+    "attachments/timing/457-delivery-closeout-usage-20261125.json",
+    "attachments/timing/457-delivery-native-engagement-20261125-457.json",
+    "attachments/timing/457-delivery-native-usage-20261125.json",
+    "attachments/timing/457-delivery-refresh-engagement-20261125-457.json",
+    "attachments/timing/457-delivery-refresh-usage-20261125.json",
+    "attachments/timing/457-desktop-approved-retry-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-approved-retry-usage-20261125.json",
+    "attachments/timing/457-desktop-forwarded-route-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-forwarded-route-usage-20261125.json",
+    "attachments/timing/457-desktop-post-restart-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-post-restart-usage-20261125.json",
+    "attachments/timing/457-desktop-replay-fix-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-replay-fix-usage-20261125.json",
+    "attachments/timing/457-desktop-route-probe-preflight-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-route-probe-preflight-usage-20261125.json",
+    "attachments/timing/457-desktop-scratch-readback-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-scratch-readback-usage-20261125.json",
+    "attachments/timing/457-desktop-scratch-retry-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-scratch-retry-usage-20261125.json",
+    "attachments/timing/457-desktop-scratch-setup-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-scratch-setup-usage-20261125.json",
+    "attachments/timing/457-desktop-stale-route-engagement-20261125-457.json",
+    "attachments/timing/457-desktop-stale-route-usage-20261125.json",
+    "attachments/timing/457-grok-desktop-callback-advisory-engagement-20261125-457.json",
+    "attachments/timing/457-grok-desktop-callback-advisory-usage-20261125.json",
+    "attachments/timing/457-grok-plan-review-engagement-20261125-457.json",
+    "attachments/timing/457-grok-plan-review-usage-20261125.json",
+    "attachments/timing/457-kickoff-native-engagement-20261125-457.json",
+    "attachments/timing/457-kickoff-native-usage-20261125.json",
+    "design/2026-11-25-session-owned-turn-capture.md",
+    "plan/2026-11-25-session-owned-turn-capture-plan.md",
+    "retro/2026-11-25-delivery-sign-off.md"
+  ],
+  "id": 457,
+  "issue": "https://github.com/kburson/aitm/issues/457",
+  "kind": "story",
+  "origin": ".aitm/stories/004/455/attachments/455-findings.md",
+  "parent": 456,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "Capture and publish session-owned agent turn receipts",
+  "trips": []
+}
 ---
 
 # Capture and publish session-owned agent turn receipts
+
+[Issue](https://github.com/kburson/aitm/issues/457)
 
 [GitHub #457](https://github.com/kburson/aitm/issues/457)
 
@@ -138,3 +196,103 @@ GitHub readback confirmed Closed as completed at 2026-11-26T00:11:01Z. Project 2
 | **Observed subtotal** | **111m 09.925s** | 138,510,475 | 1,273,217 | 261,743 | $25.938765 | $0.085698 | $1.060419 |
 
 **Combined cost reference for the observed work $27.084881.** Codex uses GPT-6.2 Sol Standard API rates. Grok values are provider-reported. Claude qualification values are provider list equivalents and Claude review values use Standard API list rates. New input includes cache writes where reported. **Verified billed cost is unknown.** [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [Claude model rates](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) · [Sanitized usage evidence](attachments/timing/457-delivery-closeout-usage-20261125.json).
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

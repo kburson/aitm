@@ -1,27 +1,49 @@
 ---
-schema: "aitm.story/v0"
-id: 1243
-title: "[Epic] AITM self-adoption and housekeeping activation"
-kind: "epic"
-state: "dev"
-issue: "https://github.com/kburson/aitm/issues/1243"
-parent: 1
-rank: 330
-children: [1244, 1245, 1246, 1247, 1248, 1249]
-blocking: [1260]
-created: "2026-12-18T00:29:02Z"
-updated: "2026-12-25T18:49:52Z"
-estimate: {"agent-hours": 44, "size": "Epic", "scope": "sum of six children"}
-priority: "P1"
-origin: ".aitm/stories/012/1237/retro/delivery.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/self-adoption.md"], "plan": ["plan/implementation.md"], "attachments": []}
-expansions: []
-trips: []
-blocked-by: []
-last-branch: "planning"
+{
+  "blocked-by": [],
+  "blocking": [
+    1260
+  ],
+  "children": [
+    1244,
+    1245,
+    1246,
+    1247,
+    1248,
+    1249
+  ],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "design/reviews/acceptance.md",
+    "design/self-adoption.md",
+    "plan/implementation.md",
+    "plan/project-readback.md",
+    "plan/reviews/decisions.md",
+    "plan/reviews/grok-1.md",
+    "plan/reviews/grok-2.md",
+    "plan/reviews/grok-3.md",
+    "plan/reviews/grok-4.md",
+    "plan/reviews/grok-5.md",
+    "plan/reviews/grok-6.md",
+    "plan/reviews/grok-7.md",
+    "plan/reviews/grok-8.md"
+  ],
+  "id": 1243,
+  "issue": "https://github.com/kburson/aitm/issues/1243",
+  "kind": "epic",
+  "origin": ".aitm/stories/012/1237/retro/delivery.md",
+  "parent": 1,
+  "schema": "aitm.story/v1",
+  "state": "dev",
+  "title": "[Epic] AITM self-adoption and housekeeping activation",
+  "trips": []
+}
 ---
 
 # [Epic] AITM self-adoption and housekeeping activation
+
+[Issue](https://github.com/kburson/aitm/issues/1243)
 
 Parent #1 · P1 · Rank 320 · Epic · Preliminary 44 implementation agent-hours across six children. Prioritize before the next delivery wave.
 
@@ -56,3 +78,63 @@ This is bootstrap planning. Re-estimate before native pickup and respect the con
 The earlier private pilot is held. Preserve its evidence. Paired interruption lacks policy authority. First obtain a recorded owner decision on using a fresh disposable pilot for qualification. Approval of these documents grants no live window or production cutover. Rebuild and re-freeze against the updated planning history. Sign off #1249 before #1243.
 
 [Specification](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/design/2026-12-19-1-installation-design.md) · [Implementation plan](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-installation.md) · [Delivery index](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/1/plan/2026-12-19-1-delivery-index.md)
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

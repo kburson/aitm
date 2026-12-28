@@ -1,26 +1,60 @@
 ---
-schema: "aitm.story/v0"
-id: 104
-title: "[CI1] Bootstrap Actions and Python validation"
-kind: "story"
-state: "done"
-issue: "https://github.com/kburson/aitm/issues/104"
-parent: 103
-children: []
-blocking: [105]
-blocked-by: []
-created: "2026-11-10T02:57:04Z"
-updated: "2026-11-10T13:12:09+00:00"
-last-branch: "codex/aitm-104-ci-bootstrap"
-estimate: {"agent-hours": 4.0, "size": "S"}
-priority: "P1"
-origin: ".aitm/stories/001/103/plan/implementation-plan.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/design.md", "design/github-tested-merge-binding-replan.md"], "plan": ["plan/implementation-plan.md", "plan/jit.md", "plan/pickup-review.md", "plan/delivery-checklist.md", "plan/signing-probe-jit.md", "plan/signing-probe-pickup-review.md", "plan/delivery-jit.md", "plan/delivery-jit-review.md", "plan/local-source-review.md"], "attachments": ["attachments/github-binding-probe-attempt-1.md", "attachments/github-signing-probe-result.md", "attachments/local-delivery-checkpoint.md"]}
-expansions: []
-trips: []
+{
+  "blocked-by": [],
+  "blocking": [
+    105
+  ],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "attachments/github-binding-probe-attempt-1.md",
+    "attachments/github-signing-probe-result.md",
+    "attachments/local-delivery-checkpoint.md",
+    "design/design.md",
+    "design/github-tested-merge-binding-replan.md",
+    "design/reviews/sar-2026-11-09-pr-attestation/review-manifest.md",
+    "design/reviews/spr-2026-11-09-pr-attestation/review-manifest.md",
+    "design/reviews/spr-2026-11-09-pr-attestation/reviewer-response-1.md",
+    "design/reviews/spr-2026-11-09-pr-attestation/reviewer-response-2.md",
+    "design/reviews/xpr-2026-11-09-pr-attestation/native/review-31cb99125142babd8d7777a8787e1d19-author-response-1.md",
+    "design/reviews/xpr-2026-11-09-pr-attestation/native/review-31cb99125142babd8d7777a8787e1d19-review-manifest.md",
+    "design/reviews/xpr-2026-11-09-pr-attestation/native/review-31cb99125142babd8d7777a8787e1d19-reviewer-response-1.md",
+    "design/reviews/xpr-2026-11-09-pr-attestation/native/review-31cb99125142babd8d7777a8787e1d19-reviewer-response-2.md",
+    "design/reviews/xpr-2026-11-09-pr-attestation/patch-000.diff",
+    "design/reviews/xpr-2026-11-09-pr-attestation/patch-001.diff",
+    "design/reviews/xpr-2026-11-09-pr-attestation/patch-002.diff",
+    "design/reviews/xpr-2026-11-09-pr-attestation/retrieval-audit.md",
+    "design/reviews/xpr-2026-11-09-pr-attestation/review-instructions.md",
+    "design/reviews/xpr-2026-11-09-pr-attestation/review-manifest.md",
+    "plan/delivery-checklist.md",
+    "plan/delivery-jit-review.md",
+    "plan/delivery-jit.md",
+    "plan/hosted-shellcheck-fix-review.md",
+    "plan/implementation-plan.md",
+    "plan/jit.md",
+    "plan/local-source-review.md",
+    "plan/pickup-review.md",
+    "plan/post-ci-source-review.md",
+    "plan/signing-probe-jit.md",
+    "plan/signing-probe-pickup-review.md",
+    "retro/2026-11-10-ci-bootstrap.md"
+  ],
+  "id": 104,
+  "issue": "https://github.com/kburson/aitm/issues/104",
+  "kind": "story",
+  "origin": ".aitm/stories/001/103/plan/implementation-plan.md",
+  "parent": 103,
+  "schema": "aitm.story/v1",
+  "state": "done",
+  "title": "[CI1] Bootstrap Actions and Python validation",
+  "trips": []
+}
 ---
 
 # [CI1] Bootstrap Actions and Python validation
+
+[Issue](https://github.com/kburson/aitm/issues/104)
 
 [GitHub issue #104](https://github.com/kburson/aitm/issues/104) · [Parent #103](../103/story.md) · [Parent plan](../103/plan/implementation-plan.md).
 
@@ -41,3 +75,119 @@ The [delivery JIT](plan/delivery-jit.md) and [scoped review](plan/delivery-jit-r
 Full-Auto delivery resumed on November 10. The owner authorized recurring public attestations with the reviewed permissions and sanitized digests and metadata, and authorized #104 to enter Develop before the first CI result. Actual passing CI and independent review remain merge gates.
 
 Delivered through [PR #107](https://github.com/kburson/aitm/pull/107). The trunk and integration proof passed and the issue is closed. The [implementing agent retrospective](retro/2026-11-10-ci-bootstrap.md) records the final evidence. [Proof PR #108](https://github.com/kburson/aitm/pull/108) remains unmerged for #105.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Ready for Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "ready-for-plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Plan",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "plan",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Review",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "review",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Done",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "done",
+    "terminal": true,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+

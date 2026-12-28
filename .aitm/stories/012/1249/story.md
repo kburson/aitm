@@ -1,26 +1,54 @@
 ---
-schema: "aitm.story/v0"
-id: 1249
-title: "[Adoption] Prove recovery and cut AITM over before the next delivery wave"
-kind: "story"
-state: "dev"
-issue: "https://github.com/kburson/aitm/issues/1249"
-parent: 1243
-children: []
-blocking: []
-created: "2026-12-18T00:29:11Z"
-updated: "2026-12-19T06:48:46.117Z"
-estimate: {"agent-hours": 8, "size": "L", "scope": "3 entry and 5 live bootstrap hours"}
-priority: "P1"
-origin: ".aitm/stories/012/1243/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
-expansions: []
-trips: []
-blocked-by: [1248]
-last-branch: "planning"
+{
+  "blocked-by": [
+    1248
+  ],
+  "blocking": [],
+  "children": [],
+  "estimate": null,
+  "expansions": [],
+  "files": [
+    "plan/hosted-projection.md",
+    "plan/reviews/entry.md",
+    "plan/reviews/grok-08299f626-initial.md",
+    "plan/reviews/grok-08299f626.md",
+    "plan/reviews/grok-b05818f5d.md",
+    "plan/reviews/source.md",
+    "retro/agent-cost.md",
+    "retro/board-reads.json",
+    "retro/entry.md",
+    "retro/integrated.json",
+    "retro/operator-card.md",
+    "retro/pilot-1.json",
+    "retro/pilot-2.json",
+    "retro/pr-checks.json",
+    "retro/preview-summary.json",
+    "retro/project24.json",
+    "retro/qualification.json",
+    "retro/rank.json",
+    "retro/rehearsal-apply.json",
+    "retro/rehearsal-replay.json",
+    "retro/renewal.md",
+    "retro/selection.json",
+    "retro/shared-walk.json",
+    "retro/verified-pr.json",
+    "retro/walk-build.json"
+  ],
+  "id": 1249,
+  "issue": "https://github.com/kburson/aitm/issues/1249",
+  "kind": "story",
+  "origin": ".aitm/stories/012/1243/story.md",
+  "parent": 1243,
+  "schema": "aitm.story/v1",
+  "state": "dev",
+  "title": "[Adoption] Prove recovery and cut AITM over before the next delivery wave",
+  "trips": []
+}
 ---
 
 # [Adoption] Prove recovery and cut AITM over before the next delivery wave
+
+[Issue](https://github.com/kburson/aitm/issues/1249)
 
 Parent #1243 · P1 · Rank 60 · L · Revised bootstrap budget of 8 agent-hours. Track 3 entry hours separately (installed checks, pilot and recovery, freeze preparation and review) from 5 live hours. Original estimate was 5 live hours. Prioritize before the next delivery wave.
 
@@ -63,3 +91,71 @@ The owner requested evidence before choosing a fix. These independent spikes lea
 - [#1346](../../013/1346/story.md) Does migration leave usable links to archived stories?
 
 The [research review](../../013/1346/retro/execution.md) passed. Empty graduation replay does not prove projection completion. Core prevented duplicate sends in the tested path. The archive candidate produced dangling references that also blocked unrelated links. Keep the implementation proposal parked pending an owner decision.
+
+<details><summary>State history</summary>
+
+```json
+[
+  {
+    "capability": null,
+    "label": "Backlog",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "backlog",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Refine",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "refine",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  },
+  {
+    "capability": null,
+    "label": "Dev",
+    "revision": "7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b",
+    "state_id": "dev",
+    "terminal": false,
+    "workflow_id": "aitm-delivery"
+  }
+]
+```
+</details>
+
+<details><summary>Estimates</summary>
+
+```json
+{}
+```
+</details>
+
+<details><summary>Guard results</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Expansions</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Trips</summary>
+
+```json
+[]
+```
+</details>
+
+<details><summary>Test receipts</summary>
+
+```json
+[]
+```
+</details>
+
