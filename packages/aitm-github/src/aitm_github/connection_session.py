@@ -373,11 +373,19 @@ class Session:
             raw = read_retained_capture(
                 self.repo, run, story=self.story, policy=self.policy.source.digest
             )
+            # Transition sync can refresh path revisions after the session opens.
+            current = Workspace(self.anchor).require(
+                self.lease.scope,
+                self.lease.identity,
+                self.lease.generation,
+                self.lease.session,
+            )
             require(
-                bool(raw)
+                current.attempt == self.lease.attempt
+                and bool(raw)
                 and manifest_applicable(
                     self.anchor,
-                    self.lease,
+                    current,
                     self.policy,
                     CaptureManifest.model_validate_json(raw),
                 )

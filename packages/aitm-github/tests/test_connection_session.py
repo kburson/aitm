@@ -246,3 +246,42 @@ def test_batch_refuses_changed_policy_before_send(monkeypatch, tmp_path):
         with pytest.raises(Hold):
             mounted.close.batch.send("POST", "graphql", {})
         assert len(op.writes) == 2
+
+
+@pytest.mark.parametrize("attempt", ["original", "replaced"])
+def test_candidate_uses_synced_binding_for_same_attempt(monkeypatch, attempt):
+    from aitm_github import connection_session as module
+
+    session, scope, _ = fixture(monkeypatch, "promote")
+    lease = session.lease
+    lease.scope = module.StoryRef(story=scope.story)
+    lease.attempt = "original"
+    current = NS(**{**vars(lease), "attempt": attempt, "paths": ("synced",)})
+
+    def reload(scope, identity, generation, session):
+        assert (scope, identity, generation, session) == (
+            lease.scope,
+            lease.identity,
+            lease.generation,
+            lease.session,
+        )
+        return current
+
+    monkeypatch.setattr(module, "Workspace", lambda _: NS(require=reload))
+    session.repo.tip = lambda: NS(tree="tree")
+    session.repo.read_blobs = lambda tree, paths: {paths[0]: b""}
+    state = NS(domains={"lifecycle": NS(relationships=NS(children=[]))})
+    monkeypatch.setattr(module, "fold", lambda *_: state)
+    active = NS(binding=lease.identity, generation=lease.generation, started=lease)
+    monkeypatch.setattr(module, "current_attempt", lambda _: active)
+    run = NS(phase="finished", outcome="passed", proof=True, candidate="candidate")
+    monkeypatch.setattr(module, "latest_managed_pre_push", lambda _: run)
+    monkeypatch.setattr(module, "read_retained_capture", lambda *a, **kw: b"{}")
+    monkeypatch.setattr(module, "CaptureManifest", NS(model_validate_json=lambda x: x))
+    monkeypatch.setattr(module, "manifest_applicable", lambda a, b, p, m: b is current)
+    local = session.candidate_ports().candidate_verification.local
+    if attempt == "original":
+        assert local(run).outcome == "passed"
+    else:
+        with pytest.raises(Hold):
+            local(run)
