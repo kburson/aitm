@@ -7,6 +7,7 @@ from hashlib import sha256
 from pydantic import BaseModel
 
 from aitm_core.attempts import attach_attempt_evidence
+from aitm_core.design_basis import pinned_hold
 from aitm_core.documents import canonicalize
 from aitm_core.estimates import observe_estimate
 from aitm_core.events import StoryState, UnavailableReducer, core_reducers, fold
@@ -207,6 +208,10 @@ def record_jit(
 ) -> OperationResult:
     try:
         raw, state, lifecycle = _state(context)
+        if hold := pinned_hold(
+            context.backend, context.snapshot, lifecycle, correction=True
+        ):
+            raise PlanningRefusal(hold)
         plan = lifecycle.accepted_documents.get("plan")
         proof = _document(context, plan)
         assert plan is not None
@@ -248,6 +253,42 @@ def record_jit(
         return _refuse(context, error)
 
 
+def exempt_design(context: PlanningContext) -> OperationResult:
+    from aitm_core.models.lifecycle import DEFECT_REASON, DesignExempted
+
+    try:
+        raw, state, story = _state(context)
+        if (
+            story.kind != "defect"
+            or story.workflow_state.terminal
+            or not context.owner.binding
+        ):
+            raise PlanningRefusal("Design exemption requires a bound open defect.")
+        if hold := pinned_hold(
+            context.backend, context.snapshot, story, recording=True
+        ):
+            raise PlanningRefusal(hold)
+        if story.design_exemption:
+            return OperationResult(
+                _result(
+                    context.operation_id,
+                    LocalOutcome.COMPLETED,
+                    "Exemption already recorded.",
+                ),
+                context.snapshot,
+            )
+        return _persist(
+            context,
+            raw,
+            state,
+            "design.exempt",
+            "core.design.exempted",
+            DesignExempted(reason=DEFECT_REASON),
+        )
+    except (UnavailableReducer, ValueError) as error:
+        return _refuse(context, error)
+
+
 def run_estimate(
     context: PlanningContext,
     estimate: Estimate,
@@ -257,9 +298,13 @@ def run_estimate(
 ) -> OperationResult:
     try:
         raw, state, lifecycle = _state(context)
+        if estimate.phase == "refine" and (
+            hold := pinned_hold(context.backend, context.snapshot, lifecycle)
+        ):
+            raise PlanningRefusal(hold)
         proof = (
             (_document(context, lifecycle.accepted_documents.get("design")),)
-            if estimate.phase == "refine"
+            if estimate.phase == "refine" and lifecycle.kind != "defect"
             else ()
         )
         try:
@@ -268,6 +313,8 @@ def run_estimate(
                 estimate,
                 kind=lifecycle.kind,
                 design_accepted=bool(proof),
+                design_exempt=lifecycle.kind == "defect"
+                and bool(lifecycle.design_exemption),
                 source=source,
                 rationale=rationale,
             )[estimate.phase]

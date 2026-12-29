@@ -241,12 +241,37 @@ def test_plan_entry_requires_typed_current_applicability_before_acceptance(
     assert backend.read(before, (event_path,))[event_path] == raw
 
 
+def with_design(raw, policy_digest):
+    design = document("Own design")
+    identity = canonicalize(design.raw, DocumentSchema())
+    accepted = loads(raw) | dict(
+        type="core.doc.accepted",
+        sequence=2,
+        id="own-design",
+        operation_id="accept-design",
+        prior_log_digest=sha256(raw).hexdigest(),
+        data=dict(
+            role="design",
+            path=design.path,
+            canonical_version="aitm.authored-content/v1",
+            canonical_digest=identity.canonical_sha256,
+            raw_digest=identity.raw_sha256,
+            review_refs=["design-review"],
+            levels=["sar", "spr", "xpr"],
+            policy_digest=policy_digest,
+            source_planning_sha="e" * 40,
+            plan_generation=1,
+        ),
+    )
+    return raw + dumps(accepted).encode() + b"\n"
+
+
 @pytest.mark.parametrize("collision", [False, True], ids=["retained", "collision"])
 def test_identity_mapping_is_pinned_and_retained_with_acceptance(policy, collision):
     coordinates = {"path": PLAN_PATH, "role": "plan"}
     plan = document("C", **coordinates)
     sar = record("sar", "C", **coordinates)
-    initial_log = graduated()
+    initial_log = with_design(graduated(), "c" * 64)
     event_path = story_event_path(plan.story)
     root = PurePosixPath(event_path).parent
     manifest_path = f"{root}/evidence/reviews/{sar.record_id}/review-manifest.md"
@@ -271,7 +296,7 @@ def test_identity_mapping_is_pinned_and_retained_with_acceptance(policy, collisi
         "type": "core.doc-review.completed",
         "story": plan.story,
         "actor": {"kind": "tool"},
-        "sequence": 2,
+        "sequence": 3,
         "prior_log_digest": sha256(initial_log).hexdigest(),
         "data": {
             "record_id": sar.record_id,
@@ -292,6 +317,7 @@ def test_identity_mapping_is_pinned_and_retained_with_acceptance(policy, collisi
     files = {
         event_path: initial_log + dumps(completed).encode() + b"\n",
         plan.path: plan.raw,
+        DESIGN_PATH: document("Own design").raw,
         manifest_path: manifest,
     }
     if collision:
@@ -504,6 +530,8 @@ def test_acceptance_checks_retained_read_set_before_publishing(
         raw_log = dumps(first).encode() + b"\n"
     elif case == "uninitialized story":
         raw_log = b""
+    if raw_log:
+        raw_log = with_design(raw_log, "a" * 64)
     snapshot = SimpleNamespace(revision="f" * 40)
     reads = []
 
@@ -513,6 +541,7 @@ def test_acceptance_checks_retained_read_set_before_publishing(
         if case == "read port unavailable":
             raise UnavailablePort("review-store")
         content = {
+            DESIGN_PATH: document("Own design").raw,
             doc.path: b"older content" if case == "authored content moved" else doc.raw,
             story_log: None if case == "missing event log" else raw_log,
             proof_path: b"unreviewed replacement"

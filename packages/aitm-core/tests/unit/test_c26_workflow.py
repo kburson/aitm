@@ -90,6 +90,44 @@ def test_retained_capsule_stages_only_validated_bundle_files(monkeypatch):
     assert not root.exists()
 
 
+def accept_own_design(boundary):
+    cli, repo, options = boundary.cli, boundary.repo, boundary.options
+    mapping = boundary.mapping
+    source = boundary.bundle("design-review", DESIGN, "xpr", DESIGN_BYTES, DESIGN_BYTES)
+    imported_design = cli(
+        "review",
+        "import",
+        str(source),
+        *options,
+        "--doc",
+        DESIGN,
+        "--expected-base",
+        raw_digest(DESIGN_BYTES),
+        "--identity-map",
+        str(mapping),
+    )
+    assert imported_design["local"] == "completed", imported_design
+    story = state(repo)
+    design_review = next(
+        key
+        for key, record in story.domains["evidence"].document_reviews.items()
+        if record.path == DESIGN
+    )
+    accepted_design = cli(
+        "design",
+        "accept",
+        *options,
+        "--doc",
+        DESIGN,
+        "--review",
+        design_review,
+        "--identity-map",
+        str(mapping),
+    )
+    assert accepted_design["local"] == "completed", accepted_design
+    return design_review
+
+
 def test_plan_review_import_replays_and_accepts_exact_content(document_review):
     boundary = document_review(PLAN_A)
     cli, repo, options = boundary.cli, boundary.repo, boundary.options
@@ -184,6 +222,8 @@ def test_plan_review_import_replays_and_accepts_exact_content(document_review):
     assert repo.tip().revision == new
     changed.write_bytes(preserved)
 
+    accept_own_design(boundary)
+    new = repo.tip().revision
     accepted = cli(
         "plan",
         "accept",
@@ -330,40 +370,22 @@ def test_own_design_acceptance_requires_current_assurance(document_review):
         "--identity-map",
         str(mapping),
     )
-    assert plan_accepted["local"] == "completed"
-    accepted_plan = state(repo).domains["lifecycle"].accepted_documents["plan"]
-    source = boundary.bundle("design-review", DESIGN, "xpr", DESIGN_BYTES, DESIGN_BYTES)
-    imported_design = cli(
-        "review",
-        "import",
-        str(source),
-        *options,
-        "--doc",
-        DESIGN,
-        "--expected-base",
-        raw_digest(DESIGN_BYTES),
-        "--identity-map",
-        str(mapping),
-    )
-    assert imported_design["local"] == "completed", imported_design
-    story = state(repo)
-    design_review = next(
-        key
-        for key, record in story.domains["evidence"].document_reviews.items()
-        if record.path == DESIGN
-    )
-    accepted_design = cli(
-        "design",
+    assert plan_accepted["local"] == "refused"
+    assert "plan" not in state(repo).domains["lifecycle"].accepted_documents
+    design_review = accept_own_design(boundary)
+    plan_accepted = cli(
+        "plan",
         "accept",
         *options,
         "--doc",
-        DESIGN,
+        PLAN,
         "--review",
-        design_review,
+        plan_review,
         "--identity-map",
         str(mapping),
     )
-    assert accepted_design["local"] == "completed", accepted_design
+    assert plan_accepted["local"] == "completed"
+    accepted_plan = state(repo).domains["lifecycle"].accepted_documents["plan"]
     assert set(state(repo).domains["lifecycle"].accepted_documents) == {
         "plan",
         "design",

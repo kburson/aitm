@@ -486,3 +486,21 @@ def test_existing_reciprocal_link_reports_completed_without_new_operation(
     assert result.command.local == LocalOutcome.COMPLETED
     assert result.command.evidence == ("The reciprocal links already match.",)
     mutate.assert_not_called()
+
+
+@pytest.mark.parametrize("draft", [False, True])
+@pytest.mark.parametrize("kind", ["defect", "story"])
+def test_graduation_persists_only_the_defect_reason(planned, draft, kind):
+    from json import loads
+
+    if draft:
+        _draft(planned)
+    planned.intent = planned.intent.model_copy(update={"kind": kind})
+    op = _build(planned)
+    child = next(item for item in op.change.events if item.story == ISSUE.number)
+    fact = loads(child.records[0])["data"]
+    assert fact["kind"] == kind
+    if kind == "defect":
+        assert fact["design_exemption"] == "correction follows affected work"
+    else:
+        assert "design_exemption" not in fact

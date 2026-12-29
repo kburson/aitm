@@ -1033,6 +1033,45 @@ def _evaluate(
                     reason="configured edge is unavailable",
                 )
             )
+        if lifecycle.kind == "defect":
+            from aitm_core.design_basis import pinned_hold
+
+            slots = (
+                *next(s.on_exit for s in request.profile.states if s.id == edge.source),
+                *edge.prepare,
+                *edge.guards,
+                *next(
+                    s.on_enter for s in request.profile.states if s.id == edge.target
+                ),
+            )
+            start = (
+                edge.operation in (request.contract.start, request.contract.rework)
+                or edge.target == request.contract.implementation
+                or request.contract.pickup_guard in slots
+            )
+            if (
+                start
+                or edge.kind == "rework"
+                or {
+                    "core.design.accepted-current",
+                    "core.plan.admission-ready",
+                }.intersection(slots)
+            ):
+                hold = pinned_hold(
+                    request.backend, snapshot, lifecycle, correction=start
+                )
+                if hold:
+                    return _Evaluation(
+                        TransitionExplanation(
+                            snapshot,
+                            edge.source,
+                            edge.target,
+                            edge.operation,
+                            outcome=LocalOutcome.REFUSED,
+                            reason=hold,
+                        ),
+                        edge,
+                    )
         if lifecycle.kind == "spike" and (edge.kind, edge.source, edge.target) == (
             "normal",
             "dev",

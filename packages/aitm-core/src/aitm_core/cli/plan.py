@@ -188,6 +188,8 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                 )
             if source.commit != args.baseline:
                 raise BindingConflict("JIT baseline differs from the bound source.")
+        if route == "design" and binding.purpose != BindingPurpose.PLANNING:
+            raise BindingConflict("Design exemption requires a planning binding.")
         if route == "estimate" and binding.purpose != BindingPurpose.PLANNING:
             raise BindingConflict("Estimate observations require a planning binding.")
 
@@ -202,6 +204,10 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
             scope=scope,
             source=source,
         )
+        if route == "design":
+            from aitm_core.planning_evidence import exempt_design
+
+            return _command(exempt_design(context))
         if route == "estimate":
             return _command(
                 run_estimate(
@@ -312,7 +318,12 @@ def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
     if route == ("plan", "accept"):
         return accept("plan", arguments)
     identity = uuid4().hex
-    if route in (("attempt", "reconcile"), ("estimate",), ("jit",)):
+    if route in (
+        ("design", "exempt"),
+        ("attempt", "reconcile"),
+        ("estimate",),
+        ("jit",),
+    ):
         try:
             return _run(route[0], arguments, identity)
         except (

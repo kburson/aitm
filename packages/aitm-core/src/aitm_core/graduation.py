@@ -36,6 +36,7 @@ from aitm_core.models.identity import (
     PlanEntrySource,
 )
 from aitm_core.models.lifecycle import (
+    DEFECT_REASON,
     Graduation,
     LifecycleState,
     Relationships,
@@ -406,6 +407,7 @@ def build_graduation(
     )
     issue = candidate.issue
     graduation = Graduation(
+        design_exemption=DEFECT_REASON if intent.kind == "defect" else None,
         kind=intent.kind,
         source_kind=source.kind,
         source_id=source.identity,

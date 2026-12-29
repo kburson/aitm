@@ -91,6 +91,11 @@ class GitBackend:
     def read_tree(self, oid: str) -> Snapshot:
         return self.repository.read_tree(oid)
 
+    def has_directory(self, snapshot: Snapshot, path: str) -> bool:
+        if snapshot != self.read_tree(snapshot.revision):
+            raise ValueError("invalid pinned snapshot")
+        return self.repository.has_tree_entry(snapshot.tree, path)
+
     def read(self, snapshot: Snapshot, paths: Sequence[str]) -> Blobs:
         if snapshot != self.read_tree(snapshot.revision):
             raise ValueError("snapshot does not match a pinned tree in this repository")

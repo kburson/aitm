@@ -331,6 +331,17 @@ def accept_document(
         lifecycle = state.domains.get("lifecycle")
         if state.story_id != doc.story or not isinstance(lifecycle, LifecycleState):
             raise ValueError("acceptance requires an initialized story")
+        if lifecycle.kind == "defect":
+            from aitm_core.design_basis import pinned_hold
+
+            reason = pinned_hold(
+                context.backend, context.snapshot, lifecycle, correction=role == "plan"
+            )
+            return _finish(
+                context,
+                LocalOutcome.REFUSED,
+                reason or "Defects cannot accept a design. Reference affected work.",
+            )
         applicability_result = _applicability(
             context, lifecycle.graduation, doc, applicability
         )
@@ -345,6 +356,36 @@ def accept_document(
                 outcome,
                 applicability_result.reason
                 or "plan-entry applicability is not current",
+            )
+        if role == "plan":
+            from aitm_core.decomposition import pin_accepted_document
+
+            design = lifecycle.accepted_documents.get("design")
+            if (
+                not design
+                or design.role != "design"
+                or design.policy_digest != context.policy_digest
+            ):
+                return _finish(
+                    context,
+                    LocalOutcome.REFUSED,
+                    "Accept a current own design before the plan.",
+                )
+            try:
+                _, design_read = pin_accepted_document(
+                    doc.story,
+                    design,
+                    context.backend.read(context.snapshot, (design.path,))[design.path],
+                )
+            except ValueError as error:
+                return _finish(
+                    context,
+                    LocalOutcome.REFUSED,
+                    f"Refresh the accepted design. {error}",
+                )
+            applicability_result = replace(
+                applicability_result,
+                reads=tuple(dict.fromkeys((*applicability_result.reads, design_read))),
             )
         review_refs, originals = _proofs(doc, _reviews(state), evaluation, records)
         mapping_path = None
