@@ -38,7 +38,8 @@ def issue(op, action, projection):
     require(
         intent.parent == s.parent
         if intent.parent is not None
-        else intent.kind == "epic"
+        else intent.source_kind == "draft"
+        and (intent.kind == "epic" or (intent.kind == "story" and s.parent is None))
     )
     require(issuer.allows(intent))
     ports = {
@@ -57,7 +58,8 @@ def issue(op, action, projection):
                 and not schedule.effects
                 and schedule.operation == grant.binding.operation
                 and grant.actor == local.destination.primary.actor
-                and grant.binding.issue == (s.leaf if intent.parent else s.parent)
+                and grant.binding.issue
+                == (s.parent if intent.kind == "epic" else s.leaf)
             )
             reader = Connection(local, schedule, signature, ["ack", action["grant"]])
             ports["projection_reader"] = Reader(reader.route, grant)
@@ -73,7 +75,13 @@ def issue(op, action, projection):
     require(op.exclusive(effect))
     if intent.parent is None:
         require(s.parent is None)
-        args = ["graduate", "--draft", intent.source.entity.identity, "--kind", "epic"]
+        args = [
+            "graduate",
+            "--draft",
+            intent.source.entity.identity,
+            "--kind",
+            intent.kind,
+        ]
     else:
         args = [
             "decompose",

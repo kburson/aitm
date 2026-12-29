@@ -138,7 +138,8 @@ def sign(path, role, pin):
 
 
 @pytest.fixture
-def rig(tmp_path, monkeypatch):
+def rig(tmp_path, monkeypatch, request):
+    kind = getattr(request, "param", "epic")
     d = replace(destination(), reader=12)
     host = Fake(d)
     exe = tmp_path / "unused"
@@ -195,7 +196,7 @@ def rig(tmp_path, monkeypatch):
         delivery_target=TARGET.model_copy(
             update={"repository": d.repository, "ref": d.code_ref}
         ),
-        kind="epic",
+        kind=kind,
     )
     _, body = approved_request(d, res.intent)
     path = "repos/" + d.repository + "/issues"
@@ -324,7 +325,8 @@ def test_no_mounted_close(rig):
         Session(rig.start(), {"mode": "signoff", "story": 123})
 
 
-def test_entry_projects_signed_parent(rig, monkeypatch):
+@pytest.mark.parametrize("rig", ["epic", "story"], indirect=True)
+def test_entry_projects_signed_root(rig, monkeypatch):
     from aitm_github.connection_entry import run
 
     x = rig
@@ -344,7 +346,7 @@ def test_entry_projects_signed_parent(rig, monkeypatch):
             "--draft",
             x.res.intent.source.entity.identity,
             "--kind",
-            "epic",
+            x.res.intent.kind,
         ]
         return ports["draft_issuer"].dispatch(x.res, CLAIM)
 
