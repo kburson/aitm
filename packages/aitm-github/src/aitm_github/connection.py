@@ -165,10 +165,7 @@ class Connection:
             and text(s.basis)
         )
         require(s.parent is None or positive(s.parent))
-        require(
-            s.leaf is None
-            or (s.parent is not None and positive(s.leaf) and s.leaf != s.parent)
-        )
+        require(s.leaf is None or (positive(s.leaf) and s.leaf != s.parent))
         self.local = local
         self.signoff = isinstance(action, dict) and action.get("mode") == "signoff"
         self._anchor = None
