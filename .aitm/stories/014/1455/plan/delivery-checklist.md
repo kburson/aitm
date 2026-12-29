@@ -18,3 +18,23 @@ Installed AITM delivered one real child and its parent in kburson/aitm. This com
 The original Project 24 estimate was 24 h across the five tickets (4 + 10 + 3 + 4 + 3). The retired ticket used 8.21 h against 3 h before retirement. The two live delivery tasks stayed inside their 4 h and 3 h limits. The feature had its own 3.5 h budget. Historical migration, repair and reviewer charges are incomplete, so no total actual or full cost is claimed.
 
 These three original tickets are manual trackers. Their imported lifecycle snapshots are historical. The native signoffs belong to #1493 and #1491. A local operator connected the installed toolkit to GitHub. Legacy sync writers remain disabled. #1402 stays separate.
+
+## Housekeeping and retrospective · 28 December 2026
+
+Four children delivered. #1458 was replaced. Its effort and cost still count. All five are closed and have no active blockers. The live child and parent each passed 14 checks. Their audits are linked above.
+
+| Direct child | Partial hours | Reported review cost (USD) |
+|---|---:|---:|
+| #1456 | 0.8833 | 0.39801284 |
+| #1457 | 4.9167 | 2.32925772 |
+| #1458 | 8.2100 | 1.65947948 |
+| #1459 | 1.3743 | 0.03979564 |
+| #1460 | 0.1484 | 0.03643644 |
+| Shared closeout adjustment | −0.5833 | 0 |
+| **Child rollup** | **14.9494** | **4.46298212** |
+
+The original timing calculation for #1456 and #1457 added the same 35 minutes from 13:41 UTC on 26 December to both stories. Count 18 + 260 + 35 minutes once, then add the other three Actual values and round to four decimals. The original estimate remains 24 h. The partial measurement includes waits and excludes unrecorded work. Do not use it for training or infer a budget saving.
+
+Each child’s Grok subtotal is counted once. #1460 carries the joint results review. #1459 carries the #1492 review. The separate #1491 and #1493 feature clocks and costs, prior summaries and the epic’s own USD 0.20826428 review subtotal are outside this child rollup. Codex usage and billed totals are unknown.
+
+For future shared closeouts, record the common interval once and reference it from each child.
