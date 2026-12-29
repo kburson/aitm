@@ -1,0 +1,6 @@
+---
+{"schema":"aitm.doc/v1","role":"design","story":1495,"title":"Use AITM for agent story management and delivery"}
+---
+A new agent session should find the repository workflow without relying on a chat handoff. Keep a short AGENTS.md at the Git root, import it with @AGENTS.md from CLAUDE.md, and link to docs/agent-workflow.md for examples. Make installed AITM the path for story work from intake through verified delivery. Read the current workflow and planning requirements through the shared Git directory. Respect dependencies, scope and rank. Preserve independent review, evidence, CI, automatic checks and agent accountability. Leave release acceptance to the user. Hold on drift, missing authority or uncertain effects and reconcile before any retry. Keep the local preservation checkout and legacy writers out of the workflow.
+
+Acceptance requires fresh Codex and Claude Code sessions, each in a different new worktree with the candidate files, independently discovering the conventions and demonstrating the same safe read-only task against current planning. Require actual tool evidence, correct interpretation and unchanged working trees. This checks discovery and behavior on that task only. No runtime, policy or automation changes.
