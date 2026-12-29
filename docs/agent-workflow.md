@@ -102,3 +102,21 @@ Keep the directory absent through independent review, archive delivery and
 agent signoff. In the consuming plan, cite the delivered spike, retained
 attachment path and digest. Check those bytes before using the implications
 and include the limitations. Deliver any production change separately.
+
+## Record a defect report
+
+Before accepting a correction plan or starting implementation, use the defect
+ID and one complete JSON report. For example, for defect 16 affecting story 18
+with investigations 20 and 21, substitute the actual failing Git revision and IDs.
+
+```sh
+aitm --json link 16 --defect-evidence '{"affected":18,"revision":"0123456789abcdef0123456789abcdef01234567","expected":"The saved value persists","observed":"The field is empty","reproduction":"Save a value, then reload the form","investigations":[20,21]}'
+```
+
+Check publication and read back `relationships.defect_evidence` with
+`aitm --json show`. The affected story must have an open attempt or a delivered
+disposition. Each investigation must be an open or delivered spike. These links
+leave the targets, parentage and ordinary blockers intact. Investigation links
+participate in cycle checks. Recording a revision does not prove investigation
+coverage. To correct a report, submit the complete replacement before plan
+acceptance. The earlier report remains in history.

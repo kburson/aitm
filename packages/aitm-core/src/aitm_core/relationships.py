@@ -4,12 +4,14 @@ from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from aitm_core.events import StoryState, core_reducers, fold
 from aitm_core.migration.history import PATH, Historical
+from aitm_core.models.attempts import AttemptState
 from aitm_core.models.events import EventEnvelope
 from aitm_core.models.lifecycle import (
+    DefectEvidence,
     LifecycleFact,
     LifecycleState,
     LinkChange,
@@ -36,8 +38,24 @@ class LinkRequest(BaseModel):
 
     story: Positive
     other: Positive
-    relation: Literal["parent", "blocked-by"]
+    relation: Literal["parent", "blocked-by", "defect-evidence"]
     remove: bool = False
+    evidence: DefectEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def check_report(self):
+        if self.relation == "defect-evidence":
+            if (
+                self.remove
+                or self.evidence is None
+                or self.evidence.affected != self.other
+            ):
+                raise ValueError("Supply a complete defect report without --remove.")
+        elif self.evidence is not None:
+            raise ValueError("Unexpected defect report.")
+        return self
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +114,9 @@ def validate_graph(
     prerequisites = {}
     for number, facts in relations.items():
         associated = (*facts.children, *facts.blocking, *facts.blocked_by)
+        report = facts.defect_evidence
+        if report:
+            associated = (*associated, report.affected, *report.investigations)
         if facts.parent is not None:
             associated = (*associated, facts.parent)
         if number in associated or replacements.get(number) == number:
@@ -116,6 +137,14 @@ def validate_graph(
             number not in relations[target].blocked_by for target in facts.blocking
         ):
             raise GraphConflict("A dependency requires its reciprocal link.")
+        if report and (
+            kinds[number] != "defect"
+            or kinds[report.affected] != "story"
+            or any(kinds[i] != "spike" for i in report.investigations)
+        ):
+            raise GraphConflict(
+                "A defect requires an affected story and investigation spikes."
+            )
         parents[number] = () if facts.parent is None else (facts.parent,)
         replacement = replacements.get(number)
         if replacement is not None and replacement not in relations:
@@ -123,6 +152,8 @@ def validate_graph(
         prerequisites[number] = facts.blocked_by + (
             () if replacement is None else (replacement,)
         )
+        if report:
+            prerequisites[number] += report.investigations
     for graph, kind in (
         (parents, "parent"),
         (prerequisites, "dependency or replacement"),
@@ -164,6 +195,39 @@ def checked_relations(
     )
 
 
+def _active(graph: StoryGraph, number: int) -> bool:
+    attempts = graph.states[number].domains.get("attempts")
+    if not isinstance(attempts, AttemptState) or attempts.current_attempt is None:
+        return False
+    current = attempts.attempts.get(attempts.current_attempt)
+    return current is not None and not current.closed
+
+
+def _check_report(graph: StoryGraph, number: int, report: DefectEvidence) -> None:
+    defect = graph.stories[number]
+    if (
+        defect.kind != "defect"
+        or defect.workflow_state.terminal
+        or "plan" in defect.accepted_documents
+        or _active(graph, number)
+    ):
+        raise GraphConflict(
+            "Record evidence on an open defect before plan acceptance and implementation."
+        )
+    for i in (report.affected, *report.investigations):
+        target = graph.stories.get(i)
+        if i == number or target is None:
+            raise GraphConflict("Specify distinct initialized native targets.")
+        if target.workflow_state.terminal:
+            if (
+                not target.transitions
+                or target.transitions[-1].disposition != "delivered"
+            ):
+                raise GraphConflict(f"Target #{i} was not delivered.")
+        elif i == report.affected and not _active(graph, i):
+            raise GraphConflict("Affected story requires an open attempt or delivery.")
+
+
 def link_changes(graph: StoryGraph, request: LinkRequest) -> dict[int, Relationships]:
     number, other = request.story, request.other
     if number == other:
@@ -179,7 +243,12 @@ def link_changes(graph: StoryGraph, request: LinkRequest) -> dict[int, Relations
             sorted(set(values) - {member} if remove else set(values) | {member})
         )
 
-    if request.relation == "parent":
+    if request.evidence is not None:
+        if left.defect_evidence == request.evidence:
+            return {}
+        _check_report(graph, number, request.evidence)
+        changes[number] = left.model_copy(update={"defect_evidence": request.evidence})
+    elif request.relation == "parent":
         if request.remove and left.parent != other:
             raise GraphConflict("The selected epic is not the current parent.")
         if left.parent is not None and left.parent != other:
