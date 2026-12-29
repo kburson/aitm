@@ -398,3 +398,41 @@ def test_stale_own_design_blocks_direct_plan_acceptance(policy):
     )
     assert result.command.local == LocalOutcome.REFUSED and "Refresh" in result.reason
     assert store.snapshot() == review.snapshot
+
+
+def test_bound_cli_records_missing_reason(monkeypatch):
+    from types import SimpleNamespace
+
+    from aitm_core.cli import plan
+    from aitm_core.models.attempts import BindingPurpose
+    from tests.unit.test_cli_failure_routes import (
+        _BIND,
+        _planning_binding,
+        _ready_planning,
+    )
+
+    c = planning_context(case="missing")
+    _planning_binding(
+        plan,
+        monkeypatch,
+        SimpleNamespace(purpose=BindingPurpose.PLANNING, source=None),
+        _ready_planning(),
+    )
+    monkeypatch.setattr(
+        plan,
+        "backend",
+        lambda *_: SimpleNamespace(
+            read_tree=lambda _: c.snapshot,
+            read=c.backend.read,
+            has_directory=c.backend.has_directory,
+        ),
+    )
+
+    def publish(installation, operation, expected, *, ports):
+        assert ports.write_authorization(operation.owner, operation.change).allowed
+        return c.backend.transact(operation, expected)
+
+    monkeypatch.setattr(plan, "mutate", publish)
+    result = plan.handle(("design", "exempt"), ("--story", "16", *_BIND))
+    assert result.local == LocalOutcome.COMPLETED, result.evidence
+    assert life(replace(c, snapshot=c.backend.snapshot())).design_exemption == REASON

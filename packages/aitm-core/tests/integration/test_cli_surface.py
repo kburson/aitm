@@ -310,6 +310,13 @@ REQUIRED_ROUTES = (
         "the following arguments are required: story, --binding, --generation, --session, --reason, --replacement/--of",
     ),
     _expect(
+        "design exempt",
+        (),
+        1,
+        "refused",
+        "the following arguments are required: --story, --binding, --generation, --session",
+    ),
+    _expect(
         "design accept",
         ("--review",),
         3,
@@ -759,6 +766,12 @@ POSITIVE_WITNESSES: dict[str, tuple[CliWitness, ...]] = {
         (
             "in_process_cli",
             "unit/test_c29_workflow.py::test_installed_epic_uses_accepted_scope_and_explicit_nondelivery",
+        ),
+    ),
+    "design exempt": (
+        (
+            "in_process_cli",
+            "unit/test_design_exemption.py::test_bound_cli_records_missing_reason",
         ),
     ),
     "design accept": (
@@ -1308,8 +1321,8 @@ def _inspect_cli_surface(root, required):
         )
 
     actual = {" ".join(path): adapter for path, adapter in catalog.ROUTES.items()}
-    if len(required) != 59:
-        mismatches.append(f"Expected 59 independent routes, received {len(required)}")
+    if len(required) != 60:
+        mismatches.append(f"Expected 60 independent routes, received {len(required)}")
 
     # C87 uses a separate versioned command/result contract. Keep every
     # original C67 parser probe and also audit the additive installed help.
@@ -1961,7 +1974,7 @@ def test_cli_surface(tmp_path, monkeypatch, policy_inputs):
         SurfaceRequirements(tmp_path, monkeypatch, policy_inputs, REQUIRED_ROUTES)
     )
     assert not report.mismatches, "\n".join(report.mismatches)
-    assert len(report.routes) == 59
+    assert len(report.routes) == 60
 
     repeated = (*REQUIRED_ROUTES, REQUIRED_ROUTES[0])
     with pytest.raises(ValueError, match="Duplicate route declaration: init"):

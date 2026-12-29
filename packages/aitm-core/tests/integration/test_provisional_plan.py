@@ -68,9 +68,9 @@ def _start_and_clock(raw):
     )
 
 
-def _portable_review(tmp_path, story, path, plan):
-    bundle = tmp_path / "sar"
-    _review(bundle, path, "sar", plan, plan)
+def _portable_review(tmp_path, story, path, plan, level="sar"):
+    bundle = tmp_path / level
+    _review(bundle, path, level, plan, plan)
     for member in sorted(bundle.glob("*.md")):
         raw = member.read_bytes().replace(b"story: 16\n", f"story: {story}\n".encode())
         if member.name.startswith("reviewer-response-"):
@@ -79,9 +79,11 @@ def _portable_review(tmp_path, story, path, plan):
             )
         member.write_bytes(raw)
     mapping = _identity_map(
-        tmp_path / "identities.json",
+        tmp_path / f"{level}-identities.json",
         _person(AUTHOR, "fixture", "recorded-session"),
-        _person("plan-reviewer", "fixture", "recorded-session"),
+        _person("plan-reviewer", "fixture", "recorded-session")
+        if level == "sar"
+        else _person("other", "other", "recorded-session"),
     )
     return bundle, mapping
 
@@ -92,6 +94,40 @@ class ProvisionalPlan:
     repo: Repository
     story: int
     path: str
+
+
+def accept_fixture_design(tmp_path, root, repo, story, scope):
+    journal = story_event_path(story)
+    directory = Path(journal).parent
+    design_path = str(directory / "design" / "current.md")
+    acquired = _applied(root, "bind", story, "--session", AUTHOR, "--path", design_path)
+    design_flags = _coords(Binding.model_validate_json(acquired["evidence"][0]))
+    design = f"---\nschema: aitm.doc/v1\nstory: {story}\nrole: design\n---\n{scope}\n".encode()
+    _write(root / design_path, design)
+    _applied(root, "sync", story, *design_flags, "--path", design_path)
+    bundle, mapping = _portable_review(tmp_path, story, design_path, design, "xpr")
+    review_flags = (
+        "--story",
+        story,
+        "--doc",
+        design_path,
+        *design_flags,
+        "--identity-map",
+        mapping,
+    )
+    _applied(
+        root,
+        "review",
+        "import",
+        bundle,
+        *review_flags,
+        "--expected-base",
+        sha256(design).hexdigest(),
+    )
+    (design_id,) = _story(repo, journal)[2].domains["evidence"].document_reviews
+    _applied(root, "design", "accept", *review_flags, "--review", design_id)
+    _applied(root, "unbind", story, *design_flags, "--path", design_path)
+    return design_id
 
 
 def accept_provisional_plan(tmp_path, monkeypatch, policy_inputs) -> ProvisionalPlan:
@@ -167,6 +203,13 @@ def accept_provisional_plan(tmp_path, monkeypatch, policy_inputs) -> Provisional
     directory = Path(journal).parent
     path = str(directory / "plan" / "current.md")
 
+    design_id = accept_fixture_design(
+        tmp_path,
+        root,
+        repo,
+        story,
+        "Preserve the original attempt when accepting a late plan.",
+    )
     acquired = _applied(root, "bind", story, "--session", AUTHOR, "--path", path)
     lease = Binding.model_validate_json(acquired["evidence"][0])
     assert lease.scope.story == story and lease.purpose == "planning"
@@ -257,7 +300,11 @@ def accept_provisional_plan(tmp_path, monkeypatch, policy_inputs) -> Provisional
         root, "review", "import", bundle, *review_flags, "--expected-base", raw_digest
     )
     pre_accept, imported_raw, state = _story(repo, journal)
-    ((review_id, review),) = state.domains["evidence"].document_reviews.items()
+    ((review_id, review),) = [
+        item
+        for item in state.domains["evidence"].document_reviews.items()
+        if item[0] != design_id
+    ]
     completion = review.completion
     assert (
         completion.level,
@@ -311,9 +358,11 @@ def accept_provisional_plan(tmp_path, monkeypatch, policy_inputs) -> Provisional
         path: plan,
         map_path: map_bytes,
     }
-    assert repo.tree_path_names_under(final.tree, str(Path(map_path).parent)) == (
+    design_map = state.domains["lifecycle"].accepted_documents["design"].review_refs[-1]
+    assert set(repo.tree_path_names_under(final.tree, str(Path(map_path).parent))) == {
+        design_map,
         map_path,
-    )
+    }
     assert current_attempt(state) == attempt and _start_and_clock(raw) == (
         start_row,
         clock_row,
