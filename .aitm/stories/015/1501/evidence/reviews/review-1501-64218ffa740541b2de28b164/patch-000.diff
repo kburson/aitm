@@ -1,0 +1,16 @@
+diff --git a/.aitm/stories/015/1501/design/current.md b/.aitm/stories/015/1501/design/current.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/015/1501/design/current.md
+@@ -0,0 +1,11 @@
++---
++{"schema":"aitm.doc/v1","role":"design","story":1501,"title":"Preserve spike findings after prototype cleanup"}
++---
++# Retained research for #1501
++On e125e7894 two disposable experiments used installed workspace reads and bundle disposal. Only intact findings with a named consumer survived the first gate. Leftovers, a dangling replacement, lost or changed findings and blank consumer failed. A second stable-read probe refused absent, substituted and changed prototype bytes. These are local filesystem controls only.
++
++Use the existing single immutable spike artifact as a strict UTF-8 JSON findings record. Require question, input, experiment, stop condition, consumer (feature design or plan reference), observations, limitations, implications, exact attempt source commit as baseline and SHA-256 of the prototype. Preserve these bytes in planning before disposal. A consumer can cite the retained path and digest and read the reviewed implications. No new relationship or plan machinery.
++
++At new registration and its write fence verify the digest against a regular prototype file named prototype in the dedicated .aitm-prototype-<story> directory at the bound research worktree root. Keep findings outside that directory. Never register arbitrary text as new findings. Replaying an existing registration after disposal must not require recreating a prototype. The research agent removes only its own temporary directory after confirming registration publication, using existing workspace disposal. Core never recursively deletes caller-selected paths. Check absence with a contained no-follow entry observation, including dangling links. Fail closed on uncertain reads, missing custody, or leftover resources. The registration and subsequent native validation attest presence then absence.
++
++At validation and its write fence require disposal and re-read matching retained and workspace evidence. Enforce the same findings and absence requirements for review qualification, archive delivery and signoff including final rechecks. Keep existing validation receipts, independent review of exact bytes, archive comparison, bindings and publication gates. Apply to all active spike attempts, including planned children, regardless of managed checks. Reject unverifiable legacy registrations for new delivery and require a fresh attempt. Preserve closed history and terminal replay. No production changes by spikes, no new provider, no defect investigation logic or configuration changes.
