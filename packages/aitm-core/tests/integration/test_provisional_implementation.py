@@ -217,7 +217,9 @@ def test_provisional_implementation_adoption(tmp_path, monkeypatch, policy_input
     assert reservation["data"]["binding"] == holder.identity
     assert reservation["data"]["generation"] == holder.generation
     (plan_event,) = [
-        row for row in _rows(accepted_raw) if row["type"] == "core.doc.accepted"
+        row
+        for row in _rows(accepted_raw)
+        if row["type"] == "core.doc.accepted" and row["data"]["role"] == "plan"
     ]
     (retained,) = reserved_state.domains["evidence"].facts["core.session.started"]
     assert retained.envelope.id == reservation["id"]

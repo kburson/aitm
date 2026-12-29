@@ -443,3 +443,14 @@ def test_split_scope_requires_a_current_authored_description(context):
         _scope_change(
             request, request.backend.snapshot(), PATH, raw, story, "New scope"
         )
+
+
+def test_legacy_defect_rework_can_clear_a_placeholder_before_recording_reason(context):
+    request = seeded(context, initial="plan", kind="defect")
+    answer = rework_design(
+        replace(request, target="design", reason="Remove obsolete approval")
+    )
+    assert answer.command.local == LocalOutcome.COMPLETED, answer.reason
+    story = replay(request)
+    assert story.kind == "defect" and not story.accepted_documents
+    assert story.design_exemption is None

@@ -70,6 +70,13 @@ class MemoryBackend:
         with self._lock:
             return self._current
 
+    def has_directory(self, snapshot: Snapshot, path: str) -> bool:
+        with self._lock:
+            return any(
+                name == path or name.startswith(path + "/")
+                for name in self._versions[snapshot]
+            )
+
     def read(self, snapshot: Snapshot, paths: Sequence[str]) -> Blobs:
         with self._lock:
             files = self._versions[snapshot]

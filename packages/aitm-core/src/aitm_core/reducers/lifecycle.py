@@ -10,6 +10,7 @@ from aitm_core.models.events import EventEnvelope
 from aitm_core.models.lifecycle import (
     Deliverable,
     Description,
+    DesignExempted,
     DesignInvalidated,
     DocumentAcceptance,
     Estimate,
@@ -30,6 +31,7 @@ _SCHEMAS: dict[str, type[LifecycleFact]] = {
     "core.story.graduated": Graduation,
     "core.delivery.target-backfilled": TargetBackfilled,
     "core.kind.changed": KindSplit,
+    "core.design.exempted": DesignExempted,
     "core.design.invalidated": DesignInvalidated,
     "core.plan-entry.reconciled": PlanEntryReconciled,
     "core.state.changed": StateChange,
@@ -106,7 +108,9 @@ def _split(state: LifecycleState, fact: KindSplit) -> LifecycleState:
         or not fact.decomposition_required
     ):
         raise LifecycleIntegrityError("invalid recorded bounded kind split")
-    return _invalidate(state, fact).model_copy(update={"kind": "epic", "split": fact})
+    return _invalidate(state, fact).model_copy(
+        update={"kind": "epic", "split": fact, "design_exemption": None}
+    )
 
 
 def _invalidate(
@@ -176,6 +180,15 @@ def _update(
             return state.model_copy(update={"target_backfill": fact})
         case KindSplit():
             return _split(state, fact)
+        case DesignExempted():
+            if (
+                state.kind != "defect"
+                or state.workflow_state.terminal
+                or state.design_exemption
+                or "design" in state.accepted_documents
+            ):
+                raise LifecycleIntegrityError("invalid design exemption")
+            return state.model_copy(update={"design_exemption": fact.reason})
         case DesignInvalidated():
             return _invalidate(state, fact)
         case PlanEntryReconciled():
@@ -249,11 +262,14 @@ def fold_lifecycle(state: StoryState, event: EventEnvelope) -> StoryState:
     if isinstance(fact, Graduation):
         if current is not None or fact.initial_state.terminal:
             raise LifecycleIntegrityError("invalid recorded story graduation")
+        if fact.design_exemption and fact.kind != "defect":
+            raise LifecycleIntegrityError("only defects may have a design exemption")
         relationships = Relationships(parent=fact.parent)
         _relationships(event.story, relationships)
         updated = LifecycleState(
             story_id=event.story,
             graduation=fact,
+            design_exemption=fact.design_exemption,
             kind=fact.kind,
             relationships=relationships,
         )

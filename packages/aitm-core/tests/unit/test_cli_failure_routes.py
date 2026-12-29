@@ -716,3 +716,14 @@ def test_pivot_carries_human_context_and_limits_write_grant_to_that_operation(
         )
         == expected
     )
+
+
+def test_design_exemption_rejects_implementation_binding(monkeypatch):
+    from aitm_core.cli import plan
+    from aitm_core.models.attempts import BindingPurpose
+
+    binding = SimpleNamespace(purpose=BindingPurpose.IMPLEMENTATION, source=None)
+    _planning_binding(plan, monkeypatch, binding, _ready_planning())
+    result = plan.handle(("design", "exempt"), ("--story", "42", *_BIND))
+    assert result.local == LocalOutcome.REFUSED
+    assert "planning binding" in result.evidence[0]

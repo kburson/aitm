@@ -51,6 +51,7 @@ _FIXED_ROUTES = MappingProxyType(
         ("abandon",): "aitm_core.cli.dispositions",
         ("supersede",): "aitm_core.cli.dispositions",
         ("duplicate",): "aitm_core.cli.dispositions",
+        ("design", "exempt"): "aitm_core.cli.plan",
         ("design", "accept"): "aitm_core.cli.design",
         ("plan", "accept"): "aitm_core.cli.plan",
         ("review", "open"): "aitm_core.cli.review_turns",

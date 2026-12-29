@@ -58,7 +58,18 @@ class WorkflowEdge(LifecycleFact):
     kind: Literal["normal", "rework", "reopen", "terminal"]
 
 
+DesignReason = Literal["correction follows affected work"]
+DEFECT_REASON: DesignReason = "correction follows affected work"
+
+
+class DesignExempted(LifecycleFact):
+    reason: DesignReason
+
+
 class Graduation(LifecycleFact):
+    design_exemption: DesignReason | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     kind: StoryKind
     source_kind: Literal["draft", "plan-entry"]
     source_id: Text
@@ -197,6 +208,7 @@ class Signoff(LifecycleFact):
 class LifecycleState(LifecycleFact):
     story_id: Positive
     graduation: Graduation
+    design_exemption: DesignReason | None = None
     kind: StoryKind
     relationships: Relationships = Field(default_factory=Relationships)
     split: KindSplit | None = None

@@ -144,8 +144,15 @@ def _walk(scratch, *, managed=False, failed=False):
     life = opened.domains["lifecycle"]
     assert life.kind == "spike" and life.graduation.delivery_target.ref == ARCHIVE
     assert life.graduation.delivery_target.repository == installation.code_repository
-    # The fixture profile has an unguarded Design to Plan edge. C26 acceptance below
-    # still imports and attests the exact authored plan through its production routes.
+    from tests.integration.test_provisional_plan import accept_fixture_design
+
+    design_id = accept_fixture_design(
+        scratch,
+        root,
+        repo,
+        story,
+        "Verify the archived report retains the exact validated bytes.",
+    )
     planning = cli(
         root,
         evidence,
@@ -250,7 +257,11 @@ def _walk(scratch, *, managed=False, failed=False):
         "--expected-base",
         plan_digest.raw_sha256,
     )
-    (review_record,) = state()[1].domains["evidence"].document_reviews
+    (review_record,) = [
+        key
+        for key in state()[1].domains["evidence"].document_reviews
+        if key != design_id
+    ]
     cli(
         root,
         evidence,

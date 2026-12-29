@@ -131,6 +131,19 @@ def _design(call: GuardCall) -> GuardDecision:
     from aitm_core.documents import canonicalize
     from aitm_core.models.documents import DocumentSchema
 
+    if call.story.kind == "defect":
+        from aitm_core.design_basis import defect_hold, design_directory
+
+        prefix = design_directory(call.story.story_id) + "/"
+        hold = defect_hold(
+            call.story,
+            artifact=any(
+                k.startswith(prefix) and v is not None for k, v in call.blobs.items()
+            ),
+        )
+        return GuardDecision(
+            "blocked" if hold else "pass", "defect-design-exemption", hold
+        )
     design = call.story.accepted_documents.get("design")
     raw = call.blobs.get(design.path) if design is not None else None
     current = (

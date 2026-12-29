@@ -226,6 +226,18 @@ def _move(
             )
             operation = "state.split"
         else:
+            if story.kind == "defect":
+                from aitm_core.design_basis import pinned_hold
+
+                # Rework invalidates any obsolete approval, never the defect reason.
+                cleaned = story.model_copy(update={"accepted_documents": {}})
+                if hold := pinned_hold(
+                    request.backend,
+                    snapshot,
+                    cleaned,
+                    recording="design" in story.accepted_documents,
+                ):
+                    raise SplitRefusal(hold)
             if current.state_id not in {
                 "refine",
                 "ready-for-plan",
