@@ -1,0 +1,23 @@
+{
+ "evidence": "Direct Grok 4.7 High CLI session 01a2bfce-014d-78e3-8f7f-b0477d91afe7",
+ "bindings": [
+  {
+   "participant": {
+    "namespace": "story-1495",
+    "session": "Codex-1495",
+    "provider": "openai"
+   },
+   "session_id": "Codex-1495",
+   "provider_family": "openai"
+  },
+  {
+   "participant": {
+    "namespace": "story-1495",
+    "session": "plan",
+    "provider": "xai"
+   },
+   "session_id": "plan",
+   "provider_family": "xai"
+  }
+ ]
+}
