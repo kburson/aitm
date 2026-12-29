@@ -1,0 +1,4 @@
+---
+{"schema": "aitm.intake/v1", "event": "core.draft.created", "identity": "79332402818d463ea4b32f3dc20b664a", "title": "Spike: Qualify disposable GitHub prerequisites for a native defect lifecycle", "slug": "spike-qualify-disposable-github-prerequi", "created": "2026-12-29T20:00:59.915084+00:00", "tags": []}
+---
+Can a disposable GitHub repository exercise the installed feature, spike and standalone defect lifecycle through Done and verified cleanup? Check scoped authority, independent readback, project and CI prerequisites, native issuance, archive and closure routes with controls. Stop before live provisioning if a required operation is unavailable. Record actual versus simulated observations, blockers, scope and estimate for the defect milestone decision. No changes to production settings, #1504 or #1505.
