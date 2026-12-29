@@ -138,7 +138,8 @@ def sign(path, role, pin):
 
 
 @pytest.fixture
-def rig(tmp_path, monkeypatch):
+def rig(tmp_path, monkeypatch, request):
+    kind = getattr(request, "param", "epic")
     d = replace(destination(), reader=12)
     host = Fake(d)
     exe = tmp_path / "unused"
@@ -195,7 +196,7 @@ def rig(tmp_path, monkeypatch):
         delivery_target=TARGET.model_copy(
             update={"repository": d.repository, "ref": d.code_ref}
         ),
-        kind="epic",
+        kind=kind,
     )
     _, body = approved_request(d, res.intent)
     path = "repos/" + d.repository + "/issues"
@@ -324,7 +325,8 @@ def test_no_mounted_close(rig):
         Session(rig.start(), {"mode": "signoff", "story": 123})
 
 
-def test_entry_projects_signed_parent(rig, monkeypatch):
+@pytest.mark.parametrize("rig", ["epic", "story"], indirect=True)
+def test_entry_projects_signed_root(rig, monkeypatch):
     from aitm_github.connection_entry import run
 
     x = rig
@@ -344,7 +346,7 @@ def test_entry_projects_signed_parent(rig, monkeypatch):
             "--draft",
             x.res.intent.source.entity.identity,
             "--kind",
-            "epic",
+            x.res.intent.kind,
         ]
         return ports["draft_issuer"].dispatch(x.res, CLAIM)
 
@@ -728,4 +730,60 @@ def test_unsigned_cannot_authorize_other_operations_or_permits(rig, mode):
     rig.local.active_file.write_text(schedule.pin(rig.local))
     with pytest.raises(Hold):
         Connection(rig.local, schedule, None, action)
+    assert not rig.host.writes
+
+
+def standalone_schedule(x, action, leaf=101):
+    schedule = replace(x.s, action=digest(action), leaf=leaf, effects=())
+    pin = schedule.pin(x.local)
+    x.local.active_file.write_text(pin)
+    signature = sign(x.tmp_path / "owner", "schedule", pin)
+    return schedule, signature
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "pickup",
+        "test",
+        "promote",
+        "review.pass",
+        "deliver",
+        "transition",
+        "signoff",
+        "audit",
+    ],
+)
+def test_standalone_schedule(rig, mode):
+    action = {"mode": mode, "story": 101}
+    schedule, signature = standalone_schedule(rig, action)
+    closure = mode in ("signoff", "audit")
+    op = Connection(rig.local, schedule, None if closure else signature, action)
+    assert op.schedule.leaf == 101 and op.schedule.parent is None
+    assert op.unsigned_closure is closure
+    if not closure:
+        with pytest.raises(Hold):
+            Connection(rig.local, schedule, None, action)
+    assert not rig.host.writes
+
+
+@pytest.mark.parametrize(
+    "leaf,mode,story",
+    [
+        (0, "test", 0),
+        (True, "test", 1),
+        ("101", "test", 101),
+        (None, "test", 101),
+        (101, "link", 101),
+        (101, "join", 102),
+        (101, "close", 101),
+    ],
+)
+def test_standalone_refuses_invalid_operation(rig, leaf, mode, story):
+    from aitm_github.connection_entry import run
+
+    action = {"mode": mode, "story": story}
+    schedule, signature = standalone_schedule(rig, action, leaf)
+    with pytest.raises(Hold):
+        run(rig.local, schedule, signature, action)
     assert not rig.host.writes
