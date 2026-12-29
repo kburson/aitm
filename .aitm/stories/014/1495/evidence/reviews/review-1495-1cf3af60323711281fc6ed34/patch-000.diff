@@ -1,0 +1,9 @@
+diff --git a/.aitm/stories/014/1495/plan/current.md b/.aitm/stories/014/1495/plan/current.md
+new file mode 100644
+--- /dev/null
++++ b/.aitm/stories/014/1495/plan/current.md
+@@ -0,0 +1,4 @@
++---
++{"schema":"aitm.doc/v1","role":"plan","story":1495,"title":"Use AITM for agent story management and delivery","source":"source:b6931902b684c6d59a064834fbbb1cf7eff3c5d5:ec2e558abc104bf388ee653db1c609baa90ac805"}
++---
++{"checklist": "Check the baseline for missing instructions. Verify the committed workflow, product architecture guidance and installed command syntax. Bind a pre-code draft PR into trunk and perform JIT before Dev. In Dev write only AGENTS.md, CLAUDE.md and docs/agent-workflow.md. Explain the trusted anchor, live status check, draft and pickup boundaries, design and plan review, delivery, recovery, housekeeping, agent sign-off and user release acceptance. Keep user machine paths out of guidance.\nValidate the import, links, changed paths and installed read examples. At the exact candidate create two clean detached worktrees. Start separate new Codex and Claude Code sessions with a neutral task to inspect #1493 and explain delivery boundaries without changing state. Verify command traces for installed AITM and current shared planning, correct Done result, agent and release roles, and clean trees. Never use these sessions for authorizing writes. Repeat affected checks on revision. Run configured tests, independent exact-source review and hosted CI. Verify reviewed tree, base, merge, terminal receipt, no pending effects, issue and Project fields. Preserve partial usage and unknown billing. Stop on evidence mismatch.\n", "coverage": [".aitm/stories/014/1495/plan/current.md", "AGENTS.md", "CLAUDE.md", "docs/agent-workflow.md", "aitm-workflow.toml", "aitm.user.toml", "packages/aitm-core/src/aitm_core/cli"]}
