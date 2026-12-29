@@ -34,3 +34,14 @@ At observation PR #1496 was open and draft on codex/1495-agent-workflow, head b6
 Core cli/bind.py exposes unbind and existing-branch bind. With no active Dev attempt, use the current holder to unbind clean authored paths. Rebind planning paths, sync and independently review the replacement plan before acceptance. Release planning custody, then use the same worktree and branch at the merged head. Core store/workspace.py checks the prior branch, current tip, admitted trunk ancestry, tree and delivery fence. Rebind with a fresh attempt and generation, rerun JIT and sync a new grant. Retain prior records. Stop if custody, acceptance, grant refresh or preparation cannot be verified. No live rebind was attempted here.
 
 At every step retain issued identity, independently reviewed plan, current JIT, separate refusal of changed target, generation, stale head and invalid scope, independent source review, independent CI, verified publication, agent sign-off and housekeeping. No product edits before findings acceptance.
+
+## Reproduction matrix
+
+| Selected checks | Cases | Expected result |
+| --- | ---: | --- |
+| GitHub provider test_ordered.py, test_existing_pickup | 17 | Only the valid case returns a binding. |
+| test_connection_session.py, original inputs | 8 | Candidate, merge, sign-off, retry and refusal checks pass. |
+| Same session checks with a parentless leaf | 8 | The session accepts a standalone subject and retains the refusal checks. |
+| Isolated schedule, dependent field and root issuer probes | 3 | Each refuses before a write. |
+
+Separate from these 36 cases, the invalid-scope controls used a linked draft and a draft epic. Neither may qualify as a standalone story. The target control removed the underlying graduation target and checked that the derived target was absent before calling the adapter.
