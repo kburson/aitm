@@ -126,7 +126,30 @@ class StateChange(LifecycleFact):
     replacement_story: Positive | None = None
 
 
+FailureText = Annotated[str, Field(pattern=r"\S")]
+
+
+def _distinct_spikes(ids: tuple[int, ...]) -> tuple[int, ...]:
+    if len(set(ids)) != len(ids):
+        raise ValueError("Investigation IDs must be unique.")
+    return ids
+
+
+class DefectEvidence(LifecycleFact):
+    affected: Positive
+    revision: Commit
+    expected: FailureText
+    observed: FailureText
+    reproduction: FailureText
+    investigations: Annotated[
+        tuple[Positive, ...], Field(min_length=1), AfterValidator(_distinct_spikes)
+    ]
+
+
 class Relationships(LifecycleFact):
+    defect_evidence: DefectEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     parent: Positive | None = None
     children: tuple[Positive, ...] = ()
     blocked_by: tuple[Positive, ...] = ()

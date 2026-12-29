@@ -186,3 +186,28 @@ def test_shared_graduation_keeps_issue_hidden_until_confirmed(
     assert answer.issue is None
     assert answer.publication == PublicationOutcome.PENDING
     readback.assert_not_called()
+
+
+def test_defect_report_cli_requires_one_unambiguous_report(story_routes):
+    service, _, accepted = story_routes
+    raw = (
+        '{"affected":18,"revision":"0123456789abcdef0123456789abcdef01234567",'
+        '"expected":"saved","observed":"lost","reproduction":"reload","investigations":[20]}'
+    )
+    args = ("16", "--defect-evidence", raw)
+    for invalid in (
+        args + ("--remove",),
+        args + args[1:],
+        args + ("--parent", "22"),
+        (*args[:2], '{"affected":17,' + raw[1:]),
+    ):
+        assert stories.handle(("link",), invalid).local == LocalOutcome.INTEGRITY_ERROR
+    service.link.assert_not_called()
+    assert stories.handle(("link",), args) == accepted.command
+    request = service.link.call_args.args[0]
+    assert (request.story, request.other, request.relation) == (
+        16,
+        18,
+        "defect-evidence",
+    )
+    assert request.evidence.investigations == (20,)

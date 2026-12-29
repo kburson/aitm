@@ -1,6 +1,7 @@
 """Installed graduation and graph link commands."""
 
 import argparse
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
@@ -15,7 +16,7 @@ from aitm_core.graduation import (
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.events import EventActor
-from aitm_core.models.lifecycle import StoryKind
+from aitm_core.models.lifecycle import DefectEvidence, StoryKind
 from aitm_core.models.operations import OperationOwner
 from aitm_core.models.plan_entry import PlanEntrySource
 from aitm_core.providers.backlog import (
@@ -49,6 +50,13 @@ class GraduateCommand(CommandResult):
     issue: int | None = None
 
 
+def _unique_fields(pairs):
+    data = dict(pairs)
+    if len(data) != len(pairs):
+        raise ValueError("Duplicate defect evidence field.")
+    return data
+
+
 def handle(
     route: tuple[str, ...],
     arguments: tuple[str, ...],
@@ -67,6 +75,7 @@ def handle(
         link = parser.add_mutually_exclusive_group(required=True)
         link.add_argument("--parent", type=int)
         link.add_argument("--blocked-by", type=int)
+        link.add_argument("--defect-evidence", action="append")
         parser.add_argument("--remove", action="store_true")
     elif route == ("graduate", "resume"):
         parser.add_argument("operation")
@@ -128,6 +137,20 @@ def handle(
                 authorize=current_entry,
             )
         if route == ("link",):
+            if args.defect_evidence:
+                if len(args.defect_evidence) != 1 or args.remove:
+                    raise ValueError("Supply one defect report without --remove.")
+                raw = args.defect_evidence[0]
+                json.loads(raw, object_pairs_hook=_unique_fields)
+                evidence = DefectEvidence.model_validate_json(raw)
+                return service.link(
+                    LinkRequest(
+                        story=args.story,
+                        other=evidence.affected,
+                        relation="defect-evidence",
+                        evidence=evidence,
+                    )
+                ).command
             relation = "parent" if args.parent is not None else "blocked-by"
             other = args.parent if args.parent is not None else args.blocked_by
             return service.link(
