@@ -126,3 +126,52 @@ The 9/9 child count and seven closed prerequisites do not cover the remaining wo
 ## December 25 · Owner rejected the 18-child expansion
 
 Withdraw the prior inventory and estimate. Do not materialize that proposal. [Minimum scope and explicit acceptance decision](1402-minimum-scope.md). Approval for a reduced scope, additional work and live effects remains outstanding. Historical review approvals are preserved for their original targets only.
+
+## Final acceptance for #1402 · 29 December 2026
+
+**Delivered.** Installed AITM delivered a useful leaf and its parent in kburson/aitm. This assessment supersedes the earlier holds and unchecked planning tasks above. It preserves the original milestones and prior closures. The owner retired the disposable pilot on December 25 and removed closure signatures on December 28. Agent accountability remains.
+
+| Acceptance | Verified evidence |
+|---|---|
+| Reject false completion and recover safely | [Negative controls](results.md) showed why a configured list or guard count alone was insufficient. [Disconnected rehearsal](../../1455/plan/disconnected-results.md) refused missing and stale child proof before writes, recovered an interruption after two writes and repeated both closures without additional effects. No production failure was induced. |
+| Preserve history and verify the installation | [Migration](../../1455/plan/migration.md) restored the backup and preserved 52 issuance reservations. Rechecked the restore, rehearsal and independent copy at 724cf89fa. All 13,488 originals matched, including 3,455 archived files. The predicted tree and receipt matched. The active installation from 3d7f4858a identified repository 1450406435 and Project 24. Its policy and workflow verified both original and current manifests. |
+| Deliver real work under reviewed code | Parent #1491 entered Dev before leaf #1493. [PR #1494](https://github.com/kburson/aitm/pull/1494) delivered the Blocked-By preview. Exact review and [CI attempt 1](https://github.com/kburson/aitm/actions/runs/52392643326/attempts/1) covered 5f5a6f0e6 against trunk 3d7f4858a. Merge 42838e197 has both parents and the reviewed tree ec2e558ab. |
+| Validate the leaf, then the parent | [Leaf receipt and readback](../../1459/plan/delivery-checklist.md) at 475fb4191 and [parent receipt and independent review](../../1460/plan/delivery-checklist.md) at 4b38aa282 each passed all 14 checks in workflow order. Separate terminal validation used the verified delivery and retrospective on the leaf and the recorded aggregate guard on the parent. The leaf closed first. Each has one agent sign-off, six audited changes and verified publication with nothing pending. |
+| Confirm live agreement | At planning 7dbfa1855 the independent GitHub account confirmed both issues Completed, Project 24 Done and Delivered, PR #1494, Actual, coverage and Cost against the audits. All nine original children are closed and Done. All seven prerequisites are closed. [#1455](../../1455/plan/delivery-checklist.md) completed the remaining adoption work. |
+
+### Scope and retrospective
+
+Codex accepts this first delivery cycle. The operator connected the installed toolkit to GitHub. Recovery and negative tests ran on copies. This finding covers neither unattended operation nor reopening, reversal or a second cycle. Automated PR changes remain outside this acceptance. Keep the original evidence if a close is disputed.
+
+#1402 is a historical tracker. Preserve its imported Dev snapshot and the earlier child records. Record completion here and on GitHub and Project 24. The native evidence belongs to #1493 and #1491. Earlier engineering landed through [#1426](../retro/provider.md) and [#1427](../retro/landing-1427.md). The lesson is to verify the installed route with real subjects before declaring adoption.
+
+### Effort and Agent Cost
+
+No surviving full-epic estimate was established. The two-hour authorization covers this closeout only. Partial historical Actual is 5.4204 agent-hours. The [3.7703 h sample](../retro/aggregate.md) already includes #1420–1422. Add [0.2170 h for #1427](../retro/cost-1427.md) and the six later child Actuals, in order #1428, #1429, #1431, #1433, #1435 and #1437 (0.0816 + 0.2665 + 0.2000 + 0.3105 + 0.1726 + 0.4019). Keep separate tracker and feature clocks out of this sum. Other coordination, reviews and this final pass are excluded from that historical sample. Total usage and billing are unknown. Retain partial cost records and exclude the sample from training.
+
+### Independent agent sign-off
+
+Grok 4.7 High reviewed the assessment, original scope and amendments, installed verification results and both live audits in a direct review. Session `01a2bf7b-c217-7452-9958-960bd0470034`. This is a direct agent verdict, without a broker receipt. The SHA-256 covers the final acceptance section through the end of the historical cost paragraph, with one trailing newline.
+
+> **ACCEPT**
+> 
+> Target SHA-256: `90d734a5ac484fa865c9a7dd2de1bc5039faa9db88356345c869cd48b04323de`
+> 
+> Blocking findings: none.
+> 
+> Grok 4.7 High signs this historical #1402 close only. Agent sign-offs stay recorded. No user signature, release approval, or #1260 refresh is included.
+> 
+> Amended first-cycle evidence holds. The disconnected rehearsal refused missing and stale child proof before any write, recovered after two writes, and repeated both closures with no further effects. At `724cf89fa`, the restore, rehearsal, and independent copy each preserve 13,488 files (3,455 archived), 52 issuance reservations, and the predicted receipt. Policy `fdef715f44e0ba01137cf28b1380d128402764e971206d8c86834eae78bd3592` and workflow `7244cd261d824b033a206029c49b630d5dd4f600f03389c6f1f06af162e4d73b` match both hosted receipts.
+> 
+> Leaf #1493 at `475fb4191` (22:15:18Z) and parent #1491 at `4b38aa282` (22:18:33Z) each show 14 ordered passing checks, six audited changes, one sign-off, verified publication, and empty pending work. Terminal validation is delivery plus retrospective for the leaf, and the recorded aggregate guard for the parent. Parent Dev precedes leaf Dev, and leaf Done precedes parent Done. PR #1494, head `5f5a6f0e6`, merge `42838e197`, CI run `52392643326` attempt 1, and tree `ec2e558ab` match the passing script.
+> 
+> Historical Actual is 3.7703 + 0.2170 + 0.0816 + 0.2665 + 0.2000 + 0.3105 + 0.1726 + 0.4019 = 5.4204. The #1455 rollup is 14.9494 after −0.5833. Nine children and seven prerequisites are closed and Done. Native proof remains on #1493 and #1491.
+
+Review input SHA-256 `f8087bf5b0671acb941aecc6746334ff4246077d520e6535fd5b6d0caf327dd7`. Response SHA-256 `84965c74fda484d46f2c640931cd082fa6a15d5c15cf12b2735e7e4105ccafa8`. Codex checked all 292 installed Core and 36 GitHub Python sources against trunk 42838e197 with zero differences.
+
+| Agent | Duration ms | Cached input | New input | Output | Provider USD | Billed USD |
+|---|---:|---:|---:|---:|---:|---:|
+| Grok 4.7 High | 185853 | 2304 | 45357 | 17343 | 0.06661416 | unknown |
+| Codex | unknown | unknown | unknown | unknown | unknown | unknown |
+
+At review reconciliation, 0.1072 h had elapsed from 01:45 UTC including review wait. Adding reviewer runtime separately gives a conservative 0.1588 h against the 2 h closeout cap through this checkpoint. Final publication and board readback follow.
