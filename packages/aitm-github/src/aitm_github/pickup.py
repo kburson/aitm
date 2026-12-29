@@ -1,4 +1,4 @@
-"""Observe existing child resources. Session authority never supplies Core services."""
+"""Observe existing implementation resources. Session authority never supplies Core services."""
 
 from hashlib import sha256
 from typing import Annotated, Literal
@@ -10,6 +10,7 @@ from aitm_core.cli.managed_catalog import (
     Positive,
     Text,
 )
+from aitm_core.jit import Baseline, Coverage, prepare_jit
 from aitm_core.machine.guards import ImplementationBinding
 from aitm_core.machine.preparation import (
     PreparationAction,
@@ -28,7 +29,7 @@ from . import _session
 
 
 class Grant(ManagedFact):
-    """Pre-existing, independently verified draft pinned in the child's attachments."""
+    """Pre-existing, independently verified draft pinned in the story's attachments."""
 
     request: PickupArguments
     installation: Text
@@ -108,6 +109,35 @@ def _active(runtime):
     )
 
 
+def _eligible(story, lease, scope):
+    if story.graduation.source_kind == "plan-entry":
+        return True  # Core qualifies the parent plan and child JIT separately.
+    plan = story.accepted_documents.get("plan")
+    jit = story.jit
+    if (
+        story.graduation.source_kind != "draft"
+        or story.kind != "story"
+        or story.graduation.parent is not None
+        or story.relationships.parent is not None
+        or story.relationships.children
+        or not plan
+        or plan.policy_digest != scope.policy
+        or plan.plan_generation != scope.plan_generation
+        or not jit
+        or jit.outcome != "accepted"
+    ):
+        return False
+    coverage = Coverage(
+        baseline=Baseline(kind="source", snapshot=lease.source),
+        plan_digest=plan.canonical_digest,
+        plan_generation=plan.plan_generation,
+        attempt=lease.attempt,
+        attempt_generation=lease.generation,
+        paths=jit.coverage_paths,
+    )
+    return prepare_jit(coverage, plan) == jit
+
+
 def project(runtime, expected):
     """Resolve only a typed grant from the currently mounted coordinator."""
     try:
@@ -164,7 +194,6 @@ def project(runtime, expected):
             prepared is None
             or call.snapshot.store != store
             or call.story.story_id != expected.story
-            or call.story.graduation.source_kind != "plan-entry"
             or call.story.delivery_target != grant.target
             or not lease.active
             or lease.purpose != "implementation"
@@ -173,6 +202,7 @@ def project(runtime, expected):
             != (expected.story, expected.binding, expected.generation, expected.session)
             or (lease.attempt, lease.branch, lease.source)
             != (grant.attempt, grant.branch, grant.source)
+            or not _eligible(call.story, lease, prepared.scope)
             or not read(prepared)
         ):
             return None

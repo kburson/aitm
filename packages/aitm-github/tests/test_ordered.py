@@ -1598,7 +1598,8 @@ def test_terminal_custody_substitution(terminal):
         "moved",
     ],
 )
-def test_existing_pickup(case):
+@pytest.mark.parametrize("root", [False, True])
+def test_existing_pickup(case, root):
     from aitm_github.pickup import Grant, Receipt
 
     args = PickupArguments(
@@ -1756,10 +1757,65 @@ def test_existing_pickup(case):
                     graduation=NS(source_kind="plan-entry"),
                 ),
             )
+            if root:
+                _standalone(call, lease, policy.source.digest)
             if case == "wrong-target":
                 call.story.delivery_target = None
             if case == "wrong-lease":
                 lease.session = "other"
+            if root and case == "valid":
+                story = call.story
+                for obj, key, wrong in (
+                    (story, "kind", "epic"),
+                    (story.graduation, "parent", 1),
+                    (story.relationships, "parent", 1),
+                    (story, "jit", None),
+                    (story.accepted_documents["plan"], "plan_generation", 2),
+                    (story.accepted_documents["plan"], "canonical_digest", "1" * 64),
+                    (lease, "branch", "refs/heads/other"),
+                    (lease, "source", source.model_copy(update={"commit": "e" * 40})),
+                    (lease, "active", False),
+                ):
+                    old = getattr(obj, key)
+                    setattr(obj, key, wrong)
+                    assert ports.implementation_binding(call, lease) is None
+                    setattr(obj, key, old)
+                for key, value in (
+                    ("attempt", "old"),
+                    ("attempt_generation", 1),
+                    ("baseline_snapshot", None),
+                    ("outcome", "hold"),
+                ):
+                    jit = story.jit
+                    story.jit = jit.model_copy(update={key: value})
+                    assert ports.implementation_binding(call, lease) is None
+                    story.jit = jit
             result = ports.implementation_binding(call, lease)
             assert (result is not None) == (case == "valid")
     assert ports.transition_preparation(intent) is None
+
+
+def _standalone(call, lease, policy):
+    from aitm_core.jit import Baseline, Coverage, prepare_jit
+
+    story = call.story
+    story.kind = "story"
+    story.graduation = NS(source_kind="draft", parent=None)
+    story.relationships = NS(parent=None, children=())
+    plan = NS(
+        role="plan", canonical_digest="d" * 64, plan_generation=1, policy_digest=policy
+    )
+    story.accepted_documents = {"plan": plan}
+    call.policy_digest = policy
+    story.jit = prepare_jit(
+        Coverage(
+            baseline=Baseline(kind="source", snapshot=lease.source),
+            plan_digest=plan.canonical_digest,
+            plan_generation=plan.plan_generation,
+            attempt=lease.attempt,
+            attempt_generation=lease.generation,
+            paths=("src",),
+            complete=True,
+        ),
+        plan,
+    )

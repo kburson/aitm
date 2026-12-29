@@ -190,7 +190,8 @@ class Fake:
             raise TimeoutError
 
 
-def test_create_claim_reconciliation():
+@pytest.mark.parametrize("kind", ["epic", "story", "defect", "spike"])
+def test_create_claim_reconciliation(kind):
     d = destination()
     op = Fake(d)
 
@@ -201,10 +202,15 @@ def test_create_claim_reconciliation():
             delivery_target=TARGET.model_copy(
                 update={"repository": d.repository, "ref": d.code_ref}
             ),
-            kind="epic",
+            kind=kind,
         )
         return host.issuer(request.intent), request
 
+    if kind in ("defect", "spike"):
+        with pytest.raises(ValueError):
+            fresh()
+        assert not op.writes
+        return
     issuer, request = fresh()
     assert issuer.issuer.numbering_namespace == d.namespace
     op.expired = True

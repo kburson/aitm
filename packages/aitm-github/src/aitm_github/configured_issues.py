@@ -83,7 +83,11 @@ class IssueHost:
         )
         require(intent.operation_id == self.route.operation)
         factory = DraftIssuer if intent.parent is None else PlanEntryIssuer
-        require(intent.kind == ("epic" if intent.parent is None else "story"))
+        require(
+            intent.source_kind == "draft" and intent.kind in ("epic", "story")
+            if intent.parent is None
+            else intent.kind == "story"
+        )
 
         def active():
             self.route.active()
