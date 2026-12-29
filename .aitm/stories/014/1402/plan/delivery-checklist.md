@@ -175,3 +175,161 @@ Review input SHA-256 `f8087bf5b0671acb941aecc6746334ff4246077d520e6535fd5b6d0caf
 | Codex | unknown | unknown | unknown | unknown | unknown | unknown |
 
 At review reconciliation, 0.1072 h had elapsed from 01:45 UTC including review wait. Adding reviewer runtime separately gives a conservative 0.1588 h against the 2 h closeout cap through this checkpoint. Final publication and board readback follow.
+
+## Housekeeping reconciliation · 29 December 2026 UTC
+
+Codex checked all nine direct children. Each delivered its assigned scope, including four assessments with no product PR. All prerequisites are closed. The eight merged PRs reached trunk. The epic owns #1426 and #1427 directly. The other six links come from the children.
+
+| Child and sign-off | Size | Estimate h | Partial Actual h | Project Cost USD | Basis | Merged PRs |
+|---|---|---:|---:|---:|---|---|
+| [#1420](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1420/retro/close.md) | M | 4 | 1.4957 | 0.64742868 | Reported | [#1423](https://github.com/kburson/aitm/pull/1423), [#1424](https://github.com/kburson/aitm/pull/1424) |
+| [#1421](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1421/retro/close.md) | M | 4 | 0.2860 | 0.17465664 | Reported | Assessment only |
+| [#1422](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1422/retro/close.md) | M | 4 | 0.1610 | 0.50537160 | List estimate | Assessment only |
+| [#1428](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1428/retro/close.md) | S | 2 | 0.0816 | 0.18330400 | Reported | Assessment only |
+| [#1429](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1429/retro/close.md) | M | 4 | 0.2665 | 1.19082800 | Reported | [#1430](https://github.com/kburson/aitm/pull/1430) |
+| [#1431](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1431/retro/close.md) | M | 4 | 0.2000 | 0.86165200 | Reported | [#1432](https://github.com/kburson/aitm/pull/1432) |
+| [#1433](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1433/retro/close.md) | M | 4 | 0.3105 | 1.11620400 | Reported | [#1434](https://github.com/kburson/aitm/pull/1434) |
+| [#1435](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1435/retro/close.md) | M | 2 | 0.1726 | 0.97872800 | Reported | [#1436](https://github.com/kburson/aitm/pull/1436) |
+| [#1437](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1437/retro/close.md) | M | 2 | 0.4019 | 2.06631660 | Reported | Assessment only |
+
+The **30 h estimate** sums the nine recorded child estimates. This reconstruction excludes epic coordination and separate trackers. No original full-epic estimate survives. Partial Actual remains **5.4204 h**, including 3.3758 h for children and 2.0446 h for direct work. The differing coverage precludes training or budget comparisons.
+
+### Agent Cost
+
+Project Cost for #1402 is **USD 7.21911792** in reported child review costs. Do not add the epic to the children. #1422 has only a list estimate, so its estimate stays outside the reported rollup. #1421 also has USD 1.14836360 in separate list estimates. Billed amounts and full executor costs remain unknown.
+
+Direct epic reviews are separate. [Initial reviews](reviews.md), [#1427](../retro/cost-1427.md), [rehearsal](rerun/index.md), [pilot admission](m4/index.md), [coverage](coverage/index.md) and the final review above total USD 3.06749112 reported. [#1426](../retro/provider.md) adds a separate list estimate of USD 1.17025620. Each shared round appears once.
+
+[Direct executor and child turn allocation](../retro/aggregate.md) supplements early sign-offs. The tables below preserve the original cutoffs and exclude later housekeeping. New input excludes cached reads. Unknown charges are unmeasured.
+
+#### #1420
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex 2 04:57:19 | 1876723 | 6912 | 3653 | Unknown | Unknown |
+| Codex 3 05:17:40 | 2802694 | 14630 | 5787 | Unknown | Unknown |
+| Codex 4 05:23:35 | 21843577 | 157475 | 43713 | Unknown | Unknown |
+| Codex 5 06:02:46 | 4337598 | 40126 | 10191 | Unknown | Unknown |
+| Codex 6 06:20:36 | 72731127 | 433928 | 117143 | Unknown | Unknown |
+| Codex 7 13:19:51 | 3224820 | 96559 | 8763 | Unknown | Unknown |
+| Grok Plan 2 | 1152 | 20993 | 3577 | 0.02176816 | Unknown |
+| Grok Assessment 3 | 9728 | 16323 | 5120 | 0.02319820 | Unknown |
+| Grok Plan 4 | 0 | 23082 | 8124 | 0.03226872 | Unknown |
+| Grok Plan 5 | 2304 | 20309 | 6365 | 0.02718640 | Unknown |
+| Grok Plan 6 | 9728 | 13163 | 10970 | 0.03298340 | Unknown |
+| Grok SAR 7 | 1536 | 44632 | 17024 | 0.06533984 | Unknown |
+| Grok XPR 8 | 2304 | 43866 | 12485 | 0.05568996 | Unknown |
+| Grok Plan 9 | 2304 | 41684 | 15517 | 0.06039148 | Unknown |
+| Grok Plan 10 | 1536 | 47714 | 12671 | 0.05855548 | Unknown |
+| Grok SAR 11 | 9728 | 86259 | 19410 | 0.09990628 | Unknown |
+| Grok XPR 12 | 1152 | 94836 | 14991 | 0.09526596 | Unknown |
+| Grok Evidence 13 | 9728 | 76199 | 10493 | 0.07487480 | Unknown |
+| Known subtotal | 106867739 | 1278690 | 325997 | 0.64742868 | Unknown |
+
+#### #1421
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex 8 13:28:55 | 16940504 | 82459 | 26843 | Unknown | Unknown |
+| Codex 9 13:54:40 | 1951017 | 12524 | 2265 | Unknown | Unknown |
+| Codex 10 14:05:35 | 3693047 | 13573 | 6890 | Unknown | Unknown |
+| Grok plan 1 | 9728 | 35069 | 9580 | 0.04504388 | Unknown |
+| Grok plan 2 | 9728 | 42763 | 6641 | 0.04428024 | Unknown |
+| Grok evidence 3 | 1536 | 92324 | 10927 | 0.08533252 | Unknown |
+| Claude direction 4 | 649 | 98649 | 7588 | Unknown | 0.94107380 |
+| Claude acceptance 5 | 649 | 18986 | 2764 | Unknown | 0.20728980 |
+| Known subtotal | 22606858 | 396347 | 73498 | 0.17465664 | 1.14836360 |
+
+#### #1422
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex 10 14:05:35 | 6384302 | 94718 | 21249 | Unknown | Unknown |
+| Claude plan 1 | 2529 | 11114 | 2293 | Unknown | 0.13526980 |
+| Claude evidence 2 | 2529 | 40293 | 2363 | Unknown | 0.37010180 |
+| Known subtotal | 6389360 | 146125 | 25905 | Unknown | 0.50537160 |
+
+#### #1428
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex executor, partial | 6474054 | 29539 | 10953 | Unknown | Unknown |
+| Claude plan | 649 | 3858 | 1171 | 0.054406 | Unknown |
+| Claude evidence | 649 | 12647 | 1380 | 0.128898 | Unknown |
+| Known subtotal | 6475352 | 46044 | 13504 | 0.18330400 | Unknown |
+
+#### #1429
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex executor | 16123719 | 49482 | 17555 | Unknown | Unknown |
+| Claude plan | 649 | 9207 | 2252 | 0.118818 | Unknown |
+| Claude code | 649 | 23691 | 4761 | 0.284870 | Unknown |
+| Codex delivery | 6772060 | 46705 | 14150 | Unknown | Unknown |
+| Claude SAR | 649 | 38217 | 4526 | 0.396378 | Unknown |
+| Claude XPR | 649 | 38215 | 4246 | 0.390762 | Unknown |
+| Known subtotal | 22898375 | 205517 | 47490 | 1.19082800 | Unknown |
+
+#### #1431
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex offline | 5723576 | 42416 | 13828 | Unknown | Unknown |
+| Claude PLAN | 649 | 6360 | 1364 | 0.078282 | Unknown |
+| Claude CODE | 649 | 16559 | 1905 | 0.170694 | Unknown |
+| Codex delivery | 6031865 | 25699 | 9173 | Unknown | Unknown |
+| Claude SAR | 649 | 31283 | 3892 | 0.328226 | Unknown |
+| Claude XPR | 649 | 31281 | 1704 | 0.284450 | Unknown |
+| Known subtotal | 11758037 | 153598 | 31866 | 0.86165200 | Unknown |
+
+#### #1433
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex offline | 22526190 | 81236 | 26480 | Unknown | Unknown |
+| Claude PLAN | 649 | 7732 | 1286 | 0.087698 | Unknown |
+| Claude CODE | 649 | 29604 | 1901 | 0.274974 | Unknown |
+| Codex delivery | 6081131 | 39980 | 11060 | Unknown | Unknown |
+| Claude SAR | 649 | 40194 | 2709 | 0.375854 | Unknown |
+| Claude XPR | 649 | 40192 | 2801 | 0.377678 | Unknown |
+| Known subtotal | 28609917 | 238938 | 46237 | 1.11620400 | Unknown |
+
+#### #1435
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex offline | 4025976 | 38733 | 10742 | Unknown | Unknown |
+| Claude PLAN | 649 | 4990 | 973 | 0.059502 | Unknown |
+| Claude CODE | 649 | 26777 | 2050 | 0.255338 | Unknown |
+| Codex delivery | 5566029 | 30759 | 9337 | Unknown | Unknown |
+| Claude SAR | 649 | 35835 | 2102 | 0.328842 | Unknown |
+| Claude XPR | 649 | 35833 | 2413 | 0.335046 | Unknown |
+| Known subtotal | 9594601 | 172927 | 27617 | 0.97872800 | Unknown |
+
+#### #1437
+
+| Agent and turn | Cached input | New input | Output | Reported USD | List estimate USD |
+|---|---:|---:|---:|---:|---:|
+| Codex intake | 332107 | 9847 | 2168 | Unknown | Unknown |
+| Codex attempt 1 | 12707371 | 98067 | 24889 | Unknown | Unknown |
+| Codex attempt 2 | 19352270 | 69008 | 24655 | Unknown | Unknown |
+| Claude plan 1 | 649 | 3880 | 3228 | 0.09572180 | Unknown |
+| Claude plan 2 | 649 | 5557 | 2417 | 0.09291780 | Unknown |
+| Claude stop 1 | 649 | 26168 | 9762 | 0.40470580 | Unknown |
+| Claude stop 2 | 649 | 11950 | 4701 | 0.18974180 | Unknown |
+| Claude amendment 1 | 649 | 4909 | 2699 | 0.09337380 | Unknown |
+| Claude evidence 1 | 649 | 74618 | 12473 | 0.84652580 | Unknown |
+| Claude evidence 2 | 649 | 26136 | 6706 | 0.34332980 | Unknown |
+| Known subtotal | 32396291 | 330140 | 93698 | 2.06631660 | Unknown |
+
+
+### Direct epic review costs
+
+| Evidence | Cached input | New input | Output | Reported USD |
+|---|---:|---:|---:|---:|
+| [Early reviews](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1402/plan/reviews.md) | 23424 | 69840 | 32810 | 0.11840568 |
+| [PR #1427](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1402/retro/cost-1427.md) | 2596 | 165664 | 28090 | 1.887600 |
+| [Recovery](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1402/plan/rerun/index.md) | 120320 | 208162 | 146476 | 0.46081560 |
+| [Pilot admission](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1402/plan/m4/index.md) | 61184 | 101107 | 70448 | 0.22286796 |
+| [Coverage](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1402/plan/coverage/index.md) | 108672 | 145311 | 95050 | 0.31118772 |
+| [Final review](https://github.com/kburson/aitm/blob/7eba838eecdd83f370ae69e4326bf93fcf4b5f52/.aitm/stories/014/1402/plan/delivery-checklist.md) | 2304 | 45357 | 17343 | 0.06661416 |
