@@ -598,7 +598,9 @@ def _qualify_provisional(scratch, monkeypatch, policy_inputs):
 
     assert sha256(log).hexdigest() == proof["journal_sha256"]
     (plan_event,) = [
-        row for row in _rows(accepted_log) if row["type"] == "core.doc.accepted"
+        row
+        for row in _rows(accepted_log)
+        if row["type"] == "core.doc.accepted" and row["data"]["role"] == "plan"
     ]
     (reservation,) = _added(accepted_log, reserved_log)
     (attachment,) = _added(reserved_log, log)
