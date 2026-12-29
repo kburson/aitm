@@ -1,0 +1,11 @@
+---
+{"schema":"aitm.doc/v1","role":"design","story":1500,"title":"Apply the design exemption only to defects"}
+---
+# Design applicability for #1500
+On e7cf514fd the installed design guard blocked all eight kind and origin combinations without a design. A disposable typed graduation round trip admitted the two valid defect cases only. For both origins the only passing row had the fixed reason present, own design absent and approval absent. Removing the reason blocked. Adding an own design blocked. Adding a placeholder approval blocked. These probes establish the policy boundary only. Test actual snapshot and transition behavior in Dev.
+
+Persist a fixed reason ("correction follows affected work") on new defect graduation for drafts and plan entries. Omit it everywhere else. For an open defect lacking the reason, hold and direct its bound planning agent to run the new Core design exempt operation. It appends the same fixed reason as a typed lifecycle event through the existing planning transaction with policy, binding and snapshot checks. Reject nondefects, terminal work and conflicting evidence. Make repeat requests idempotent. Never alter old graduation facts or infer an exemption from kind during replay. Only current defects can use the original defect reason. Reclassification to epic restores the own-design obligation.
+
+Use one Core predicate across configured design/admission checks, refinement estimates, document acceptance and rework. A valid exemption supplies applicability only. Reject defect design acceptance, including placeholders. Check retained design approvals and own authored design artifacts at the pinned story snapshot. An affected story reference remains legal. Stories, spikes and epics require current own accepted design at plan acceptance even without a configured checkpoint. Preserve review, policy, content and child applicability checks.
+
+Fail closed for both origins on plan acceptance, JIT and implementation start, including alternate configured paths before preparation. Diagnose invalid exemption or conflicting design evidence first, then refuse correction pending enforced investigations even with a seemingly valid plan. No bypass, migration, new investigation mechanism or change to hosted interfaces. Exercise positive and negative controls for each origin and ordinary delivery.
