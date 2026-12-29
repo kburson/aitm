@@ -4,6 +4,7 @@ from hashlib import sha256
 from json import dumps, loads
 from pathlib import Path
 from shutil import copyfile
+from subprocess import check_output
 from sys import executable
 
 import pytest
@@ -21,6 +22,7 @@ from aitm_core.rules.trips import current_attempt
 from aitm_core.services import preflight_policy
 from aitm_core.setup.init import _record_installation
 from aitm_core.setup.journal import state_directory
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
 from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import Workspace
 from aitm_core.verification.deliverable_validation import (
@@ -46,9 +48,9 @@ from tests.integration.test_spike_source_review import (
 from tests.support.c07 import installation as setup_installation
 from tests.support.c07 import settings_at
 from tests.support.c26 import _review
+from tests.support.findings import PROTOTYPE, findings
 
 ATTEMPT = "native-archive-spike"
-BYTES = b"The fixture research verified deterministic archival byte identity.\n"
 EXECUTABLE = Path(executable).with_name("aitm")
 AUTHOR = AUTHORS[0]
 
@@ -178,7 +180,8 @@ def _walk(scratch, *, managed=False, failed=False):
         )
     assert state()[1].domains["lifecycle"].workflow_state.state_id == "plan"
 
-    digest = "0" * 64 if failed else sha256(BYTES).hexdigest()
+    report = findings(code)
+    digest = "0" * 64 if failed else sha256(report).hexdigest()
     check = f"uv run python check_spike.py {artifact_path} {digest}"
     plan_header = {
         "schema": "aitm.doc/v1",
@@ -360,18 +363,29 @@ def _walk(scratch, *, managed=False, failed=False):
         )
         assert state()[1].domains["lifecycle"].workflow_state.state_id == "dev"
         before = repo.tip()
-    worktree_artifact.write_bytes(BYTES)
+    worktree_artifact.write_bytes(report)
     add = ("deliverable", "add", "--story", story, *scoped, "--path", artifact_path)
     validate = ("deliverable", "validate", "--story", story, *scoped)
+    prototype = root / f".aitm-prototype-{story}"
+    prototype.mkdir()
+    (prototype / "prototype").write_bytes(PROTOTYPE)
+    output = check_output([executable, str(prototype / "prototype")], text=True)
+    assert output.strip() == loads(report)["observations"]
+    worktree_artifact.write_bytes(b"arbitrary bytes")
+    cli(root, evidence, "reject-unstructured", *add, outcome="refused")
+    assert repo.tip() == before
+    worktree_artifact.write_bytes(report)
     cli(root, evidence, "11-register", *add)
     registered, projection, _ = state()
     (registration,) = projection.domains["lifecycle"].deliverables.values()
     (registration_id,) = projection.domains["evidence"].deliverable_registration_events[
         registration.deliverable_id
     ]
-    assert repo.read_blobs(registered.tree, (artifact_path,))[artifact_path] == BYTES
+    assert repo.read_blobs(registered.tree, (artifact_path,))[artifact_path] == report
     assert repo.read_blobs(before.tree, (artifact_path,))[artifact_path] is None
     _atomic_parent(root, repo, registered, event_path, artifact_path, registration_id)
+    if managed:
+        BUNDLE_FILESYSTEM.discard(prototype)
     cli(root, evidence, "12-replay-registration", *add)
     assert repo.tip() == registered
     if not managed:
@@ -392,7 +406,7 @@ def _walk(scratch, *, managed=False, failed=False):
             next(path for path in pinned.paths if path.path == artifact_path).digest
             == registration.raw_digest
         )
-        worktree_artifact.write_bytes(BYTES + b"changed")
+        worktree_artifact.write_bytes(report + b"changed")
         blocked = cli(
             root,
             evidence,
@@ -418,7 +432,7 @@ def _walk(scratch, *, managed=False, failed=False):
             outcome="refused",
         )
         assert repo.tip() == registered
-        worktree_artifact.write_bytes(BYTES)
+        worktree_artifact.write_bytes(report)
         explained = cli(
             root,
             evidence,
@@ -438,6 +452,13 @@ def _walk(scratch, *, managed=False, failed=False):
         assert repo.tip() == registered
     cli(root, evidence, "13-test-entry", "promote", story, *scoped, "--target", "test")
     assert not state()[1].domains["evidence"].facts.get("core.deliverable.validated")
+    if not managed:
+        prior = repo.tip()
+        cli(root, evidence, "reject-leftovers", *validate, outcome="refused")
+        assert repo.tip() == prior
+        BUNDLE_FILESYSTEM.discard(prototype)
+    assert not prototype.exists()
+
     validation = cli(
         root,
         evidence,
@@ -510,7 +531,7 @@ def _walk(scratch, *, managed=False, failed=False):
     assert not review_entry.domains["evidence"].reviews
 
     reviewer_folder = scratch / "artifact-review"
-    review_options = review_files(reviewer_folder, holder, BYTES, (AUTHOR,))
+    review_options = review_files(reviewer_folder, holder, report, (AUTHOR,))
     reviewer_record = reviewer_folder / "record.json"
     record = loads(reviewer_record.read_bytes())
     record.update(story=story, attempt=ATTEMPT)
@@ -557,9 +578,9 @@ def _walk(scratch, *, managed=False, failed=False):
 
     base = repo.read_tree(code)
     archive = repo.create_commit(
-        base, {artifact_path: BYTES}, "Publish exact research artifact"
+        base, {artifact_path: report}, "Publish exact research artifact"
     )
-    assert repo.read_blobs(archive.tree, (artifact_path,))[artifact_path] == BYTES
+    assert repo.read_blobs(archive.tree, (artifact_path,))[artifact_path] == report
     assert git(root, "rev-parse", "HEAD") == code
     git(root, "update-ref", ARCHIVE, archive.revision, code)
     delivery = (
@@ -595,6 +616,22 @@ def _walk(scratch, *, managed=False, failed=False):
     (observed,) = completed.domains["evidence"].facts["core.delivery.verified"]
     assert observed.envelope.operation_id == delivered["operation_id"]
     assert f"archive-commit:{archive.revision}" in observed.payload.proof_refs
+    retained = repo.read_blobs(terminal.tree, (artifact_path,))[artifact_path]
+    assert sha256(retained).hexdigest() == registration.raw_digest
+    result = loads(retained)
+    header = dict(
+        schema="aitm.doc/v1", role="plan", story=story + 1, title=result["consumer"]
+    )
+    feature_plan = (
+        f"---\n{dumps(header)}\n---\n"
+        f"Implement: {result['implications']}\nLimit: {result['limitations']}\n"
+        f"Evidence: #{story} {artifact_path}@{registration.raw_digest}\n"
+    ).encode()
+    plan_identity = canonicalize(feature_plan, DocumentSchema())
+    assert plan_identity.raw_sha256 == sha256(feature_plan).hexdigest()
+    assert b"Display 7 without wrapping for this pair" in feature_plan
+    assert b"One pair only" in feature_plan
+    assert not prototype.exists()
     worktree_artifact.unlink()
     replay = cli(root, evidence, "19-cold-signoff", *close)
     assert replay["operation_id"] == closed["operation_id"]

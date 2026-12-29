@@ -66,9 +66,10 @@ from tests.integration.test_spike_source_review import (
 from tests.support.c07 import installation as setup_installation
 from tests.support.c07 import settings_at
 from tests.support.c26 import _review
+from tests.support.findings import PROTOTYPE_DIGEST, findings
 
 ATTEMPT = "native-archive-spike"
-BYTES = b"The fixture research verified deterministic archival byte identity.\n"
+
 EXECUTABLE = Path(executable).with_name("aitm")
 AUTHOR = AUTHORS[0]
 
@@ -246,7 +247,8 @@ def build_fixture(scratch, *, managed=False):
         )
     assert state()[1].domains["lifecycle"].workflow_state.state_id == "plan"
 
-    digest = sha256(BYTES).hexdigest()
+    report = findings(code)
+    digest = sha256(report).hexdigest()
     check = f"uv run python check_spike.py {artifact_path} {digest}"
     plan_header = {
         "schema": "aitm.doc/v1",
@@ -403,7 +405,7 @@ def build_fixture(scratch, *, managed=False):
     assert active.clock_mode == "active" and active.binding == holder.identity
     worktree_artifact = root / artifact_path
     worktree_artifact.parent.mkdir(parents=True, exist_ok=True)
-    worktree_artifact.write_bytes(BYTES)
+    worktree_artifact.write_bytes(report)
     registration = "c45-registration"
     added = _append(
         EventContext(registration, OWNER, STAMP, policy.source.digest),
@@ -413,6 +415,7 @@ def build_fixture(scratch, *, managed=False):
             (
                 "core.deliverable.added",
                 Deliverable(
+                    prototype_sha256=PROTOTYPE_DIGEST,
                     deliverable_id="research",
                     path=artifact_path,
                     raw_digest=digest,
@@ -429,7 +432,7 @@ def build_fixture(scratch, *, managed=False):
         snapshot,
         {
             event_path: registered,
-            artifact_path: BYTES,
+            artifact_path: report,
         },
         "Seed only C45 registration and the original research artifact",
     )
@@ -549,7 +552,7 @@ def build_fixture(scratch, *, managed=False):
     assert not review_entry.domains["evidence"].reviews
 
     reviewer_folder = scratch / "artifact-review"
-    review_options = review_files(reviewer_folder, holder, BYTES, (AUTHOR,))
+    review_options = review_files(reviewer_folder, holder, report, (AUTHOR,))
     reviewer_record = reviewer_folder / "record.json"
     record = loads(reviewer_record.read_bytes())
     record.update(story=story, attempt=ATTEMPT)
@@ -596,19 +599,19 @@ def build_fixture(scratch, *, managed=False):
 
     base = repo.read_tree(code)
     archive = repo.create_commit(
-        base, {artifact_path: BYTES}, "Publish exact research artifact"
+        base, {artifact_path: report}, "Publish exact research artifact"
     )
     moved = repo.create_commit(
         archive,
-        {artifact_path: BYTES},
+        {artifact_path: report},
         "Retain same bytes in a different archive commit",
     )
     changed = repo.create_commit(
-        archive, {artifact_path: BYTES + b"Wrong bytes\n"}, "Changed archive bytes"
+        archive, {artifact_path: report + b"Wrong bytes\n"}, "Changed archive bytes"
     )
     assert archive.revision != moved.revision and archive.tree == moved.tree
     assert repo.has_regular_blob(archive.tree, artifact_path)
-    assert repo.read_blobs(archive.tree, (artifact_path,))[artifact_path] == BYTES
+    assert repo.read_blobs(archive.tree, (artifact_path,))[artifact_path] == report
     assert git(root, "rev-parse", "HEAD") == git(root, "rev-parse", DEFAULT) == code
     git(root, "update-ref", "-d", ARCHIVE, code)
     assert git(root, "for-each-ref", "--format=%(refname)", ARCHIVE) == ""

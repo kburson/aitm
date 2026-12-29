@@ -1176,3 +1176,55 @@ def test_spike_jit_refuses_a_planning_lease_that_can_record_estimate(ready_spike
         "Observed scope",
     )
     assert estimate["local"] == "completed", estimate["evidence"]
+
+
+def test_registered_spike_cannot_move_cleanup_to_a_clean_worktree(ready_spike):
+    from aitm_core.models.lifecycle import Deliverable
+    from aitm_core.reviews.topology import Participant
+    from aitm_core.store.binding_history import prepare_claim
+    from aitm_core.store.workspace import BindingConflict, BindRequest, Workspace
+
+    fixture, first, path, policy = ready_spike
+    _develop(ready_spike)
+    record = Deliverable(
+        deliverable_id="research",
+        path=path,
+        raw_digest="a" * 64,
+        canonical_digest="a" * 64,
+        attempt=first.attempt,
+        source_snapshot=first.source.commit,
+        prototype_sha256="b" * 64,
+    )
+    _append_at_active_clock(
+        fixture,
+        policy,
+        "registration",
+        [("core.deliverable.added", record, "register")],
+    )
+    tip = fixture.repo.tip()
+    candidate = first.model_copy(
+        update={
+            "generation": first.generation + 1,
+            "worktree": first.worktree + "-clean",
+            "planning": first.planning.model_copy(
+                update={"commit": tip.revision, "tree": tip.tree}
+            ),
+        }
+    )
+    request = BindRequest(
+        fixture.installation,
+        first.scope,
+        first.purpose,
+        first.session,
+        attempt=first.attempt,
+        source=first.source,
+        participant=Participant("declared", first.session, "author-provider"),
+    )
+    workspace = Workspace(fixture.installation)
+    same = candidate.model_copy(update={"worktree": first.worktree})
+    assert (
+        prepare_claim(workspace, request, same, first, "recovery", None).binding == same
+    )
+    with pytest.raises(BindingConflict, match="registered prototype"):
+        prepare_claim(workspace, request, candidate, first, "recovery", None)
+    assert fixture.repo.tip() == tip
