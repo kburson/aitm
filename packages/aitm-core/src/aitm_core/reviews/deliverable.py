@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from aitm_core.events import StoryState, core_reducers, fold
+from aitm_core.findings import verify_disposal
 from aitm_core.machine.guards import GuardDecision
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.rework import last_review_exit, unresolved_rework_custody
@@ -236,6 +237,13 @@ def qualify_deliverable_review(
             "The registered workspace artifact changed.", _digest(live)
         )
 
+    verify_disposal(
+        Path(binding.worktree),
+        story,
+        artifact,
+        source.commit,
+        registered.prototype_sha256,
+    )
     receipt = decode_deliverable_validation_receipt(story, reference, receipt_raw)
     if (
         receipt.attempt,

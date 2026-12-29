@@ -11,6 +11,7 @@ import rfc8785
 
 from aitm_core.decomposition import pin_accepted_document
 from aitm_core.events import StoryState, core_reducers, fold
+from aitm_core.findings import verify_disposal, verify_prototype
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardCall, GuardDecision
 from aitm_core.machine.profile import load_profile
 from aitm_core.models.attempts import AttemptRecord, SourceSnapshot
@@ -557,7 +558,20 @@ def register_deliverable(
             "The authored path already has different planning bytes.",
             LocalOutcome.CONFLICT,
         )
+
+    def verify_registration(current):
+        verify(current)
+        verify_prototype(
+            Path(current.binding.worktree),
+            current.state.story_id,
+            content,
+            current.source.commit,
+        )
+
     proposed = Deliverable(
+        prototype_sha256=verify_prototype(
+            Path(binding.worktree), view.state.story_id, content, view.source.commit
+        ),
         deliverable_id=_registration_id(view, path, checksum),
         path=path,
         raw_digest=checksum,
@@ -573,7 +587,7 @@ def register_deliverable(
         proposed,
         BlobWrite(path=path, content=content),
         ReadExpectation(path=path, digest=digest(old)),
-        verify,
+        verify_registration,
     )
     checked = _load(installation, binding, ports)
     record, event, _ = _retained(checked)
@@ -707,7 +721,13 @@ def validate_deliverable(
             _deny(
                 "The validation request differs from the current artifact or accepted checks."
             )
-        content.decode("utf-8")
+        verify_disposal(
+            Path(view.binding.worktree),
+            view.state.story_id,
+            content,
+            view.source.commit,
+            record.prototype_sha256,
+        )
 
     view = _load(installation, binding, ports)
     approved(view)

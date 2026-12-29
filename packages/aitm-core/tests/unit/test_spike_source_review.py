@@ -13,6 +13,7 @@ from aitm_core.models.source_review import (
 from aitm_core.verification.deliverable_validation import (
     decode_deliverable_validation_receipt,
 )
+from tests.support.findings import PROTOTYPE_DIGEST, findings
 from tests.unit.test_spike_binding_workflow import ready_spike as ready_spike
 from tests.unit.test_spike_binding_workflow import spike_workspace as spike_workspace
 from tests.unit.test_spike_binding_workflow import (
@@ -552,7 +553,7 @@ def settled_validation(tmp_path, monkeypatch, proof):
     worktree = tmp_path / "worker"
     artifact_file = worktree / proof.source.path
     artifact_file.parent.mkdir(parents=True)
-    artifact = b"the registered research"
+    artifact = findings(source.commit)
     artifact_file.write_bytes(artifact)
     digest = sha256(artifact).hexdigest()
     header = {
@@ -600,6 +601,7 @@ def settled_validation(tmp_path, monkeypatch, proof):
         plan_generation=1,
     )
     registration = Deliverable(
+        prototype_sha256=PROTOTYPE_DIGEST,
         deliverable_id=proof.registration_id,
         path=proof.source.path,
         raw_digest=digest,
@@ -866,3 +868,17 @@ def test_spike_reconciliation_reloads_pinned_input_on_planning_cas_conflict(
     assert activation.reconcile_review(authority, "review") == activated
     assert load.call_args_list == [call(authority), call(authority)]
     assert reconcile.call_args_list == [call(first, "review"), call(second, "review")]
+
+
+def test_review_rechecks_disposal_even_after_validation(settled_validation):
+    from pathlib import Path
+
+    from aitm_core.reviews.deliverable import qualify_deliverable_review
+
+    fixture = settled_validation
+    args = fixture.inputs(fixture.receipt)
+    assert qualify_deliverable_review(*args).content == fixture.artifact.read_bytes()
+    root = Path(args[3].worktree)
+    (root / ".aitm-prototype-16").mkdir()
+    with pytest.raises(ValueError, match="cleanup is incomplete"):
+        qualify_deliverable_review(*args)

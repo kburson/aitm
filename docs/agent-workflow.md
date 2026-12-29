@@ -71,3 +71,34 @@ generation, operation ID and evidence. Check the command result, including
 nested `result`, publication and pending actions. Reconcile against fresh AITM
 and independent provider reads before using the indicated recovery or retry.
 Never repeat an uncertain write, invent evidence or mark Done manually.
+
+## Retain spike findings
+
+Use the spike's bound research worktree and source commit. Keep temporary
+resources in a fresh `.aitm-prototype-<story>` directory at its root. Put
+the experiment in a nonempty regular file named `prototype` inside it.
+Keep the authored findings at a separate bound attachment path. Record the
+experiment before disposal as a UTF-8 JSON object with these nonblank strings.
+
+| Field | What to record |
+| --- | --- |
+| `question`, `input` | The question and relevant inputs |
+| `experiment`, `stop_condition` | What ran and when to stop |
+| `baseline` | The exact bound research commit |
+| `prototype_sha256` | Lowercase SHA-256 of the prototype file |
+| `consumer` | The design or plan that will use the results |
+| `observations`, `limitations`, `implications` | What happened, limits and consequences for that consumer |
+
+Run `aitm deliverable add` with the story, binding, generation, session and
+attachment path. Verify registration and publication, then remove only your
+own temporary directory using workspace cleanup. Stop if ownership or
+publication is uncertain. Leave the attachment intact. Run
+`aitm deliverable validate` with the same credentials in the configured
+validation phase. Any remaining directory entry, including a dangling link,
+blocks validation. Old registrations without verified prototype evidence
+require a fresh attempt for new delivery.
+
+Keep the directory absent through independent review, archive delivery and
+agent signoff. In the consuming plan, cite the delivered spike, retained
+attachment path and digest. Check those bytes before using the implications
+and include the limitations. Deliver any production change separately.

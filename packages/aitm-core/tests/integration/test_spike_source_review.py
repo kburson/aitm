@@ -43,7 +43,6 @@ from tests.integration.test_deliverable_verification import (
     ATTEMPT,
     CHECK_ID,
     EVENTS,
-    NATIVE,
     PLAN,
     SESSION,
     STORY,
@@ -51,6 +50,7 @@ from tests.integration.test_deliverable_verification import (
     planning_write,
     publish_research_baseline,
 )
+from tests.support.findings import PROTOTYPE_DIGEST, findings
 from tests.unit.test_c15 import graduated
 
 ARCHIVE = "refs/heads/research-archive"
@@ -173,7 +173,7 @@ def install_spike(topology, managed):
         },
     )
     planning_write(topology, EVENTS, dumps(event).encode() + b"\n")
-    artifact = (NATIVE / "research.txt").read_bytes()
+    artifact = findings(baseline)
     digest = sha256(artifact).hexdigest()
     command = f"uv run python check_spike.py {ARTIFACT} {digest}"
     header = {
@@ -259,6 +259,7 @@ def install_spike(topology, managed):
             (
                 "core.deliverable.added",
                 Deliverable(
+                    prototype_sha256=PROTOTYPE_DIGEST,
                     deliverable_id="research",
                     path=ARTIFACT,
                     raw_digest=digest,

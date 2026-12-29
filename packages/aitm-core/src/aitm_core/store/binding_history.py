@@ -143,6 +143,13 @@ def prepare_claim(
             from aitm_core.machine.rework import unresolved_rework_custody
 
             assert prior is not None
+            if candidate.worktree != prior.worktree and any(
+                record.attempt == candidate.attempt
+                for record in state.domains["lifecycle"].deliverables.values()
+            ):
+                raise BindingConflict(
+                    "Recovery must keep the registered prototype worktree to verify cleanup."
+                )
             if (
                 not qualify_deliverable_holder(
                     state,

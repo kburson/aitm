@@ -320,6 +320,7 @@ def test_format_validation_refuses_invalid_utf8_before_managed_or_publication(
 ):
     view = _view(tmp_path)
     record = Namespace(
+        prototype_sha256=DIGEST,
         attempt="attempt-a",
         deliverable_id="artifact",
         path=ARTIFACT,

@@ -192,6 +192,9 @@ class Deliverable(LifecycleFact):
     canonical_digest: Digest | None = None
     attempt: Text
     source_snapshot: Commit
+    prototype_sha256: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class SigningAgent(EventActor):
