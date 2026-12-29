@@ -182,7 +182,7 @@ def run(local, schedule, signature=None, action=None, *, projection=None):
         return issue(op, action, projection)
     require(projection is None)
     if mode == "link":
-        require(schedule.leaf is not None)
+        require(schedule.parent is not None and schedule.leaf is not None)
         issuer = op.installation().issuer
         key = ActionKey(operation_id=schedule.operation, action_id="link")
         return IssueHost(route).link(

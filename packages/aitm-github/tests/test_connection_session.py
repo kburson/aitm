@@ -13,7 +13,7 @@ from aitm_github.connection_session import Session
 from aitm_github.signoff_batch import SignoffBatch
 
 
-def fixture(monkeypatch, mode="signoff"):
+def fixture(monkeypatch, mode="signoff", parent=100):
     scope, op, t = terminal()
     route = t.host.route
     anchor = op.installation()
@@ -26,7 +26,7 @@ def fixture(monkeypatch, mode="signoff"):
     )
     op.local = NS(resolve=lambda: (anchor, policy))
     op.route = route
-    op.schedule = NS(parent=100, leaf=101, basis="tip")
+    op.schedule = NS(parent=parent, leaf=101, basis="tip")
     op.pin = "pin"
     get = op.get
     op.permit_phase = True
@@ -64,8 +64,9 @@ def fixture(monkeypatch, mode="signoff"):
     return Session(op, action), scope, op
 
 
-def test_signoff_and_unmounted_refusal(monkeypatch):
-    session, s, op = fixture(monkeypatch)
+@pytest.mark.parametrize("parent", [None, 100])
+def test_signoff_and_unmounted_refusal(monkeypatch, parent):
+    session, s, op = fixture(monkeypatch, parent=parent)
     req = HostedPhaseRequest("signoff", s.story, "binding", s.generation, "test")
     with pytest.raises(Hold):
         session.coordinator(req)
@@ -121,10 +122,11 @@ def test_signoff_and_unmounted_refusal(monkeypatch):
         host.finish(s, "signoff")
 
 
-def test_merge_lease_and_revision(monkeypatch):
+@pytest.mark.parametrize("parent", [None, 100])
+def test_merge_lease_and_revision(monkeypatch, parent):
     from aitm_core.models.config import DeliveryTarget
 
-    session, s, op = fixture(monkeypatch, "deliver")
+    session, s, op = fixture(monkeypatch, "deliver", parent=parent)
     request = NS(
         binding="binding",
         generation=s.generation,
@@ -249,10 +251,11 @@ def test_batch_refuses_changed_policy_before_send(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("attempt", ["original", "replaced"])
-def test_candidate_uses_synced_binding_for_same_attempt(monkeypatch, attempt):
+@pytest.mark.parametrize("parent", [None, 100])
+def test_candidate_uses_synced_binding_for_same_attempt(monkeypatch, parent, attempt):
     from aitm_github import connection_session as module
 
-    session, scope, _ = fixture(monkeypatch, "promote")
+    session, scope, _ = fixture(monkeypatch, "promote", parent=parent)
     lease = session.lease
     lease.scope = module.StoryRef(story=scope.story)
     lease.attempt = "original"
@@ -285,3 +288,18 @@ def test_candidate_uses_synced_binding_for_same_attempt(monkeypatch, attempt):
     else:
         with pytest.raises(Hold):
             local(run)
+
+
+@pytest.mark.parametrize("mode", ["test", "review.pass"])
+def test_standalone_phase_arguments(monkeypatch, mode):
+    session, scope, op = fixture(monkeypatch, mode, parent=None)
+    before = list(op.writes)
+    session.action.update(evidence="record", identities="actors")
+    with authorized_session(session):
+        args = session.arguments()
+        assert args[0] == mode.split(".")[0] and str(scope.story) in args
+    with pytest.raises(Hold):
+        Session(op, session.action | {"story": 100})
+    with pytest.raises(Hold):
+        Session(op, session.action | {"session": "foreign"})
+    assert op.writes == before

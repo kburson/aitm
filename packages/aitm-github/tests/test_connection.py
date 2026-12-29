@@ -731,3 +731,59 @@ def test_unsigned_cannot_authorize_other_operations_or_permits(rig, mode):
     with pytest.raises(Hold):
         Connection(rig.local, schedule, None, action)
     assert not rig.host.writes
+
+
+def standalone_schedule(x, action, leaf=101):
+    schedule = replace(x.s, action=digest(action), leaf=leaf, effects=())
+    pin = schedule.pin(x.local)
+    x.local.active_file.write_text(pin)
+    signature = sign(x.tmp_path / "owner", "schedule", pin)
+    return schedule, signature
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "pickup",
+        "test",
+        "promote",
+        "review.pass",
+        "deliver",
+        "transition",
+        "signoff",
+        "audit",
+    ],
+)
+def test_standalone_schedule(rig, mode):
+    action = {"mode": mode, "story": 101}
+    schedule, signature = standalone_schedule(rig, action)
+    closure = mode in ("signoff", "audit")
+    op = Connection(rig.local, schedule, None if closure else signature, action)
+    assert op.schedule.leaf == 101 and op.schedule.parent is None
+    assert op.unsigned_closure is closure
+    if not closure:
+        with pytest.raises(Hold):
+            Connection(rig.local, schedule, None, action)
+    assert not rig.host.writes
+
+
+@pytest.mark.parametrize(
+    "leaf,mode,story",
+    [
+        (0, "test", 0),
+        (True, "test", 1),
+        ("101", "test", 101),
+        (None, "test", 101),
+        (101, "link", 101),
+        (101, "join", 102),
+        (101, "close", 101),
+    ],
+)
+def test_standalone_refuses_invalid_operation(rig, leaf, mode, story):
+    from aitm_github.connection_entry import run
+
+    action = {"mode": mode, "story": story}
+    schedule, signature = standalone_schedule(rig, action, leaf)
+    with pytest.raises(Hold):
+        run(rig.local, schedule, signature, action)
+    assert not rig.host.writes
