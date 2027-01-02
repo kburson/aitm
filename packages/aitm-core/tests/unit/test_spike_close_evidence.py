@@ -597,3 +597,45 @@ def test_signoff_transaction_fences_the_actual_spike_close_batch(
             if case == "stale-custody"
             else LocalOutcome.UNAVAILABLE
         )
+
+
+def test_historical_planning_archive_needs_verified_origin(historical, monkeypatch):
+    from aitm_core.delivery import planning
+
+    fixture, receipt, _, _ = historical
+    view = fixture.view
+    refs = (*fixture.proof.proof_refs, "archive-context-sha256:" + "b" * 64)
+    refs = (planning.VARIANT, *refs[1:])
+    proof = fixture.proof.model_copy(update={"proof_refs": refs})
+    path = record.delivery_proof_path(view.story, proof.digest)
+    fixture.retained[path] = proof.content
+    fixture.row.payload = record._verified_fact(proof)
+    causes = evidence.archive_close_references(
+        "guard", "activation", "validation", "delivered", path
+    )
+    receipt = receipt.model_copy(
+        update={
+            "delivery_digest": proof.digest,
+            "proof_refs": signoff._close_references(
+                view,
+                causes,
+                receipt.retro,
+                receipt.retro_digest,
+                signoff._close_path(16, "close"),
+            ),
+        }
+    )
+    assert (
+        record.read_archive_delivery_proof(
+            view.repo, proof.content, fixture.row.payload
+        )
+        is None
+    )
+    monkeypatch.setattr(planning, "eligible", Mock(return_value=True))
+    observe = Mock(return_value=SimpleNamespace(proof_refs=refs))
+    monkeypatch.setattr(planning, "observe", observe)
+    assert signoff._historical_archive(view, receipt, 6) == DIGEST
+    observe.assert_called_once_with(view, proof.review)
+    observe.return_value.proof_refs = (*refs[:-1], "archive-context-sha256:" + "a" * 64)
+    with pytest.raises(signoff.SignoffRefused):
+        signoff._historical_archive(view, receipt, 6)

@@ -468,6 +468,44 @@ class Repository:
         requests = {
             path: f"{oid}:{repository_path(path)}".encode("utf-8") for path in paths
         }
+        return self._batch_blobs(requests)
+
+    def linear_blob_history(self, root: str, tip: str, path: str) -> Blobs:
+        """Read the root and each path change without following a remote."""
+        span = f"{self._oid(root)}..{self._oid(tip)}"
+        path = repository_path(path)
+        partial = self._run(
+            "config",
+            "--get-regexp",
+            r"^(extensions\.partialclone|remote\..*\.promisor)$",
+        )
+        if partial.returncode != 1 or self.is_shallow():
+            raise ValueError("Archive history requires a complete planning clone.")
+        if self.is_ancestor(root, tip) is not True or self._git(
+            "rev-list", "--first-parent", "--merges", "-1", span
+        ):
+            raise ValueError("Archive history requires a linear anchored range.")
+        changes = (
+            self._git(
+                "rev-list",
+                "--first-parent",
+                "--full-history",
+                "--reverse",
+                span,
+                "--",
+                path,
+            )
+            .decode("ascii")
+            .splitlines()
+        )
+        return self._batch_blobs(
+            {
+                commit: f"{self._oid(commit)}:{path}".encode()
+                for commit in (root, *changes)
+            }
+        )
+
+    def _batch_blobs(self, requests: dict[str, bytes]) -> Blobs:
         if not requests:
             return {}
 

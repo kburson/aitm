@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import PurePosixPath
 from uuid import uuid4
 
+from aitm_core.delivery import planning
 from aitm_core.delivery.hosted_receipt import observe_hosted_validation
 from aitm_core.delivery.observe import (
     ArchiveObservation,
@@ -267,7 +268,11 @@ def _retain_verified(
         reader = (
             read_delivery_proof
             if archive_reads is None
-            else (lambda raw, fact: read_archive_delivery_proof(view.repo, raw, fact))
+            else (
+                lambda raw, fact: read_archive_delivery_proof(
+                    view.repo, raw, fact, view=view
+                )
+            )
         )
         if (
             len(old) == 1
@@ -668,25 +673,72 @@ def archive_review(view, review_id: str):
     return review, witness, entry.envelope.id
 
 
+def _planning_origin(view, review):
+    if view.authority.workspace.installation.code_remote is None:
+        return False
+    rows = [
+        r
+        for r in view.evidence.facts.get("core.delivery.verified", ())
+        if r.payload.attempt == review.attempt
+    ]
+    if rows:
+        if len(rows) != 1 or not rows[0].payload.receipt_digest:
+            raise ArchiveFailure(LocalOutcome.CONFLICT, "Ambiguous archive delivery.")
+        fact = rows[0].payload
+        path = delivery_proof_path(view.story, fact.receipt_digest)
+        raw = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
+        retained = read_delivery_proof(raw, fact)
+        if (
+            retained is None
+            or retained.review != review
+            or retained.method != "archive"
+        ):
+            raise ArchiveFailure(
+                LocalOutcome.CONFLICT, "Archive receipt differs from approval."
+            )
+        if _has_archive_refs(view.repo, retained.proof_refs, review.reviewed.digest):
+            return False
+        if retained.proof_refs[0] != planning.VARIANT or not planning.eligible(
+            view, review
+        ):
+            raise ArchiveFailure(
+                LocalOutcome.CONFLICT, "Archive origin is unavailable."
+            )
+        return True
+    return planning.eligible(view, review)
+
+
 def archive_basis(
     view, review_id: str, *, qualified=None, previously_seen=False
 ) -> ArchiveBasis:
     review, witness, guard = qualified or archive_review(view, review_id)
     target = view.life.delivery_target
     _, capsule = view.capsules[review_id]
-    observation = _archive_observation(
-        view.authority.workspace.installation,
-        target,
-        review.reviewed,
-        capsule.source_bytes,
-        previously_seen=previously_seen,
-    )
-    if observation.authority != _ARCHIVE_AUTHORITY or not _has_archive_refs(
-        view.repo, observation.proof_refs, review.reviewed.digest
-    ):
-        raise ArchiveFailure(
-            LocalOutcome.REFUSED, "The installed archive evidence is unqualified."
-        )
+    try:
+        shared = _planning_origin(view, review)
+        if shared:
+            observation = planning.observe(view, review)
+            if observation.content != capsule.source_bytes:
+                raise ValueError("Planning archive differs from the approved bytes.")
+        else:
+            observation = _archive_observation(
+                view.authority.workspace.installation,
+                target,
+                review.reviewed,
+                capsule.source_bytes,
+                previously_seen=previously_seen,
+            )
+            if observation.authority != _ARCHIVE_AUTHORITY or not _has_archive_refs(
+                view.repo, observation.proof_refs, review.reviewed.digest
+            ):
+                raise ArchiveFailure(
+                    LocalOutcome.REFUSED,
+                    "The installed archive evidence is unqualified.",
+                )
+    except ArchiveFailure:
+        raise
+    except (OSError, GitCommandError, LookupError, ValueError) as error:
+        raise ArchiveFailure(LocalOutcome.UNAVAILABLE, str(error)) from error
     read = observe_archive(review, target, lambda _target, _source: observation)
     if read.proof is None:
         raise ArchiveFailure(
@@ -700,7 +752,9 @@ def archive_basis(
     )
 
 
-def read_archive_delivery_proof(repo, raw: bytes | None, fact: DeliveryVerified):
+def read_archive_delivery_proof(
+    repo, raw: bytes | None, fact: DeliveryVerified, *, view=None
+):
     proof = read_delivery_proof(raw, fact)
     if (
         proof is None
@@ -708,10 +762,21 @@ def read_archive_delivery_proof(repo, raw: bytes | None, fact: DeliveryVerified)
         or proof.review.activation_capture is not None
         or not isinstance(proof.review.reviewed, DeliverableReviewSource)
         or proof.review.reviewed.scope != proof.target.ref
-        or not _has_archive_refs(repo, proof.proof_refs, proof.review.reviewed.digest)
     ):
         return None
-    return proof
+    if _has_archive_refs(repo, proof.proof_refs, proof.review.reviewed.digest):
+        return proof
+    if view is None or view.repo is not repo or proof.proof_refs[0] != planning.VARIANT:
+        return None
+    try:
+        if proof.target != view.life.delivery_target or not planning.eligible(
+            view, proof.review
+        ):
+            return None
+        observation = planning.observe(view, proof.review)
+        return proof if observation.proof_refs == proof.proof_refs else None
+    except (OSError, GitCommandError, LookupError, ValueError):
+        return None
 
 
 def _record_archive(view, review_id: str, previous: ArchiveBasis | None):

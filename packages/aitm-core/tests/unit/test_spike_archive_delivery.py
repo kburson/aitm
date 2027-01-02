@@ -629,3 +629,94 @@ def test_installed_archive_dispatches_only_to_scoped_recorder(monkeypatch):
         authority.session,
         requested,
     ) == (16, "binding", 2, "author", "record")
+
+
+def test_activation_introduction_requires_an_unbroken_prefix():
+    from aitm_core.delivery.planning import introduction
+
+    a = b'{"id":"a"}\n'
+    b = a + b'{"id":"activation"}\n{"id":"clock"}\n'
+    assert introduction([a, b, b + b"next\n"], b) == 1
+    for logs in ([b], [a, b, a, b], [a, b"other\n", b], [a, b + b"extra\n"]):
+        with pytest.raises(ValueError):
+            introduction(logs, b)
+
+
+def test_shared_archive_retry_never_changes_origin(view, monkeypatch):
+    from aitm_core.delivery import planning
+
+    legacy, row = good_archive_record(view)
+    view.authority.workspace.installation.code_remote = "code"
+    monkeypatch.setattr(planning, "eligible", Mock(return_value=True))
+    refs = (
+        planning.VARIANT,
+        *legacy.proof_refs[1:],
+        "archive-context-sha256:" + POLICY,
+    )
+    observation = record.ArchiveObservation(
+        target=TARGET,
+        content=CONTENT,
+        digest=DIGEST,
+        authority="registered-archive",
+        proof_refs=refs,
+    )
+    monkeypatch.setattr(planning, "observe", Mock(return_value=observation))
+    shared = record.archive_basis(view, "review").proof
+    assert shared.proof_refs == refs
+    assert shared.method == "archive" and shared.result is None
+    view.evidence.facts["core.delivery.verified"] = (row,)
+    view.repo.read_blobs.side_effect = lambda _, paths: {
+        path: legacy.content for path in paths
+    }
+    with pytest.raises(record.ArchiveFailure, match="hosted archive"):
+        record.archive_basis(view, "review")
+    planning.observe.assert_called_once()
+    row.payload = record._verified_fact(shared)
+    view.repo.read_blobs.side_effect = lambda _, paths: {
+        path: shared.content for path in paths
+    }
+    assert record.archive_basis(view, "review").proof == shared
+    planning.eligible.return_value = False
+    with pytest.raises(record.ArchiveFailure, match="origin"):
+        record.archive_basis(view, "review")
+    planning.eligible.return_value = True
+    for malformed in (
+        refs[::-1],
+        refs + ("extra",),
+        ("unknown", *refs[1:]),
+        (*refs[:-1], "archive-context-sha256:" + "A" * 64),
+    ):
+        altered = shared.model_copy(update={"proof_refs": malformed})
+        assert (
+            record.read_archive_delivery_proof(
+                view.repo, altered.content, record._verified_fact(altered), view=view
+            )
+            is None
+        )
+
+
+def test_publication_rechecks_history_and_file_modes(view):
+    from aitm_core.delivery import planning
+
+    proof, _ = good_archive_record(view)
+    operation = SimpleNamespace(
+        intent=SimpleNamespace(payload=proof.content),
+        change=SimpleNamespace(
+            read_set=(ReadExpectation(path=SOURCE.path, digest=DIGEST),)
+        ),
+    )
+    repo = Mock()
+    planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
+    repo.linear_blob_history.assert_not_called()
+    refs = (planning.VARIANT, *proof.proof_refs[1:], "archive-context-sha256:" + POLICY)
+    operation.intent.payload = proof.model_copy(update={"proof_refs": refs}).content
+    repo.linear_blob_history.return_value = {PIN.commit: b"log"}
+    repo.has_regular_blob.return_value = True
+    planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
+    repo.has_regular_blob.return_value = False
+    with pytest.raises(ValueError):
+        planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
+    repo.has_regular_blob.return_value = True
+    repo.linear_blob_history.return_value[OTHER.commit] = b"changed"
+    with pytest.raises(ValueError):
+        planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
