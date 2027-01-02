@@ -1,0 +1,23 @@
+{
+ "evidence": "Direct Claude Opus High recovery session 28a4e4b8-4527-4282-92d9-f1984e1202e9",
+ "bindings": [
+  {
+   "participant": {
+    "namespace": "story-1520",
+    "session": "Codex-1520",
+    "provider": "openai"
+   },
+   "session_id": "Codex-1520",
+   "provider_family": "openai"
+  },
+  {
+   "participant": {
+    "namespace": "story-1520",
+    "session": "plan2",
+    "provider": "anthropic"
+   },
+   "session_id": "plan2",
+   "provider_family": "anthropic"
+  }
+ ]
+}
