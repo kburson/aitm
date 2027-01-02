@@ -1,0 +1,23 @@
+{
+ "evidence": "Direct Claude Opus High CLI session b9f927c7-e732-4707-ba29-27129a065465",
+ "bindings": [
+  {
+   "participant": {
+    "namespace": "story-1520",
+    "session": "Codex-1520",
+    "provider": "openai"
+   },
+   "session_id": "Codex-1520",
+   "provider_family": "openai"
+  },
+  {
+   "participant": {
+    "namespace": "story-1520",
+    "session": "plan",
+    "provider": "anthropic"
+   },
+   "session_id": "plan",
+   "provider_family": "anthropic"
+  }
+ ]
+}
