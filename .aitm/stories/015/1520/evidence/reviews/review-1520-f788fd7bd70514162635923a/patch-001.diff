@@ -1,0 +1,18 @@
+diff --git a/.aitm/stories/015/1520/design/current.md b/.aitm/stories/015/1520/design/current.md
+--- a/.aitm/stories/015/1520/design/current.md
++++ b/.aitm/stories/015/1520/design/current.md
+@@ -1,6 +1,14 @@
+ ---
+ {"schema": "aitm.doc/v1", "role": "design", "story": 1520, "title": "Retain reviewed spike findings in shared planning"}
+ ---
++# Native adoption for #1520
++
++This disposition supersedes the proposal's earlier authorization holds. The owner authorized increment 1 through Done for this implementation story only, with existing gh authentication and native AITM. The owner accepts the risk that step 2 may fail to establish a hosted PR-free fact source, leaving step 1 unusable. That combined proof remains open for step 2. Defer the local-backlog conflict separately. No spike issuance, new security requirements, hosted spike closure, release, #1504 or #1505 work. Keep test infrastructure external. Stop before four cumulative implementation hours including focused tests if completion is infeasible.
++
++Completion requires the installed controls below, independent Claude Opus XPR of native design, plan and exact PR, installed aitm test, trusted exact-head CI, verified merge parents and tree, native delivery and agent signoff through Done, issue and Project 24 verification, accounting and cleanup.
++
++The following proposal is preserved verbatim. Relative links are non-authoritative external pointers based at /Users/kpburson/projects/aitm-workspace/review/defect-increments-20261229/strategies-20261229/minimum-20261230/hosted-spikes-proposal/three-increments/native-custody/increment-1. Original design SHA-256 75c006d7773213c9853a3ef3549802df72446219820f44ee65f394a95ee18de3. The plan's design digest refers to the original proposal.
++
+ # Increment 1 · Keep reviewed research deliverable in shared planning
+ 
+ Detailed specification for trunk 36c88cec4ffb85c356d02250611474aca3b78a46 under the [accepted milestone design](../design.md) and [sequence](../plan.md). This is an external proposal awaiting implementation authority and native adoption.
