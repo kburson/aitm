@@ -314,7 +314,7 @@ def _historical_archive(view, receipt: CloseReceipt, terminal_sequence: int) -> 
     row = deliveries[0]
     path = delivery_proof_path(view.story, receipt.delivery_digest)
     raw = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
-    proof = read_archive_delivery_proof(view.repo, raw, row.payload)
+    proof = read_archive_delivery_proof(view.repo, raw, row.payload, view=view)
     target = view.life.delivery_target
     if (
         proof is None

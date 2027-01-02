@@ -17,7 +17,7 @@ from aitm_core.managed.lifecycle_runtime import (
     HostedPhaseRequest,
     ManagedLifecycleAccess,
 )
-from aitm_core.models.attempts import SourceSnapshot
+from aitm_core.models.attempts import BindingPurpose, SourceSnapshot
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.operations import story_event_path
 from aitm_core.services import ServicePorts
@@ -301,6 +301,20 @@ class Session:
                 "--identity-map",
                 a["identities"],
             ]
+        require(self.mode == "deliver" and text(a.get("review")))
+        if self.lease.purpose == BindingPurpose.DELIVERABLE:
+            require(self.lease.branch is None and "base" not in a)
+            return [
+                "deliver",
+                "--story",
+                n,
+                *flags,
+                "--method",
+                "archive",
+                "--review",
+                a["review"],
+            ]
+        require(text(a.get("base")))
         return [
             "deliver",
             "--story",

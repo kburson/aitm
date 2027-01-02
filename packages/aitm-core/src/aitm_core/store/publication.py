@@ -215,6 +215,13 @@ class Publisher:
                 conflict = draft_replay_conflict(repo, current, operation)
                 if conflict is not None:
                     raise ReplayConflict(conflict)
+            if operation.intent.kind == "delivery.observe":
+                from aitm_core.delivery.planning import check_replay
+
+                try:
+                    check_replay(repo, current, operation)
+                except (ValueError, IndexError) as error:
+                    raise ReplayConflict(str(error)) from error
             if operation.intent.kind == "core.graduated":
                 from aitm_core.graduation import (
                     GraduatedRecord,

@@ -463,11 +463,34 @@ class Repository:
             is not None
         )
 
-    def read_blobs(self, tree: str, paths: Sequence[str]) -> Blobs:
-        oid = self._oid(tree)
-        requests = {
-            path: f"{oid}:{repository_path(path)}".encode("utf-8") for path in paths
-        }
+    def linear_blob_history(self, root: str, tip: str, path: str) -> Blobs:
+        """Read the root and each path change without following a remote."""
+        partial = self._run(
+            "config",
+            "--get-regexp",
+            r"^(extensions\.partialclone|remote\..*\.promisor)$",
+        )
+        if partial.returncode != 1 or self.is_shallow():
+            raise ValueError("Archive history requires a complete planning clone.")
+        if self.is_ancestor(root, tip) is not True or self.first_parent_history(
+            tip, after=root, merges_only=True
+        ):
+            raise ValueError("Archive history requires a linear anchored range.")
+        changes = self.first_parent_history(tip, after=root, path=path)
+        revisions = (root, *(row.decode("ascii") for row in changes))
+        return self.read_blobs(revisions, (path,))
+
+    def read_blobs(self, tree: str | Sequence[str], paths: Sequence[str]) -> Blobs:
+        """Read paths in one tree, or a single path keyed by revision across history."""
+        if isinstance(tree, str):
+            oid = self._oid(tree)
+            requests = {
+                path: f"{oid}:{repository_path(path)}".encode("utf-8") for path in paths
+            }
+        else:
+            (path,) = paths
+            path = repository_path(path)
+            requests = {oid: f"{self._oid(oid)}:{path}".encode() for oid in tree}
         if not requests:
             return {}
 
@@ -707,9 +730,26 @@ class Repository:
             .splitlines()
         )
 
-    def first_parent_history(self, revision: str) -> list[bytes]:
-        """Read first-parent commit IDs in Git's native newest-first order."""
-        return self._git("rev-list", "--first-parent", self._oid(revision)).splitlines()
+    def first_parent_history(
+        self,
+        revision: str,
+        *,
+        after: str | None = None,
+        path: str | None = None,
+        merges_only: bool = False,
+    ) -> list[bytes]:
+        """List first-parent commits newest first, or path changes oldest first."""
+        span = self._oid(revision)
+        if after is not None:
+            span = f"{self._oid(after)}..{span}"
+        options = ["--merges", "-1"] if merges_only else []
+        scope = []
+        if path is not None:
+            options.extend(("--full-history", "--reverse"))
+            scope = ["--", repository_path(path)]
+        return self._git(
+            "rev-list", "--first-parent", *options, span, *scope
+        ).splitlines()
 
     def read_commit_message(self, revision: str) -> bytes:
         return self._git("show", "-s", "--format=%B", revision)

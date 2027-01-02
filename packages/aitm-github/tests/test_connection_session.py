@@ -42,7 +42,11 @@ def fixture(monkeypatch, mode="signoff", parent=100):
 
     op.get = read
     lease = NS(
-        identity="binding", generation=scope.generation, session="test", active=True
+        identity="binding",
+        generation=scope.generation,
+        session="test",
+        active=True,
+        purpose="implementation",
     )
     monkeypatch.setattr(
         "aitm_github.connection_session.Workspace", lambda _: NS(lookup=lambda _: lease)
@@ -302,4 +306,28 @@ def test_standalone_phase_arguments(monkeypatch, mode):
         Session(op, session.action | {"story": 100})
     with pytest.raises(Hold):
         Session(op, session.action | {"session": "foreign"})
+    assert op.writes == before
+
+
+def test_branchless_delivery_arguments(monkeypatch):
+    session, _, op = fixture(monkeypatch, "deliver", parent=None)
+    session.lease.purpose = "deliverable"
+    session.lease.branch = None
+    before = list(op.writes)
+    with pytest.raises(Hold):
+        Session(op, session.action | {"session": "foreign"})
+    with authorized_session(session):
+        with pytest.raises(Hold):
+            session.arguments()
+        del session.action["base"]
+        args = session.arguments()
+        assert args[-4:] == ["--method", "archive", "--review", "accepted"]
+        assert "--merge-base" not in args
+        session.lease.branch = "refs/heads/main"
+        with pytest.raises(Hold):
+            session.arguments()
+        session.lease.branch = None
+        del session.action["review"]
+        with pytest.raises(Hold):
+            session.arguments()
     assert op.writes == before

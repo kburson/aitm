@@ -882,3 +882,43 @@ def test_review_rechecks_disposal_even_after_validation(settled_validation):
     (root / ".aitm-prototype-16").mkdir()
     with pytest.raises(ValueError, match="cleanup is incomplete"):
         qualify_deliverable_review(*args)
+
+
+def test_planning_archive_context_vector(proof):
+    import json
+    from types import SimpleNamespace as NS
+
+    from aitm_core.delivery.planning import context_digest
+    from aitm_core.models.lifecycle import Graduation
+    from tests.unit.test_c15 import graduated
+
+    installation = NS(
+        store=NS(
+            store_uuid="store",
+            root_commit="1" * 40,
+            planning_ref="refs/heads/records",
+            code_default_ref="refs/heads/main",
+            planning_remote="origin",
+        ),
+        planning_repository="org/records",
+        code_repository="org/code",
+        issuer=NS(
+            backlog="hosted",
+            backlog_repository="org/code",
+            numbering_namespace="hosted:org/code",
+        ),
+    )
+    event = NS(envelope=NS(id="activation"), payload=NS(deliverable=proof))
+    graduation = Graduation.model_validate_json(
+        json.dumps(json.loads(graduated())["data"])
+    )
+
+    def compute():
+        return context_digest(installation, 16, graduation, event)
+
+    expected = "3475cb80a8b4f73ab3a990c6f209e4b64afad2a7342ab360341dc5d3c1b93c81"
+    assert compute() == expected
+    installation.store.planning_remote = "another-clone"
+    assert compute() == expected
+    installation.store.store_uuid = "foreign"
+    assert compute() != expected

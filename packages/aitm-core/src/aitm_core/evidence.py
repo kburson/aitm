@@ -689,7 +689,7 @@ def inspect_spike_close_evidence(view) -> CloseEvidence:
     path = delivery_proof_path(view.story, fact.receipt_digest)
     try:
         raw = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
-        retained = read_archive_delivery_proof(view.repo, raw, fact)
+        retained = read_archive_delivery_proof(view.repo, raw, fact, view=view)
         if retained is None or retained.review != reviewed:
             return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
         current = archive_basis(view, review_id, qualified=qualified)
