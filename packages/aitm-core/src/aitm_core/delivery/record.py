@@ -769,9 +769,10 @@ def read_archive_delivery_proof(
     if view is None or view.repo is not repo or proof.proof_refs[0] != planning.VARIANT:
         return None
     try:
-        if proof.target != view.life.delivery_target or not planning.eligible(
-            view, proof.review
-        ):
+        scope = (
+            planning.matches_installation if view.attempt.closed else planning.eligible
+        )
+        if proof.target != view.life.delivery_target or not scope(view, proof.review):
             return None
         observation = planning.observe(view, proof.review)
         return proof if observation.proof_refs == proof.proof_refs else None

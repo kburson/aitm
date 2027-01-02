@@ -21,7 +21,8 @@ from aitm_core.verification.deliverable_validation import (
 VARIANT = "archive-authority:shared-planning-v1"
 
 
-def eligible(view, review):
+def matches_installation(view, review):
+    """Stable scope for both live qualification and terminal replay."""
     install = view.authority.workspace.installation
     if install.code_remote is None:
         return False
@@ -33,8 +34,6 @@ def eligible(view, review):
         issuer.backlog == "local"
         or store.planning_remote is None
         or issuer.backlog_repository != install.code_repository
-        or view.policy.routing != install.routing
-        or view.policy.writes_fenced
         or install.code_remote_ref != store.code_default_ref
         or target is None
         or target != graduation.delivery_target
@@ -52,8 +51,19 @@ def eligible(view, review):
         or view.binding.branch is not None
     ):
         return False
+    return True
+
+
+def eligible(view, review):
+    install = view.authority.workspace.installation
+    if (
+        not matches_installation(view, review)
+        or view.policy.routing != install.routing
+        or view.policy.writes_fenced
+    ):
+        return False
     registry = load_extensions(view.policy, view.authority.ports.extension_declarations)
-    selected = registry.extension_status(issuer.backlog)
+    selected = registry.extension_status(install.issuer.backlog)
     return (
         selected.status == RegistryStatus.ENABLED
         and selected.registration is not None
@@ -326,17 +336,28 @@ def observe(view, review):
     )
 
 
-def check_replay(repo, base, shared, operation):
-    """A byte read set alone cannot detect merges, mode changes or log rewrites."""
+def check_replay(repo, shared, operation):
+    """Check modes and log continuity before replaying byte preconditions."""
     from aitm_core.delivery.proofs import VerifiedDeliveryProof
 
-    proof = VerifiedDeliveryProof.model_validate_json(operation.intent.payload)
+    payload = operation.intent.payload
+    if VARIANT.encode() not in payload:
+        return
+    proof = VerifiedDeliveryProof.model_validate_json(payload)
     if proof.method != "archive" or proof.proof_refs[0] != VARIANT:
         return
+    # A stacked operation's old local parent need not be on the shared branch.
+    # The published activation must be on both histories.
+    pin = proof.proof_refs[1].removeprefix("archive-commit:")
     path = story_event_path(proof.review.story)
-    history = repo.linear_blob_history(base, shared.revision, path)
-    if len(history) != 1 or any(
+    history = repo.linear_blob_history(pin, shared.revision, path)
+    previous = b""
+    for raw in history.values():
+        if not raw or not raw.startswith(previous):
+            raise ValueError("Archive history changed during publication.")
+        previous = raw
+    if any(
         item.digest is not None and not repo.has_regular_blob(shared.tree, item.path)
         for item in operation.change.read_set
     ):
-        raise ValueError("Archive history or custody changed during publication.")
+        raise ValueError("Archive custody changed during publication.")

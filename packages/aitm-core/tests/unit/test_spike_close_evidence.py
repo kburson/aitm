@@ -631,7 +631,8 @@ def test_historical_planning_archive_needs_verified_origin(historical, monkeypat
         )
         is None
     )
-    monkeypatch.setattr(planning, "eligible", Mock(return_value=True))
+    monkeypatch.setattr(planning, "matches_installation", Mock(return_value=True))
+    monkeypatch.setattr(planning, "eligible", Mock(side_effect=AssertionError))
     observe = Mock(return_value=SimpleNamespace(proof_refs=refs))
     monkeypatch.setattr(planning, "observe", observe)
     assert signoff._historical_archive(view, receipt, 6) == DIGEST

@@ -314,6 +314,8 @@ def test_branchless_delivery_arguments(monkeypatch):
     session.lease.purpose = "deliverable"
     session.lease.branch = None
     before = list(op.writes)
+    with pytest.raises(Hold):
+        Session(op, session.action | {"session": "foreign"})
     with authorized_session(session):
         with pytest.raises(Hold):
             session.arguments()

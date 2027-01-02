@@ -706,17 +706,90 @@ def test_publication_rechecks_history_and_file_modes(view):
         ),
     )
     repo = Mock()
-    planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
+    planning.check_replay(repo, SNAPSHOT, operation)
     repo.linear_blob_history.assert_not_called()
     refs = (planning.VARIANT, *proof.proof_refs[1:], "archive-context-sha256:" + POLICY)
     operation.intent.payload = proof.model_copy(update={"proof_refs": refs}).content
     repo.linear_blob_history.return_value = {PIN.commit: b"log"}
     repo.has_regular_blob.return_value = True
-    planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
+    planning.check_replay(repo, SNAPSHOT, operation)
+    # A preceding replayed operation changed the parent identity.
+    stacked = Snapshot("store", OTHER.commit, OTHER.tree)
+    planning.check_replay(repo, stacked, operation)
+    repo.linear_blob_history.assert_called_with(
+        PIN.commit, OTHER.commit, ".aitm/stories/000/16/events.jsonl"
+    )
     repo.has_regular_blob.return_value = False
     with pytest.raises(ValueError):
-        planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
+        planning.check_replay(repo, SNAPSHOT, operation)
     repo.has_regular_blob.return_value = True
     repo.linear_blob_history.return_value[OTHER.commit] = b"changed"
     with pytest.raises(ValueError):
-        planning.check_replay(repo, PIN.commit, SNAPSHOT, operation)
+        planning.check_replay(repo, SNAPSHOT, operation)
+
+
+def test_planning_origin_needs_exact_native_scope_and_active_registry(
+    view, monkeypatch
+):
+    import json
+
+    from aitm_core.delivery import planning
+    from aitm_core.ext.registry import RegistryStatus
+    from aitm_core.models.config import BacklogIssuer
+    from aitm_core.models.lifecycle import Graduation
+    from tests.unit.test_c15 import graduated
+
+    review = record.archive_review(view, "review")[0]
+    install = view.authority.workspace.installation
+    install.code_remote = "origin"
+    install.code_remote_ref = REF
+    install.store = SimpleNamespace(
+        planning_remote="shared", planning_ref=PLANNING, code_default_ref=REF
+    )
+    install.routing = view.policy.routing = object()
+    install.issuer = BacklogIssuer(
+        backlog="hosted",
+        backlog_repository=TARGET.repository,
+        numbering_namespace="hosted:anchored",
+    )
+    view.policy.writes_fenced = False
+    view.binding.branch = None
+    view.life.relationships = SimpleNamespace(parent=None, blocked_by=[])
+    data = json.loads(graduated())["data"]
+    data.update(
+        kind="spike", issue="hosted:anchored#16", delivery_target=TARGET.model_dump()
+    )
+    view.life.graduation = Graduation.model_validate_json(json.dumps(data))
+    view.state = SimpleNamespace(domains={"lifecycle": view.life})
+    registry = Mock()
+    registry.extension_status.return_value.status = RegistryStatus.ENABLED
+    monkeypatch.setattr(planning, "load_extensions", lambda *_: registry)
+    assert planning.eligible(view, review)
+    for obj, key, value in (
+        (install, "code_remote_ref", "refs/heads/wrong"),
+        (view.life.relationships, "parent", 12),
+        (view.binding, "branch", REF),
+        (
+            view.life,
+            "graduation",
+            view.life.graduation.model_copy(update={"issue": "hosted:foreign#16"}),
+        ),
+        (registry.extension_status.return_value, "status", RegistryStatus.DISABLED),
+        (view.policy, "writes_fenced", True),
+    ):
+        with monkeypatch.context() as m:
+            m.setattr(obj, key, value)
+            assert not planning.eligible(view, review)
+        assert planning.eligible(view, review)
+    view.policy.writes_fenced = True
+    assert planning.matches_installation(view, review)
+
+
+def test_split_clock_cannot_identify_an_activation_commit():
+    from aitm_core.delivery.planning import introduction
+
+    activation = b'{"id":"activation"}\n'
+    both = activation + b'{"id":"clock"}\n'
+    assert introduction([None, both], both) == 1
+    with pytest.raises(ValueError, match="single activation"):
+        introduction([None, activation, both], both)
